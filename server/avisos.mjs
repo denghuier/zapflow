@@ -91,7 +91,7 @@ async function enviar(telefone, texto) {
 }
 
 function horaLocal() {
-  return Number(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }).slice(0, 2));
+  return Number(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Shanghai' }).slice(0, 2));
 }
 
 export async function avisarPorWhatsApp({ id, titulo, texto, responsavelId, unidade }) {
@@ -111,16 +111,16 @@ export async function avisarPorWhatsApp({ id, titulo, texto, responsavelId, unid
     if (!(p.user_id === responsavelId || (p.todos && verTodos))) continue;
     const registrar = (status, motivo = '') => db.prepare('INSERT OR IGNORE INTO avisos_whats (id, aviso_id, user_id, status, motivo, criado_em) VALUES (?, ?, ?, ?, ?, ?)').run(uid('avw'), id, p.user_id, status, String(motivo).slice(0, 200), new Date().toISOString());
     if (silencio && !(process.env.NODE_ENV === 'test' && process.env.ZAPFLOW_AVISO_SEM_SILENCIO === '1')) {
-      registrar('silencio', 'fora do horário (22h às 7h)');
+      registrar('silencio', '非通知时段（22:00 至 7:00）');
       continue;
     }
     const naHora = db.prepare("SELECT COUNT(*) n FROM avisos_whats WHERE user_id = ? AND status = 'enviado' AND criado_em >= ?").get(p.user_id, new Date(Date.now() - 3600_000).toISOString()).n;
     if (limite && naHora >= limite) {
-      registrar('limite', `passou de ${limite} por hora`);
+      registrar('limite', `超过每小时 ${limite} 条的上限`);
       continue;
     }
     const r = await enviar(p.telefone, `*ZapFlow · ${titulo}*\n${texto}`).catch((e) => ({ sent: false, reason: e.message }));
-    registrar(r?.sent ? 'enviado' : 'falhou', r?.sent ? '' : r?.reason || 'não enviou');
+    registrar(r?.sent ? 'enviado' : 'falhou', r?.sent ? '' : r?.reason || '未发送');
     if (r?.sent) n += 1;
   }
   return n;
@@ -149,8 +149,8 @@ export function verificarAvisos() {
         criados += criarAviso({
           chave: `pausa:${p.id}:${pausa.desde}`,
           tipo: 'trava',
-          titulo: `Pausado: ${p.cliente} › ${p.titulo}`,
-          texto: `${p.numero} parado há ${pausa.dias} dia(s) (${pausa.tipoNome}): ${pausa.motivo}`,
+          titulo: `已暂停：${p.cliente} › ${p.titulo}`,
+          texto: `${p.numero} 已停滞 ${pausa.dias} 天（${pausa.tipoNome}）：${pausa.motivo}`,
           clienteId: p.clienteId,
           processoId: p.id,
           responsavelId: p.responsavelId,
@@ -162,8 +162,8 @@ export function verificarAvisos() {
         criados += criarAviso({
           chave: `atraso:${a.etapaId}:${a.prevista}`,
           tipo: 'atraso',
-          titulo: `Atrasado: ${p.cliente} › ${a.nome}`,
-          texto: `${p.numero} · ${p.titulo}: a etapa estava prevista para ${dataBr(a.prevista)}.`,
+          titulo: `已逾期：${p.cliente} › ${a.nome}`,
+          texto: `${p.numero} · ${p.titulo}：该阶段原定于 ${dataBr(a.prevista)} 完成。`,
           clienteId: p.clienteId,
           processoId: p.id,
           responsavelId: responsavelDaEtapa(a.etapaId) || p.responsavelId,
@@ -172,8 +172,8 @@ export function verificarAvisos() {
       criados += criarAviso({
         chave: `risco:${p.id}:${p.fimPrevisto}:${p.prometido || ''}`,
         tipo: 'risco',
-        titulo: `Em risco: ${p.cliente} › ${p.titulo}`,
-        texto: p.prometido ? `${p.numero}: o fim previsto (${dataBr(p.fimPrevisto)}) está colado ou passa do prometido ao cliente (${dataBr(p.prometido)}).` : `${p.numero}: tem etapa parada perto do prazo.`,
+        titulo: `有风险：${p.cliente} › ${p.titulo}`,
+        texto: p.prometido ? `${p.numero}：预计完成时间（${dataBr(p.fimPrevisto)}）贴近或超过向客户承诺的日期（${dataBr(p.prometido)}）。` : `${p.numero}：有阶段在临近期限时停滞。`,
         clienteId: p.clienteId,
         processoId: p.id,
         responsavelId: p.responsavelId,
@@ -183,8 +183,8 @@ export function verificarAvisos() {
         criados += criarAviso({
           chave: `trava:${t.etapaId}:${t.desde}`,
           tipo: 'trava',
-          titulo: `Travado: ${p.cliente} › ${t.etapa}`,
-          texto: `${p.numero} · ${t.tipoNome}${t.dias ? ` há ${t.dias} dia(s)` : ''}: ${t.motivo}`,
+          titulo: `已阻塞：${p.cliente} › ${t.etapa}`,
+          texto: `${p.numero} · ${t.tipoNome}${t.dias ? ` 已持续 ${t.dias} 天` : ''}：${t.motivo}`,
           clienteId: p.clienteId,
           processoId: p.id,
           responsavelId: responsavelDaEtapa(t.etapaId) || p.responsavelId,
@@ -248,12 +248,12 @@ export function registerAvisosRoutes(app) {
       verificarSePreciso();
       res.json(listarAvisos(req));
     } catch (e) {
-      res.status(500).json({ error: e.message || 'Falha ao carregar os avisos.' });
+      res.status(500).json({ error: e.message || '加载通知失败。' });
     }
   });
   // Preferência de aviso no WhatsApp: cada um mexe só na sua.
   app.get('/api/avisos/whatsapp', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser?.id) return res.status(403).json({ error: 'Só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser?.id) return res.status(403).json({ error: '仅限已登录用户。' });
     const { todos } = filtroDe(req);
     const envios = db
       .prepare('SELECT w.status, w.motivo, w.criado_em, a.titulo FROM avisos_whats w JOIN avisos a ON a.id = w.aviso_id WHERE w.user_id = ? ORDER BY w.criado_em DESC LIMIT 10')
@@ -262,11 +262,11 @@ export function registerAvisosRoutes(app) {
     res.json({ ...minhaPreferencia(req.authUser.id), podeTodos: todos, ligadoNaEmpresa: Boolean(lerAjuste('aviso.whatsapp')), envios });
   });
   app.put('/api/avisos/whatsapp', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser?.id) return res.status(403).json({ error: 'Só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser?.id) return res.status(403).json({ error: '仅限已登录用户。' });
     const b = req.body || {};
     const tel = soDigitos(b.telefone);
     const ativo = Boolean(b.ativo);
-    if (ativo && (tel.length < 10 || tel.length > 13)) return res.status(400).json({ error: 'Telefone com DDD (ex.: 31 99999-8888).' });
+    if (ativo && (tel.length < 10 || tel.length > 13)) return res.status(400).json({ error: '请填写带区号的电话号码（10 至 13 位，例如：31 99999-8888）。' });
     const fone = tel && tel.length <= 11 ? `55${tel}` : tel;
     redeDb
       .prepare('INSERT INTO rede_avisos_whats (user_id, telefone, ativo, todos, atualizado_em) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET telefone = excluded.telefone, ativo = excluded.ativo, todos = excluded.todos, atualizado_em = excluded.atualizado_em')
@@ -274,11 +274,11 @@ export function registerAvisosRoutes(app) {
     res.json({ ...minhaPreferencia(req.authUser.id), podeTodos: filtroDe(req).todos, ligadoNaEmpresa: Boolean(lerAjuste('aviso.whatsapp')) });
   });
   app.post('/api/avisos/whatsapp/teste', async (req, res) => {
-    if (req.authType !== 'session' || !req.authUser?.id) return res.status(403).json({ error: 'Só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser?.id) return res.status(403).json({ error: '仅限已登录用户。' });
     const p = minhaPreferencia(req.authUser.id);
-    if (!p.telefone) return res.status(400).json({ error: 'Cadastre o telefone primeiro.' });
-    const r = await enviar(p.telefone, '*ZapFlow*\nTeste: os avisos vão chegar aqui.').catch((e) => ({ sent: false, reason: e.message }));
-    res.status(r?.sent ? 200 : 502).json(r?.sent ? { ok: true } : { error: `Não enviou: ${r?.reason || 'o WhatsApp da unidade está conectado?'}` });
+    if (!p.telefone) return res.status(400).json({ error: '请先登记电话号码。' });
+    const r = await enviar(p.telefone, '*ZapFlow*\n测试：通知将发送到这里。').catch((e) => ({ sent: false, reason: e.message }));
+    res.status(r?.sent ? 200 : 502).json(r?.sent ? { ok: true } : { error: `未发送：${r?.reason || '门店的 WhatsApp 是否已连接？'}` });
   });
   app.post('/api/avisos/lidos', (req, res) => {
     marcarLidos(req, Array.isArray(req.body?.ids) ? req.body.ids.map(String).slice(0, 100) : null);

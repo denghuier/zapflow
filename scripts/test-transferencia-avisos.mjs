@@ -18,7 +18,7 @@ const soma = (d, n) => {
   x.setUTCDate(x.getUTCDate() + n);
   return x.toISOString().slice(0, 10);
 };
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 try {
   const empA = await ok('/api/rede/empresas', { method: 'POST', body: { nome: 'Rede Sorriso', unidade: { nome: 'BH Centro', cidade: 'Belo Horizonte', uf: 'MG' } } });
   const A1 = empA.unidade.id;
@@ -87,7 +87,7 @@ try {
   assert.equal(noDestino.recebido_de_nome, 'BH Centro');
   const msgsA2 = await emA2(`/api/contacts/${noDestino.id}/messages?notas=1`);
   const notasA2 = (Array.isArray(msgsA2) ? msgsA2 : msgsA2.messages).map((m) => m.body);
-  assert.ok(notasA2.some((n) => /Recebido de BH Centro/.test(n)));
+  assert.ok(notasA2.some((n) => /接收自 BH Centro/.test(n)));
   assert.ok(notasA2.includes('Prefere atendimento à tarde.'));
   assert.ok((await emA2(`/api/contacts/${noDestino.id}/linha-do-tempo`)).itens.some((e) => e.tipo === 'cliente.recebido'));
   const avA2 = await emA2('/api/avisos');

@@ -28,55 +28,55 @@ export type Client360Payload = {
 };
 
 const STAGE_LABEL: Record<string, string> = {
-  novo: 'Novo',
-  qualificacao: 'Em análise',
-  proposta: 'Proposta',
-  reuniao: 'Reunião',
-  fechado: 'Fechado',
-  perdido: 'Perdido',
+  novo: '新线索',
+  qualificacao: '分析中',
+  proposta: '提案',
+  reuniao: '会议',
+  fechado: '已成交',
+  perdido: '已流失',
 };
 
 const DOC_TYPE_LABEL: Record<string, string> = {
-  proposta: 'Proposta',
-  contrato: 'Contrato',
-  aviso: 'Aviso',
+  proposta: '提案',
+  contrato: '合同',
+  aviso: '通知',
 };
 
 const PROP_STATUS_LABEL: Record<string, string> = {
-  draft: 'Rascunho',
-  sent: 'Enviado',
-  accepted: 'Aceito',
-  rejected: 'Recusado',
+  draft: '草稿',
+  sent: '已发送',
+  accepted: '已接受',
+  rejected: '已拒绝',
 };
 
 const TEMP_LABEL: Record<string, string> = {
-  frio: 'Frio',
-  morno: 'Morno',
-  quente: 'Quente',
+  frio: '冷淡',
+  morno: '温热',
+  quente: '热络',
   vip: 'VIP',
 };
 
 function brl(v: number): string {
-  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return Number(v || 0).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 }
 
 function fmtDate(iso?: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('zh-CN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function fmtDateTime(iso?: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('zh-CN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 export function cleanClientText(raw?: string | null): string {
   return String(raw || '')
-    .replace(/\uFFFD+/g, '·')
+    .replace(/�+/g, '·')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
@@ -86,8 +86,8 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
   const c = payload.contact;
   const d = (c.dossier || {}) as Record<string, any>;
   const sysName = payload.systemConfig?.systemName || 'ZapFlow OS';
-  const opName = payload.systemConfig?.operatorName || 'Equipe Comercial';
-  const nowStr = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const opName = payload.systemConfig?.operatorName || '销售团队';
+  const nowStr = new Date().toLocaleString('zh-CN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const pipelineVal = payload.proposals
     .filter((p) => ['draft', 'sent'].includes(p.status))
     .reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -95,75 +95,75 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
   const tags: string[] = Array.isArray(d.tags) ? d.tags : [];
 
   const profileRows: [string, string][] = [
-    ['Nome / Razão Social', cleanClientText(c.name) || '—'],
-    ['Empresa / Fantasia', cleanClientText(d.company) || '—'],
-    ['CPF / CNPJ', cleanClientText(c.doc) || '—'],
-    ['WhatsApp / Telefone', cleanClientText(c.phone) || '—'],
-    ['E-mail', cleanClientText(c.email) || '—'],
-    ['Cargo / Decisor', cleanClientText(d.decisionMaker || d.role) || '—'],
-    ['Cidade / UF', [cleanClientText(c.city), cleanClientText(d.state)].filter(Boolean).join(' / ') || '—'],
-    ['Endereço / CEP', [cleanClientText(d.address), cleanClientText(d.cep)].filter(Boolean).join(' · ') || '—'],
-    ['Nicho / Segmento', cleanClientText(d.segment || c.niche) || '—'],
-    ['CNAE / Atividade', cleanClientText(d.cnae) || '—'],
-    ['Site / Instagram', [cleanClientText(d.website), cleanClientText(d.instagram)].filter(Boolean).join(' · ') || '—'],
-    ['Origem / Campanha', [payload.channelLabel, cleanClientText(c.origin_source), cleanClientText(c.origin_campaign)].filter(Boolean).join(' · ') || 'Direto'],
-    ['Preferência Pagamento', cleanClientText(d.paymentPref) || '—'],
-    ['Orçamento Estimado', cleanClientText(d.budget) || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')],
+    ['姓名 / 企业名称', cleanClientText(c.name) || '—'],
+    ['公司 / 品牌', cleanClientText(d.company) || '—'],
+    ['身份证号 / 统一社会信用代码', cleanClientText(c.doc) || '—'],
+    ['WhatsApp / 电话', cleanClientText(c.phone) || '—'],
+    ['邮箱', cleanClientText(c.email) || '—'],
+    ['职位 / 决策人', cleanClientText(d.decisionMaker || d.role) || '—'],
+    ['城市 / 省', [cleanClientText(c.city), cleanClientText(d.state)].filter(Boolean).join(' / ') || '—'],
+    ['地址 / 邮编', [cleanClientText(d.address), cleanClientText(d.cep)].filter(Boolean).join(' · ') || '—'],
+    ['行业 / 细分', cleanClientText(d.segment || c.niche) || '—'],
+    ['行业代码 / 经营范围', cleanClientText(d.cnae) || '—'],
+    ['网站 / Instagram', [cleanClientText(d.website), cleanClientText(d.instagram)].filter(Boolean).join(' · ') || '—'],
+    ['来源 / 活动', [payload.channelLabel, cleanClientText(c.origin_source), cleanClientText(c.origin_campaign)].filter(Boolean).join(' · ') || '直接'],
+    ['付款偏好', cleanClientText(d.paymentPref) || '—'],
+    ['预算估算', cleanClientText(d.budget) || (Number(c.deal_value) > 0 ? brl(Number(c.deal_value)) : '—')],
   ];
 
   const mindMapPillars = [
     {
-      title: '1. Perfil & Fiscal',
+      title: '1. 档案与税务',
       items: [
-        c.doc ? `Doc: ${cleanClientText(c.doc)}` : 'CPF/CNPJ não informado',
-        c.city ? `Local: ${cleanClientText(c.city)}` : 'Cidade não informada',
-        c.email ? `E-mail: ${cleanClientText(c.email)}` : 'E-mail não informado',
-        d.cnae ? `CNAE: ${cleanClientText(d.cnae)}` : `Nicho: ${cleanClientText(c.niche) || 'Geral'}`,
+        c.doc ? `证件：${cleanClientText(c.doc)}` : '未填写身份证号/统一社会信用代码',
+        c.city ? `所在地：${cleanClientText(c.city)}` : '未填写城市',
+        c.email ? `邮箱：${cleanClientText(c.email)}` : '未填写邮箱',
+        d.cnae ? `行业代码：${cleanClientText(d.cnae)}` : `行业：${cleanClientText(c.niche) || '通用'}`,
       ],
     },
     {
-      title: '2. Origem & Rastreamento',
+      title: '2. 来源与追踪',
       items: [
-        `Canal: ${payload.channelLabel}`,
-        c.origin_source ? `utm_source: ${cleanClientText(c.origin_source)}` : 'Sem utm_source',
-        c.origin_medium ? `utm_medium: ${cleanClientText(c.origin_medium)}` : 'Sem utm_medium',
-        c.origin_campaign ? `Campanha: ${cleanClientText(c.origin_campaign)}` : `Entrada: ${fmtDate(c.created_at)}`,
+        `渠道：${payload.channelLabel}`,
+        c.origin_source ? `utm_source：${cleanClientText(c.origin_source)}` : '无 utm_source',
+        c.origin_medium ? `utm_medium：${cleanClientText(c.origin_medium)}` : '无 utm_medium',
+        c.origin_campaign ? `活动：${cleanClientText(c.origin_campaign)}` : `进入时间：${fmtDate(c.created_at)}`,
       ],
     },
     {
-      title: '3. Dossiê IA & Dores',
+      title: '3. AI 档案与痛点',
       items: [
-        d.pain ? `Dor: ${cleanClientText(d.pain)}` : 'Dor principal não registrada',
-        d.objections ? `Objeção: ${cleanClientText(d.objections)}` : 'Sem objeções mapeadas',
-        d.nextStep ? `Próximo passo: ${cleanClientText(d.nextStep)}` : 'Definir próximo passo',
-        payload.recommendedProduct ? `Produto sugerido: ${payload.recommendedProduct.name}` : `Temperatura: ${TEMP_LABEL[d.temperature] || 'Morno'}`,
+        d.pain ? `痛点：${cleanClientText(d.pain)}` : '未记录主要痛点',
+        d.objections ? `异议：${cleanClientText(d.objections)}` : '未梳理异议',
+        d.nextStep ? `下一步：${cleanClientText(d.nextStep)}` : '确定下一步',
+        payload.recommendedProduct ? `推荐商品：${payload.recommendedProduct.name}` : `温度：${TEMP_LABEL[d.temperature] || '温热'}`,
       ],
     },
     {
-      title: '4. Financeiro & Pedidos',
+      title: '4. 财务与订单',
       items: [
-        `Total gasto (LTV): ${brl(payload.revenue)}`,
-        `Ticket médio: ${payload.ticket > 0 ? brl(payload.ticket) : '—'}`,
-        `Pedidos registrados: ${payload.orders.length}`,
-        `Negócio no funil: ${brl(Number(c.deal_value || 0))}`,
+        `累计消费（LTV）：${brl(payload.revenue)}`,
+        `平均客单价：${payload.ticket > 0 ? brl(payload.ticket) : '—'}`,
+        `订单数：${payload.orders.length}`,
+        `销售漏斗中的商机：${brl(Number(c.deal_value || 0))}`,
       ],
     },
     {
-      title: '5. Documentos A4',
+      title: '5. A4 文档',
       items: [
-        `Total de documentos: ${payload.proposals.length}`,
-        `Em aberto: ${brl(pipelineVal)}`,
-        payload.proposals[0] ? `Último: ${cleanClientText(payload.proposals[0].title)}` : 'Nenhuma proposta/contrato gerado',
-        `Etapa atual: ${STAGE_LABEL[c.stage] || c.stage}`,
+        `文档总数：${payload.proposals.length}`,
+        `未结金额：${brl(pipelineVal)}`,
+        payload.proposals[0] ? `最近：${cleanClientText(payload.proposals[0].title)}` : '未生成任何提案/合同',
+        `当前阶段：${STAGE_LABEL[c.stage] || c.stage}`,
       ],
     },
     {
-      title: '6. Relacionamento & Agenda',
+      title: '6. 关系与日程',
       items: [
-        `Mensagens trocadas: ${payload.messages.length}`,
-        `Reuniões: ${payload.meetings.length}`,
-        `Última interação: ${fmtDate(c.last_message_at || c.created_at)}`,
-        tags.length ? `Tags: ${tags.map((t) => `#${t}`).join(' ')}` : 'Sem tags cadastradas',
+        `消息往来：${payload.messages.length}`,
+        `会议：${payload.meetings.length}`,
+        `最近互动：${fmtDate(c.last_message_at || c.created_at)}`,
+        tags.length ? `标签：${tags.map((t) => `#${t}`).join(' ')}` : '未登记标签',
       ],
     },
   ];
@@ -174,45 +174,45 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           (o) => `<tr>
             <td><strong>${escapeHtml(cleanClientText(o.item_name))}</strong></td>
             <td style="text-align:center;">${Number(o.quantity || 1)}×</td>
-            <td>${escapeHtml(String(o.op_stage || 'registrado'))}</td>
+            <td>${escapeHtml(String(o.op_stage || '已登记'))}</td>
             <td>${fmtDate(o.created_at)}</td>
             <td style="text-align:right;font-weight:700;">${brl(Number(o.total_amount || 0))}</td>
           </tr>`
         )
         .join('')
-    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">Nenhum pedido registrado para este cliente.</td></tr>`;
+    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">该客户暂无订单记录。</td></tr>`;
 
   const proposalsRows = payload.proposals.length
     ? payload.proposals
         .map(
           (p) => `<tr>
-            <td><strong>${escapeHtml(DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento')}</strong></td>
+            <td><strong>${escapeHtml(DOC_TYPE_LABEL[p.doc_type || 'proposta'] || '文档')}</strong></td>
             <td>${escapeHtml(cleanClientText(p.title))}</td>
             <td>${escapeHtml(PROP_STATUS_LABEL[p.status] || p.status)}</td>
             <td>${fmtDate(p.created_at)}</td>
-            <td style="text-align:right;font-weight:700;">${p.doc_type === 'aviso' && !p.amount ? 'Comunicado' : brl(Number(p.amount || 0))}</td>
+            <td style="text-align:right;font-weight:700;">${p.doc_type === 'aviso' && !p.amount ? '公告' : brl(Number(p.amount || 0))}</td>
           </tr>`
         )
         .join('')
-    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">Nenhuma proposta, contrato ou aviso gerado ainda.</td></tr>`;
+    : `<tr><td colspan="5" style="text-align:center;opacity:0.65;padding:12px;">尚未生成任何提案、合同或通知。</td></tr>`;
 
   const meetingsHtml = payload.meetings.length
     ? `<table class="a4-tbl">
-        <thead><tr><th>Reunião</th><th>Data / Hora</th><th>Status</th><th>Link / Observação</th></tr></thead>
+        <thead><tr><th>会议</th><th>日期 / 时间</th><th>状态</th><th>链接 / 备注</th></tr></thead>
         <tbody>
           ${payload.meetings
             .map(
               (m) => `<tr>
                 <td><strong>${escapeHtml(cleanClientText(m.title))}</strong></td>
                 <td>${fmtDateTime(m.scheduled_at)}</td>
-                <td>${escapeHtml(m.status || 'agendada')}</td>
+                <td>${escapeHtml(m.status || '已预约')}</td>
                 <td>${escapeHtml(cleanClientText(m.meet_url || m.notes || '—'))}</td>
               </tr>`
             )
             .join('')}
         </tbody>
       </table>`
-    : `<p class="a4-empty">Nenhuma reunião agendada ou realizada.</p>`;
+    : `<p class="a4-empty">暂无预约或已举行的会议。</p>`;
 
   const recentMsgs = payload.messages.slice(-10);
   const msgsHtml = recentMsgs.length
@@ -229,7 +229,7 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           )
           .join('')}
       </div>`
-    : `<p class="a4-empty">Nenhuma conversa registrada no histórico local.</p>`;
+    : `<p class="a4-empty">本地历史记录中暂无对话。</p>`;
 
   const timelineHtml = payload.timeline.length
     ? `<ol class="a4-tl">
@@ -242,13 +242,13 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
           )
           .join('')}
       </ol>`
-    : `<p class="a4-empty">Sem eventos na linha do tempo.</p>`;
+    : `<p class="a4-empty">时间线中暂无事件。</p>`;
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <title>Dossiê 360° — ${escapeHtml(cleanClientText(c.name))}</title>
+  <title>360° 档案 — ${escapeHtml(cleanClientText(c.name))}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <style>
@@ -457,45 +457,45 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
 </head>
 <body>
   <div class="print-toolbar">
-    <span><strong>${escapeHtml(sysName)}</strong> · Dossiê 360° & Mapa Mental — ${escapeHtml(cleanClientText(c.name))} (Tema: ${escapeHtml(theme.name)})</span>
-    <button type="button" data-imprimir>Imprimir / Salvar PDF A4</button>
+    <span><strong>${escapeHtml(sysName)}</strong> · 360° 档案与思维导图 — ${escapeHtml(cleanClientText(c.name))}（主题：${escapeHtml(theme.name)}）</span>
+    <button type="button" data-imprimir>打印 / 保存为 A4 PDF</button>
   </div>
 
   <main class="guia-themed-sheet">
     ${theme.sideBarColor ? '<div class="a4-sidebar-accent"></div>' : ''}
     <div class="a4-top-meta">
-      <strong>${escapeHtml(sysName)} · DOSSIÊ COMPLETO DO CLIENTE (360°)</strong>
-      <span>Emitido em ${escapeHtml(nowStr)} · Responsável: ${escapeHtml(opName)}</span>
+      <strong>${escapeHtml(sysName)} · 客户完整档案（360°）</strong>
+      <span>签发于 ${escapeHtml(nowStr)} · 负责人：${escapeHtml(opName)}</span>
     </div>
 
     <div class="a4-banner">
       <div class="a4-banner-row">
         <div>
-          <div class="a4-banner-sub">FICHA EXECUTIVA & MAPA MENTAL · ID ${escapeHtml(c.id.toUpperCase())}</div>
+          <div class="a4-banner-sub">执行摘要与思维导图 · ID ${escapeHtml(c.id.toUpperCase())}</div>
           <div class="a4-banner-title">${escapeHtml(cleanClientText(c.name))}</div>
           <div class="a4-badges">
             <span class="a4-pill">${escapeHtml(payload.statusLabel)}</span>
-            <span class="a4-pill">Etapa: ${escapeHtml(STAGE_LABEL[c.stage] || c.stage)}</span>
-            <span class="a4-pill">Temperatura: ${escapeHtml(TEMP_LABEL[d.temperature] || 'Morno')}</span>
-            <span class="a4-pill">Origem: ${escapeHtml(payload.channelLabel)}</span>
+            <span class="a4-pill">阶段：${escapeHtml(STAGE_LABEL[c.stage] || c.stage)}</span>
+            <span class="a4-pill">温度：${escapeHtml(TEMP_LABEL[d.temperature] || '温热')}</span>
+            <span class="a4-pill">来源：${escapeHtml(payload.channelLabel)}</span>
           </div>
         </div>
         <div style="text-align:right;font-size:8.5pt;opacity:0.9;">
           <div><strong>${escapeHtml(cleanClientText(c.phone))}</strong></div>
-          <div>${escapeHtml(cleanClientText(c.email) || 'Sem e-mail')}</div>
-          <div>${escapeHtml(cleanClientText(c.city) || 'Cidade não informada')}</div>
+          <div>${escapeHtml(cleanClientText(c.email) || '无邮箱')}</div>
+          <div>${escapeHtml(cleanClientText(c.city) || '未填写城市')}</div>
         </div>
       </div>
     </div>
 
     <div class="a4-kpi-4">
-      <div class="a4-meta-card"><span>Total gasto (LTV)</span><strong>${brl(payload.revenue)}</strong></div>
-      <div class="a4-meta-card"><span>Em aberto / Pipeline</span><strong>${brl(pipelineVal || Number(c.deal_value || 0))}</strong></div>
-      <div class="a4-meta-card"><span>Pedidos / Ticket</span><strong>${payload.orders.length} · ${payload.ticket > 0 ? brl(payload.ticket) : '—'}</strong></div>
-      <div class="a4-meta-card"><span>Docs / Interações</span><strong>${payload.proposals.length} docs · ${payload.messages.length} msgs</strong></div>
+      <div class="a4-meta-card"><span>累计消费（LTV）</span><strong>${brl(payload.revenue)}</strong></div>
+      <div class="a4-meta-card"><span>未结 / 销售漏斗</span><strong>${brl(pipelineVal || Number(c.deal_value || 0))}</strong></div>
+      <div class="a4-meta-card"><span>订单 / 客单价</span><strong>${payload.orders.length} · ${payload.ticket > 0 ? brl(payload.ticket) : '—'}</strong></div>
+      <div class="a4-meta-card"><span>文档 / 互动</span><strong>${payload.proposals.length} 份文档 · ${payload.messages.length} 条消息</strong></div>
     </div>
 
-    <h3>Mapa Mental do Cliente (6 Pilares)</h3>
+    <h3>客户思维导图（六大支柱）</h3>
     <div class="a4-mindmap">
       ${mindMapPillars
         .map(
@@ -508,7 +508,7 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Dados Completos & Qualificação</h3>
+      <h3>完整资料与资质</h3>
       <div class="a4-profile-grid">
         ${profileRows
           .map(
@@ -519,13 +519,13 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Diagnóstico Comercial, Dossiê IA & Anotações</h3>
+      <h3>商业诊断、AI 档案与备注</h3>
       <div class="a4-callout">
-        <p style="margin:0 0 6px;"><strong>Resumo:</strong> ${escapeHtml(cleanClientText(d.summary) || 'Sem resumo registrado.')}</p>
-        <p style="margin:0 0 6px;"><strong>Dor / Necessidade:</strong> ${escapeHtml(cleanClientText(d.pain) || 'Não mapeada.')}</p>
-        <p style="margin:0 0 6px;"><strong>Objeções:</strong> ${escapeHtml(cleanClientText(d.objections) || 'Nenhuma objeção registrada.')}</p>
-        <p style="margin:0 0 6px;"><strong>Próximo Passo:</strong> ${escapeHtml(cleanClientText(d.nextStep) || 'Definir próximo contato.')}</p>
-        ${c.notes ? `<p style="margin:6px 0 0;padding-top:6px;border-top:1px solid ${theme.cardBorder};"><strong>Anotações Internas:</strong> ${escapeHtml(cleanClientText(c.notes))}</p>` : ''}
+        <p style="margin:0 0 6px;"><strong>摘要：</strong> ${escapeHtml(cleanClientText(d.summary) || '未记录摘要。')}</p>
+        <p style="margin:0 0 6px;"><strong>痛点 / 需求：</strong> ${escapeHtml(cleanClientText(d.pain) || '未梳理。')}</p>
+        <p style="margin:0 0 6px;"><strong>异议：</strong> ${escapeHtml(cleanClientText(d.objections) || '未记录异议。')}</p>
+        <p style="margin:0 0 6px;"><strong>下一步：</strong> ${escapeHtml(cleanClientText(d.nextStep) || '确定下次联系。')}</p>
+        ${c.notes ? `<p style="margin:6px 0 0;padding-top:6px;border-top:1px solid ${theme.cardBorder};"><strong>内部备注：</strong> ${escapeHtml(cleanClientText(c.notes))}</p>` : ''}
       </div>
       ${
         checklist.length
@@ -537,39 +537,39 @@ export function buildClient360PrintHtml(payload: Client360Payload, themeId: A4Th
     </div>
 
     <div class="a4-section">
-      <h3>Pedidos & Histórico Financeiro (${payload.orders.length})</h3>
+      <h3>订单与财务历史（${payload.orders.length}）</h3>
       <table class="a4-tbl">
-        <thead><tr><th>Item / Serviço</th><th style="text-align:center;">Qtd</th><th>Etapa</th><th>Data</th><th style="text-align:right;">Total</th></tr></thead>
+        <thead><tr><th>商品 / 服务</th><th style="text-align:center;">数量</th><th>阶段</th><th>日期</th><th style="text-align:right;">合计</th></tr></thead>
         <tbody>${ordersRows}</tbody>
       </table>
     </div>
 
     <div class="a4-section">
-      <h3>Propostas, Contratos e Avisos (${payload.proposals.length})</h3>
+      <h3>提案、合同与通知（${payload.proposals.length}）</h3>
       <table class="a4-tbl">
-        <thead><tr><th>Tipo</th><th>Título</th><th>Status</th><th>Data</th><th style="text-align:right;">Valor</th></tr></thead>
+        <thead><tr><th>类型</th><th>标题</th><th>状态</th><th>日期</th><th style="text-align:right;">金额</th></tr></thead>
         <tbody>${proposalsRows}</tbody>
       </table>
     </div>
 
     <div class="a4-section">
-      <h3>Reuniões Agendadas & Realizadas (${payload.meetings.length})</h3>
+      <h3>已预约与已举行的会议（${payload.meetings.length}）</h3>
       ${meetingsHtml}
     </div>
 
     <div class="a4-section">
-      <h3>Últimas Conversas no WhatsApp (${recentMsgs.length} de ${payload.messages.length})</h3>
+      <h3>最近的 WhatsApp 对话（${recentMsgs.length} / ${payload.messages.length}）</h3>
       ${msgsHtml}
     </div>
 
     <div class="a4-section">
-      <h3>Linha do Tempo do Relacionamento</h3>
+      <h3>关系时间线</h3>
       ${timelineHtml}
     </div>
 
     <div class="a4-footer">
-      <span>${escapeHtml(sysName)} · Documento Confidencial de CRM</span>
-      <span>Cliente: ${escapeHtml(cleanClientText(c.name))} · Emitido em ${escapeHtml(nowStr)}</span>
+      <span>${escapeHtml(sysName)} · CRM 机密文档</span>
+      <span>客户：${escapeHtml(cleanClientText(c.name))} · 签发于 ${escapeHtml(nowStr)}</span>
     </div>
   </main>
 </body>

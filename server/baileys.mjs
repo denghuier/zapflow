@@ -55,7 +55,7 @@ export async function resumeSavedSession() {
 export async function connectWhatsApp() {
   let n = numeroPadrao();
   if (!n) n = criarNumero({ nome: 'WhatsApp', cor: '#16a34a', provedor: 'baileys' }).numero;
-  if (n.provedor !== 'baileys') return { ...getWhatsAppStatus(), lastError: `O número padrão "${n.nome}" não usa QR. Gerencie em Conexões → WhatsApp.` };
+  if (n.provedor !== 'baileys') return { ...getWhatsAppStatus(), lastError: `默认号码"${n.nome}"不使用二维码。请在"连接 → WhatsApp"中管理。` };
   iniciarNumero(unidadeAtualId(), n.id);
   return getWhatsAppStatus();
 }

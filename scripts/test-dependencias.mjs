@@ -14,7 +14,7 @@ const ok = async (p, init) => {
   return r.json;
 };
 const espera = () => new Promise((r) => setTimeout(r, 120));
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 try {
   const modelo = await ok('/api/processos/modelos', { method: 'POST', body: { nome: 'Obra', dias_uteis: false, etapas: [{ nome: 'Preparar', duracao_dias: 2 }, { nome: 'Instalar', duracao_dias: 2 }] } });
   const ana = await ok('/api/contacts', { method: 'POST', body: { name: 'Ana Fábrica', phone: '5531911110001' } });
@@ -43,7 +43,7 @@ try {
   assert.equal(pb.etapas[1].bloqueio_tipo || pb.etapas[1].bloqueioTipo, 'dependencia');
   const trava = pb.resumo.travas.find((t) => t.etapaId === etB[1].id);
   assert.match(trava.motivo, new RegExp(`${A.numero}.*Preparar.*Ana Fábrica`), 'mostra qual dependência');
-  assert.equal(trava.tipoNome, 'Outro processo');
+  assert.equal(trava.tipoNome, '其他流程');
 
   // Não destrava à mão; não bloqueia "dependência" à mão.
   assert.equal((await api(`/api/processos/${B.id}/etapas/${etB[1].id}/acao`, { method: 'POST', body: { acao: 'desbloquear' } })).status, 409);

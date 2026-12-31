@@ -123,31 +123,31 @@ export async function chamar<T>(url: string, init?: { method?: string; body?: un
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const out = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(out.error || 'Não foi possível concluir.'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(out.error || '无法完成。'), { status: r.status });
   return out as T;
 }
 
 export const SAUDE: Record<Saude, { nome: string; tom: string }> = {
-  em_dia: { nome: 'Em dia', tom: 'ok' },
-  em_risco: { nome: 'Em risco', tom: 'risco' },
-  atrasado: { nome: 'Atrasado', tom: 'atraso' },
-  pausado: { nome: 'Pausado', tom: 'pausa' },
-  concluido: { nome: 'Concluído', tom: 'feito' },
-  cancelado: { nome: 'Cancelado', tom: 'neutro' },
+  em_dia: { nome: '正常', tom: 'ok' },
+  em_risco: { nome: '有风险', tom: 'risco' },
+  atrasado: { nome: '已逾期', tom: 'atraso' },
+  pausado: { nome: '已暂停', tom: 'pausa' },
+  concluido: { nome: '已完成', tom: 'feito' },
+  cancelado: { nome: '已取消', tom: 'neutro' },
 };
 export const STATUS_ETAPA: Record<StatusEtapa, string> = {
-  nao_iniciada: 'Não iniciada',
-  andamento: 'Em andamento',
-  bloqueada: 'Travada',
-  concluida: 'Concluída',
-  pulada: 'Pulada',
+  nao_iniciada: '未开始',
+  andamento: '进行中',
+  bloqueada: '已阻塞',
+  concluida: '已完成',
+  pulada: '已跳过',
 };
 export const TRAVAS: { id: TipoTrava; nome: string }[] = [
-  { id: 'cliente', nome: 'Cliente' },
-  { id: 'fornecedor', nome: 'Fornecedor' },
-  { id: 'equipe', nome: 'Equipe' },
-  { id: 'pagamento', nome: 'Pagamento' },
-  { id: 'outro', nome: 'Outro' },
+  { id: 'cliente', nome: '客户' },
+  { id: 'fornecedor', nome: '供应商' },
+  { id: 'equipe', nome: '团队' },
+  { id: 'pagamento', nome: '付款' },
+  { id: 'outro', nome: '其他' },
 ];
 
 export const dataBr = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
@@ -156,5 +156,5 @@ export const dataCurta = (iso?: string | null) => {
   const [, m, d] = iso.slice(0, 10).split('-');
   return `${d}/${m}`;
 };
-export const reais = (c: number) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+export const reais = (c: number) => (Number(c || 0) / 100).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 export const hojeIso = () => new Date().toLocaleDateString('en-CA');

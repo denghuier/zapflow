@@ -45,7 +45,7 @@ const SO_QUEM_GERE = [
   [/^\/api\/workflows(\/|$)/i, ['POST', 'PUT', 'PATCH', 'DELETE']],
 ];
 const negar = (req, res, msg) => {
-  req.negadoPor = 'agente de outra pessoa';
+  req.negadoPor = '他人的智能体';
   return res.status(403).json({ error: msg, code: 'AGENTE_DE_OUTRO' });
 };
 
@@ -57,18 +57,18 @@ export function agentesDonoMiddleware(req, res, next) {
   const teste = p.match(/^\/api\/custom-tools\/([^/]+)\/test$/i);
   if (teste && req.method === 'POST' && !db.prepare('SELECT 1 FROM custom_tools WHERE id = ?').get(decodeURIComponent(teste[1]))) return next();
   for (const [re, metodos] of SO_QUEM_GERE) {
-    if (re.test(p) && metodos.includes(req.method)) return negar(req, res, 'Só quem gerencia os agentes da unidade mexe nas ferramentas e nas automações.');
+    if (re.test(p) && metodos.includes(req.method)) return negar(req, res, '只有管理本门店智能体的人员可以修改工具和自动化。');
   }
   let m = p.match(/^\/api\/agents\/([^/]+)(\/|$)/i);
   if (m && ['PUT', 'PATCH', 'DELETE', 'POST'].includes(req.method)) {
     const a = db.prepare('SELECT criado_por FROM agents WHERE id = ?').get(decodeURIComponent(m[1]));
-    if (a && !podeMexerNoDele(req, a.criado_por)) return negar(req, res, a.criado_por ? 'Este agente é de outra pessoa: só ela (ou quem gerencia os agentes) mexe nele.' : 'Este é um agente da unidade: só quem gerencia os agentes mexe nele.');
+    if (a && !podeMexerNoDele(req, a.criado_por)) return negar(req, res, a.criado_por ? '该智能体属于他人：只有创建者（或管理智能体的人员）可以修改。' : '这是门店智能体：只有管理智能体的人员可以修改。');
   }
   m = p.match(/^\/api\/agent-skills\/imported\/([^/]+)$/i);
   if (m && req.method === 'DELETE') {
     const lista = getSetting('agent_skills_imported', []);
     const s = (Array.isArray(lista) ? lista : []).find((x) => x.id === decodeURIComponent(m[1]));
-    if (s && !podeMexerNoDele(req, s.criadoPor)) return negar(req, res, 'Esta skill é de outra pessoa: só ela (ou quem gerencia os agentes) apaga.');
+    if (s && !podeMexerNoDele(req, s.criadoPor)) return negar(req, res, '该技能属于他人：只有创建者（或管理智能体的人员）可以删除。');
   }
   return next();
 }

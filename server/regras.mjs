@@ -48,23 +48,23 @@ db.exec(`
 `);
 
 export const GATILHOS = {
-  'etapa.concluida': { nome: 'Uma etapa foi concluída', params: ['modelo_id', 'etapa'] },
-  'etapa.bloqueada': { nome: 'Uma etapa travou', params: ['modelo_id', 'etapa', 'trava'] },
-  'processo.criado': { nome: 'Um processo começou', params: ['modelo_id'] },
-  'processo.concluido': { nome: 'Um processo terminou', params: ['modelo_id'] },
-  'proposta.aceita': { nome: 'O cliente aceitou uma proposta', params: [] },
-  'cliente.recebido': { nome: 'Chegou cliente de outra unidade', params: [] },
-  'campo.alterado': { nome: 'Um campo próprio mudou', params: ['campo_id', 'valor'] },
-  'prazo.chegando': { nome: 'O prazo de uma etapa está chegando', params: ['modelo_id', 'etapa', 'dias'], tempo: true },
-  'cliente.sem_comprar': { nome: 'Cliente sem comprar há um tempo', params: ['dias'], tempo: true },
-  'parcela.vencida': { nome: 'Uma parcela venceu e não foi paga', params: ['dias'], tempo: true },
+  'etapa.concluida': { nome: '某阶段已完成', params: ['modelo_id', 'etapa'] },
+  'etapa.bloqueada': { nome: '某阶段被阻塞', params: ['modelo_id', 'etapa', 'trava'] },
+  'processo.criado': { nome: '流程已启动', params: ['modelo_id'] },
+  'processo.concluido': { nome: '流程已结束', params: ['modelo_id'] },
+  'proposta.aceita': { nome: '客户已接受提案', params: [] },
+  'cliente.recebido': { nome: '收到来自其他门店的客户', params: [] },
+  'campo.alterado': { nome: '自定义字段发生变化', params: ['campo_id', 'valor'] },
+  'prazo.chegando': { nome: '某阶段期限即将到达', params: ['modelo_id', 'etapa', 'dias'], tempo: true },
+  'cliente.sem_comprar': { nome: '客户一段时间未购买', params: ['dias'], tempo: true },
+  'parcela.vencida': { nome: '某分期款已逾期未付', params: ['dias'], tempo: true },
 };
 export const ACOES = {
-  avisar: { nome: 'Avisar alguém da equipe', params: ['para', 'texto'] },
-  mensagem: { nome: 'Mandar mensagem ao cliente (WhatsApp)', params: ['texto'] },
-  atividade: { nome: 'Criar atividade na ficha do cliente', params: ['texto'] },
-  funil: { nome: 'Mudar o cliente de etapa no funil', params: ['etapa'] },
-  processo: { nome: 'Abrir um processo', params: ['modelo_id'] },
+  avisar: { nome: '通知团队成员', params: ['para', 'texto'] },
+  mensagem: { nome: '给客户发送消息（WhatsApp）', params: ['texto'] },
+  atividade: { nome: '在客户档案中创建待办活动', params: ['texto'] },
+  funil: { nome: '更改客户在销售漏斗中的阶段', params: ['etapa'] },
+  processo: { nome: '创建流程', params: ['modelo_id'] },
 };
 export const VARIAVEIS = ['{cliente}', '{primeiro_nome}', '{processo}', '{etapa}', '{data}', '{valor}'];
 const MAX_REGRAS = 100;
@@ -87,28 +87,28 @@ function formatar(r) {
 
 function limparRegra(corpo) {
   const nome = texto(corpo?.nome, 120);
-  if (!nome) throw erro(400, 'Dê um nome à regra.');
+  if (!nome) throw erro(400, '请为规则命名。');
   const g = corpo?.gatilho || {};
   const def = GATILHOS[g.tipo];
-  if (!def) throw erro(400, 'Escolha o "quando".');
+  if (!def) throw erro(400, '请选择“当”条件。');
   const gatilho = { tipo: g.tipo };
   if (def.params.includes('modelo_id') && g.modelo_id) gatilho.modelo_id = texto(g.modelo_id, 60);
   if (def.params.includes('etapa') && g.etapa) gatilho.etapa = texto(g.etapa, 80);
   if (def.params.includes('trava') && g.trava) gatilho.trava = texto(g.trava, 20);
   if (def.params.includes('campo_id')) {
-    if (!g.campo_id) throw erro(400, 'Escolha qual campo.');
+    if (!g.campo_id) throw erro(400, '请选择字段。');
     gatilho.campo_id = texto(g.campo_id, 60);
     if (g.valor !== undefined && g.valor !== '') gatilho.valor = texto(g.valor, 200);
   }
   if (def.params.includes('dias')) {
     const n = Number(g.dias);
-    if (!Number.isInteger(n) || n < 0 || n > 3650) throw erro(400, 'Quantos dias? (0 a 3650)');
+    if (!Number.isInteger(n) || n < 0 || n > 3650) throw erro(400, '请填写天数（0 到 3650）。');
     gatilho.dias = n;
   }
-  if (!Array.isArray(corpo?.acoes) || !corpo.acoes.length) throw erro(400, 'Escolha ao menos um "então".');
-  if (corpo.acoes.length > MAX_ACOES) throw erro(400, `No máximo ${MAX_ACOES} ações por regra.`);
+  if (!Array.isArray(corpo?.acoes) || !corpo.acoes.length) throw erro(400, '请至少选择一个“则”动作。');
+  if (corpo.acoes.length > MAX_ACOES) throw erro(400, `每条规则最多 ${MAX_ACOES} 个动作。`);
   const acoes = corpo.acoes.map((a, i) => {
-    if (!ACOES[a?.tipo]) throw erro(400, `Ação ${i + 1}: escolha o que fazer.`);
+    if (!ACOES[a?.tipo]) throw erro(400, `动作 ${i + 1}：请选择要执行的操作。`);
     const out = { tipo: a.tipo };
     if (a.tipo === 'avisar') {
       out.para = texto(a.para || 'responsavel', 60);
@@ -116,15 +116,15 @@ function limparRegra(corpo) {
     }
     if (a.tipo === 'mensagem' || a.tipo === 'atividade') {
       out.texto = texto(a.texto, a.tipo === 'mensagem' ? 1000 : 300);
-      if (!out.texto) throw erro(400, `Ação ${i + 1}: escreva o texto.`);
+      if (!out.texto) throw erro(400, `动作 ${i + 1}：请填写文本。`);
     }
     if (a.tipo === 'funil') {
       out.etapa = texto(a.etapa, 60);
-      if (!todasAsEtapas().some((s) => s.id === out.etapa)) throw erro(400, `Ação ${i + 1}: etapa do funil inválida.`);
+      if (!todasAsEtapas().some((s) => s.id === out.etapa)) throw erro(400, `动作 ${i + 1}：销售漏斗阶段无效。`);
     }
     if (a.tipo === 'processo') {
       out.modelo_id = texto(a.modelo_id, 60);
-      if (!db.prepare('SELECT 1 FROM processo_modelos WHERE id = ? AND arquivado = 0').get(out.modelo_id)) throw erro(400, `Ação ${i + 1}: escolha um modelo de processo.`);
+      if (!db.prepare('SELECT 1 FROM processo_modelos WHERE id = ? AND arquivado = 0').get(out.modelo_id)) throw erro(400, `动作 ${i + 1}：请选择一个流程模板。`);
     }
     return out;
   });
@@ -139,10 +139,10 @@ export function salvarRegra(id, corpo) {
   const r = limparRegra(corpo);
   const t = new Date().toISOString();
   if (id) {
-    if (!db.prepare('SELECT 1 FROM regras WHERE id = ?').get(id)) throw erro(404, 'Regra não encontrada.');
+    if (!db.prepare('SELECT 1 FROM regras WHERE id = ?').get(id)) throw erro(404, '未找到规则。');
     db.prepare('UPDATE regras SET nome = ?, ativa = ?, gatilho_json = ?, acoes_json = ?, atualizado_em = ? WHERE id = ?').run(r.nome, r.ativa ? 1 : 0, JSON.stringify(r.gatilho), JSON.stringify(r.acoes), t, id);
   } else {
-    if (db.prepare('SELECT COUNT(*) n FROM regras').get().n >= MAX_REGRAS) throw erro(400, `No máximo ${MAX_REGRAS} regras.`);
+    if (db.prepare('SELECT COUNT(*) n FROM regras').get().n >= MAX_REGRAS) throw erro(400, `最多 ${MAX_REGRAS} 条规则。`);
     id = uid('rgr');
     db.prepare('INSERT INTO regras (id, nome, ativa, gatilho_json, acoes_json, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, r.nome, r.ativa ? 1 : 0, JSON.stringify(r.gatilho), JSON.stringify(r.acoes), t, t);
   }
@@ -179,7 +179,7 @@ function preencher(t, ctx) {
     .replaceAll('{valor}', ctx.valor || '');
 }
 
-const AUTOR_DA_REGRA = (regra) => ({ autorId: null, autorNome: `Regra: ${regra.nome}`, origem: 'regra' });
+const AUTOR_DA_REGRA = (regra) => ({ autorId: null, autorNome: `规则：${regra.nome}`, origem: 'regra' });
 
 async function executarAcao(regra, a, ctx) {
   const c = ctx.cliente;
@@ -189,20 +189,20 @@ async function executarAcao(regra, a, ctx) {
       const para = a.para === 'responsavel' ? ctx.processo?.responsavel_id || null : a.para === 'gestores' ? null : a.para;
       const titulo = `${regra.nome}${c ? `: ${c.name}` : ''}`;
       criarAviso({ chave: `regra:${regra.id}:${ctx.chave}:${a.para}`, tipo: 'regra', titulo, texto: preencher(a.texto, ctx) || titulo, clienteId: c?.id || null, processoId: ctx.processo?.id || null, responsavelId: para });
-      return { ok: true, detalhe: a.para === 'responsavel' && !para ? 'avisou os gestores (processo sem responsável)' : 'aviso criado' };
+      return { ok: true, detalhe: a.para === 'responsavel' && !para ? '已通知管理者（流程无负责人）' : '已创建通知' };
     }
     case 'mensagem': {
-      if (!c) return { ok: false, detalhe: 'sem cliente' };
-      if (c.ai_paused_until && c.ai_paused_until > new Date().toISOString()) return { ok: false, detalhe: 'não mandou: o atendente assumiu a conversa (automação pausada)' };
+      if (!c) return { ok: false, detalhe: '无客户' };
+      if (c.ai_paused_until && c.ai_paused_until > new Date().toISOString()) return { ok: false, detalhe: '未发送：人工客服已接管该对话（自动化已暂停）' };
       const corpo = preencher(a.texto, ctx);
       const wa = await sendWhatsAppTextUnified(c.phone, corpo);
       const t = new Date().toISOString();
-      db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(uid('msg'), c.id, 'ai', `Regra: ${regra.nome}`, corpo, JSON.stringify({ ...wa, regraId: regra.id }), t);
+      db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(uid('msg'), c.id, 'ai', `规则：${regra.nome}`, corpo, JSON.stringify({ ...wa, regraId: regra.id }), t);
       db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(t, c.id);
-      return { ok: true, detalhe: wa?.sent ? 'mensagem enviada' : `mensagem salva na conversa (${wa?.reason || 'WhatsApp não enviou'})` };
+      return { ok: true, detalhe: wa?.sent ? '消息已发送' : `消息已保存到对话中（${wa?.reason || 'WhatsApp 未发送'}）` };
     }
     case 'atividade': {
-      if (!c) return { ok: false, detalhe: 'sem cliente' };
+      if (!c) return { ok: false, detalhe: '无客户' };
       let dossie = {};
       try {
         dossie = JSON.parse(c.dossier_json || '{}');
@@ -210,28 +210,28 @@ async function executarAcao(regra, a, ctx) {
       const checklist = Array.isArray(dossie.checklist) ? dossie.checklist : [];
       dossie.checklist = [...checklist, { text: preencher(a.texto, ctx), done: false }];
       db.prepare('UPDATE contacts SET dossier_json = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(dossie), new Date().toISOString(), c.id);
-      return { ok: true, detalhe: 'atividade criada' };
+      return { ok: true, detalhe: '已创建待办活动' };
     }
     case 'funil': {
-      if (!c) return { ok: false, detalhe: 'sem cliente' };
-      moveKanbanCard({ board: 'commercial', entityId: c.id, toStage: a.etapa, actor: 'system', note: `Regra: ${regra.nome}` });
+      if (!c) return { ok: false, detalhe: '无客户' };
+      moveKanbanCard({ board: 'commercial', entityId: c.id, toStage: a.etapa, actor: 'system', note: `规则：${regra.nome}` });
       const e = todasAsEtapas().find((s) => s.id === a.etapa);
-      return { ok: true, detalhe: `cliente foi para "${e?.label || a.etapa}"${e && e.funilId !== 'principal' ? ` (funil ${e.funilNome})` : ''}` };
+      return { ok: true, detalhe: `客户已移至“${e?.label || a.etapa}”${e && e.funilId !== 'principal' ? `（漏斗 ${e.funilNome}）` : ''}` };
     }
     case 'processo': {
-      if (!c) return { ok: false, detalhe: 'sem cliente' };
+      if (!c) return { ok: false, detalhe: '无客户' };
       db.exec('BEGIN IMMEDIATE');
       try {
         const id = criarProcesso({ clienteId: c.id, modeloId: a.modelo_id }, autor);
         db.exec('COMMIT');
-        return { ok: true, detalhe: `processo aberto (${db.prepare('SELECT numero FROM processos WHERE id = ?').get(id)?.numero})` };
+        return { ok: true, detalhe: `已创建流程（${db.prepare('SELECT numero FROM processos WHERE id = ?').get(id)?.numero}）` };
       } catch (e) {
         db.exec('ROLLBACK');
         throw e;
       }
     }
     default:
-      return { ok: false, detalhe: 'ação desconhecida' };
+      return { ok: false, detalhe: '未知动作' };
   }
 }
 
@@ -248,7 +248,7 @@ async function disparar(regra, chave, base) {
     try {
       resultado.push({ acao: a.tipo, ...(await executarAcao(regra, a, ctx)) });
     } catch (e) {
-      resultado.push({ acao: a.tipo, ok: false, detalhe: e.message || 'falhou' });
+      resultado.push({ acao: a.tipo, ok: false, detalhe: e.message || '失败' });
     }
   }
   db.prepare('UPDATE regras_execucoes SET resultado_json = ? WHERE id = ?').run(JSON.stringify(resultado), id);
@@ -258,7 +258,7 @@ async function disparar(regra, chave, base) {
       clienteId: ctx.cliente.id,
       entidade: { tipo: 'cliente', id: ctx.cliente.id },
       tipo: 'regra.executada',
-      resumo: `Regra "${regra.nome}": ${resultado.map((x) => x.detalhe).join('; ')}`,
+      resumo: `规则“${regra.nome}”：${resultado.map((x) => x.detalhe).join('; ')}`,
       autor: AUTOR_DA_REGRA(regra),
     });
   return true;
@@ -335,7 +335,7 @@ export async function rodarRegrasDeTempo() {
         .prepare("SELECT id, contact_id, due_date, amount_cents, paid_cents FROM fin_entries WHERE entry_type = 'income' AND contact_id IS NOT NULL AND status NOT IN ('paid','canceled','refunded') AND due_date <= ?")
         .all(limite);
       for (const p of parcelas) {
-        const valor = ((Number(p.amount_cents) - Number(p.paid_cents || 0)) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const valor = ((Number(p.amount_cents) - Number(p.paid_cents || 0)) / 100).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
         if (await disparar(r, `parcela:${p.id}`, { clienteId: p.contact_id, data: p.due_date, valor })) n += 1;
       }
     }
@@ -358,7 +358,7 @@ export function registerRegrasRoutes(app) {
     try {
       res.json(await fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha nas regras.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '规则操作失败。' });
     }
   };
   app.get('/api/construtor/regras', (req, res) =>

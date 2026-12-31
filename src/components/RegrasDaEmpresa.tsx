@@ -20,7 +20,7 @@ type AjusteEmpresa = {
 type Empresa = { id: string; nome: string; cor: string; unidades: number };
 
 const mostra = (a: { tipo: string; unidadeMedida: string | null }, v: number | boolean | null) =>
-  v === null ? '—' : a.tipo === 'sim_nao' ? (v ? 'Sim' : 'Não') : `${v}${a.unidadeMedida ? ` ${a.unidadeMedida}` : ''}`;
+  v === null ? '—' : a.tipo === 'sim_nao' ? (v ? '是' : '否') : `${v}${a.unidadeMedida ? ` ${a.unidadeMedida}` : ''}`;
 
 export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) {
   const [empresas, setEmpresas] = useState<Empresa[] | null>(null);
@@ -37,7 +37,7 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
         setEmpresas(r.empresas);
         setEmpresa((e) => e || r.empresas[0]?.id || '');
       },
-      (e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
+      (e) => setErro(e instanceof Error ? e.message : '加载失败。')
     );
   }, []);
   const carregar = useCallback(async () => {
@@ -46,7 +46,7 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
       setAjustes((await chamar<{ ajustes: AjusteEmpresa[] }>(`/api/rede/regras/${empresa}`)).ajustes);
       setErro('');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : '加载失败。');
     }
   }, [empresa]);
   useEffect(() => {
@@ -60,7 +60,7 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
       setAjustes((await chamar<{ ajustes: AjusteEmpresa[] }>(`/api/rede/regras/${empresa}`, { method: 'PATCH', body: { [a.chave]: { valor, travado } } })).ajustes);
       onToast?.(ok);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');
+      setErro(e instanceof Error ? e.message : '无法保存。');
     }
   };
 
@@ -80,32 +80,32 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
   const nTravadas = (ajustes || []).filter((a) => a.travado).length;
   const nMudadas = (ajustes || []).filter((a) => a.unidades.length).length;
 
-  if (!empresas) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
-  if (!empresas.length) return <p className="cab-vazio">Você não define regras de nenhuma empresa. Quem define é o dono ou o gestor da empresa.</p>;
+  if (!empresas) return <p className="cab-vazio">{erro || '加载中…'}</p>;
+  if (!empresas.length) return <p className="cab-vazio">你没有管理任何企业的规则权限。由企业所有者或管理者进行设置。</p>;
 
   return (
     <div className="rge">
       <div className="rge-topo">
         {empresas.length > 1 && (
-          <div className="rge-empresas" role="tablist" aria-label="Empresa">
+          <div className="rge-empresas" role="tablist" aria-label="企业">
             {empresas.map((e) => (
               <button key={e.id} type="button" role="tab" aria-selected={e.id === empresa} className={e.id === empresa ? 'active' : ''} onClick={() => setEmpresa(e.id)}>
-                <i style={{ background: e.cor }} aria-hidden /> {e.nome} <small>{e.unidades} {e.unidades === 1 ? 'unidade' : 'unidades'}</small>
+                <i style={{ background: e.cor }} aria-hidden /> {e.nome} <small>{e.unidades} 家门店</small>
               </button>
             ))}
           </div>
         )}
         <div className="rge-resumo">
-          <div><strong className="num">{nTravadas}</strong><span>travadas: valem igual em todas as unidades</span></div>
-          <div><strong className="num">{nMudadas}</strong><span>com unidade que ajustou diferente</span></div>
-          <div><strong className="num">{emp?.unidades ?? 0}</strong><span>{emp?.unidades === 1 ? 'unidade (as regras também podem ser mudadas lá dentro)' : 'unidades seguindo este padrão'}</span></div>
+          <div><strong className="num">{nTravadas}</strong><span>已锁定：所有门店统一生效</span></div>
+          <div><strong className="num">{nMudadas}</strong><span>有门店做了不同调整</span></div>
+          <div><strong className="num">{emp?.unidades ?? 0}</strong><span>{emp?.unidades === 1 ? '家门店（也可在门店内修改规则）' : '家门店遵循此默认值'}</span></div>
         </div>
         <div className="rge-filtros">
-          <label className="rge-busca"><Search size={14} aria-hidden /><input className="input" placeholder="Procurar regra…" value={busca} onChange={(e) => setBusca(e.target.value)} /></label>
-          <div className="segmentado" role="tablist" aria-label="Mostrar">
+          <label className="rge-busca"><Search size={14} aria-hidden /><input className="input" placeholder="搜索规则…" value={busca} onChange={(e) => setBusca(e.target.value)} /></label>
+          <div className="segmentado" role="tablist" aria-label="显示">
             {(['todas', 'travadas', 'mudadas'] as const).map((k) => (
               <button key={k} type="button" role="tab" aria-selected={so === k} className={so === k ? 'active' : ''} onClick={() => setSo(k)}>
-                {{ todas: 'Todas', travadas: 'Travadas', mudadas: 'Mudadas nas unidades' }[k]}
+                {{ todas: '全部', travadas: '已锁定', mudadas: '门店已调整' }[k]}
               </button>
             ))}
           </div>
@@ -113,10 +113,10 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
       </div>
       {erro && <p className="proposal-error" role="alert">{erro}</p>}
       {!ajustes ? (
-        <p className="cab-vazio">Carregando…</p>
+        <p className="cab-vazio">加载中…</p>
       ) : (
         <div className="rge-corpo">
-          <nav className="rge-indice" aria-label="Áreas das regras">
+          <nav className="rge-indice" aria-label="规则分类">
             {todasAreas.map((g) => {
               const da = ajustes.filter((a) => a.grupo === g);
               const trav = da.filter((a) => a.travado).length;
@@ -136,7 +136,7 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
                   <span>{g}</span>
                   <small className="num">
                     {da.length}
-                    {trav ? ` · ${trav} travada${trav > 1 ? 's' : ''}` : ''}
+                    {trav ? ` · ${trav} 项已锁定` : ''}
                   </small>
                 </button>
               );
@@ -154,15 +154,15 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
                     <div className="rge-texto">
                       <strong>{a.nome}</strong>
                       <small>
-                        ZapFlow: {mostra(a, a.padrao)}
-                        {a.empresa !== null && <> · empresa: <b>{mostra(a, a.empresa)}</b></>}
+                        ZapFlow：{mostra(a, a.padrao)}
+                        {a.empresa !== null && <> · 企业：<b>{mostra(a, a.empresa)}</b></>}
                       </small>
                       {a.unidades.length > 0 && (
                         <span className="rge-unidades">
                           <Store size={12} aria-hidden />
                           {a.unidades.map((u) => (
-                            <em key={u.id} className={u.valendo ? '' : 'ignorada'} title={u.valendo ? 'A unidade ajustou e está valendo' : 'A unidade tinha ajustado, mas a trava da empresa vale por cima'}>
-                              {u.nome}: {mostra(a, u.valor)}
+                            <em key={u.id} className={u.valendo ? '' : 'ignorada'} title={u.valendo ? '该门店已调整并生效' : '该门店曾调整，但企业的锁定优先'}>
+                              {u.nome}：{mostra(a, u.valor)}
                             </em>
                           ))}
                         </span>
@@ -170,8 +170,8 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
                     </div>
                     <div className="rge-controle">
                       {a.tipo === 'sim_nao' ? (
-                        <button type="button" className={`rge-chave${atual ? ' ligada' : ''}`} role="switch" aria-checked={Boolean(atual)} aria-label={a.nome} onClick={() => salvar(a, !atual, a.travado, 'Padrão da empresa salvo.')}>
-                          <i aria-hidden /> {atual ? 'Sim' : 'Não'}
+                        <button type="button" className={`rge-chave${atual ? ' ligada' : ''}`} role="switch" aria-checked={Boolean(atual)} aria-label={a.nome} onClick={() => salvar(a, !atual, a.travado, '企业默认值已保存。')}>
+                          <i aria-hidden /> {atual ? '是' : '否'}
                         </button>
                       ) : (
                         <input
@@ -182,20 +182,20 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
                           max={a.max ?? undefined}
                           defaultValue={Number(atual)}
                           aria-label={a.nome}
-                          onBlur={(e) => Number(e.target.value) !== Number(atual) && salvar(a, Number(e.target.value), a.travado, 'Padrão da empresa salvo.')}
+                          onBlur={(e) => Number(e.target.value) !== Number(atual) && salvar(a, Number(e.target.value), a.travado, '企业默认值已保存。')}
                         />
                       )}
                       <button
                         type="button"
                         className={`rge-trava${a.travado ? ' ativa' : ''}`}
                         aria-pressed={a.travado}
-                        onClick={() => salvar(a, a.empresa ?? a.padrao, !a.travado, a.travado ? 'Destravada: as unidades podem ajustar.' : 'Travada: vale igual em todas as unidades.')}
-                        title={a.travado ? 'Destravar: as unidades voltam a poder ajustar' : 'Travar: vale igual em todas as unidades'}
+                        onClick={() => salvar(a, a.empresa ?? a.padrao, !a.travado, a.travado ? '已解锁：门店可自行调整。' : '已锁定：所有门店统一生效。')}
+                        title={a.travado ? '解锁：门店重新可以调整' : '锁定：所有门店统一生效'}
                       >
-                        {a.travado ? <><Lock size={13} /> Travada</> : <><LockOpen size={13} /> Travar</>}
+                        {a.travado ? <><Lock size={13} /> 已锁定</> : <><LockOpen size={13} /> 锁定</>}
                       </button>
                       {a.empresa !== null && !a.travado && (
-                        <button type="button" className="btn btn-quieto rdt-mini" onClick={() => salvar(a, null, false, 'Voltou ao padrão do ZapFlow.')} title="Tirar o padrão da empresa"><RotateCcw size={13} /></button>
+                        <button type="button" className="btn btn-quieto rdt-mini" onClick={() => salvar(a, null, false, '已恢复为 ZapFlow 默认值。')} title="移除企业默认值"><RotateCcw size={13} /></button>
                       )}
                     </div>
                   </li>
@@ -207,7 +207,7 @@ export function RegrasDaEmpresa({ onToast }: { onToast?: (m: string) => void }) 
           </div>
         </div>
       )}
-      {ajustes && !visiveis.length && <p className="cab-vazio"><Building2 size={14} /> Nenhuma regra com esse filtro.</p>}
+      {ajustes && !visiveis.length && <p className="cab-vazio"><Building2 size={14} /> 此筛选条件下没有规则。</p>}
     </div>
   );
 }

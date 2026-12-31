@@ -11,46 +11,46 @@ import { redeDb } from './rede.mjs';
 import { uid } from './db.mjs';
 
 export const MODULOS = [
-  { id: 'painel', nome: 'Painel' },
-  { id: 'conversas', nome: 'Conversas' },
-  { id: 'clientes', nome: 'Clientes' },
-  { id: 'funil', nome: 'Funil e pedidos' },
-  { id: 'propostas', nome: 'Propostas e documentos' },
-  { id: 'contratos', nome: 'Contratos' },
-  { id: 'processos', nome: 'Processos e cronogramas' },
-  { id: 'catalogo', nome: 'Catálogo e estoque' },
-  { id: 'financeiro', nome: 'Financeiro' },
-  { id: 'agenda', nome: 'Agenda' },
-  { id: 'rastreamento', nome: 'Rastreamento' },
-  { id: 'consulta', nome: 'Consulta IA' },
-  { id: 'agentes', nome: 'Agentes e fluxos' },
-  { id: 'configuracoes', nome: 'Configurações' },
+  { id: 'painel', nome: '面板' },
+  { id: 'conversas', nome: '对话' },
+  { id: 'clientes', nome: '客户' },
+  { id: 'funil', nome: '销售漏斗与订单' },
+  { id: 'propostas', nome: '提案与文档' },
+  { id: 'contratos', nome: '合同' },
+  { id: 'processos', nome: '流程与进度' },
+  { id: 'catalogo', nome: '商品目录与库存' },
+  { id: 'financeiro', nome: '财务' },
+  { id: 'agenda', nome: '日程' },
+  { id: 'rastreamento', nome: '追踪' },
+  { id: 'consulta', nome: 'AI 查询' },
+  { id: 'agentes', nome: '智能体与流程' },
+  { id: 'configuracoes', nome: '设置' },
 ];
 export const ACOES = ['ver', 'criar', 'editar', 'apagar'];
 export const ESPECIAIS = [
-  { id: 'exportar', nome: 'Exportar dados (CSV)' },
-  { id: 'conectar_whatsapp', nome: 'Conectar e desconectar WhatsApp' },
-  { id: 'ver_todas_conversas', nome: 'Ver e responder as conversas de todos os atendentes' },
-  { id: 'atender_fila', nome: 'Atender a fila: ver e pegar as conversas e os leads que ainda não têm dono' },
-  { id: 'gerenciar_agentes', nome: 'Gerenciar os agentes da unidade: mexer nos de todos, nas ferramentas e nas automações' },
-  { id: 'backup_unidade', nome: 'Fazer backup e restaurar a unidade inteira' },
-  { id: 'ver_sala_ao_vivo', nome: 'Ver a Sala ao vivo: o mapa dos clientes e a planta da unidade com a equipe' },
-  { id: 'gerenciar_equipe', nome: 'Gerenciar equipe (pessoas e cargos das suas unidades)' },
-  { id: 'ver_auditoria', nome: 'Ver a auditoria das suas unidades' },
-  { id: 'mudar_prazo_prometido', nome: 'Mudar o prazo prometido ao cliente' },
-  { id: 'receber_avisos', nome: 'Receber os avisos de atraso e trava de todos os processos da unidade' },
-  { id: 'transferir_clientes', nome: 'Transferir clientes para outra unidade da empresa' },
-  { id: 'ver_toda_carteira', nome: 'Ver a carteira de todos os vendedores e transferir carteira' },
-  { id: 'chat_entre_unidades', nome: 'Conversar no chat com outras unidades e empresas (sem isso, só a própria equipe)' },
+  { id: 'exportar', nome: '导出数据（CSV）' },
+  { id: 'conectar_whatsapp', nome: '连接和断开 WhatsApp' },
+  { id: 'ver_todas_conversas', nome: '查看并回复所有客服人员的对话' },
+  { id: 'atender_fila', nome: '接待队列：查看并领取尚无归属的对话和线索' },
+  { id: 'gerenciar_agentes', nome: '管理门店的智能体：修改所有人的智能体、工具与自动化' },
+  { id: 'backup_unidade', nome: '备份并恢复整个门店' },
+  { id: 'ver_sala_ao_vivo', nome: '查看实时大厅：客户地图及门店平面图与团队' },
+  { id: 'gerenciar_equipe', nome: '管理团队（所属门店的人员与职位）' },
+  { id: 'ver_auditoria', nome: '查看所属门店的审计记录' },
+  { id: 'mudar_prazo_prometido', nome: '修改向客户承诺的期限' },
+  { id: 'receber_avisos', nome: '接收门店所有流程的逾期与阻塞通知' },
+  { id: 'transferir_clientes', nome: '将客户转给同企业的其他门店' },
+  { id: 'ver_toda_carteira', nome: '查看所有销售员的客户池并转移客户池' },
+  { id: 'chat_entre_unidades', nome: '与其他门店和企业进行内部聊天（无此权限则仅限本团队）' },
 ];
 export const CARDS = [
-  { id: 'saldo', nome: 'Saldo disponível', exige: 'financeiro' },
-  { id: 'receita', nome: 'Receita recebida', exige: 'financeiro' },
-  { id: 'pipeline', nome: 'Pipeline em negociação', exige: 'funil' },
-  { id: 'atendimento', nome: 'Atendimento e IA', exige: 'conversas' },
-  { id: 'fila', nome: 'Fila de conversas', exige: 'conversas' },
-  { id: 'atalhos', nome: 'Atalhos', exige: null },
-  { id: 'saude', nome: 'Saúde do sistema', exige: null },
+  { id: 'saldo', nome: '可用余额', exige: 'financeiro' },
+  { id: 'receita', nome: '已收收入', exige: 'financeiro' },
+  { id: 'pipeline', nome: '洽谈中的商机', exige: 'funil' },
+  { id: 'atendimento', nome: '接待与 AI', exige: 'conversas' },
+  { id: 'fila', nome: '对话队列', exige: 'conversas' },
+  { id: 'atalhos', nome: '快捷方式', exige: null },
+  { id: 'saude', nome: '系统健康状态', exige: null },
 ];
 export const ICONES = [
   'crown', 'shield-check', 'briefcase', 'headset', 'message-circle', 'phone', 'handshake', 'badge-dollar-sign',
@@ -96,14 +96,14 @@ const MODELOS = [
     nome: 'Gestor de unidade',
     icone: 'shield-check',
     cor: '#2563eb',
-    descricao: 'Toca a unidade inteira e monta a equipe dela.',
+    descricao: '统筹整个门店并组建其团队。',
     permissoes: { modulos: tudo(), especiais: ['exportar', 'conectar_whatsapp', 'ver_todas_conversas', 'atender_fila', 'ver_sala_ao_vivo', 'gerenciar_agentes', 'backup_unidade', 'gerenciar_equipe', 'ver_auditoria', 'mudar_prazo_prometido', 'receber_avisos', 'transferir_clientes', 'ver_toda_carteira', 'chat_entre_unidades'], cards: [...IDS_CARDS], nivel: 1, verValores: true },
   },
   {
     nome: 'Atendente',
     icone: 'headset',
     cor: '#16a34a',
-    descricao: 'Responde as conversas e cuida dos clientes.',
+    descricao: '回复对话并维护客户关系。',
     permissoes: {
       modulos: { painel: ['ver'], conversas: ['ver', 'criar', 'editar'], clientes: ['ver', 'criar', 'editar'], agenda: ['ver', 'criar', 'editar'], catalogo: ['ver'], processos: ['ver', 'editar'] },
       especiais: ['atender_fila'],
@@ -115,7 +115,7 @@ const MODELOS = [
     nome: 'Vendedor',
     icone: 'handshake',
     cor: '#ea580c',
-    descricao: 'Conversa, monta proposta e fecha pedido.',
+    descricao: '与客户沟通，制作提案并促成订单。',
     permissoes: {
       modulos: {
         painel: ['ver'], conversas: ['ver', 'criar', 'editar'], clientes: ['ver', 'criar', 'editar'], funil: ['ver', 'criar', 'editar'],
@@ -130,7 +130,7 @@ const MODELOS = [
     nome: 'Recepcionista',
     icone: 'concierge-bell',
     cor: '#0891b2',
-    descricao: 'Recebe quem chega, cuida da agenda e responde o primeiro contato.',
+    descricao: '接待来访者，管理日程并回复首次咨询。',
     permissoes: {
       modulos: { painel: ['ver'], conversas: ['ver', 'criar', 'editar'], clientes: ['ver', 'criar', 'editar'], agenda: [...ACOES], catalogo: ['ver'], funil: ['ver'], propostas: ['ver'] },
       especiais: ['atender_fila'],
@@ -143,7 +143,7 @@ const MODELOS = [
     nome: 'Financeiro',
     icone: 'wallet',
     cor: '#9333ea',
-    descricao: 'Caixa, cobranças, despesas e relatórios.',
+    descricao: '收银、收款、支出与报表。',
     permissoes: {
       modulos: { painel: ['ver'], financeiro: [...ACOES], contratos: [...ACOES], processos: ['ver'], funil: ['ver'], clientes: ['ver'], catalogo: ['ver'] },
       especiais: ['exportar'],
@@ -405,7 +405,7 @@ export function unir(a, b) {
 /** `a` cabe inteira dentro de `b`? (para ninguém dar a outro mais poder do que tem) */
 export function contida(a, b) {
   for (const [m, acoes] of Object.entries(a.modulos)) if (acoes.some((x) => !(b.modulos[m] || []).includes(x))) return false;
-  // Ninguém dá um alcance maior do que o seu, nem valores em R$ que não vê.
+  // Ninguém dá um alcance maior do que o seu, nem valores em ¥ que não vê.
   for (const m of Object.keys(a.modulos)) if (RANK_ALCANCE[alcanceNoModulo(a, m)] > RANK_ALCANCE[alcanceNoModulo(b, m)]) return false;
   if (a.verValores && b.verValores === false) return false;
   return a.especiais.every((e) => b.especiais.includes(e)) && a.cards.every((c) => b.cards.includes(c));
@@ -588,18 +588,18 @@ export function exigirPermissaoMiddleware(req, res, next) {
   if (ehDonoId(req.authUser.id)) return next();
   const exigida = permissaoDaRota(req.method, caminho);
   if (!exigida) {
-    req.negadoPor = 'rota sem permissão definida';
-    return res.status(403).json({ error: 'Seu cargo não dá acesso a isto.', code: 'SEM_PERMISSAO' });
+    req.negadoPor = '路由未定义权限';
+    return res.status(403).json({ error: '您的职位无权访问此内容。', code: 'SEM_PERMISSAO' });
   }
   req.permissaoExigida = exigida;
   if (ROTAS_DE_SEGREDO.some((r) => r.test(caminho)) && (!temAcessoTotal(perm) || (req.verComoPor && !ehDonoId(req.verComoPor.id)))) {
-    req.negadoPor = 'segredo de integração';
-    return res.status(403).json({ error: 'Tokens e chaves de integração abrem a unidade inteira: só o dono ou quem tem acesso total.', code: 'SEM_PERMISSAO' });
+    req.negadoPor = '集成密钥';
+    return res.status(403).json({ error: '集成令牌和密钥可访问整个门店：仅所有者或拥有完全权限者可查看。', code: 'SEM_PERMISSAO' });
   }
   if (exigida.modulo === 'base' || exigida.modulo === 'rede') return next();
   if (!pode(perm, exigida.modulo, exigida.acao) || (exigida.especial && !temEspecial(perm, exigida.especial))) {
     req.negadoPor = `${exigida.modulo}:${exigida.acao}${exigida.especial ? `+${exigida.especial}` : ''}`;
-    return res.status(403).json({ error: 'Seu cargo não dá acesso a isto.', code: 'SEM_PERMISSAO', exige: exigida });
+    return res.status(403).json({ error: '您的职位无权访问此内容。', code: 'SEM_PERMISSAO', exige: exigida });
   }
   return next();
 }

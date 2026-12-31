@@ -17,14 +17,14 @@ function limitar(req, res, next) {
   lista.push(agora);
   acessos.set(ip, lista);
   if (acessos.size > 5000) acessos.clear();
-  if (lista.length > 60) return res.status(429).type('html').send(pagina('Muitas tentativas', '<p>Espere alguns minutos e tente de novo.</p>'));
+  if (lista.length > 60) return res.status(429).type('html').send(pagina('尝试次数过多', '<p>请稍等几分钟后再试。</p>'));
   next();
 }
 
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 
 function pagina(titulo, corpo, empresa = '') {
-  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>${escapar(titulo)}</title>
 <style>
 :root{color-scheme:light dark;--f:#f6f7f9;--s:#fff;--t:#14161a;--t2:#4b5160;--l:#e3e6ea;--a:#14161a;--at:#fff;--ok:#0f9d58;--er:#c0392b}
@@ -59,11 +59,11 @@ function conteudo(link, token, mensagem = '') {
     if (!v) return null;
     const x = db.prepare('SELECT nome FROM processo_entregaveis WHERE id = ?').get(v.entregavel_id);
     const p = db.prepare('SELECT numero, titulo FROM processos WHERE id = ?').get(v.processo_id);
-    if (v.decisao) return `<h1>${escapar(x?.nome)}</h1><p class="ok">✓ Resposta registrada: ${v.decisao === 'aprovado' ? 'aprovado' : v.decisao === 'ajuste' ? 'ajuste pedido' : 'pedido cancelado pela equipe'}.</p><p class="sub">Pode fechar esta página.</p>`;
-    return `${aviso}<h1>${escapar(x?.nome)}</h1><p class="sub">${escapar(p?.titulo)} · ${escapar(p?.numero)}${v.rodada > 1 ? ` · rodada ${v.rodada}` : ''}</p>
-${/^https?:\/\//i.test(v.link) ? `<p><a href="${escapar(v.link)}" target="_blank" rel="noopener noreferrer nofollow">Abrir a entrega ↗</a></p>` : ''}
-<form method="post" action="${acao}"><input type="hidden" name="decisao" value="aprovado"><div class="botoes"><button class="principal" type="submit">✓ Aprovar</button></div></form>
-<details><summary>Quero pedir um ajuste</summary><form method="post" action="${acao}"><input type="hidden" name="decisao" value="ajuste"><p class="sub">O que você quer mudar?</p><textarea name="comentario" required maxlength="1000"></textarea><div class="botoes"><button type="submit">Pedir ajuste</button></div></form></details>`;
+    if (v.decisao) return `<h1>${escapar(x?.nome)}</h1><p class="ok">✓ 已记录回复：${v.decisao === 'aprovado' ? '已批准' : v.decisao === 'ajuste' ? '已请求修改' : '团队已取消请求'}。</p><p class="sub">可以关闭此页面。</p>`;
+    return `${aviso}<h1>${escapar(x?.nome)}</h1><p class="sub">${escapar(p?.titulo)} · ${escapar(p?.numero)}${v.rodada > 1 ? ` · 第 ${v.rodada} 轮` : ''}</p>
+${/^https?:\/\//i.test(v.link) ? `<p><a href="${escapar(v.link)}" target="_blank" rel="noopener noreferrer nofollow">查看交付 ↗</a></p>` : ''}
+<form method="post" action="${acao}"><input type="hidden" name="decisao" value="aprovado"><div class="botoes"><button class="principal" type="submit">✓ 批准</button></div></form>
+<details><summary>我想请求修改</summary><form method="post" action="${acao}"><input type="hidden" name="decisao" value="ajuste"><p class="sub">你想修改什么？</p><textarea name="comentario" required maxlength="1000"></textarea><div class="botoes"><button type="submit">请求修改</button></div></form></details>`;
   }
   if (link.tipo === 'negociacao') {
     let n;
@@ -72,33 +72,33 @@ ${/^https?:\/\//i.test(v.link) ? `<p><a href="${escapar(v.link)}" target="_blank
     } catch {
       return null;
     }
-    if (n.status !== 'enviada') return `<h1>${escapar(n.titulo)}</h1><p class="ok">✓ ${n.status === 'aceita' ? 'Aceita' : n.status === 'recusada' ? 'Recusada' : 'Esta proposta não vale mais'}.</p><p class="sub">Pode fechar esta página.</p>`;
+    if (n.status !== 'enviada') return `<h1>${escapar(n.titulo)}</h1><p class="ok">✓ ${n.status === 'aceita' ? '已接受' : n.status === 'recusada' ? '已拒绝' : '此提案已失效'}。</p><p class="sub">可以关闭此页面。</p>`;
     return `${aviso}<h1>${escapar(n.titulo)}</h1><p class="sub">${escapar(n.numero)} · ${escapar(n.tipoNome)}${n.processo ? ` · ${escapar(n.processo.titulo)}` : ''}</p>
 ${n.descricao ? `<p>${escapar(n.descricao).replace(/\n/g, '<br>')}</p>` : ''}<ul>${efeitosEmTexto(n).map((e) => `<li>${escapar(e)}</li>`).join('')}</ul>
-${n.valorCents > 0 ? `<p><strong>Valor: ${reais(n.valorCents)}</strong></p>` : ''}
-<form method="post" action="${acao}"><input type="hidden" name="decisao" value="aceita"><div class="botoes"><button class="principal" type="submit">✓ Aceito</button></div></form>
-<details><summary>Não aceito</summary><form method="post" action="${acao}"><input type="hidden" name="decisao" value="recusada"><p class="sub">Quer dizer o porquê? (opcional)</p><textarea name="motivo" maxlength="500"></textarea><div class="botoes"><button type="submit">Recusar</button></div></form></details>`;
+${n.valorCents > 0 ? `<p><strong>金额：${reais(n.valorCents)}</strong></p>` : ''}
+<form method="post" action="${acao}"><input type="hidden" name="decisao" value="aceita"><div class="botoes"><button class="principal" type="submit">✓ 接受</button></div></form>
+<details><summary>不接受</summary><form method="post" action="${acao}"><input type="hidden" name="decisao" value="recusada"><p class="sub">想说明原因吗？（可选）</p><textarea name="motivo" maxlength="500"></textarea><div class="botoes"><button type="submit">拒绝</button></div></form></details>`;
   }
   if (link.tipo === 'avaliacao') {
     const a = db.prepare('SELECT * FROM avaliacoes WHERE id = ?').get(link.refId);
     if (!a) return null;
-    if (a.respondido_em) return `<h1>Obrigado!</h1><p class="ok">✓ Sua nota (${a.nota}) foi registrada.</p>`;
-    return `${aviso}<h1>${escapar(a.pergunta.split('\n')[0])}</h1><form method="post" action="${acao}"><div class="notas" role="radiogroup" aria-label="Nota de 0 a 10">${Array.from({ length: 11 }, (_, i) => `<label><input type="radio" name="nota" value="${i}" required><span>${i}</span></label>`).join('')}</div>
-<div class="legenda"><span>Nada provável</span><span>Muito provável</span></div><p class="sub" style="margin-top:14px">Quer contar o porquê? (opcional)</p><textarea name="comentario" maxlength="1000"></textarea><div class="botoes"><button class="principal" type="submit">Enviar nota</button></div></form>`;
+    if (a.respondido_em) return `<h1>谢谢！</h1><p class="ok">✓ 你的评分（${a.nota}）已记录。</p>`;
+    return `${aviso}<h1>${escapar(a.pergunta.split('\n')[0])}</h1><form method="post" action="${acao}"><div class="notas" role="radiogroup" aria-label="评分 0 到 10">${Array.from({ length: 11 }, (_, i) => `<label><input type="radio" name="nota" value="${i}" required><span>${i}</span></label>`).join('')}</div>
+<div class="legenda"><span>完全不可能</span><span>非常可能</span></div><p class="sub" style="margin-top:14px">想说明原因吗？（可选）</p><textarea name="comentario" maxlength="1000"></textarea><div class="botoes"><button class="principal" type="submit">提交评分</button></div></form>`;
   }
   return null;
 }
 
 function decidir(link, corpo) {
-  const cliente = { autorNome: 'Cliente (link)', origem: 'cliente' };
+  const cliente = { autorNome: '客户 (链接)', origem: 'cliente' };
   if (link.tipo === 'validacao') {
     const decisao = corpo.decisao === 'ajuste' ? 'ajuste' : corpo.decisao === 'aprovado' ? 'aprovado' : null;
-    if (!decisao) throw Object.assign(new Error('Escolha aprovar ou pedir ajuste.'), { statusCode: 400 });
-    if (decisao === 'ajuste' && !String(corpo.comentario || '').trim()) throw Object.assign(new Error('Conte o que você quer mudar.'), { statusCode: 400 });
+    if (!decisao) throw Object.assign(new Error('请选择批准或请求修改。'), { statusCode: 400 });
+    if (decisao === 'ajuste' && !String(corpo.comentario || '').trim()) throw Object.assign(new Error('请说明你想修改的内容。'), { statusCode: 400 });
     decidirValidacao(link.refId, { decisao, comentario: corpo.comentario, canal: 'link', quem: 'cliente' }, cliente);
   } else if (link.tipo === 'negociacao') {
     const decisao = corpo.decisao === 'aceita' ? 'aceita' : corpo.decisao === 'recusada' ? 'recusada' : null;
-    if (!decisao) throw Object.assign(new Error('Escolha aceitar ou recusar.'), { statusCode: 400 });
+    if (!decisao) throw Object.assign(new Error('请选择接受或拒绝。'), { statusCode: 400 });
     decidirNegociacao(link.refId, { decisao, canal: 'link', quem: 'cliente', motivo: corpo.motivo }, cliente);
   } else if (link.tipo === 'avaliacao') {
     responderAvaliacao(link.refId, { nota: Number(corpo.nota), comentario: corpo.comentario, canal: 'link' });
@@ -106,8 +106,8 @@ function decidir(link, corpo) {
 }
 
 export function registerClientePaginaRoutes(app) {
-  const naoAchou = (res) => res.status(404).type('html').send(pagina('Link inválido', '<h1>Link inválido</h1><p class="sub">Este link não existe ou foi digitado errado. Peça um novo à equipe.</p>'));
-  const expirou = (res) => res.status(410).type('html').send(pagina('Link expirado', '<h1>Este link expirou</h1><p class="sub">Peça um novo à equipe, ou responda pelo WhatsApp.</p>'));
+  const naoAchou = (res) => res.status(404).type('html').send(pagina('链接无效', '<h1>链接无效</h1><p class="sub">此链接不存在或输入有误。请向团队索取新链接。</p>'));
+  const expirou = (res) => res.status(410).type('html').send(pagina('链接已过期', '<h1>此链接已过期</h1><p class="sub">请向团队索取新链接，或通过 WhatsApp 回复。</p>'));
   const sem = (res) => res.set('Cache-Control', 'no-store');
 
   app.get('/c/:token', limitar, (req, res) => {
@@ -131,9 +131,9 @@ export function registerClientePaginaRoutes(app) {
       naUnidade(link.unidadeId, () => decidir(link, req.body || {}));
       usarLink(req.params.token);
     } catch (e) {
-      msg = e.statusCode === 409 ? '✓ Esta resposta já tinha sido registrada.' : e.message || 'Não deu para registrar. Tente de novo.';
+      msg = e.statusCode === 409 ? '✓ 此回复已登记过。' : e.message || '登记失败，请重试。';
     }
     const html = naUnidade(link.unidadeId, () => conteudo(link, req.params.token, msg));
-    res.type('html').send(pagina('ZapFlow', html || '<p>Obrigado!</p>', nomeDaEmpresa(link.unidadeId)));
+    res.type('html').send(pagina('ZapFlow', html || '<p>谢谢！</p>', nomeDaEmpresa(link.unidadeId)));
   });
 }

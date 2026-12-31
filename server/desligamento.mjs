@@ -66,7 +66,7 @@ export function resumoDoDesligamento(userId, geridas, dono) {
 function montarPlano(resumo, escolhas) {
   const plano = [];
   for (const u of resumo.unidades) {
-    if (!u.podeMexer) throw erro(403, `Esta pessoa tem coisas em ${u.nome}, que você não gerencia. Peça ao dono para desligar.`, 'SEM_PERMISSAO');
+    if (!u.podeMexer) throw erro(403, `该人员在 ${u.nome} 有未交接内容，而您不管理该门店。请让所有者办理离职。`, 'SEM_PERMISSAO');
     const e = escolhas?.[u.id] || {};
     const passo = { unidadeId: u.id, nome: u.nome };
     for (const tipo of TIPOS) {
@@ -76,9 +76,9 @@ function montarPlano(resumo, escolhas) {
         passo.conversas = null;
         continue;
       }
-      if (!para) throw erro(400, `Escolha para quem ${tipo === 'carteira' ? 'vai a carteira' : tipo === 'conversas' ? 'vão as conversas' : 'vão os processos'} em ${u.nome}.`, 'FALTA_DESTINO');
+      if (!para) throw erro(400, `请选择在 ${u.nome} 中${tipo === 'carteira' ? '客户池' : tipo === 'conversas' ? '对话' : '流程'}的接手人。`, 'FALTA_DESTINO');
       const d = u.destinos[tipo].find((x) => x.id === para);
-      if (!d) throw erro(400, `Essa pessoa não pode receber ${tipo} em ${u.nome}.`, 'DESTINO_INVALIDO');
+      if (!d) throw erro(400, `该人员不能接收 ${u.nome} 中的 ${tipo}。`, 'DESTINO_INVALIDO');
       passo[tipo] = d;
     }
     plano.push(passo);
@@ -129,20 +129,20 @@ antesDeDesativarPessoa((userId) => {
     } catch {}
   }
   if (!conversas && !processos) return null;
-  const partes = [conversas && `${conversas} conversa(s) em aberto`, processos && `${processos} processo(s) ou etapa(s)`].filter(Boolean).join(' e ');
-  return `Esta pessoa ainda tem ${partes}. Use "Desligar" para passar tudo para alguém antes.`;
+  const partes = [conversas && `${conversas} 个未关闭对话`, processos && `${processos} 个流程或阶段`].filter(Boolean).join(' 和 ');
+  return `该人员还有 ${partes}。请使用"离职"先将所有内容转交给他人。`;
 });
 
 export function desligarPessoa(req, alvo, geridas) {
   const motivo = String(req.body?.motivo || '').trim().slice(0, 500);
-  if (motivo.length < 3) throw erro(400, 'Diga o motivo do desligamento (fica no histórico dos clientes e na auditoria).');
+  if (motivo.length < 3) throw erro(400, '请填写离职原因（会记录在客户历史和审计中）。');
   const dono = ehDono(req.authUser);
   const resumo = resumoDoDesligamento(alvo.id, geridas, dono);
   const plano = montarPlano(resumo, req.body?.destinos);
   const autor = autorDaRequisicao(req);
   const feito = [];
   for (const passo of plano) {
-    feito.push({ unidadeId: passo.unidadeId, nome: passo.nome, ...naUnidade(passo.unidadeId, () => executarNaUnidade(alvo.id, passo, `Desligamento: ${motivo}`, autor)) });
+    feito.push({ unidadeId: passo.unidadeId, nome: passo.nome, ...naUnidade(passo.unidadeId, () => executarNaUnidade(alvo.id, passo, `离职：${motivo}`, autor)) });
   }
   // Os verificadores de sempre (a carteira tem que ter zerado).
   const bloqueio = verificarAntesDeDesativar(alvo.id);
@@ -174,9 +174,9 @@ export function desligarPessoa(req, alvo, geridas) {
 export function registerDesligamentoRoutes(app) {
   const alvoDe = (req, res, geridas) => {
     const alvo = redeDb.prepare('SELECT id, name, dono, ativo FROM auth_users WHERE id = ?').get(req.params.id);
-    if (!alvo) return res.status(404).json({ error: 'Pessoa não encontrada.' }), null;
+    if (!alvo) return res.status(404).json({ error: '未找到该人员。' }), null;
     if (!podeMexerNaPessoa(req, alvo, geridas)) {
-      return res.status(403).json({ error: alvo.dono ? 'O dono não pode ser desligado.' : 'Esta pessoa também trabalha em unidades que você não gerencia.', code: 'SEM_PERMISSAO' }), null;
+      return res.status(403).json({ error: alvo.dono ? '所有者不能办理离职。' : '该人员也在您未管理的门店工作。', code: 'SEM_PERMISSAO' }), null;
     }
     return alvo;
   };
@@ -192,11 +192,11 @@ export function registerDesligamentoRoutes(app) {
     if (!geridas) return;
     const alvo = alvoDe(req, res, geridas);
     if (!alvo) return;
-    if (!alvo.ativo) return res.status(409).json({ error: 'Esta pessoa já está desligada.' });
+    if (!alvo.ativo) return res.status(409).json({ error: '该人员已离职。' });
     try {
       res.json(desligarPessoa(req, alvo, geridas));
     } catch (e) {
-      res.status(e.status || 500).json({ error: e.message || 'Não deu para desligar.', code: e.code });
+      res.status(e.status || 500).json({ error: e.message || '离职办理失败。', code: e.code });
     }
   });
 }

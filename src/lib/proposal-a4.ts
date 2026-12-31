@@ -55,20 +55,20 @@ export type ProposalVariable = {
 };
 
 export const PROPOSAL_VARIABLES: ProposalVariable[] = [
-  { token: '{{cliente.nome}}', label: 'Nome do cliente', group: 'Cliente' },
-  { token: '{{cliente.telefone}}', label: 'WhatsApp do cliente', group: 'Cliente' },
-  { token: '{{cliente.etapa}}', label: 'Etapa no funil', group: 'Cliente' },
-  { token: '{{cliente.dor}}', label: 'Dor / necessidade (CRM)', group: 'Cliente' },
-  { token: '{{produto.nome}}', label: 'Produto / serviço', group: 'Proposta' },
-  { token: '{{proposta.titulo}}', label: 'Título do documento', group: 'Proposta' },
-  { token: '{{proposta.valor}}', label: 'Valor formatado (R$)', group: 'Proposta' },
-  { token: '{{proposta.data}}', label: 'Data de emissão', group: 'Proposta' },
-  { token: '{{proposta.validade}}', label: 'Validade', group: 'Proposta' },
-  { token: '{{proposta.codigo}}', label: 'Código', group: 'Proposta' },
-  { token: '{{ia.escopo}}', label: 'Miolo gerado pela IA', group: 'Proposta' },
-  { token: '{{empresa.nome}}', label: 'Nome do workspace', group: 'Empresa' },
-  { token: '{{operador.nome}}', label: 'Responsável', group: 'Empresa' },
-  { token: '{{pix.chave}}', label: 'Chave Pix', group: 'Empresa' },
+  { token: '{{cliente.nome}}', label: '客户名称', group: 'Cliente' },
+  { token: '{{cliente.telefone}}', label: '客户 WhatsApp', group: 'Cliente' },
+  { token: '{{cliente.etapa}}', label: '销售漏斗阶段', group: 'Cliente' },
+  { token: '{{cliente.dor}}', label: '痛点 / 需求（CRM）', group: 'Cliente' },
+  { token: '{{produto.nome}}', label: '商品 / 服务', group: 'Proposta' },
+  { token: '{{proposta.titulo}}', label: '文档标题', group: 'Proposta' },
+  { token: '{{proposta.valor}}', label: '格式化金额（¥）', group: 'Proposta' },
+  { token: '{{proposta.data}}', label: '开具日期', group: 'Proposta' },
+  { token: '{{proposta.validade}}', label: '有效期', group: 'Proposta' },
+  { token: '{{proposta.codigo}}', label: '编号', group: 'Proposta' },
+  { token: '{{ia.escopo}}', label: 'AI 生成正文', group: 'Proposta' },
+  { token: '{{empresa.nome}}', label: '工作区名称', group: 'Empresa' },
+  { token: '{{operador.nome}}', label: '负责人', group: 'Empresa' },
+  { token: '{{pix.chave}}', label: 'Pix 收款码', group: 'Empresa' },
 ];
 
 export function escapeHtml(str: string): string {
@@ -81,7 +81,7 @@ export function escapeHtml(str: string): string {
 
 export function textToProposalBodyHtml(text: string): string {
   const trimmed = String(text || '').trim();
-  if (!trimmed) return '<p>Descreva o escopo, entregáveis, investimento e próximos passos.</p>';
+  if (!trimmed) return '<p>请描述范围、交付物、投入及后续步骤。</p>';
   if (trimmed.startsWith('<') && (trimmed.includes('</p>') || trimmed.includes('</div>') || trimmed.includes('</table>'))) {
     return trimmed;
   }
@@ -102,19 +102,19 @@ export function defaultHeaderHtml(systemName = 'ZapFlow OS'): string {
   return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;">
     <div>
       <div style="font-size:13pt;font-weight:700;letter-spacing:-0.02em;color:#0f172a;">${escapeHtml(systemName)}</div>
-      <div style="font-size:8.5pt;color:#475569;">PROPOSTA COMERCIAL · {{proposta.codigo}}</div>
+      <div style="font-size:8.5pt;color:#475569;">商业提案 · {{proposta.codigo}}</div>
     </div>
     <div style="text-align:right;font-size:8.5pt;color:#475569;">
-      <div>Emissão: {{proposta.data}}</div>
-      <div>Validade: {{proposta.validade}}</div>
+      <div>开具日期：{{proposta.data}}</div>
+      <div>有效期：{{proposta.validade}}</div>
     </div>
   </div>`;
 }
 
 export function defaultFooterHtml(systemName = 'ZapFlow OS'): string {
   return `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #cbd5e1;padding-top:6px;font-size:8pt;color:#64748b;">
-    <span>${escapeHtml(systemName)} · Proposta Comercial</span>
-    <span>Cliente: {{cliente.nome}} · Investimento: {{proposta.valor}}</span>
+    <span>${escapeHtml(systemName)} · 商业提案</span>
+    <span>客户：{{cliente.nome}} · 投资金额：{{proposta.valor}}</span>
   </div>`;
 }
 
@@ -122,11 +122,11 @@ export function signatureBlockHtml(): string {
   return `<div style="margin-top:28px;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:32px;page-break-inside:avoid;">
     <div style="text-align:center;">
       <div style="border-top:1px solid #334155;padding-top:6px;font-size:9.5pt;font-weight:700;color:#0f172a;">{{empresa.nome}}</div>
-      <div style="font-size:8.5pt;color:#64748b;">Responsável Comercial</div>
+      <div style="font-size:8.5pt;color:#64748b;">商务负责人</div>
     </div>
     <div style="text-align:center;">
       <div style="border-top:1px solid #334155;padding-top:6px;font-size:9.5pt;font-weight:700;color:#0f172a;">{{cliente.nome}}</div>
-      <div style="font-size:8.5pt;color:#64748b;">De acordo · Data: ____/____/______</div>
+      <div style="font-size:8.5pt;color:#64748b;">同意 · 日期：____/____/______</div>
     </div>
   </div>`;
 }
@@ -154,7 +154,7 @@ export function buildProposalPrintHtml(
   const fBottom = Math.round(cmParaPx(margins.rodapeBase));
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(title)}</title>

@@ -95,12 +95,12 @@ function uniaoNasUnidades(userId, unidades) {
 
 export function exigirEquipe(req, res) {
   if (req.authType !== 'session') {
-    res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    res.status(403).json({ error: '仅登录用户可用。' });
     return null;
   }
   const geridas = unidadesCom(req.authUser, 'gerenciar_equipe');
   if (!geridas.length) {
-    res.status(403).json({ error: 'Seu cargo não gerencia equipe.', code: 'SEM_PERMISSAO' });
+    res.status(403).json({ error: '您的职位没有管理团队的权限。', code: 'SEM_PERMISSAO' });
     return null;
   }
   return geridas;
@@ -131,25 +131,25 @@ function validarAcessos(entrada, req, geridas) {
     const tipo = a?.tipo === 'empresa' ? 'empresa' : a?.tipo === 'unidade' ? 'unidade' : null;
     const alvoId = texto(a?.alvoId, 80);
     const cargoId = texto(a?.cargoId, 80);
-    if (!tipo || !alvoId) return { erro: 'Acesso inválido.' };
-    if (!cargoId) return { erro: 'Escolha um cargo para cada unidade.' };
+    if (!tipo || !alvoId) return { erro: '访问权限无效。' };
+    if (!cargoId) return { erro: '请为每个门店选择一个职位。' };
     const cargo = lerCargo(cargoId);
-    if (!cargo) return { erro: 'Cargo não encontrado.' };
+    if (!cargo) return { erro: '未找到该职位。' };
     const empresaDoAlvo = tipo === 'empresa' ? alvoId : empresaDaUnidade(alvoId);
-    if (cargo.empresaId && cargo.empresaId !== empresaDoAlvo) return { erro: `O cargo "${cargo.nome}" é de outra empresa e não vale aqui.` };
+    if (cargo.empresaId && cargo.empresaId !== empresaDoAlvo) return { erro: `职位"${cargo.nome}"属于其他企业，在此不适用。` };
     if (tipo === 'empresa') {
-      if (!redeDb.prepare('SELECT 1 FROM rede_empresas WHERE id = ?').get(alvoId)) return { erro: 'Empresa não encontrada.' };
-      if (!dono) return { erro: 'Só o dono dá acesso a uma empresa inteira.' };
+      if (!redeDb.prepare('SELECT 1 FROM rede_empresas WHERE id = ?').get(alvoId)) return { erro: '未找到该企业。' };
+      if (!dono) return { erro: '只有所有者可以授予整个企业的访问权限。' };
     } else {
-      if (!redeDb.prepare('SELECT 1 FROM rede_unidades WHERE id = ?').get(alvoId)) return { erro: 'Unidade não encontrada.' };
+      if (!redeDb.prepare('SELECT 1 FROM rede_unidades WHERE id = ?').get(alvoId)) return { erro: '未找到该门店。' };
       if (!dono) {
-        if (!geridas.includes(alvoId)) return { erro: 'Você só dá acesso às unidades que gerencia.' };
+        if (!geridas.includes(alvoId)) return { erro: '您只能授予您所管理门店的访问权限。' };
         const minhas = permissoesNaUnidade(req.authUser.id, alvoId);
         if (!contida(cargo.permissoes, minhas)) {
-          return { erro: `O cargo "${cargo.nome}" tem mais poder do que o seu nesta unidade.` };
+          return { erro: `职位"${cargo.nome}"在本门店的权限高于您。` };
         }
         if (!abaixoNaHierarquia(cargo.permissoes, minhas)) {
-          return { erro: `O cargo "${cargo.nome}" está no seu nível ou acima: só o dono ou alguém acima dá esse cargo.` };
+          return { erro: `职位"${cargo.nome}"与您同级或更高：只有所有者或更高层级的人才能授予该职位。` };
         }
       }
     }
@@ -197,7 +197,7 @@ export function registerEquipeRoutes(app) {
 
   // O que eu posso nesta unidade (a tela usa para esconder o que não cabe).
   app.get('/api/rede/eu', (req, res) => {
-    if (req.authType !== 'session') return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session') return res.status(403).json({ error: '仅登录用户可用。' });
     res.json({
       ok: true,
       dono: ehDono(req.authUser),
@@ -243,11 +243,11 @@ export function registerEquipeRoutes(app) {
 
   function lerCorpoDoCargo(req, res, geridas, atual = null) {
     const nome = req.body?.nome !== undefined ? texto(req.body.nome, 60) : atual?.nome;
-    if (!nome || nome.length < 2) return res.status(400).json({ error: 'Dê um nome ao cargo.' }), null;
+    if (!nome || nome.length < 2) return res.status(400).json({ error: '请填写职位名称。' }), null;
     const icone = req.body?.icone !== undefined ? (ICONES.includes(req.body.icone) ? req.body.icone : null) : atual?.icone;
-    if (!icone) return res.status(400).json({ error: 'Ícone inválido.' }), null;
+    if (!icone) return res.status(400).json({ error: '图标无效。' }), null;
     const cor = req.body?.cor !== undefined ? (COR.test(String(req.body.cor)) ? req.body.cor : null) : atual?.cor;
-    if (!cor) return res.status(400).json({ error: 'Cor inválida.' }), null;
+    if (!cor) return res.status(400).json({ error: '颜色无效。' }), null;
     const descricao = req.body?.descricao !== undefined ? texto(req.body.descricao, 240) : atual?.descricao || '';
     const permissoes = req.body?.permissoes !== undefined ? normalizarPermissoes(req.body.permissoes) : atual?.permissoes || permissoesVazias();
     const dono = ehDono(req.authUser);
@@ -256,20 +256,20 @@ export function registerEquipeRoutes(app) {
     if (!atual && !empresaId && !dono) {
       const minhas = [...empresasGeridas(geridas)];
       if (minhas.length === 1) empresaId = minhas[0];
-      else return res.status(400).json({ error: 'Escolha para qual empresa é o cargo.' }), null;
+      else return res.status(400).json({ error: '请选择该职位所属的企业。' }), null;
     }
     if (!atual && empresaId) {
-      if (!redeDb.prepare('SELECT 1 FROM rede_empresas WHERE id = ?').get(empresaId)) return res.status(400).json({ error: 'Empresa não encontrada.' }), null;
-      if (!dono && !empresasGeridas(geridas).has(empresaId)) return res.status(403).json({ error: 'Você só cria cargos nas empresas em que gerencia unidade.', code: 'SEM_PERMISSAO' }), null;
+      if (!redeDb.prepare('SELECT 1 FROM rede_empresas WHERE id = ?').get(empresaId)) return res.status(400).json({ error: '未找到该企业。' }), null;
+      if (!dono && !empresasGeridas(geridas).has(empresaId)) return res.status(403).json({ error: '您只能在自己管理门店的企业中创建职位。', code: 'SEM_PERMISSAO' }), null;
     }
     // O gestor não cria cargo com mais poder do que o dele nas unidades daquela empresa.
     const base = empresaId ? geridas.filter((u) => empresaDaUnidade(u) === empresaId) : geridas;
     const meuPoder = uniaoNasUnidades(req.authUser.id, base);
     if (!dono && !contida(permissoes, meuPoder)) {
-      return res.status(403).json({ error: 'O cargo não pode ter mais poder do que o seu.', code: 'ACIMA_DO_SEU_PODER' }), null;
+      return res.status(403).json({ error: '职位的权限不能高于您自己的权限。', code: 'ACIMA_DO_SEU_PODER' }), null;
     }
     if (!dono && !abaixoNaHierarquia(permissoes, meuPoder)) {
-      return res.status(403).json({ error: `O cargo precisa ficar abaixo do seu nível (o seu é ${meuPoder.nivel}).`, code: 'ACIMA_DO_SEU_NIVEL' }), null;
+      return res.status(403).json({ error: `职位须低于您的层级（您的层级为 ${meuPoder.nivel}）。`, code: 'ACIMA_DO_SEU_NIVEL' }), null;
     }
     return { nome, icone, cor, descricao, permissoes, empresaId };
   }
@@ -291,12 +291,12 @@ export function registerEquipeRoutes(app) {
     const geridas = exigirEquipe(req, res);
     if (!geridas) return;
     const atual = lerCargo(req.params.id);
-    if (!atual) return res.status(404).json({ error: 'Cargo não encontrado.' });
-    if (!ehDono(req.authUser) && (atual.criadoPor !== req.authUser.id || !atual.empresaId)) return res.status(403).json({ error: atual.empresaId ? 'Você só edita os cargos que criou.' : 'Os cargos da rede só o dono muda.', code: 'SEM_PERMISSAO' });
+    if (!atual) return res.status(404).json({ error: '未找到该职位。' });
+    if (!ehDono(req.authUser) && (atual.criadoPor !== req.authUser.id || !atual.empresaId)) return res.status(403).json({ error: atual.empresaId ? '您只能编辑自己创建的职位。' : '连锁网络的职位只有所有者可以修改。', code: 'SEM_PERMISSAO' });
     // Cargo em uso fora das unidades dele (outro gestor ligou numa unidade da mesma empresa):
     // mudar o cargo mudaria o poder de gente que ele não gerencia.
     if (!ehDono(req.authUser) && foraDasGeridas(atual.id, geridas)) {
-      return res.status(403).json({ error: 'Este cargo também é usado em unidades que você não gerencia. Peça ao dono para mudar, ou crie um cargo novo.', code: 'SEM_PERMISSAO' });
+      return res.status(403).json({ error: '该职位也用于您未管理的门店。请让所有者修改，或新建一个职位。', code: 'SEM_PERMISSAO' });
     }
     const c = lerCorpoDoCargo(req, res, geridas, atual);
     if (!c) return;
@@ -310,7 +310,7 @@ export function registerEquipeRoutes(app) {
       for (const u of new Set(emUso)) {
         const minhas = permissoesNaUnidade(req.authUser.id, u);
         if (!contida(c.permissoes, minhas) || !abaixoNaHierarquia(c.permissoes, minhas)) {
-          return res.status(403).json({ error: 'Numa das unidades onde este cargo está em uso, ele ficaria com mais poder do que o seu lá.', code: 'ACIMA_DO_SEU_PODER' });
+          return res.status(403).json({ error: '在该职位正在使用的一个门店中，其权限将高于您在该门店的权限。', code: 'ACIMA_DO_SEU_PODER' });
         }
       }
     }
@@ -324,10 +324,10 @@ export function registerEquipeRoutes(app) {
     const geridas = exigirEquipe(req, res);
     if (!geridas) return;
     const atual = lerCargo(req.params.id);
-    if (!atual) return res.status(404).json({ error: 'Cargo não encontrado.' });
-    if (!ehDono(req.authUser) && (atual.criadoPor !== req.authUser.id || !atual.empresaId)) return res.status(403).json({ error: atual.empresaId ? 'Você só apaga os cargos que criou.' : 'Os cargos da rede só o dono apaga.', code: 'SEM_PERMISSAO' });
+    if (!atual) return res.status(404).json({ error: '未找到该职位。' });
+    if (!ehDono(req.authUser) && (atual.criadoPor !== req.authUser.id || !atual.empresaId)) return res.status(403).json({ error: atual.empresaId ? '您只能删除自己创建的职位。' : '连锁网络的职位只有所有者可以删除。', code: 'SEM_PERMISSAO' });
     const n = redeDb.prepare('SELECT COUNT(*) c FROM rede_acessos WHERE cargo_id = ?').get(atual.id).c;
-    if (n) return res.status(409).json({ error: `Este cargo está em uso por ${n} ${n === 1 ? 'acesso' : 'acessos'}. Troque o cargo dessas pessoas antes.` });
+    if (n) return res.status(409).json({ error: `该职位正被 ${n} 个账号使用，请先更换这些人员的职位。` });
     redeDb.prepare('DELETE FROM rede_cargos WHERE id = ?').run(atual.id);
     res.json({ ok: true });
   });
@@ -367,14 +367,14 @@ export function registerEquipeRoutes(app) {
     const nome = texto(req.body?.nome);
     const email = texto(req.body?.email, 160).toLowerCase();
     const senha = String(req.body?.senha || '');
-    if (nome.length < 2) return res.status(400).json({ error: 'Informe o nome.' });
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Informe um e-mail válido.' });
+    if (nome.length < 2) return res.status(400).json({ error: '请填写姓名。' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: '请填写有效的邮箱。' });
     const erroSenha = validatePasswordStrength(senha);
     if (erroSenha) return res.status(400).json({ error: erroSenha });
-    if (redeDb.prepare('SELECT 1 FROM auth_users WHERE email = ?').get(email)) return res.status(409).json({ error: 'Já existe uma pessoa com esse e-mail.' });
+    if (redeDb.prepare('SELECT 1 FROM auth_users WHERE email = ?').get(email)) return res.status(409).json({ error: '已存在使用该邮箱的人员。' });
     const acessos = validarAcessos(req.body?.acessos, req, geridas);
     if (acessos.erro) return res.status(400).json({ error: acessos.erro });
-    if (!ehDono(req.authUser) && !acessos.lista.length) return res.status(400).json({ error: 'Dê acesso a pelo menos uma unidade sua.' });
+    if (!ehDono(req.authUser) && !acessos.lista.length) return res.status(400).json({ error: '请至少授予一个您所属门店的访问权限。' });
     const id = uid('usr');
     const t = agora();
     redeDb.exec('BEGIN');
@@ -396,14 +396,14 @@ export function registerEquipeRoutes(app) {
     const geridas = exigirEquipe(req, res);
     if (!geridas) return;
     const alvo = redeDb.prepare('SELECT id, dono FROM auth_users WHERE id = ?').get(req.params.id);
-    if (!alvo) return res.status(404).json({ error: 'Pessoa não encontrada.' });
-    if (alvo.dono) return res.status(400).json({ error: 'O dono já vê tudo.' });
-    if (alvo.id === req.authUser.id && !ehDono(req.authUser)) return res.status(403).json({ error: 'Você não muda os próprios acessos.', code: 'SEM_PERMISSAO' });
+    if (!alvo) return res.status(404).json({ error: '未找到该人员。' });
+    if (alvo.dono) return res.status(400).json({ error: '所有者已拥有全部查看权限。' });
+    if (alvo.id === req.authUser.id && !ehDono(req.authUser)) return res.status(403).json({ error: '您不能修改自己的访问权限。', code: 'SEM_PERMISSAO' });
     // Mesma regra de desativar e desligar: só quem está abaixo, nas unidades que você gerencia.
     // (Pessoa ainda sem acesso nenhum, recém-criada, entra por aqui.)
     const temAcesso = redeDb.prepare('SELECT 1 FROM rede_acessos WHERE user_id = ? LIMIT 1').get(alvo.id);
     if (!ehDono(req.authUser) && temAcesso && !podeMexerNaPessoa(req, alvo, geridas)) {
-      return res.status(403).json({ error: 'Esta pessoa está no seu nível ou acima, ou trabalha em unidades que você não gerencia.', code: 'SEM_PERMISSAO' });
+      return res.status(403).json({ error: '该人员与您同级或更高，或在您未管理的门店工作。', code: 'SEM_PERMISSAO' });
     }
     const acessos = validarAcessos(req.body?.acessos, req, geridas);
     if (acessos.erro) return res.status(400).json({ error: acessos.erro });
@@ -429,9 +429,9 @@ export function registerEquipeRoutes(app) {
       const geridas = exigirEquipe(req, res);
       if (!geridas) return;
       const alvo = redeDb.prepare('SELECT id, dono FROM auth_users WHERE id = ?').get(req.params.id);
-      if (!alvo) return res.status(404).json({ error: 'Pessoa não encontrada.' });
+      if (!alvo) return res.status(404).json({ error: '未找到该人员。' });
       if (!podeMexerNaPessoa(req, alvo, geridas)) {
-        return res.status(403).json({ error: alvo.dono ? 'O dono não pode ser desativado.' : 'Esta pessoa também trabalha em unidades que você não gerencia.', code: 'SEM_PERMISSAO' });
+        return res.status(403).json({ error: alvo.dono ? '不能停用所有者。' : '该人员也在您未管理的门店工作。', code: 'SEM_PERMISSAO' });
       }
       if (!ativo) {
         const msg = verificarAntesDeDesativar(alvo.id);
@@ -446,10 +446,10 @@ export function registerEquipeRoutes(app) {
 
   // ─── Auditoria ───────────────────────────────────────────────────────
   function filtroDeAuditoria(req, res) {
-    if (req.authType !== 'session') return res.status(403).json({ error: 'Disponível só para quem está logado.' }), null;
+    if (req.authType !== 'session') return res.status(403).json({ error: '仅登录用户可用。' }), null;
     const dono = ehDono(req.authUser);
     const unidades = unidadesCom(req.authUser, 'ver_auditoria');
-    if (!dono && !unidades.length) return res.status(403).json({ error: 'Seu cargo não vê a auditoria.', code: 'SEM_PERMISSAO' }), null;
+    if (!dono && !unidades.length) return res.status(403).json({ error: '您的职位没有查看审计的权限。', code: 'SEM_PERMISSAO' }), null;
     const onde = [];
     const args = [];
     if (!dono) {
@@ -504,7 +504,7 @@ export function registerEquipeRoutes(app) {
   });
 
   app.get('/api/rede/auditoria/verificar', (req, res) => {
-    if (req.authType !== 'session' || !ehDono(req.authUser)) return res.status(403).json({ error: 'Só o dono verifica a corrente da auditoria.' });
+    if (req.authType !== 'session' || !ehDono(req.authUser)) return res.status(403).json({ error: '只有所有者可以校验审计链。' });
     res.json({ ok: true, ...verificarAuditoria() });
   });
 

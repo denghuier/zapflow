@@ -35,7 +35,7 @@ try {
     );
   `);
 } catch (err) {
-  console.warn('[intel/search] FTS5 indisponível:', err.message);
+  console.warn('[intel/search] FTS5 不可用:', err.message);
 }
 
 function fold(s) {
@@ -66,7 +66,7 @@ function upsertFts({ scope, refId, title, body }) {
  *  Numa transação só e sem o DELETE por linha: em FTS5 o `WHERE ref_id = ?` varre a tabela
  *  inteira, então apagar linha a linha deixava o reindex quadrático (10 mil clientes = 72 s). */
 export function reindexConsultFts() {
-  if (!hasFts()) return { ok: false, error: 'FTS5 indisponível neste SQLite' };
+  if (!hasFts()) return { ok: false, error: '此 SQLite 不支持 FTS5' };
   const inserir = db.prepare('INSERT INTO consult_fts (scope, ref_id, title, body) VALUES (?, ?, ?, ?)');
   const upsertFts = ({ scope, refId, title, body }) => inserir.run(scope, refId, title || '', body || '');
   // Se já houver uma transação aberta (chamada de dentro de outra), roda dentro dela.

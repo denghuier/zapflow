@@ -27,15 +27,15 @@ async function investigate(agent, tools) {
     if (step.tool === 'stale_leads' && d.leads) {
       findings.push({
         text: d.leads.length
-          ? `${d.leads.length} leads sem movimento (${d.days}d)`
-          : `Nenhum lead parado (${d.days}d)`,
+          ? `${d.leads.length} 个线索无进展（${d.days}d）`
+          : `无停滞线索（${d.days}d）`,
         confidence: 0.85,
         refs: (d.leads || []).slice(0, 3).map((c) => c.name),
       });
     }
     if (step.tool === 'ops_snapshot' && d.totalContacts != null) {
       findings.push({
-        text: `${d.totalContacts} contatos · ${d.orderCount} pedidos · R$ ${Number(d.orderSum || 0).toFixed(0)}`,
+        text: `${d.totalContacts} 个联系人 · ${d.orderCount} 笔订单 · ¥ ${Number(d.orderSum || 0).toFixed(0)}`,
         confidence: 0.95,
       });
     }
@@ -43,22 +43,22 @@ async function investigate(agent, tools) {
       const top = d.campaigns[0];
       findings.push({
         text: top
-          ? `Top origem: ${top.campaign} (${top.leads} leads, ${top.won} fechados)`
-          : 'Sem campanhas atribuídas',
+          ? `来源第一：${top.campaign}（${top.leads} 个线索，${top.won} 个已成交）`
+          : '暂无归属活动',
         confidence: 0.8,
         refs: top ? [top.campaign] : [],
       });
     }
     if (step.tool === 'top_buyers' && d.buyers?.[0]) {
       findings.push({
-        text: `Top receita: ${d.buyers[0].name} (R$ ${Number(d.buyers[0].revenue || 0).toFixed(0)})`,
+        text: `收入第一：${d.buyers[0].name}（¥ ${Number(d.buyers[0].revenue || 0).toFixed(0)}）`,
         confidence: 0.9,
         refs: d.buyers.slice(0, 3).map((b) => b.name),
       });
     }
     if (step.tool === 'search_messages' && d.messages?.length) {
       findings.push({
-        text: `${d.messages.length} trechos de conversa`,
+        text: `${d.messages.length} 条对话片段`,
         confidence: 0.7,
         refs: d.messages.slice(0, 2).map((m) => m.contactName),
       });
@@ -71,43 +71,43 @@ async function investigate(agent, tools) {
     }
     if (step.tool === 'list_learnings' && d.items?.length) {
       findings.push({
-        text: `Aprendizados: ${d.items.slice(0, 3).map((L) => L.title).join(' · ')}`,
+        text: `经验：${d.items.slice(0, 3).map((L) => L.title).join(' · ')}`,
         confidence: 0.75,
       });
     }
     if (step.tool === 'graph_neighbors' && d.stats) {
       findings.push({
-        text: `Grafo ${d.stats.nodes} nós / ${d.stats.edges} arestas`,
+        text: `图谱 ${d.stats.nodes} 个节点 / ${d.stats.edges} 条边`,
         confidence: 0.9,
       });
     }
     if (step.tool === 'operation_diagnosis' && d.snapshot) {
       findings.push({
-        text: `Ops ${d.snapshot.totalContacts} contatos · fechados ${d.conversionRatePct ?? '—'}% · faltando: ${(d.missing || []).join(', ') || 'nada crítico'}`,
+        text: `运营 ${d.snapshot.totalContacts} 个联系人 · 已成交 ${d.conversionRatePct ?? '—'}% · 缺失：${(d.missing || []).join(', ') || '无关键项'}`,
         confidence: 0.9,
       });
     }
     if (step.tool === 'open_opportunities') {
       findings.push({
-        text: `${(d.valuedOpen || []).length} deals com valor · ${(d.stale5d || []).length} parados`,
+        text: `${(d.valuedOpen || []).length} 个有金额的商机 · ${(d.stale5d || []).length} 个停滞`,
         confidence: 0.85,
       });
     }
     if (step.tool === 'response_vs_conversion' && d.sampleSize != null) {
       findings.push({
-        text: `Resp. méd. ganho ${d.avgResponseMinutesWon ?? '—'}m vs aberto ${d.avgResponseMinutesOpen ?? '—'}m (n=${d.sampleSize})`,
+        text: `平均响应 已成交 ${d.avgResponseMinutesWon ?? '—'}m vs 未关闭 ${d.avgResponseMinutesOpen ?? '—'}m（n=${d.sampleSize}）`,
         confidence: d.sampleSize >= 5 ? 0.7 : 0.4,
       });
     }
     if (step.tool === 'objection_stats' && d.ranked?.[0]) {
       findings.push({
-        text: `Objeção top: ${d.ranked[0].label} (${d.ranked[0].count})`,
+        text: `主要异议：${d.ranked[0].label}（${d.ranked[0].count}）`,
         confidence: 0.8,
       });
     }
   }
   if (!findings.length) {
-    findings.push({ text: 'Sem evidência nova neste agente', confidence: 0.4 });
+    findings.push({ text: '该智能体没有新证据', confidence: 0.4 });
   }
   return { id: agent.id, label: agent.label, findings, evidence, toolsUsed };
 }
@@ -115,7 +115,7 @@ async function investigate(agent, tools) {
 const AGENT_PLANS = {
   comercial: {
     id: 'comercial',
-    label: 'Agente Comercial',
+    label: '销售智能体',
     tools: [
       { tool: 'ops_snapshot', args: {} },
       { tool: 'stale_leads', args: { days: 7, limit: 10 } },
@@ -124,7 +124,7 @@ const AGENT_PLANS = {
   },
   marketing: {
     id: 'marketing',
-    label: 'Agente de Marketing',
+    label: '营销智能体',
     tools: [
       { tool: 'campaign_stats', args: { limit: 10 } },
       { tool: 'ops_snapshot', args: {} },
@@ -132,7 +132,7 @@ const AGENT_PLANS = {
   },
   relacionamento: {
     id: 'relacionamento',
-    label: 'Agente de Relacionamento',
+    label: '客户关系智能体',
     tools: [
       { tool: 'objection_stats', args: {} },
       { tool: 'search_messages', args: { q: 'preço OR depois OR pensar OR caro', limit: 12 } },
@@ -142,7 +142,7 @@ const AGENT_PLANS = {
   },
   inteligencia: {
     id: 'inteligencia',
-    label: 'Agente de Inteligência',
+    label: '情报智能体',
     tools: [
       { tool: 'hybrid_retrieve', args: { q: 'oportunidade conversão', limit: 10 } },
       { tool: 'graph_neighbors', args: { limit: 30 } },
@@ -151,7 +151,7 @@ const AGENT_PLANS = {
   },
   estrategico: {
     id: 'estrategico',
-    label: 'Agente Estratégico',
+    label: '战略智能体',
     tools: [
       { tool: 'operation_diagnosis', args: {} },
       { tool: 'open_opportunities', args: { limit: 10 } },
@@ -215,7 +215,7 @@ export async function orchestrate(question, { context = null } = {}) {
     ) / (agents.length || 1);
 
   const answer = lines(
-    'Diagnóstico consolidado (tools reais):',
+    '综合诊断（真实工具）：',
     ...agents.map((a) =>
       lines(
         `### ${a.label}`,
@@ -228,7 +228,7 @@ export async function orchestrate(question, { context = null } = {}) {
 
   return {
     ok: true,
-    title: 'Central de inteligência',
+    title: '智能中心',
     answer,
     intent: 'intel_orchestrate',
     confidence,
@@ -245,7 +245,7 @@ export async function orchestrate(question, { context = null } = {}) {
       ),
     ],
     data: { agents },
-    followUps: ['Leads sem resposta', 'Campanhas × compradores', 'Mapa mental'],
-    suggestions: ['Quem precisa de atenção?', 'Investigue a Fernanda', 'Salvar aprendizado'],
+    followUps: ['未回复的线索', '活动 × 购买者', '思维导图'],
+    suggestions: ['谁需要关注？', '调查 Fernanda', '保存知识'],
   };
 }

@@ -33,16 +33,16 @@ type Linha = {
 };
 type Coluna = 'nome' | 'entrou' | 'saiu' | 'caixa' | 'margem' | 'aReceber' | 'aPagar';
 
-/** Reais curtos: R$ 1,2 mi, R$ 345 mil, R$ 9.870 (com sinal quando negativo). */
+/** Reais curtos: ¥ 1,2 mi, ¥ 345 mil, ¥ 9.870 (com sinal quando negativo). */
 export function reais(v: number) {
   const s = v < 0 ? '−' : '';
   const a = Math.abs(v);
   const corpo =
     a >= 1_000_000
-      ? `R$ ${(a / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
+      ? `¥ ${(a / 1_000_000).toLocaleString('zh-CN', { maximumFractionDigits: 1 })} 百万`
       : a >= 10_000
-        ? `R$ ${(a / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
-        : `R$ ${Math.round(a).toLocaleString('pt-BR')}`;
+        ? `¥ ${(a / 1000).toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 千`
+        : `¥ ${Math.round(a).toLocaleString('zh-CN')}`;
   return s + corpo;
 }
 const pct = (v: number | null) => (v == null ? '—' : `${Math.round(v)}%`);
@@ -106,21 +106,21 @@ function CaixaDiaADia({ serie, dias }: { serie: Linha['serie']; dias: number }) 
         {p ? (
           <>
             <b>{rotulo(p.dia)}</b>
-            <span className="is-entrou">entrou {reais(p.entrou)}</span>
-            <span className="is-saiu">saiu {reais(p.saiu)}</span>
+            <span className="is-entrou">收入 {reais(p.entrou)}</span>
+            <span className="is-saiu">支出 {reais(p.saiu)}</span>
           </>
         ) : (
           <>
             <span className="is-entrou">
-              <i aria-hidden /> Entrou
+              <i aria-hidden /> 收入
             </span>
             <span className="is-saiu">
-              <i aria-hidden /> Saiu
+              <i aria-hidden /> 支出
             </span>
           </>
         )}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Caixa dos últimos ${dias} dias`} onMouseLeave={() => setFoco(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`最近 ${dias} 天的现金`} onMouseLeave={() => setFoco(null)}>
         <line x1="0" x2={W} y1={meio} y2={meio} className="fr-eixo" />
         {pontos.map((d, i) => {
           const x = i * passo + (passo - larg) / 2;
@@ -138,7 +138,7 @@ function CaixaDiaADia({ serie, dias }: { serie: Linha['serie']; dias: number }) 
       <div className="fr-caixa-eixo" aria-hidden>
         <span>{rotulo(pontos[0].dia)}</span>
         <span>{rotulo(pontos[Math.floor(pontos.length / 2)].dia)}</span>
-        <span>hoje</span>
+        <span>今天</span>
       </div>
     </div>
   );
@@ -168,7 +168,7 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
     fetch(`/api/rede/financeiro?dias=${dias}`)
       .then(async (r) => {
         const j = await r.json();
-        if (!r.ok) throw new Error(j.error || 'Não deu para carregar o financeiro.');
+        if (!r.ok) throw new Error(j.error || '加载财务数据失败。');
         // "Sobrou" já vem descontado do rateio dos custos da empresa.
         if (vivo) setLinhas((j.unidades as Linha[]).map((l) => (l.erro ? l : { ...l, caixa: l.caixa - (l.rateio || 0) })));
       })
@@ -180,7 +180,7 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
 
   const validas = (linhas || []).filter((l) => !l.erro);
   const doFiltro = validas.filter((l) => !empresa || l.empresaId === empresa);
-  const total = useMemo(() => somar(doFiltro, { id: 'total', nome: 'Total', empresaId: '', empresa: '', cor: 'var(--tinta-1)', cidade: '', uf: '' }), [doFiltro]);
+  const total = useMemo(() => somar(doFiltro, { id: 'total', nome: '合计', empresaId: '', empresa: '', cor: 'var(--tinta-1)', cidade: '', uf: '' }), [doFiltro]);
   const tabela = useMemo(() => {
     const base =
       por === 'empresa'
@@ -235,24 +235,24 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
   );
 
   if (erro) return <div className="pg-vazio">{erro}</div>;
-  if (!linhas) return <div className="pg-vazio">Carregando o financeiro das unidades…</div>;
+  if (!linhas) return <div className="pg-vazio">正在加载各门店财务…</div>;
   if (!validas.length)
-    return <div className="pg-vazio">{linhas.length ? 'Não deu para ler o financeiro das unidades agora.' : 'Seu cargo não vê o financeiro de nenhuma unidade.'}</div>;
+    return <div className="pg-vazio">{linhas.length ? '暂时无法读取各门店财务。' : '你的职位无权查看任何门店的财务。'}</div>;
 
   return (
     <div className="fr">
       <KpiGrade min={200}>
-        <Kpi icon={ArrowDownLeft} rotulo="Entrou no caixa" valor={reais(total.entrou)} serie={serieKpi.entrou} sub={`${dias} dias, dinheiro pago de verdade`} />
-        <Kpi icon={ArrowUpRight} rotulo="Saiu do caixa" valor={reais(total.saiu)} serie={serieKpi.saiu} sub={`${total.despesas.length} categoria(s) de despesa`} />
-        <Kpi icon={Scale} destaque rotulo="Sobrou no período" valor={reais(total.caixa)} sub={total.rateio ? `depois de ${reais(total.rateio)} de rateio` : total.margem == null ? 'sem receita no período' : `margem de ${pct(total.margem)}`} />
-        <Kpi icon={PiggyBank} rotulo="A receber" valor={reais(total.aReceber)} sub={total.aReceberVencido > 0 ? <span className="fr-venc">{reais(total.aReceberVencido)} vencido</span> : 'nada vencido'} meta={total.aReceber ? 1 - total.aReceberVencido / total.aReceber : null} />
-        <Kpi icon={Receipt} rotulo="A pagar" valor={reais(total.aPagar)} sub={total.aPagarVencido > 0 ? <span className="fr-venc">{reais(total.aPagarVencido)} vencido</span> : 'em dia'} />
+        <Kpi icon={ArrowDownLeft} rotulo="现金收入" valor={reais(total.entrou)} serie={serieKpi.entrou} sub={`${dias} 天，实际已付款项`} />
+        <Kpi icon={ArrowUpRight} rotulo="现金支出" valor={reais(total.saiu)} serie={serieKpi.saiu} sub={`${total.despesas.length} 个支出类别`} />
+        <Kpi icon={Scale} destaque rotulo="期间结余" valor={reais(total.caixa)} sub={total.rateio ? `已扣除分摊 ${reais(total.rateio)}` : total.margem == null ? '期间无收入' : `利润率 ${pct(total.margem)}`} />
+        <Kpi icon={PiggyBank} rotulo="待收款" valor={reais(total.aReceber)} sub={total.aReceberVencido > 0 ? <span className="fr-venc">{reais(total.aReceberVencido)} 已逾期</span> : '无逾期'} meta={total.aReceber ? 1 - total.aReceberVencido / total.aReceber : null} />
+        <Kpi icon={Receipt} rotulo="待付款" valor={reais(total.aPagar)} sub={total.aPagarVencido > 0 ? <span className="fr-venc">{reais(total.aPagarVencido)} 已逾期</span> : '按期'} />
       </KpiGrade>
 
       <div className="ct-barra">
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Empresa">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="企业">
           <button type="button" role="radio" aria-checked={!empresa} className={!empresa ? 'is-on' : ''} onClick={() => setEmpresa('')}>
-            Todas
+            全部
           </button>
           {empresasComFin.map((e) => (
             <button key={e.id} type="button" role="radio" aria-checked={empresa === e.id} className={empresa === e.id ? 'is-on' : ''} onClick={() => setEmpresa(e.id)}>
@@ -261,70 +261,70 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
           ))}
         </div>
         <span className="fr-controles">
-          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Período">
+          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="期间">
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" role="radio" aria-checked={dias === d} className={dias === d ? 'is-on' : ''} onClick={() => setDias(d)}>
-                {d} dias
+                {d} 天
               </button>
             ))}
           </div>
-          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Agrupar">
+          <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="分组">
             <button type="button" role="radio" aria-checked={por === 'unidade'} className={por === 'unidade' ? 'is-on' : ''} onClick={() => setPor('unidade')}>
-              Por unidade
+              按门店
             </button>
             <button type="button" role="radio" aria-checked={por === 'empresa'} className={por === 'empresa' ? 'is-on' : ''} onClick={() => setPor('empresa')}>
-              Por empresa
+              按企业
             </button>
           </div>
         </span>
       </div>
 
       <div className="k-grade-paineis">
-        <Painel icon={TrendingUp} titulo="Fluxo de caixa" sub={`${empresa ? empresasComFin.find((e) => e.id === empresa)?.nome : 'Toda a rede'} · ${dias <= 30 ? 'dia a dia' : 'semana a semana'}`} span={2}>
-          <Area series={[{ nome: 'Entrou', tom: 'escuro' }, { nome: 'Saiu', tom: 'neutro' }]} rotulos={fluxo.rotulos} valores={[fluxo.entrou, fluxo.saiu]} fmt={reais} altura={230} />
+        <Painel icon={TrendingUp} titulo="现金流" sub={`${empresa ? empresasComFin.find((e) => e.id === empresa)?.nome : '整个连锁网络'} · ${dias <= 30 ? '按天' : '按周'}`} span={2}>
+          <Area series={[{ nome: '收入', tom: 'escuro' }, { nome: '支出', tom: 'neutro' }]} rotulos={fluxo.rotulos} valores={[fluxo.entrou, fluxo.saiu]} fmt={reais} altura={230} />
         </Painel>
-        <Painel icon={Wallet} titulo="Para onde vai o dinheiro" sub={`Despesas pagas em ${dias} dias`}>
+        <Painel icon={Wallet} titulo="资金去向" sub={`${dias} 天内已支付的支出`}>
           {total.despesas.length === 0 ? (
-            <p className="ct-vazio">Nenhuma despesa no período.</p>
+            <p className="ct-vazio">期间暂无支出。</p>
           ) : (
             <Rosca
               tamanho={140}
               fmt={reais}
-              sub="saiu"
-              partes={[...total.despesas.slice(0, 5).map((d) => ({ rotulo: d.categoria, valor: d.valor })), ...(total.despesas.length > 5 ? [{ rotulo: 'Outras', valor: total.despesas.slice(5).reduce((a, d) => a + d.valor, 0) }] : [])]}
+              sub="支出"
+              partes={[...total.despesas.slice(0, 5).map((d) => ({ rotulo: d.categoria, valor: d.valor })), ...(total.despesas.length > 5 ? [{ rotulo: '其他', valor: total.despesas.slice(5).reduce((a, d) => a + d.valor, 0) }] : [])]}
             />
           )}
         </Painel>
         {tabela.length > 1 && (
-          <Painel icon={Scale} titulo={por === 'empresa' ? 'Entrou e saiu por empresa' : 'Entrou e saiu por unidade'} sub="Quem gera caixa e quem consome" span={2}>
-            <Barras series={[{ nome: 'Entrou', tom: 'escuro' }, { nome: 'Saiu', tom: 'neutro' }]} pontos={tabela.map((l) => ({ rotulo: l.nome, valores: [l.entrou, l.saiu] }))} fmt={reais} altura={200} />
+          <Painel icon={Scale} titulo={por === 'empresa' ? '各企业收支' : '各门店收支'} sub="谁在创造现金，谁在消耗" span={2}>
+            <Barras series={[{ nome: '收入', tom: 'escuro' }, { nome: '支出', tom: 'neutro' }]} pontos={tabela.map((l) => ({ rotulo: l.nome, valores: [l.entrou, l.saiu] }))} fmt={reais} altura={200} />
           </Painel>
         )}
         {tabela.length > 1 && (
-          <Painel icon={AlertTriangle} titulo="Quem mais deve receber" sub="A receber em aberto (vermelho = vencido)">
-            <Ranking fmt={reais} itens={[...tabela].sort((a, b) => b.aReceber - a.aReceber).map((l) => ({ rotulo: l.nome, sub: l.aReceberVencido ? `${reais(l.aReceberVencido)} vencido` : 'nada vencido', valor: l.aReceber, cor: l.aReceberVencido ? '#d92d20' : 'var(--tinta-1)' }))} />
+          <Painel icon={AlertTriangle} titulo="应收最多的对象" sub="未结应收（红色 = 已逾期）">
+            <Ranking fmt={reais} itens={[...tabela].sort((a, b) => b.aReceber - a.aReceber).map((l) => ({ rotulo: l.nome, sub: l.aReceberVencido ? `${reais(l.aReceberVencido)} 已逾期` : '无逾期', valor: l.aReceber, cor: l.aReceberVencido ? '#d92d20' : 'var(--tinta-1)' }))} />
           </Painel>
         )}
       </div>
 
-      <section className={`ct-painel fr-tabela ${por === 'empresa' ? 'is-empresa' : ''}`} aria-label={por === 'empresa' ? 'Financeiro por empresa' : 'Financeiro por unidade'}>
+      <section className={`ct-painel fr-tabela ${por === 'empresa' ? 'is-empresa' : ''}`} aria-label={por === 'empresa' ? '按企业查看财务' : '按门店查看财务'}>
         <div className="fr-linha is-cabeca" role="row">
-          <Cab col="nome">{por === 'empresa' ? 'Empresa' : 'Unidade'}</Cab>
+          <Cab col="nome">{por === 'empresa' ? '企业' : '门店'}</Cab>
           <Cab col="entrou" dir>
-            Entrou
+            收入
           </Cab>
           <Cab col="saiu" dir>
-            Saiu
+            支出
           </Cab>
-          <Cab col="caixa">Sobrou</Cab>
+          <Cab col="caixa">结余</Cab>
           <Cab col="margem" dir>
-            Margem
+            利润率
           </Cab>
           <Cab col="aReceber" dir>
-            A receber
+            待收款
           </Cab>
           <Cab col="aPagar" dir>
-            A pagar
+            待付款
           </Cab>
           <span aria-hidden />
         </div>
@@ -334,7 +334,7 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
               <i style={{ background: l.cor }} aria-hidden />
               <span>
                 <strong>{l.nome}</strong>
-                <small>{por === 'empresa' ? `${l.unidades} ${l.unidades === 1 ? 'unidade' : 'unidades'}` : [l.empresa, l.cidade].filter(Boolean).join(' · ')}</small>
+                <small>{por === 'empresa' ? `${l.unidades} 家门店` : [l.empresa, l.cidade].filter(Boolean).join(' · ')}</small>
               </span>
             </span>
             <span className="num is-dir">{reais(l.entrou)}</span>
@@ -344,31 +344,31 @@ export function FinanceiroRede({ onEntrar }: { onEntrar: (unidadeId: string) => 
                 <i className={l.caixa < 0 ? 'is-neg' : ''} style={{ width: `${(Math.abs(l.caixa) / maxCaixa) * 100}%` }} />
               </span>
               <b className={`num ${l.caixa < 0 ? 'is-neg' : ''}`}>{reais(l.caixa)}</b>
-              {!!l.rateio && <small className="fr-rateio num">{reais(l.rateio)} de rateio</small>}
+              {!!l.rateio && <small className="fr-rateio num">{reais(l.rateio)} 分摊</small>}
             </span>
             <span className={`num is-dir ${l.margem != null && l.margem < 0 ? 'is-neg' : ''}`}>{pct(l.margem)}</span>
             <span className="num is-dir fr-aberto">
               {reais(l.aReceber)}
-              {l.aReceberVencido > 0 && <small className="is-grave">{reais(l.aReceberVencido)} vencido</small>}
+              {l.aReceberVencido > 0 && <small className="is-grave">{reais(l.aReceberVencido)} 已逾期</small>}
             </span>
             <span className="num is-dir fr-aberto">
               {reais(l.aPagar)}
-              {l.aPagarVencido > 0 && <small className="is-alerta">{reais(l.aPagarVencido)} vencido</small>}
+              {l.aPagarVencido > 0 && <small className="is-alerta">{reais(l.aPagarVencido)} 已逾期</small>}
             </span>
             {por === 'empresa' ? (
               <button type="button" className="ct-tag fr-acao" onClick={() => (setEmpresa(l.empresaId), setPor('unidade'))}>
-                Unidades →
+                门店 →
               </button>
             ) : (
-              <button type="button" className="ct-redondo fr-acao" onClick={() => onEntrar(l.id)} aria-label={`Abrir o financeiro de ${l.nome}`} title="Entrar na unidade">
+              <button type="button" className="ct-redondo fr-acao" onClick={() => onEntrar(l.id)} aria-label={`打开 ${l.nome} 的财务`} title="进入门店">
                 <ArrowUpRight size={15} />
               </button>
             )}
           </div>
         ))}
-        {(linhas || []).some((l) => l.erro) && <p className="ct-vazio fr-nota">Algumas unidades não puderam ser lidas agora e ficaram de fora.</p>}
+        {(linhas || []).some((l) => l.erro) && <p className="ct-vazio fr-nota">部分门店暂时无法读取，已被排除。</p>}
         <p className="ct-vazio fr-nota">
-          “Entrou” e “saiu” é o que foi pago de verdade no período. “Sobrou” é a diferença{total.rateio ? ', já descontada a parte de cada unidade nos custos da empresa' : ''}. “A receber” e “a pagar” são os lançamentos em aberto, de qualquer data.
+          “收入”和“支出”是期间实际支付的款项。“结余”是二者之差{total.rateio ? '，已扣除各门店应承担的企业成本' : ''}。“待收款”和“待付款”是任意日期的未结账目。
         </p>
       </section>
       <RateiosEmpresa empresaFiltro={empresa} onMudou={() => setVersao((v) => v + 1)} />

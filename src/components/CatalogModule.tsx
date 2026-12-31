@@ -42,51 +42,51 @@ type DrawerMode =
   | 'daily_report';
 
 const TYPE_LABELS: Record<string, string> = {
-  physical: 'Produto físico',
-  service: 'Serviço',
-  digital: 'Digital',
-  raw_material: 'Insumo / Matéria-prima',
-  composite: 'Produto composto',
-  kit: 'Kit / Combo',
+  physical: '实体商品',
+  service: '服务',
+  digital: '数字商品',
+  raw_material: '原料 / 原材料',
+  composite: '组合商品',
+  kit: '套装 / 组合',
 };
 
 const UNIT_OPTIONS = [
-  { value: 'un', label: 'un (Unidade)' },
-  { value: 'kg', label: 'kg (Quilograma)' },
-  { value: 'g', label: 'g (Grama)' },
-  { value: 'mg', label: 'mg (Miligrama)' },
-  { value: 't', label: 't (Tonelada)' },
-  { value: 'l', label: 'l (Litro)' },
-  { value: 'ml', label: 'ml (Mililitro)' },
-  { value: 'm', label: 'm (Metro)' },
-  { value: 'cm', label: 'cm (Centímetro)' },
-  { value: 'm2', label: 'm² (Metro quadrado)' },
-  { value: 'sc', label: 'sc (Saco)' },
-  { value: 'cx', label: 'cx (Caixa)' },
-  { value: 'pct', label: 'pct (Pacote)' },
-  { value: 'hr', label: 'hr (Hora)' },
-  { value: 'srv', label: 'srv (Serviço)' },
+  { value: 'un', label: 'un（个）' },
+  { value: 'kg', label: 'kg（千克）' },
+  { value: 'g', label: 'g（克）' },
+  { value: 'mg', label: 'mg（毫克）' },
+  { value: 't', label: 't（吨）' },
+  { value: 'l', label: 'l（升）' },
+  { value: 'ml', label: 'ml（毫升）' },
+  { value: 'm', label: 'm（米）' },
+  { value: 'cm', label: 'cm（厘米）' },
+  { value: 'm2', label: 'm²（平方米）' },
+  { value: 'sc', label: 'sc（袋）' },
+  { value: 'cx', label: 'cx（箱）' },
+  { value: 'pct', label: 'pct（包）' },
+  { value: 'hr', label: 'hr（小时）' },
+  { value: 'srv', label: 'srv（服务）' },
 ];
 
 const MOV_LABELS: Record<string, { label: string; tone: 'ok' | 'alerta' | 'warn' | 'muted' }> = {
-  in: { label: 'Entrada', tone: 'ok' },
-  out: { label: 'Saída', tone: 'warn' },
-  reserve: { label: 'Reserva', tone: 'warn' },
-  release: { label: 'Liberação', tone: 'muted' },
-  consume: { label: 'Consumo', tone: 'warn' },
-  adjust: { label: 'Ajuste', tone: 'muted' },
-  loss: { label: 'Perda', tone: 'alerta' },
-  return: { label: 'Devolução', tone: 'ok' },
+  in: { label: '入库', tone: 'ok' },
+  out: { label: '出库', tone: 'warn' },
+  reserve: { label: '预留', tone: 'warn' },
+  release: { label: '释放', tone: 'muted' },
+  consume: { label: '消耗', tone: 'warn' },
+  adjust: { label: '调整', tone: 'muted' },
+  loss: { label: '损耗', tone: 'alerta' },
+  return: { label: '退货', tone: 'ok' },
 };
 
 const fmtMoney = (v: number) =>
-  Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+  Number(v || 0).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY', minimumFractionDigits: 2 });
 
 const fmtDate = (iso?: string | null) => {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('zh-CN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
 interface Props {
@@ -160,7 +160,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
     phone: '',
     email: '',
     contact_name: '',
-    category: 'Insumos',
+    category: '原料',
     payment_terms: '',
     default_lead_time_days: '2',
     min_order_value: '0',
@@ -201,7 +201,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
         emitZapFlowSync(['catalog', 'finance', 'kanban', 'dashboard']);
       }
     } catch {
-      toast('Falha ao carregar o Catálogo.');
+      toast('加载商品目录失败。');
     } finally {
       setLoading(false);
     }
@@ -271,7 +271,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       setProdForm({
         name: prod.name || '',
         item_type: prod.item_type || 'physical',
-        category: prod.category || categories[0]?.name || 'Geral',
+        category: prod.category || categories[0]?.name || '通用',
         newCategoryInline: '',
         price: String(prod.price ?? ''),
         cost: String(prod.cost ?? ''),
@@ -307,7 +307,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       setProdForm({
         name: '',
         item_type: 'physical',
-        category: categories[0]?.name || 'Geral',
+        category: categories[0]?.name || '通用',
         newCategoryInline: '',
         price: '',
         cost: '',
@@ -367,7 +367,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
     if (!prodForm.name.trim()) return;
     setBusy(true);
     try {
-      const chosenCategory = prodForm.newCategoryInline.trim() || prodForm.category || 'Geral';
+      const chosenCategory = prodForm.newCategoryInline.trim() || prodForm.category || '通用';
       const payload = {
         name: prodForm.name.trim(),
         item_type: prodForm.item_type,
@@ -417,18 +417,18 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Erro ao salvar item.');
+        toast(out.error || '保存商品失败。');
         return;
       }
       setDrawer(null);
       await loadAll(true);
-      toast(editingProductId ? 'Item atualizado no catálogo.' : 'Item criado no catálogo.');
+      toast(editingProductId ? '商品已更新。' : '商品已创建。');
     } finally {
       setBusy(false);
     }
   };
 
-  const handleSaveSettings = async (patch: Record<string, any>, msg = 'Política atualizada.') => {
+  const handleSaveSettings = async (patch: Record<string, any>, msg = '策略已更新。') => {
     const r = await fetch('/api/catalog/v3/settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -451,10 +451,10 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Itens no catálogo</div>
-              <div className="bento-sub">Produtos e serviços</div>
+              <div className="bento-title">目录中的商品</div>
+              <div className="bento-sub">商品与服务</div>
             </div>
-            <button className="bento-arrow" type="button" onClick={() => openProductDrawer()} aria-label="Novo item">
+            <button className="bento-arrow" type="button" onClick={() => openProductDrawer()} aria-label="新建商品">
               <Plus size={15} />
             </button>
           </div>
@@ -467,17 +467,17 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <LiquidWave color={lowStockCount > 0 ? 'var(--alerta)' : 'var(--azul-eletrico)'} />
           <div className="bento-head">
             <div>
-              <div className="bento-title">Estoque monitorado</div>
-              <div className="bento-sub">{lowStockCount} item(ns) em alerta</div>
+              <div className="bento-title">库存监控</div>
+              <div className="bento-sub">{lowStockCount} 件商品预警</div>
             </div>
             <span className={`selo ${lowStockCount > 0 ? 'selo-alerta' : 'selo-ok'}`}>
-              {lowStockCount > 0 ? 'Repor' : 'OK'}
+              {lowStockCount > 0 ? '需补货' : '正常'}
             </span>
           </div>
           <div className="bento-big">{controlledProducts.length}</div>
           <div className="bento-meta-row">
-            <div><span className="bento-meta-k">Ilimitados</span><span className="bento-meta-v">{unlimitedProducts.length}</span></div>
-            <div><span className="bento-meta-k">Controlados</span><span className="bento-meta-v">{controlledProducts.length}</span></div>
+            <div><span className="bento-meta-k">不限库存</span><span className="bento-meta-v">{unlimitedProducts.length}</span></div>
+            <div><span className="bento-meta-k">库存管控</span><span className="bento-meta-v">{controlledProducts.length}</span></div>
           </div>
         </article>
 
@@ -485,19 +485,19 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Propostas geradas</div>
+              <div className="bento-title">已生成提案</div>
               <div className="bento-sub">
-                {bootstrapData.unifiedMetrics?.proposals.sent ?? 0} enviada(s) · {bootstrapData.unifiedMetrics?.proposals.accepted ?? 0} aceita(s)
+                已发送 {bootstrapData.unifiedMetrics?.proposals.sent ?? 0} · 已接受 {bootstrapData.unifiedMetrics?.proposals.accepted ?? 0}
               </div>
             </div>
-            <button className="bento-arrow" type="button" onClick={openProposals} aria-label="Abrir Propostas">
+            <button className="bento-arrow" type="button" onClick={openProposals} aria-label="打开提案">
               <FileText size={14} />
             </button>
           </div>
           <div className="bento-big">{bootstrapData.proposals.length}</div>
           <div className="bento-meta-row">
-            <div><span className="bento-meta-k">Rascunhos</span><span className="bento-meta-v mono">{bootstrapData.unifiedMetrics?.proposals.draft ?? 0}</span></div>
-            <div><span className="bento-meta-k">Em aberto</span><span className="bento-meta-v mono">{fmtMoney(bootstrapData.unifiedMetrics?.proposals.openValueBrl ?? 0)}</span></div>
+            <div><span className="bento-meta-k">草稿</span><span className="bento-meta-v mono">{bootstrapData.unifiedMetrics?.proposals.draft ?? 0}</span></div>
+            <div><span className="bento-meta-k">进行中</span><span className="bento-meta-v mono">{fmtMoney(bootstrapData.unifiedMetrics?.proposals.openValueBrl ?? 0)}</span></div>
           </div>
         </article>
       </div>
@@ -506,14 +506,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
       {/* SUB-ABAS LIMPAS DO CATÁLOGO 3.0                                  */}
       {/* ================================================================ */}
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Seções do Catálogo">
+        <div className="segmentado" role="tablist" aria-label="商品目录分区">
           {(
             [
-              ['itens', `Produtos & Serviços (${products.length})`],
-              ['estoque', `Estoque${lowStockCount ? ` (${lowStockCount})` : ''}`],
-              ['fornecedores', `Fornecedores (${suppliers.length})`],
-              ['reposicao', `Compras & Reposição${restock.totalItemsToRestock ? ` (${restock.totalItemsToRestock})` : ''}`],
-              ['movimentacoes', 'Movimentações'],
+              ['itens', `商品与服务（${products.length}）`],
+              ['estoque', `库存${lowStockCount ? `（${lowStockCount}）` : ''}`],
+              ['fornecedores', `供应商（${suppliers.length}）`],
+              ['reposicao', `采购与补货${restock.totalItemsToRestock ? `（${restock.totalItemsToRestock}）` : ''}`],
+              ['movimentacoes', '库存变动'],
             ] as [CatSubTab, string][]
           ).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={sub === id} className={sub === id ? 'active' : ''} onClick={() => setSub(id)}>
@@ -524,13 +524,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
         <div className="trk-toolbar-right">
           <button type="button" className="btn" onClick={() => setDrawer('categories')}>
-            <Tag size={14} /> Categorias ({categories.length})
+            <Tag size={14} /> 分类（{categories.length}）
           </button>
           <button type="button" className="btn" onClick={() => setDrawer('daily_report')}>
-            <ClipboardList size={14} /> Relatório do dia
+            <ClipboardList size={14} /> 每日报告
           </button>
           <button type="button" className="btn btn-acao" onClick={() => openProductDrawer()}>
-            <Plus size={15} /> Novo item
+            <Plus size={15} /> 新建商品
           </button>
         </div>
       </div>
@@ -546,13 +546,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
             <div className="cli-chips">
               {(
                 [
-                  ['all', 'Todos'],
-                  ['physical', 'Físicos'],
-                  ['service', 'Serviços'],
-                  ['digital', 'Digitais'],
-                  ['raw_material', 'Insumos'],
-                  ['composite', 'Compostos'],
-                  ['kit', 'Kits'],
+                  ['all', '全部'],
+                  ['physical', '实体商品'],
+                  ['service', '服务'],
+                  ['digital', '数字商品'],
+                  ['raw_material', '原料'],
+                  ['composite', '组合商品'],
+                  ['kit', '套装'],
                 ] as [string, string][]
               ).map(([k, lbl]) => (
                 <button key={k} type="button" className={`cli-chip ${typeFilter === k ? 'on' : ''}`} onClick={() => setTypeFilter(k)}>
@@ -566,13 +566,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 <Search size={14} />
                 <input
                   type="search"
-                  placeholder="Buscar nome, SKU ou código..."
+                  placeholder="搜索名称、SKU 或条码..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </label>
-              <select className="trk-assign-select" aria-label="Filtrar categoria" value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
-                <option value="all">Todas categorias</option>
+              <select className="trk-assign-select" aria-label="按分类筛选" value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+                <option value="all">全部分类</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.name}>{c.name} ({c.itemsCount})</option>
                 ))}
@@ -580,9 +580,9 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               <button
                 type="button"
                 className="btn btn-quieto"
-                onClick={() => openConsult('Quais produtos do catálogo possuem maior margem e quais vendem muito com baixa rentabilidade?')}
+                onClick={() => openConsult('目录中哪些商品的利润率最高？哪些商品销量大但盈利低？')}
               >
-                <Bot size={13} /> Analisar margens
+                <Bot size={13} /> 分析利润率
               </button>
             </div>
           </div>
@@ -590,10 +590,10 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           {filteredProducts.length === 0 ? (
             <div className="fin-empty-rich">
               <span className="fin-empty-ico"><Package size={20} /></span>
-              <h4>Nenhum item encontrado neste filtro</h4>
-              <p>Cadastre produtos físicos, serviços, insumos, produtos compostos ou kits com as categorias do seu próprio negócio.</p>
+              <h4>此筛选条件下未找到商品</h4>
+              <p>使用您自己的业务分类登记实体商品、服务、原料、组合商品或套装。</p>
               <button type="button" className="btn btn-acao" onClick={() => openProductDrawer()}>
-                <Plus size={14} /> Cadastrar item
+                <Plus size={14} /> 添加商品
               </button>
             </div>
           ) : (
@@ -602,14 +602,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 const cap = p.production_capacity;
                 const stockText =
                   p.availability === 'paused'
-                    ? 'Pausado'
+                    ? '已暂停'
                     : cap
                       ? cap.unlimited
-                        ? 'Sob demanda'
-                        : `Produzível: ${cap.producibleUnits}`
+                        ? '按需生产'
+                        : `可生产：${cap.producibleUnits}`
                       : !p.track_stock
-                        ? TYPE_LABELS[p.item_type] || 'Serviço'
-                        : `Livre: ${p.available_stock} ${p.unit}`;
+                        ? TYPE_LABELS[p.item_type] || '服务'
+                        : `可用：${p.available_stock} ${p.unit}`;
                 const toneClass =
                   p.availability === 'paused'
                     ? 'selo-alerta'
@@ -638,14 +638,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     <strong style={{ fontSize: 15.5, lineHeight: 1.25 }}>{p.name}</strong>
                     {p.sku && <span className="mono" style={{ fontSize: 11, color: 'var(--tinta-3)' }}>SKU: {p.sku}</span>}
                     <p style={{ fontSize: 13, color: 'var(--tinta-2)', flex: 1, margin: 0 }}>
-                      {p.description || 'Sem descrição cadastrada.'}
+                      {p.description || '暂无描述。'}
                     </p>
 
                     <div className="cat-cost-row">
-                      <span>Custo: <b className="mono">{fmtMoney(p.cost)}</b></span>
-                      <span>Margem: <b className="mono">{p.marginPct !== null ? `${p.marginPct}%` : '—'}</b></span>
-                      {p.components?.length > 0 && <span>{p.components.length} insumo(s)</span>}
-                      {p.variants?.length > 0 && <span>{p.variants.length} variação(ões)</span>}
+                      <span>成本：<b className="mono">{fmtMoney(p.cost)}</b></span>
+                      <span>利润率：<b className="mono">{p.marginPct !== null ? `${p.marginPct}%` : '—'}</b></span>
+                      {p.components?.length > 0 && <span>{p.components.length} 种原料</span>}
+                      {p.variants?.length > 0 && <span>{p.variants.length} 个规格</span>}
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingTop: 10, borderTop: '1px solid var(--linha)' }}>
@@ -662,13 +662,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                             setDrawer('product_detail');
                           }}
                         >
-                          Detalhes
+                          详情
                         </button>
                         <button
                           className="btn btn-quieto"
                           type="button"
                           style={{ minHeight: 32, padding: '4px 8px' }}
-                          aria-label={`Editar ${p.name}`}
+                          aria-label={`编辑 ${p.name}`}
                           onClick={() => openProductDrawer(p)}
                         >
                           <Pencil size={13} />
@@ -691,25 +691,25 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <section className="trk-panel">
             <div className="trk-panel-head trk-jr-toolbar">
               <div>
-                <h3>Posição de estoque</h3>
-                <p>Saldo total, reservas em pedidos pendentes e disponível líquido para venda ou produção.</p>
+                <h3>库存状况</h3>
+                <p>总余额、待处理订单中的预留，以及可用于销售或生产的净可用量。</p>
               </div>
               <div className="trk-inline-actions">
                 <label className="trk-check-row" style={{ fontSize: 12 }}>
                   <input
                     type="checkbox"
                     checked={Boolean(settings.reserveOnPendingOrder)}
-                    onChange={(e) => handleSaveSettings({ reserveOnPendingOrder: e.target.checked }, 'Política de reserva atualizada.')}
+                    onChange={(e) => handleSaveSettings({ reserveOnPendingOrder: e.target.checked }, '预留策略已更新。')}
                   />
-                  Reservar em pedidos pendentes
+                  在待处理订单中预留
                 </label>
                 <label className="trk-check-row" style={{ fontSize: 12 }}>
                   <input
                     type="checkbox"
                     checked={Boolean(settings.allowNegativeStock)}
-                    onChange={(e) => handleSaveSettings({ allowNegativeStock: e.target.checked }, 'Política de estoque negativo atualizada.')}
+                    onChange={(e) => handleSaveSettings({ allowNegativeStock: e.target.checked }, '负库存策略已更新。')}
                   />
-                  Permitir estoque negativo
+                  允许负库存
                 </label>
                 <button
                   type="button"
@@ -719,29 +719,29 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     setDrawer('movement');
                   }}
                 >
-                  <ArrowDownUp size={14} /> Movimentar
+                  <ArrowDownUp size={14} /> 调整库存
                 </button>
               </div>
             </div>
 
             {controlledProducts.length === 0 ? (
               <div className="fin-empty-rich">
-                <h4>Nenhum item com controle de estoque</h4>
-                <p>Cadastre produtos físicos ou matérias-primas para controlar entradas, reservas, baixas e alertas de mínimo.</p>
+                <h4>暂无库存管控商品</h4>
+                <p>登记实体商品或原材料，以管理入库、预留、出库和最低库存预警。</p>
               </div>
             ) : (
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
                     <tr>
-                      <th>Item</th>
-                      <th>Tipo</th>
-                      <th className="r">Total</th>
-                      <th className="r">Reservado</th>
-                      <th className="r">Disponível</th>
-                      <th className="r">Mínimo</th>
-                      <th>Status</th>
-                      <th className="r">Ação</th>
+                      <th>商品</th>
+                      <th>类型</th>
+                      <th className="r">总量</th>
+                      <th className="r">已预留</th>
+                      <th className="r">可用</th>
+                      <th className="r">最低</th>
+                      <th>状态</th>
+                      <th className="r">操作</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -758,7 +758,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         <td className="r mono">{p.min_stock} {p.unit}</td>
                         <td>
                           <span className={`fin-status-dot tone-${(p.available_stock ?? 0) <= 0 ? 'alerta' : p.is_low_stock ? 'warn' : 'ok'}`}>
-                            {(p.available_stock ?? 0) <= 0 ? 'Sem estoque' : p.is_low_stock ? 'Abaixo do mínimo' : 'Normal'}
+                            {(p.available_stock ?? 0) <= 0 ? '缺货' : p.is_low_stock ? '低于最低库存' : '正常'}
                           </span>
                         </td>
                         <td className="r">
@@ -771,7 +771,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                               setDrawer('movement');
                             }}
                           >
-                            Ajustar
+                            调整
                           </button>
                         </td>
                       </tr>
@@ -785,12 +785,12 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3><Factory size={14} /> Produção possível (Compostos & Kits)</h3>
-                <p>Calculado em tempo real sobre os insumos livres</p>
+                <h3><Factory size={14} /> 可生产量（组合商品与套装）</h3>
+                <p>根据可用原料实时计算</p>
               </div>
             </div>
             {compositeProducts.length === 0 ? (
-              <p className="cli-d-muted">Nenhum produto composto ou kit com ficha técnica cadastrado ainda.</p>
+              <p className="cli-d-muted">尚未登记任何带配方的组合商品或套装。</p>
             ) : (
               <div className="trk-flat-list">
                 {compositeProducts.map((p) => {
@@ -809,11 +809,11 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         <strong>{p.name}</strong>
                         <span>
                           {cap?.bottleneck
-                            ? `Gargalo: ${cap.bottleneck.name} (${cap.bottleneck.available} ${cap.bottleneck.unit})`
-                            : `${p.components?.length || 0} componente(s) · custo ${fmtMoney(p.cost)}`}
+                            ? `瓶颈：${cap.bottleneck.name}（${cap.bottleneck.available} ${cap.bottleneck.unit}）`
+                            : `${p.components?.length || 0} 个组件 · 成本 ${fmtMoney(p.cost)}`}
                         </span>
                       </div>
-                      <b className="mono">{cap ? (cap.unlimited ? 'Ilimitado' : `${cap.producibleUnits} un.`) : 'Sem ficha'}</b>
+                      <b className="mono">{cap ? (cap.unlimited ? '不限' : `${cap.producibleUnits} 件`) : '无配方'}</b>
                     </button>
                   );
                 })}
@@ -830,16 +830,16 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
         <section className="trk-panel">
           <div className="trk-panel-head trk-jr-toolbar">
             <div>
-              <h3>Fornecedores integrados ao Financeiro</h3>
-              <p>Base única compartilhada com o Financeiro — relacione múltiplos fornecedores ao mesmo produto ou insumo.</p>
+              <h3>已与财务集成的供应商</h3>
+              <p>与财务共用的统一数据——可为同一商品或原料关联多个供应商。</p>
             </div>
             <div className="trk-inline-actions">
               <button
                 type="button"
                 className="btn btn-quieto"
-                onClick={() => openConsult('Quais fornecedores possuem melhores condições comerciais registradas no catálogo?')}
+                onClick={() => openConsult('目录中记录的哪些供应商商务条件最优？')}
               >
-                <Bot size={13} /> Comparar condições
+                <Bot size={13} /> 比较条件
               </button>
               <button
                 type="button"
@@ -851,7 +851,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     phone: '',
                     email: '',
                     contact_name: '',
-                    category: 'Insumos',
+                    category: '原料',
                     payment_terms: '',
                     default_lead_time_days: '2',
                     min_order_value: '0',
@@ -862,7 +862,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   setDrawer('supplier_form');
                 }}
               >
-                <Plus size={14} /> Novo fornecedor
+                <Plus size={14} /> 新建供应商
               </button>
             </div>
           </div>
@@ -870,21 +870,21 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           {suppliers.length === 0 ? (
             <div className="fin-empty-rich">
               <span className="fin-empty-ico"><Truck size={20} /></span>
-              <h4>Nenhum fornecedor cadastrado</h4>
-              <p>Cadastre seus fornecedores com preço de compra, prazo e condições para ativar a reposição inteligente.</p>
+              <h4>暂无供应商</h4>
+              <p>登记供应商的采购价、交期和条件，即可启用智能补货。</p>
             </div>
           ) : (
             <div className="trk-table-wrap">
               <table className="trk-tbl">
                 <thead>
                   <tr>
-                    <th>Fornecedor</th>
-                    <th>Contato</th>
-                    <th>Condições & Prazo</th>
-                    <th className="r">Itens</th>
-                    <th className="r">Comprado</th>
-                    <th>Compra auto</th>
-                    <th className="r">Ação</th>
+                    <th>供应商</th>
+                    <th>联系方式</th>
+                    <th>条件与交期</th>
+                    <th className="r">商品</th>
+                    <th className="r">采购额</th>
+                    <th>自动采购</th>
+                    <th className="r">操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -899,14 +899,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         {s.email && <div className="trk-tbl-sub">{s.email}</div>}
                       </td>
                       <td className="trk-tbl-sub">
-                        Prazo {s.default_lead_time_days}d · Mín. {fmtMoney(s.min_order_value || 0)}
+                        交期 {s.default_lead_time_days} 天 · 起订 {fmtMoney(s.min_order_value || 0)}
                         {s.payment_terms && <div>{s.payment_terms}</div>}
                       </td>
                       <td className="r mono">{s.productsCount}</td>
                       <td className="r mono">{fmtMoney(s.totalPurchasedBrl || 0)}</td>
                       <td>
                         <span className={`fin-status-dot tone-${s.authorized_auto_buy ? 'ok' : 'muted'}`}>
-                          {s.authorized_auto_buy ? 'Autorizado' : 'Manual'}
+                          {s.authorized_auto_buy ? '已授权' : '手动'}
                         </span>
                       </td>
                       <td className="r">
@@ -920,7 +920,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                               phone: s.phone || '',
                               email: s.email || '',
                               contact_name: s.contact_name || '',
-                              category: s.category || 'Insumos',
+                              category: s.category || '原料',
                               payment_terms: s.payment_terms || '',
                               default_lead_time_days: String(s.default_lead_time_days ?? 2),
                               min_order_value: String(s.min_order_value ?? 0),
@@ -931,7 +931,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                             setDrawer('supplier_form');
                           }}
                         >
-                          <Pencil size={13} /> Editar
+                          <Pencil size={13} /> 编辑
                         </button>
                       </td>
                     </tr>
@@ -951,21 +951,21 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <section className="trk-panel">
             <div className="trk-panel-head trk-jr-toolbar">
               <div>
-                <h3>Sugestões de reposição inteligente</h3>
+                <h3>智能补货建议</h3>
                 <p>
-                  Considera saldo livre, mínimo, reservas pendentes, consumo dos últimos 14 dias, prazo de entrega e compras em andamento.
+                  综合考虑可用余额、最低库存、待处理预留、近 14 天消耗、交货周期和进行中的采购。
                 </p>
               </div>
               <div className="trk-inline-actions">
                 <button type="button" className="btn" onClick={() => setDrawer('automation')}>
-                  <Settings size={14} /> Rotinas & Limites
+                  <Settings size={14} /> 例行任务与限制
                 </button>
                 <button
                   type="button"
                   className="btn btn-quieto"
-                  onClick={() => openConsult('O que preciso comprar amanhã e quais insumos vão acabar primeiro?')}
+                  onClick={() => openConsult('明天需要采购什么？哪些原料会最先用完？')}
                 >
-                  <Bot size={13} /> Perguntar à Consulta
+                  <Bot size={13} /> 向咨询助手提问
                 </button>
               </div>
             </div>
@@ -973,8 +973,8 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
             {restock.bySupplier.length === 0 ? (
               <div className="fin-empty-rich">
                 <span className="fin-empty-ico"><CheckCircle2 size={20} /></span>
-                <h4>Estoque abastecido</h4>
-                <p>Nenhum item ou insumo precisa de reposição neste momento com base nos mínimos e no consumo recente.</p>
+                <h4>库存充足</h4>
+                <p>根据最低库存和近期消耗，目前没有需要补货的商品或原料。</p>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -984,7 +984,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       <div>
                         <strong>{grp.supplierName}</strong>
                         <span className="trk-tbl-sub">
-                          {grp.items.length} item(ns) · estimativa {fmtMoney(grp.estimatedTotalBrl)}
+                          {grp.items.length} 件商品 · 预估 {fmtMoney(grp.estimatedTotalBrl)}
                         </span>
                       </div>
                       {grp.supplierId ? (
@@ -1006,25 +1006,25 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                                     unit: it.unit,
                                     unit_cost: it.unitCost,
                                   })),
-                                  notes: 'Pedido agrupado pela reposição inteligente',
+                                  notes: '由智能补货汇总生成的订单',
                                 }),
                               });
                               const out = await r.json();
                               if (out.ok) {
                                 await loadAll(true);
-                                toast(`Pedido de compra criado para ${grp.supplierName}.`);
+                                toast(`已为 ${grp.supplierName} 创建采购订单。`);
                               } else {
-                                toast(out.error || 'Erro ao gerar pedido de compra.');
+                                toast(out.error || '生成采购订单失败。');
                               }
                             } finally {
                               setBusy(false);
                             }
                           }}
                         >
-                          <ShoppingCart size={13} /> Gerar pedido de compra
+                          <ShoppingCart size={13} /> 生成采购订单
                         </button>
                       ) : (
-                        <span className="trk-tbl-sub">Vincule um fornecedor ao item para gerar OC</span>
+                        <span className="trk-tbl-sub">为商品关联供应商后即可生成采购单</span>
                       )}
                     </div>
 
@@ -1032,11 +1032,11 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       <table className="trk-tbl">
                         <thead>
                           <tr>
-                            <th>Item</th>
-                            <th className="r">Livre / Mín.</th>
-                            <th className="r">Cobertura</th>
-                            <th className="r">Sugerido</th>
-                            <th className="r">Estimativa</th>
+                            <th>商品</th>
+                            <th className="r">可用 / 最低</th>
+                            <th className="r">可支撑天数</th>
+                            <th className="r">建议数量</th>
+                            <th className="r">预估金额</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1047,7 +1047,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                                 <div className="trk-tbl-sub">{it.reason}</div>
                               </td>
                               <td className="r mono">{it.available} / {it.minStock} {it.unit}</td>
-                              <td className="r mono">{it.daysOfCover !== null ? `${it.daysOfCover}d` : 'Sem histórico'}</td>
+                              <td className="r mono">{it.daysOfCover !== null ? `${it.daysOfCover} 天` : '无历史数据'}</td>
                               <td className="r mono"><strong>{it.suggestedQty} {it.unit}</strong></td>
                               <td className="r mono">{fmtMoney(it.estimatedTotalBrl)}</td>
                             </tr>
@@ -1064,12 +1064,12 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Pedidos de compra ({purchaseOrders.length})</h3>
-                <p>Envie ao fornecedor e dê entrada no estoque + Financeiro sem duplicar despesa.</p>
+                <h3>采购订单（{purchaseOrders.length}）</h3>
+                <p>发送给供应商并办理入库及财务入账，且不会重复计入支出。</p>
               </div>
             </div>
             {purchaseOrders.length === 0 ? (
-              <p className="cli-d-muted">Nenhum pedido de compra gerado ainda.</p>
+              <p className="cli-d-muted">尚未生成采购订单。</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {purchaseOrders.map((po) => (
@@ -1078,7 +1078,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       <div>
                         <strong>{po.supplier_name}</strong>
                         <span className="trk-tbl-sub">
-                          #{po.id.slice(-6)} · {po.items.length} item(ns) · {fmtDate(po.created_at)}
+                          #{po.id.slice(-6)} · {po.items.length} 件商品 · {fmtDate(po.created_at)}
                         </span>
                       </div>
                       <span
@@ -1086,7 +1086,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                           po.status === 'received' ? 'ok' : po.status === 'canceled' ? 'alerta' : 'warn'
                         }`}
                       >
-                        {po.status === 'draft' ? 'Rascunho' : po.status === 'sent' ? 'Enviado' : po.status === 'received' ? 'Recebido' : 'Cancelado'}
+                        {po.status === 'draft' ? '草稿' : po.status === 'sent' ? '已发送' : po.status === 'received' ? '已收货' : '已取消'}
                       </span>
                     </div>
                     <div className="trk-tbl-sub">
@@ -1104,10 +1104,10 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                               const r = await fetch(`/api/catalog/v3/purchase-orders/${po.id}/send`, { method: 'POST' });
                               const out = await r.json();
                               await loadAll(false);
-                              toast(out.sentViaWhatsApp ? 'Pedido enviado ao fornecedor no WhatsApp!' : 'Pedido marcado como enviado (WhatsApp desconectado).');
+                              toast(out.sentViaWhatsApp ? '已通过 WhatsApp 向供应商发送订单！' : '订单已标记为已发送（WhatsApp 未连接）。');
                             }}
                           >
-                            <Send size={12} /> Enviar
+                            <Send size={12} /> 发送
                           </button>
                         )}
                         {['draft', 'approved', 'sent'].includes(po.status) && (
@@ -1124,13 +1124,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                               const out = await r.json();
                               if (out.ok) {
                                 await loadAll(true);
-                                toast('Mercadoria recebida: estoque atualizado e obrigação lançada no Financeiro.');
+                                toast('已收货：库存已更新，并已在财务中登记应付。');
                               } else {
-                                toast(out.error || 'Erro ao receber pedido.');
+                                toast(out.error || '收货失败。');
                               }
                             }}
                           >
-                            <CheckCircle2 size={12} /> Receber
+                            <CheckCircle2 size={12} /> 确认收货
                           </button>
                         )}
                       </div>
@@ -1152,13 +1152,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
             <div className="cli-chips">
               {(
                 [
-                  ['all', 'Todas'],
-                  ['in', 'Entradas'],
-                  ['out', 'Saídas'],
-                  ['reserve', 'Reservas'],
-                  ['consume', 'Consumo insumos'],
-                  ['loss', 'Perdas'],
-                  ['return', 'Devoluções'],
+                  ['all', '全部'],
+                  ['in', '入库'],
+                  ['out', '出库'],
+                  ['reserve', '预留'],
+                  ['consume', '原料消耗'],
+                  ['loss', '损耗'],
+                  ['return', '退货'],
                 ] as [string, string][]
               ).map(([k, lbl]) => (
                 <button key={k} type="button" className={`cli-chip ${movFilter === k ? 'on' : ''}`} onClick={() => setMovFilter(k)}>
@@ -1174,23 +1174,23 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 setDrawer('movement');
               }}
             >
-              <Plus size={14} /> Nova movimentação
+              <Plus size={14} /> 新建库存变动
             </button>
           </div>
 
           {filteredMovements.length === 0 ? (
-            <p className="cli-d-muted">Nenhuma movimentação registrada neste recorte.</p>
+            <p className="cli-d-muted">此筛选条件下暂无库存变动记录。</p>
           ) : (
             <div className="trk-table-wrap">
               <table className="trk-tbl">
                 <thead>
                   <tr>
-                    <th>Data</th>
-                    <th>Item</th>
-                    <th>Tipo</th>
-                    <th className="r">Qtd.</th>
-                    <th className="r">Saldo antes → depois</th>
-                    <th>Observação</th>
+                    <th>日期</th>
+                    <th>商品</th>
+                    <th>类型</th>
+                    <th className="r">数量</th>
+                    <th className="r">变动前 → 变动后</th>
+                    <th>备注</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1220,14 +1220,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 1: Cadastro / Edição Progressiva de Produto ou Serviço */}
       {drawer === 'product_form' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Cadastro de item" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="商品登记" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">CATÁLOGO UNIVERSAL</span>
-                <h3>{editingProductId ? 'Editar item' : 'Novo produto ou serviço'}</h3>
+                <span className="proposal-kicker">通用商品目录</span>
+                <h3>{editingProductId ? '编辑商品' : '新建商品或服务'}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
@@ -1239,9 +1239,9 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 if (!v?.catalogo_id) return null;
                 return (
                   <div className="cat-da-empresa" role="note">
-                    <strong>Item do catálogo da empresa</strong>
+                    <strong>企业目录商品</strong>
                     <span>
-                      Nome, categoria e descrição mudam na Central. {Number(v.preco_proprio) === 1 ? 'Esta unidade usa um preço próprio.' : 'O preço é o da empresa; se a empresa liberar, dá para pôr o desta unidade.'}
+                      名称、分类和描述需在中心修改。{Number(v.preco_proprio) === 1 ? '本门店使用自定义价格。' : '当前使用企业价格；若企业开放，可设置本门店价格。'}
                     </span>
                     {Number(v.preco_proprio) === 1 && (
                       <button
@@ -1250,13 +1250,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         onClick={async () => {
                           const r = await fetch(`/api/catalog/v3/products/${v.id}/preco-da-empresa`, { method: 'POST' });
                           const out = await r.json().catch(() => ({}));
-                          if (!r.ok) return toast(out.error || 'Não deu para voltar ao preço da empresa.');
+                          if (!r.ok) return toast(out.error || '无法恢复为企业价格。');
                           setProdForm((f) => ({ ...f, price: String(out.preco) }));
-                          toast('Voltou ao preço da empresa.');
+                          toast('已恢复为企业价格。');
                           await loadAll(true);
                         }}
                       >
-                        Voltar ao preço da empresa
+                        恢复企业价格
                       </button>
                     )}
                   </div>
@@ -1264,7 +1264,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               })()}
               <div className="sys-form-grid">
                 <label>
-                  Tipo do item
+                  商品类型
                   <select
                     value={prodForm.item_type}
                     onChange={(e) => {
@@ -1277,17 +1277,17 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       }));
                     }}
                   >
-                    <option value="physical">Produto físico</option>
-                    <option value="service">Serviço (sem estoque)</option>
-                    <option value="digital">Produto digital (sem estoque)</option>
-                    <option value="raw_material">Matéria-prima / Insumo</option>
-                    <option value="composite">Produto composto (com receita/ficha)</option>
-                    <option value="kit">Kit / Combo</option>
+                    <option value="physical">实体商品</option>
+                    <option value="service">服务（无库存）</option>
+                    <option value="digital">数字商品（无库存）</option>
+                    <option value="raw_material">原材料 / 原料</option>
+                    <option value="composite">组合商品（含配方/明细）</option>
+                    <option value="kit">套装 / 组合</option>
                   </select>
                 </label>
 
                 <label>
-                  Unidade de medida
+                  计量单位
                   <select value={prodForm.unit} onChange={(e) => setProdForm({ ...prodForm, unit: e.target.value })}>
                     {UNIT_OPTIONS.map((u) => (
                       <option key={u.value} value={u.value}>{u.label}</option>
@@ -1297,38 +1297,38 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               </div>
 
               <label>
-                Nome do item
-                <input required disabled={daEmpresa} value={prodForm.name} onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })} placeholder="Ex.: Saco de Esterco 20kg, Consultoria, Hambúrguer Artesanal..." />
+                商品名称
+                <input required disabled={daEmpresa} value={prodForm.name} onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })} placeholder="例如：20kg 装肥料、咨询服务、手工汉堡..." />
               </label>
 
               <div className="sys-form-grid">
                 <label>
-                  Categoria
+                  分类
                   <select disabled={daEmpresa} value={prodForm.category} onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}>
                     {categories.map((c) => (
                       <option key={c.id} value={c.name}>{c.name}</option>
                     ))}
-                    <option value="Geral">Geral</option>
+                    <option value="通用">通用</option>
                   </select>
                 </label>
                 <label>
-                  Ou criar nova categoria agora
+                  或立即新建分类
                   <input
                     disabled={daEmpresa}
                     value={prodForm.newCategoryInline}
                     onChange={(e) => setProdForm({ ...prodForm, newCategoryInline: e.target.value })}
-                    placeholder="Ex.: Adubos, Combos, Planos..."
+                    placeholder="例如：肥料、套餐、方案..."
                   />
                 </label>
               </div>
 
               <div className="sys-form-grid">
                 <label>
-                  Preço de venda (R$)
+                  销售价格（¥）
                   <input required type="number" min="0" step="0.01" className="mono" value={prodForm.price} onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })} />
                 </label>
                 <label>
-                  Custo unitário (R$) {isCompositeOrKit && prodForm.components.length > 0 ? '(calculado)' : ''}
+                  单位成本（¥）{isCompositeOrKit && prodForm.components.length > 0 ? '（自动计算）' : ''}
                   <input
                     type="number"
                     min="0"
@@ -1342,11 +1342,11 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               </div>
 
               <div className="cat-margin-preview">
-                <span>Margem estimada:</span>
+                <span>预估利润率：</span>
                 <strong className="mono">
                   {estimatedMarginPct !== null
                     ? `${estimatedMarginPct}% (${fmtMoney(estimatedFormPrice - estimatedFormCost)})`
-                    : 'Informe o preço de venda'}
+                    : '请输入销售价格'}
                 </strong>
               </div>
 
@@ -1355,26 +1355,26 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 <>
                   <div className="sys-form-grid">
                     <label>
-                      Estoque atual ({prodForm.unit})
+                      当前库存（{prodForm.unit}）
                       <input type="number" step="0.01" className="mono" value={prodForm.stock} onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })} />
                     </label>
                     <label>
-                      Estoque mínimo para alerta
+                      预警最低库存
                       <input type="number" min="0" step="0.01" className="mono" value={prodForm.min_stock} onChange={(e) => setProdForm({ ...prodForm, min_stock: e.target.value })} />
                     </label>
                   </div>
                   <div className="sys-form-grid">
                     <label>
-                      Fornecedor principal
+                      主要供应商
                       <select value={prodForm.supplier_id} onChange={(e) => setProdForm({ ...prodForm, supplier_id: e.target.value })}>
-                        <option value="">Opcional</option>
+                        <option value="">可选</option>
                         {suppliers.map((s) => (
                           <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
                       </select>
                     </label>
                     <label>
-                      Prazo de reposição (dias)
+                      补货周期（天）
                       <input type="number" min="0" className="mono" value={prodForm.lead_time_days} onChange={(e) => setProdForm({ ...prodForm, lead_time_days: e.target.value })} />
                     </label>
                   </div>
@@ -1385,7 +1385,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               {isCompositeOrKit && (
                 <div className="cat-comp-box">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h4 className="fin-subhead" style={{ margin: 0 }}><Layers size={12} /> Composição / Ficha técnica</h4>
+                    <h4 className="fin-subhead" style={{ margin: 0 }}><Layers size={12} /> 配方 / 原料明细</h4>
                     <button
                       type="button"
                       className="btn btn-quieto"
@@ -1399,12 +1399,12 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         }))
                       }
                     >
-                      <Plus size={12} /> Insumo
+                      <Plus size={12} /> 原料
                     </button>
                   </div>
                   {prodForm.components.length === 0 ? (
                     <p className="cli-d-muted" style={{ margin: 0 }}>
-                      Adicione os insumos ou itens que formam este produto (suporta conversão kg↔g, l↔ml, m↔cm).
+                      添加组成该商品的原料或项目（支持 kg↔g、l↔ml、m↔cm 换算）。
                     </p>
                   ) : (
                     prodForm.components.map((line, idx) => (
@@ -1420,7 +1420,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                             }));
                           }}
                         >
-                          <option value="">Insumo...</option>
+                          <option value="">原料...</option>
                           {products
                             .filter((p) => p.id !== editingProductId)
                             .map((p) => (
@@ -1432,7 +1432,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                           step="0.001"
                           min="0.001"
                           className="mono"
-                          placeholder="Qtd"
+                          placeholder="数量"
                           value={line.quantity}
                           onChange={(e) =>
                             setProdForm((f) => ({
@@ -1455,7 +1455,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                         <button
                           type="button"
                           className="lead-btn"
-                          aria-label="Remover componente"
+                          aria-label="移除组件"
                           onClick={() => setProdForm((f) => ({ ...f, components: f.components.filter((_, i) => i !== idx) }))}
                         >
                           <Trash2 size={13} />
@@ -1469,13 +1469,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               {editingProductId && <QuandoVendido productId={editingProductId} />}
 
               <label>
-                Descrição comercial (usada pelos agentes no WhatsApp)
-                <textarea rows={2} disabled={daEmpresa} value={prodForm.description} onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })} placeholder="Para qual perfil de cliente este item encaixa..." />
+                商业描述（供 WhatsApp 智能体使用）
+                <textarea rows={2} disabled={daEmpresa} value={prodForm.description} onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })} placeholder="该商品适合哪类客户..." />
               </label>
 
               <button type="button" className="btn btn-quieto" onClick={() => setShowAdvancedForm((v) => !v)}>
                 {showAdvancedForm ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                {showAdvancedForm ? 'Ocultar opções avançadas' : 'Opções avançadas (SKU, código de barras, imagem, variações)'}
+                {showAdvancedForm ? '隐藏高级选项' : '高级选项（SKU、条码、图片、规格）'}
               </button>
 
               {showAdvancedForm && (
@@ -1486,28 +1486,28 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                       <input className="mono" value={prodForm.sku} onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })} placeholder="Ex.: EST-20KG" />
                     </label>
                     <label>
-                      Código de barras (EAN)
+                      条码（EAN）
                       <input className="mono" value={prodForm.barcode} onChange={(e) => setProdForm({ ...prodForm, barcode: e.target.value })} placeholder="789..." />
                     </label>
                   </div>
                   <div className="sys-form-grid">
                     <label>
-                      URL da imagem (opcional)
+                      图片 URL（可选）
                       <input value={prodForm.image_url} onChange={(e) => setProdForm({ ...prodForm, image_url: e.target.value })} placeholder="https://..." />
                     </label>
                     <label>
-                      Disponibilidade
+                      可售状态
                       <select value={prodForm.availability} onChange={(e) => setProdForm({ ...prodForm, availability: e.target.value })}>
-                        <option value="available">Disponível</option>
-                        <option value="on_demand">Sob encomenda</option>
-                        <option value="out_of_stock">Esgotado</option>
-                        <option value="paused">Pausado</option>
+                        <option value="available">有货</option>
+                        <option value="on_demand">按需订购</option>
+                        <option value="out_of_stock">售罄</option>
+                        <option value="paused">已暂停</option>
                       </select>
                     </label>
                   </div>
                   <div className="cat-comp-box">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <h4 className="fin-subhead" style={{ margin: 0 }}>Variações (tamanho, sabor, plano, volume...)</h4>
+                      <h4 className="fin-subhead" style={{ margin: 0 }}>规格（尺寸、口味、套餐、容量...）</h4>
                       <button
                         type="button"
                         className="btn btn-quieto"
@@ -1518,13 +1518,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                           }))
                         }
                       >
-                        <Plus size={12} /> Variação
+                        <Plus size={12} /> 规格
                       </button>
                     </div>
                     {prodForm.variants.map((v, idx) => (
                       <div key={idx} className="cat-comp-row">
                         <input
-                          placeholder="Nome (ex: 50kg / G)"
+                          placeholder="名称（例如：50kg / G）"
                           value={v.name}
                           onChange={(e) => setProdForm((f) => ({ ...f, variants: f.variants.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)) }))}
                         />
@@ -1532,7 +1532,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                           type="number"
                           step="0.01"
                           className="mono"
-                          placeholder="Preço"
+                          placeholder="价格"
                           value={v.price}
                           onChange={(e) => setProdForm((f) => ({ ...f, variants: f.variants.map((x, i) => (i === idx ? { ...x, price: e.target.value } : x)) }))}
                         />
@@ -1556,9 +1556,9 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               )}
 
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
                 <button type="submit" className="btn btn-acao" disabled={busy}>
-                  {busy ? 'Salvando...' : editingProductId ? 'Salvar alterações' : 'Criar item'}
+                  {busy ? '保存中...' : editingProductId ? '保存修改' : '创建商品'}
                 </button>
               </div>
             </form>
@@ -1568,36 +1568,36 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 2: Detalhes do Produto (Composição, Capacidade, Múltiplos Fornecedores) */}
       {drawer === 'product_detail' && selectedProduct && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Detalhes do item" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="商品详情" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
                 <span className="proposal-kicker">{TYPE_LABELS[selectedProduct.item_type]} · {selectedProduct.category}</span>
                 <h3>{selectedProduct.name}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
 
             <div className="proposal-fields">
               <ul className="trk-cov-list">
-                <li><span>Preço de venda</span><strong className="mono">{fmtMoney(selectedProduct.price)} / {selectedProduct.unit}</strong></li>
-                <li><span>Custo unitário</span><strong className="mono">{fmtMoney(selectedProduct.cost)}</strong></li>
-                <li><span>Margem estimada</span><strong className="mono">{selectedProduct.marginPct !== null ? `${selectedProduct.marginPct}% (${fmtMoney(selectedProduct.marginBrl)})` : '—'}</strong></li>
+                <li><span>销售价格</span><strong className="mono">{fmtMoney(selectedProduct.price)} / {selectedProduct.unit}</strong></li>
+                <li><span>单位成本</span><strong className="mono">{fmtMoney(selectedProduct.cost)}</strong></li>
+                <li><span>预估利润率</span><strong className="mono">{selectedProduct.marginPct !== null ? `${selectedProduct.marginPct}% (${fmtMoney(selectedProduct.marginBrl)})` : '—'}</strong></li>
                 {selectedProduct.track_stock === 1 && (
                   <>
-                    <li><span>Saldo em estoque</span><strong className="mono">{selectedProduct.stock} {selectedProduct.unit} (reservado {selectedProduct.reserved_stock})</strong></li>
-                    <li><span>Disponível líquido</span><strong className="mono">{selectedProduct.available_stock} {selectedProduct.unit} · mín. {selectedProduct.min_stock}</strong></li>
+                    <li><span>库存余额</span><strong className="mono">{selectedProduct.stock} {selectedProduct.unit}（已预留 {selectedProduct.reserved_stock}）</strong></li>
+                    <li><span>净可用库存</span><strong className="mono">{selectedProduct.available_stock} {selectedProduct.unit} · 最低 {selectedProduct.min_stock}</strong></li>
                   </>
                 )}
                 {selectedProduct.production_capacity && (
                   <li>
-                    <span>Capacidade de produção agora</span>
+                    <span>当前可生产量</span>
                     <strong className="mono">
                       {selectedProduct.production_capacity.unlimited
-                        ? 'Ilimitada'
-                        : `${selectedProduct.production_capacity.producibleUnits} un.`}
+                        ? '不限'
+                        : `${selectedProduct.production_capacity.producibleUnits} 件`}
                     </strong>
                   </li>
                 )}
@@ -1605,12 +1605,12 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
               {selectedProduct.components?.length > 0 && (
                 <>
-                  <h4 className="fin-subhead">Ficha técnica / Composição</h4>
+                  <h4 className="fin-subhead">配方 / 原料明细</h4>
                   <ul className="trk-cov-list">
                     {selectedProduct.components.map((c: any) => (
                       <li key={c.id}>
                         <span>{c.component_name} ({c.quantity} {c.unit})</span>
-                        <strong className="mono">{fmtMoney(c.line_cost)} · livre {c.component_available} {c.component_unit}</strong>
+                        <strong className="mono">{fmtMoney(c.line_cost)} · 可用 {c.component_available} {c.component_unit}</strong>
                       </li>
                     ))}
                   </ul>
@@ -1618,7 +1618,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h4 className="fin-subhead" style={{ margin: 0 }}>Fornecedores vinculados ({selectedProduct.suppliers?.length || 0})</h4>
+                <h4 className="fin-subhead" style={{ margin: 0 }}>已关联供应商（{selectedProduct.suppliers?.length || 0}）</h4>
                 <button
                   type="button"
                   className="btn btn-quieto"
@@ -1635,17 +1635,17 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     setDrawer('link_supplier');
                   }}
                 >
-                  <Plus size={12} /> Vincular fornecedor
+                  <Plus size={12} /> 关联供应商
                 </button>
               </div>
               {(selectedProduct.suppliers || []).length === 0 ? (
-                <p className="cli-d-muted">Nenhum fornecedor vinculado com tabela de compra.</p>
+                <p className="cli-d-muted">暂无已关联采购价表的供应商。</p>
               ) : (
                 <ul className="trk-cov-list">
                   {selectedProduct.suppliers.map((ps: any) => (
                     <li key={ps.id}>
                       <span>
-                        {ps.supplier_name} {ps.is_preferred ? '(Preferido)' : ''} · prazo {ps.lead_time_days}d · mín. {ps.min_order_qty}
+                        {ps.supplier_name} {ps.is_preferred ? '（首选）' : ''} · 交期 {ps.lead_time_days} 天 · 起订 {ps.min_order_qty}
                       </span>
                       <strong className="mono">{fmtMoney(ps.purchase_price)}</strong>
                     </li>
@@ -1655,7 +1655,7 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn btn-acao" onClick={() => openProductDrawer(selectedProduct)}>
-                  <Pencil size={13} /> Editar item
+                  <Pencil size={13} /> 编辑商品
                 </button>
                 <button
                   type="button"
@@ -1665,10 +1665,10 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     setDrawer(null);
                     setSelectedProduct(null);
                     await loadAll(true);
-                    toast('Item removido do catálogo.');
+                    toast('商品已从目录移除。');
                   }}
                 >
-                  <Trash2 size={13} /> Remover
+                  <Trash2 size={13} /> 移除
                 </button>
               </div>
             </div>
@@ -1678,14 +1678,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 3: Categorias Livres do Usuário */}
       {drawer === 'categories' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Gerenciar categorias" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="管理分类" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">CATÁLOGO PERSONALIZÁVEL</span>
-                <h3>Suas categorias</h3>
+                <span className="proposal-kicker">可自定义商品目录</span>
+                <h3>您的分类</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
@@ -1705,20 +1705,20 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     setNewCatName('');
                     setNewCatDesc('');
                     await loadAll(false);
-                    toast('Categoria criada.');
+                    toast('分类已创建。');
                   } else {
-                    toast(out.error || 'Erro ao criar categoria.');
+                    toast(out.error || '创建分类失败。');
                   }
                 }}
               >
                 <input
                   className="input"
                   style={{ flex: 1 }}
-                  placeholder="Nova categoria (qualquer segmento...)"
+                  placeholder="新分类（任意行业...）"
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                 />
-                <button type="submit" className="btn btn-acao"><Plus size={14} /> Criar</button>
+                <button type="submit" className="btn btn-acao"><Plus size={14} /> 创建</button>
               </form>
 
               <div className="trk-flat-list">
@@ -1726,20 +1726,20 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   <div key={c.id} className="trk-flat-item">
                     <div className="trk-flat-main">
                       <strong>{c.name}</strong>
-                      <span>{c.itemsCount} item(ns)</span>
+                      <span>{c.itemsCount} 件商品</span>
                     </div>
                     <button
                       type="button"
                       className="lead-btn"
-                      title="Remover categoria vazia"
+                      title="移除空分类"
                       onClick={async () => {
                         const r = await fetch(`/api/catalog/v3/categories/${c.id}`, { method: 'DELETE' });
                         const out = await r.json();
                         if (!r.ok) {
-                          toast(out.error || 'Não foi possível remover.');
+                          toast(out.error || '移除失败。');
                         } else {
                           await loadAll(false);
-                          toast('Categoria removida.');
+                          toast('分类已移除。');
                         }
                       }}
                     >
@@ -1755,14 +1755,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 4: Movimentação Manual de Estoque */}
       {drawer === 'movement' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Movimentar estoque" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="调整库存" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">ESTOQUE</span>
-                <h3>Registrar movimentação</h3>
+                <span className="proposal-kicker">库存</span>
+                <h3>登记库存变动</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
@@ -1784,46 +1784,46 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 });
                 const out = await r.json();
                 if (!r.ok || !out.ok) {
-                  toast(out.error || 'Erro ao movimentar estoque.');
+                  toast(out.error || '库存变动失败。');
                   return;
                 }
                 setDrawer(null);
                 await loadAll(true);
-                toast('Movimentação de estoque registrada.');
+                toast('库存变动已登记。');
               }}
             >
               <label>
                 Item
                 <select required value={movForm.product_id} onChange={(e) => setMovForm({ ...movForm, product_id: e.target.value })}>
-                  <option value="">Selecione...</option>
+                  <option value="">请选择...</option>
                   {controlledProducts.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name} (livre {p.available_stock} {p.unit})</option>
+                    <option key={p.id} value={p.id}>{p.name}（可用 {p.available_stock} {p.unit}）</option>
                   ))}
                 </select>
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Operação
+                  操作类型
                   <select value={movForm.movement_type} onChange={(e) => setMovForm({ ...movForm, movement_type: e.target.value })}>
-                    <option value="in">Entrada (compra / reposição)</option>
-                    <option value="out">Saída manual</option>
-                    <option value="adjust">Ajuste (definir saldo exato)</option>
-                    <option value="loss">Perda / Avaria / Vencimento</option>
-                    <option value="return">Devolução ao estoque</option>
+                    <option value="in">入库（采购 / 补货）</option>
+                    <option value="out">手动出库</option>
+                    <option value="adjust">调整（设定精确余额）</option>
+                    <option value="loss">损耗 / 损坏 / 过期</option>
+                    <option value="return">退回库存</option>
                   </select>
                 </label>
                 <label>
-                  {movForm.movement_type === 'adjust' ? 'Novo saldo absoluto' : 'Quantidade'}
+                  {movForm.movement_type === 'adjust' ? '新的绝对余额' : '数量'}
                   <input required type="number" step="0.01" min={movForm.movement_type === 'adjust' ? '0' : '0.01'} className="mono" value={movForm.quantity} onChange={(e) => setMovForm({ ...movForm, quantity: e.target.value })} />
                 </label>
               </div>
               <label>
-                Observação
-                <input value={movForm.notes} onChange={(e) => setMovForm({ ...movForm, notes: e.target.value })} placeholder="Motivo, nota fiscal ou conferência..." />
+                备注
+                <input value={movForm.notes} onChange={(e) => setMovForm({ ...movForm, notes: e.target.value })} placeholder="原因、发票或盘点说明..." />
               </label>
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                <button type="submit" className="btn btn-acao">Confirmar movimentação</button>
+                <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                <button type="submit" className="btn btn-acao">确认变动</button>
               </div>
             </form>
           </section>
@@ -1832,14 +1832,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 5: Fornecedor (Criar / Editar) */}
       {drawer === 'supplier_form' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Fornecedor" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="供应商" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">FORNECEDORES UNIFICADOS</span>
-                <h3>{editingSupId ? 'Editar fornecedor' : 'Novo fornecedor'}</h3>
+                <span className="proposal-kicker">统一供应商</span>
+                <h3>{editingSupId ? '编辑供应商' : '新建供应商'}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
@@ -1860,49 +1860,49 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                 });
                 const out = await r.json();
                 if (!r.ok || !out.ok) {
-                  toast(out.error || 'Erro ao salvar fornecedor.');
+                  toast(out.error || '保存供应商失败。');
                   return;
                 }
                 setDrawer(null);
                 await loadAll(true);
-                toast('Fornecedor salvo.');
+                toast('供应商已保存。');
               }}
             >
               <label>
-                Nome / Razão social
+                名称 / 公司全称
                 <input required value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} />
               </label>
               <div className="sys-form-grid">
                 <label>
-                  WhatsApp / Telefone
-                  <input required className="mono" value={supForm.phone} onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })} placeholder="5511999990000" />
+                  WhatsApp / 电话
+                  <input required className="mono" value={supForm.phone} onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })} placeholder="13800000000" />
                 </label>
                 <label>
-                  E-mail
+                  邮箱
                   <input type="email" value={supForm.email} onChange={(e) => setSupForm({ ...supForm, email: e.target.value })} />
                 </label>
               </div>
               <div className="sys-form-grid">
                 <label>
-                  Prazo de entrega padrão (dias)
+                  默认交货期（天）
                   <input type="number" min="0" className="mono" value={supForm.default_lead_time_days} onChange={(e) => setSupForm({ ...supForm, default_lead_time_days: e.target.value })} />
                 </label>
                 <label>
-                  Pedido mínimo (R$)
+                  最低起订金额（¥）
                   <input type="number" min="0" step="0.01" className="mono" value={supForm.min_order_value} onChange={(e) => setSupForm({ ...supForm, min_order_value: e.target.value })} />
                 </label>
               </div>
               <label>
-                Condições comerciais
-                <input value={supForm.payment_terms} onChange={(e) => setSupForm({ ...supForm, payment_terms: e.target.value })} placeholder="Ex.: Pix à vista 5% desc. ou 28 dias boleto" />
+                商务条件
+                <input value={supForm.payment_terms} onChange={(e) => setSupForm({ ...supForm, payment_terms: e.target.value })} placeholder="例如：收款码即时付款 95 折，或 28 天账期" />
               </label>
               <label className="trk-check-row">
                 <input type="checkbox" checked={supForm.authorized_auto_buy} onChange={(e) => setSupForm({ ...supForm, authorized_auto_buy: e.target.checked })} />
-                Autorizado para envio automático de reposição (dentro do limite configurado)
+                授权自动发送补货订单（在已配置的限额内）
               </label>
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                <button type="submit" className="btn btn-acao">Salvar fornecedor</button>
+                <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                <button type="submit" className="btn btn-acao">保存供应商</button>
               </div>
             </form>
           </section>
@@ -1911,14 +1911,14 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 6: Vincular Fornecedor ao Produto */}
       {drawer === 'link_supplier' && selectedProduct && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Vincular fornecedor" onClick={() => setDrawer('product_detail')}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="关联供应商" onClick={() => setDrawer('product_detail')}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
                 <span className="proposal-kicker">{selectedProduct.name}</span>
-                <h3>Vincular fornecedor e preço de compra</h3>
+                <h3>关联供应商与采购价</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer('product_detail')}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawer('product_detail')}>
                 <X size={16} />
               </button>
             </div>
@@ -1941,52 +1941,52 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   setSelectedProduct(out.product);
                   setDrawer('product_detail');
                   await loadAll(false);
-                  toast('Fornecedor vinculado ao item.');
+                  toast('供应商已关联到商品。');
                 }
               }}
             >
               <label>
-                Fornecedor
+                供应商
                 <select required value={linkSupForm.supplier_id} onChange={(e) => setLinkSupForm({ ...linkSupForm, supplier_id: e.target.value })}>
-                  <option value="">Selecione...</option>
+                  <option value="">请选择...</option>
                   {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Preço de compra (R$/{selectedProduct.unit})
+                  采购价（¥/{selectedProduct.unit}）
                   <input required type="number" min="0" step="0.01" className="mono" value={linkSupForm.purchase_price} onChange={(e) => setLinkSupForm({ ...linkSupForm, purchase_price: e.target.value })} />
                 </label>
                 <label>
-                  Qtd. mínima de compra
+                  最低采购数量
                   <input type="number" min="0.01" step="0.01" className="mono" value={linkSupForm.min_order_qty} onChange={(e) => setLinkSupForm({ ...linkSupForm, min_order_qty: e.target.value })} />
                 </label>
               </div>
               <div className="sys-form-grid">
                 <label>
-                  Prazo de entrega (dias)
+                  交货期（天）
                   <input type="number" min="0" className="mono" value={linkSupForm.lead_time_days} onChange={(e) => setLinkSupForm({ ...linkSupForm, lead_time_days: e.target.value })} />
                 </label>
                 <label>
-                  Disponibilidade informada
+                  供应商提供的可售状态
                   <select value={linkSupForm.availability_status} onChange={(e) => setLinkSupForm({ ...linkSupForm, availability_status: e.target.value })}>
-                    <option value="available">Disponível</option>
-                    <option value="limited">Limitado</option>
-                    <option value="unavailable">Indisponível</option>
+                    <option value="available">有货</option>
+                    <option value="limited">有限</option>
+                    <option value="unavailable">无货</option>
                   </select>
                 </label>
               </div>
               <label>
-                Condição comercial
-                <input value={linkSupForm.commercial_terms} onChange={(e) => setLinkSupForm({ ...linkSupForm, commercial_terms: e.target.value })} placeholder="Ex.: Frete grátis acima de R$ 500" />
+                商务条件
+                <input value={linkSupForm.commercial_terms} onChange={(e) => setLinkSupForm({ ...linkSupForm, commercial_terms: e.target.value })} placeholder="例如：满 ¥ 500 免运费" />
               </label>
               <label className="trk-check-row">
                 <input type="checkbox" checked={linkSupForm.is_preferred} onChange={(e) => setLinkSupForm({ ...linkSupForm, is_preferred: e.target.checked })} />
-                Definir como fornecedor preferido deste item
+                设为该商品的首选供应商
               </label>
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawer('product_detail')}>Voltar</button>
-                <button type="submit" className="btn btn-acao">Salvar vínculo</button>
+                <button type="button" className="btn" onClick={() => setDrawer('product_detail')}>返回</button>
+                <button type="submit" className="btn btn-acao">保存关联</button>
               </div>
             </form>
           </section>
@@ -1995,49 +1995,49 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 7: Rotinas Automáticas & Limites Operacionais */}
       {drawer === 'automation' && autoForm && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Rotinas de reposição" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="补货例行任务" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">AUTOMAÇÃO OPERACIONAL</span>
-                <h3>Rotinas diárias e limites de compra</h3>
+                <span className="proposal-kicker">运营自动化</span>
+                <h3>每日例行任务与采购限额</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
             <div className="proposal-fields">
               <label className="trk-check-row">
                 <input type="checkbox" checked={Boolean(autoForm.dailyReportEnabled)} onChange={(e) => setAutoForm({ ...autoForm, dailyReportEnabled: e.target.checked })} />
-                Enviar relatório diário de vendas e insumos consumidos
+                发送每日销售与原料消耗报告
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Horário do relatório
+                  报告时间
                   <input type="time" className="mono" value={autoForm.dailyReportTime} onChange={(e) => setAutoForm({ ...autoForm, dailyReportTime: e.target.value })} />
                 </label>
                 <label>
-                  WhatsApp de destino
-                  <input className="mono" value={autoForm.reportPhone} onChange={(e) => setAutoForm({ ...autoForm, reportPhone: e.target.value })} placeholder="5511999990000" />
+                  接收 WhatsApp
+                  <input className="mono" value={autoForm.reportPhone} onChange={(e) => setAutoForm({ ...autoForm, reportPhone: e.target.value })} placeholder="13800000000" />
                 </label>
               </div>
 
-              <h4 className="fin-subhead">Reposição automática com travas</h4>
+              <h4 className="fin-subhead">带限制的自动补货</h4>
               <label className="trk-check-row">
                 <input type="checkbox" checked={Boolean(autoForm.autoRestockEnabled)} onChange={(e) => setAutoForm({ ...autoForm, autoRestockEnabled: e.target.checked })} />
-                Ativar rotina automática de reposição
+                启用自动补货例行任务
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Modo de operação
+                  运行模式
                   <select value={autoForm.autoRestockMode} onChange={(e) => setAutoForm({ ...autoForm, autoRestockMode: e.target.value })}>
-                    <option value="suggest_only">Apenas sugerir</option>
-                    <option value="draft_po">Gerar pedidos de compra em rascunho</option>
-                    <option value="auto_send">Enviar a fornecedores autorizados</option>
+                    <option value="suggest_only">仅建议</option>
+                    <option value="draft_po">生成草稿采购订单</option>
+                    <option value="auto_send">发送给已授权的供应商</option>
                   </select>
                 </label>
                 <label>
-                  Limite financeiro por pedido (R$)
+                  每单金额上限（¥）
                   <input type="number" min="0" step="10" className="mono" value={autoForm.autoRestockMaxValueBrl} onChange={(e) => setAutoForm({ ...autoForm, autoRestockMaxValueBrl: Number(e.target.value) })} />
                 </label>
               </div>
@@ -2047,10 +2047,10 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                   type="button"
                   className="btn btn-acao"
                   onClick={async () => {
-                    await handleSaveSettings(autoForm, 'Rotinas operacionais salvas.');
+                    await handleSaveSettings(autoForm, '运营例行任务已保存。');
                   }}
                 >
-                  Salvar regras
+                  保存规则
                 </button>
                 <button
                   type="button"
@@ -2068,13 +2068,13 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
                     }
                   }}
                 >
-                  <RefreshCw size={13} /> Executar agora
+                  <RefreshCw size={13} /> 立即执行
                 </button>
               </div>
 
               {automationRuns.length > 0 && (
                 <>
-                  <h4 className="fin-subhead">Execuções recentes</h4>
+                  <h4 className="fin-subhead">最近执行记录</h4>
                   <div className="trk-flat-list">
                     {automationRuns.slice(0, 6).map((r) => (
                       <div key={r.id} className="trk-flat-item">
@@ -2095,41 +2095,41 @@ export function CatalogModule({ bootstrapData, reloadBootstrap, toast, openPropo
 
       {/* Drawer 8: Relatório Operacional do Dia */}
       {drawer === 'daily_report' && dailyReport && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Relatório do dia" onClick={() => setDrawer(null)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="每日报告" onClick={() => setDrawer(null)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">CONSOLIDAÇÃO DIÁRIA · {dailyReport.date}</span>
-                <h3>Vendas & consumo de insumos hoje</h3>
+                <span className="proposal-kicker">每日汇总 · {dailyReport.date}</span>
+                <h3>今日销售与原料消耗</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawer(null)}>
                 <X size={16} />
               </button>
             </div>
             <div className="proposal-fields">
               <ul className="trk-cov-list">
-                <li><span>Vendido hoje</span><strong className="mono">{fmtMoney(dailyReport.totalRevenueBrl)}</strong></li>
-                <li><span>Custo dos pedidos hoje</span><strong className="mono">{fmtMoney(dailyReport.totalOrdersCostBrl)}</strong></li>
-                <li><span>Itens críticos p/ reposição</span><strong className="mono">{dailyReport.criticalRestockCount}</strong></li>
+                <li><span>今日销售额</span><strong className="mono">{fmtMoney(dailyReport.totalRevenueBrl)}</strong></li>
+                <li><span>今日订单成本</span><strong className="mono">{fmtMoney(dailyReport.totalOrdersCostBrl)}</strong></li>
+                <li><span>需补货的关键商品</span><strong className="mono">{dailyReport.criticalRestockCount}</strong></li>
               </ul>
 
-              <h4 className="fin-subhead">Produtos vendidos hoje</h4>
+              <h4 className="fin-subhead">今日售出商品</h4>
               {dailyReport.soldProducts.length === 0 ? (
-                <p className="cli-d-muted">Nenhum pedido registrado hoje.</p>
+                <p className="cli-d-muted">今日暂无订单。</p>
               ) : (
                 <ul className="trk-cov-list">
                   {dailyReport.soldProducts.map((p: any, i: number) => (
                     <li key={i}>
-                      <span>{p.item_name} ({p.qty} un.)</span>
+                      <span>{p.item_name}（{p.qty} 件）</span>
                       <strong className="mono">{fmtMoney(p.revenue)}</strong>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <h4 className="fin-subhead">Insumos / estoque consumidos hoje</h4>
+              <h4 className="fin-subhead">今日消耗的原料 / 库存</h4>
               {dailyReport.consumedItems.length === 0 ? (
-                <p className="cli-d-muted">Nenhum consumo registrado hoje.</p>
+                <p className="cli-d-muted">今日暂无消耗记录。</p>
               ) : (
                 <ul className="trk-cov-list">
                   {dailyReport.consumedItems.map((c: any, i: number) => (

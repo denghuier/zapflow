@@ -45,14 +45,14 @@ try {
   // Regras da empresa (padrão, com trava).
   await ok('/api/ajustes/empresa', { method: 'PATCH', body: { 'proposta.validade_dias': { valor: 21, travado: true } } });
   reg = await ultimo('/api/ajustes/empresa');
-  assert.equal(reg.entidade, 'regras da empresa');
+  assert.equal(reg.entidade, '企业规则');
   assert.equal(reg.entidadeId ?? reg.entidade_id, E);
   assert.deepEqual(reg.depois['proposta.validade_dias'], { valor: 21, travado: true });
 
   // Configuração da unidade, com segredo: a chave nunca aparece.
   await ok('/api/settings/ai', { method: 'POST', body: { provider: 'openai', model: 'gpt-x', apiKey: 'sk-segredo-nao-pode-123' } });
   reg = await ultimo('/api/settings/ai');
-  assert.equal(reg.entidade, 'configuração da unidade');
+  assert.equal(reg.entidade, '门店设置');
   assert.ok(reg.depois && Object.keys(reg.depois).length, 'tem o que mudou');
   assert.ok(!JSON.stringify(reg).includes('sk-segredo-nao-pode-123'), 'segredo fora da auditoria');
 

@@ -68,7 +68,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   app.post('/t/collect', (req, res) => {
     const ip = req.ip || req.socket?.remoteAddress || 'unknown';
     if (!allowPublicCollect(ip)) {
-      return res.status(429).json({ ok: false, error: 'Rate limit excedido.' });
+      return res.status(429).json({ ok: false, error: '请求过于频繁。' });
     }
     const b = req.body || {};
     const siteKey = String(b.site_key || '').trim();
@@ -77,7 +77,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     // chama e não provam nada fora do navegador.
     const sandbox = b.is_test === true && Boolean(getSessionUser(req));
     if (!site && !(sandbox && siteKey === 'zf_public')) {
-      return res.status(403).json({ ok: false, error: 'Chave pública de site inválida ou inativa.' });
+      return res.status(403).json({ ok: false, error: '网站公钥无效或未启用。' });
     }
 
     let signed = false;
@@ -86,17 +86,17 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
       const timestamp = req.get('x-zapflow-timestamp') || '';
       const secret = process.env.TRACKING_EVENT_SECRET;
       if (!secret || !/^\d{10}$/.test(timestamp) || Math.abs(Date.now()/1000 - Number(timestamp)) > 300 || !/^[0-9a-f]{64}$/i.test(signature) || !b.event_id)
-        return res.status(403).json({ok:false,error:'Assinatura ou validade do evento inválida.'});
+        return res.status(403).json({ok:false,error:'事件签名或有效期无效。'});
       const expected = crypto.createHmac('sha256',secret).update(timestamp+'.').update(req.trackingRawBody || Buffer.alloc(0)).digest();
       signed = crypto.timingSafeEqual(expected,Buffer.from(signature,'hex'));
       if (!signed) return res.sendStatus(403);
     }
     if (!sandbox && ((!signed && !site.allowed_origins.split(/[,\s]+/).includes(req.get('origin'))) || (site.consent_mode && b.consent_granted !== true))) {
-      return res.status(403).json({ ok: false, error: 'Origem ou consentimento inválido.' });
+      return res.status(403).json({ ok: false, error: '来源或同意状态无效。' });
     }
     const eventName = String(b.event_name || '').trim().slice(0, 64);
     if (!eventName || !/^[a-z0-9_.-]+$/i.test(eventName)) {
-      return res.status(400).json({ ok: false, error: 'event_name inválido.' });
+      return res.status(400).json({ ok: false, error: 'event_name 无效。' });
     }
     const eventId = `${site?.id || 'sandbox'}:${String(b.event_id || uid('evt')).slice(0, 80)}`;
     const dup = db.prepare('SELECT id FROM tracking_events WHERE event_id = ?').get(eventId);
@@ -217,7 +217,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   app.post('/api/tracking/v3/campaigns', (req, res) => {
     const b = req.body || {};
     const name = String(b.name || '').trim().slice(0, 160);
-    if (!name) return res.status(400).json({ ok: false, error: 'Informe o nome da campanha.' });
+    if (!name) return res.status(400).json({ ok: false, error: '请填写活动名称。' });
     const utmSource = String(b.utm_source || b.provider || 'manual').trim().toLowerCase();
     const utmMedium = String(b.utm_medium || 'cpc').trim().toLowerCase();
     const utmCampaign = String(b.utm_campaign || name).trim();
@@ -238,7 +238,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
       String(b.status || 'active'),
       Number(b.budget || 0),
       Number(b.spend || 0),
-      String(b.currency || 'BRL'),
+      String(b.currency || 'CNY'),
       String(b.start_date || now.slice(0, 10)),
       String(b.end_date || ''),
       utmSource,
@@ -255,7 +255,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
 
   app.patch('/api/tracking/v3/campaigns/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM campaigns WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Campanha não encontrada.' });
+    if (!cur) return res.status(404).json({ ok: false, error: '未找到活动。' });
     const b = req.body || {};
     db.prepare(
       `UPDATE campaigns SET name = ?, provider = ?, objective = ?, status = ?, budget = ?, spend = ?, start_date = ?, end_date = ?, utm_source = ?, utm_medium = ?, utm_campaign = ?, updated_at = ? WHERE id = ?`
@@ -280,7 +280,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
 
   app.delete('/api/tracking/v3/campaigns/:id', (req, res) => {
     const cur = db.prepare('SELECT id FROM campaigns WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Campanha não encontrada.' });
+    if (!cur) return res.status(404).json({ ok: false, error: '未找到活动。' });
     // Preserva links publicados (só desvincula campaign_id) para nunca quebrar URLs públicas!
     db.prepare('UPDATE tracking_links SET campaign_id = NULL WHERE campaign_id = ?').run(cur.id);
     db.prepare('DELETE FROM campaign_dimensions WHERE campaign_id = ?').run(cur.id);
@@ -293,7 +293,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     const model = String(req.query.model || 'last_non_direct');
     const windowDays = Math.min(180, Math.max(1, Number(req.query.windowDays) || 30));
     const [campaign] = buildCampaignFinancialMetrics({ model, windowDays, campaignId: req.params.id });
-    if (!campaign) return res.status(404).json({ ok: false, error: 'Campanha não encontrada.' });
+    if (!campaign) return res.status(404).json({ ok: false, error: '未找到活动。' });
     const dimensions = db.prepare('SELECT * FROM campaign_dimensions WHERE campaign_id = ? ORDER BY spend DESC, clicks DESC').all(campaign.id);
     const funnel = buildInvestigableFunnel({ campaignId: campaign.id, model, windowDays });
     const leakages = detectRevenueLeakage({ campaignId: campaign.id });
@@ -326,7 +326,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     const reconciliations = db.prepare("SELECT * FROM reconciliation_queue WHERE status = 'open' ORDER BY created_at DESC LIMIT 30").all();
     const conversionQueue = db.prepare('SELECT * FROM conversion_queue ORDER BY created_at DESC LIMIT 40').all();
 
-    const comparable = paidCampaigns.filter(c=>c.currency==='BRL');
+    const comparable = paidCampaigns.filter(c=>c.currency==='CNY');
     const totalSpend = comparable.reduce((s, c) => s + c.financial.spend, 0);
     const totalPaidLeads = new Set(paidCampaigns.flatMap(c=>c.contactIds)).size;
     const comparableLeads = new Set(comparable.flatMap(c=>c.contactIds)).size;
@@ -417,7 +417,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
       });
       res.json({ ...out, allValidRecords: undefined });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao analisar relatório.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : '解析报告失败。' });
     }
   });
 
@@ -437,7 +437,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
       });
       res.status(201).json(out);
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao importar relatório.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : '导入报告失败。' });
     }
   });
 
@@ -445,7 +445,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     try {
       res.json(revertReportImport(req.params.id));
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao desfazer importação.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : '撤销导入失败。' });
     }
   });
 
@@ -456,7 +456,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   app.post('/api/tracking/v3/import-templates', (req, res) => {
     const b = req.body || {};
     const name = String(b.name || '').trim();
-    if (!name) return res.status(400).json({ ok: false, error: 'Informe um nome para o modelo.' });
+    if (!name) return res.status(400).json({ ok: false, error: '请填写模板名称。' });
     const id = uid('imptpl');
     db.prepare('INSERT INTO import_templates (id, name, platform, mapping_json, created_at) VALUES (?, ?, ?, ?, ?)').run(
       id,
@@ -475,7 +475,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     const b = req.body || {};
     const name = String(b.name || '').trim();
     const domain = String(b.domain || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-    if (!name || !domain) return res.status(400).json({ ok: false, error: 'Informe nome e domínio do site.' });
+    if (!name || !domain) return res.status(400).json({ ok: false, error: '请填写网站名称和域名。' });
     const id = uid('site');
     const publicKey = 'zfpk_' + crypto.randomBytes(12).toString('hex');
     db.prepare(
@@ -502,7 +502,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     try {
       res.json(await runProviderTest(req.params.provider));
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro ao testar conexão.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : '测试连接失败。' });
     }
   });
 
@@ -518,7 +518,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
         })
       );
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Erro na sincronização.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : '同步失败。' });
     }
   });
 
@@ -526,7 +526,7 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   // 6. CONVERSION FEEDBACK LOOP (FILA, ENFILEIRAMENTO E RECONCILIAÇÃO)
   // ==========================================================================
   app.post('/api/tracking/v3/conversions/:id/transmit', async (req,res) => {
-    if(req.body?.confirmed !== true) return res.status(400).json({error:'Confirme o envio desta conversão.'});
+    if(req.body?.confirmed !== true) return res.status(400).json({error:'请确认发送此转化。'});
     try {res.json(await transmitConversion(req.params.id));}
     catch(error) {res.status(400).json({ok:false,error:error.message});}
   });
@@ -536,18 +536,18 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
     const account = db.prepare("SELECT * FROM ad_accounts WHERE id=? AND provider='google_ads' AND status='connected'").get(String(b.accountId || ''));
     const eventName = b.eventName || 'sale_confirmed';
     if (!order?.contact_id || (!account && b.accountId !== 'csv') || !['sale_confirmed','payment_confirmed'].includes(eventName))
-      return res.status(400).json({error:'Selecione um pedido com contato e uma conta Google Ads verificada.'});
+      return res.status(400).json({error:'请选择带有联系人且关联已验证 Google Ads 账号的订单。'});
     if (eventName === 'payment_confirmed' && !order.paid_at)
-      return res.status(400).json({error:'O pedido ainda não possui confirmação de pagamento com data.'});
+      return res.status(400).json({error:'该订单尚无带日期的付款确认。'});
     const out = enqueueCommercialConversion({provider:'google_ads',accountId:account?.id || null,eventName,contactId:order.contact_id,
-      orderId:order.id,value:Math.max(0,order.total_amount-order.refunded_amount),currency:'BRL',
+      orderId:order.id,value:Math.max(0,order.total_amount-order.refunded_amount),currency:'CNY',
       eventTime:eventName === 'payment_confirmed' ? order.paid_at : order.created_at,consentGranted:b.consentGranted===true});
     res.status(out.ok ? 200 : 400).json(out);
   });
 
   app.post('/api/tracking/v3/reconciliation/:id/resolve', (req, res) => {
     const cur = db.prepare('SELECT * FROM reconciliation_queue WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Item não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: '未找到项目。' });
     const b = req.body || {};
     const status = b.action === 'dismiss' ? 'dismissed' : 'resolved';
     if (status === 'resolved' && cur.contact_id && (b.campaignId || cur.candidate_campaign_id)) {
@@ -571,13 +571,13 @@ export function registerTrackingV3Routes(app, { getTrackingConfig } = {}) {
   // Atribuição manual de origem diretamente a partir de uma pasta de origem ou do funil
   app.post('/api/tracking/v3/contacts/:id/origin', (req, res) => {
     const contact = db.prepare('SELECT id, origin_source FROM contacts WHERE id = ?').get(req.params.id);
-    if (!contact) return res.status(404).json({ ok: false, error: 'Contato não encontrado.' });
+    if (!contact) return res.status(404).json({ ok: false, error: '未找到联系人。' });
     const b = req.body || {};
     const source = String(b.source || '').trim().toLowerCase().slice(0, 80);
     const medium = String(b.medium || (isPaidOrigin(source, '') ? 'cpc' : 'organic')).trim().toLowerCase().slice(0, 60);
     const campaign = String(b.campaign || '').trim().slice(0, 140);
     const campaignId = b.campaignId ? String(b.campaignId) : resolveCampaignId({ utmSource: source, utmMedium: medium, utmCampaign: campaign });
-    if (!source && !campaignId) return res.status(400).json({ ok: false, error: 'Informe uma origem ou campanha.' });
+    if (!source && !campaignId) return res.status(400).json({ ok: false, error: '请填写来源或活动。' });
     const now = new Date().toISOString();
     recordTouchpoint({
       contactId: contact.id,

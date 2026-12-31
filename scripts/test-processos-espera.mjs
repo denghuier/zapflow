@@ -38,7 +38,7 @@ assert.equal(etapa('Demolição').data_prevista, somarCorridos(hoje, 14), 'a eta
 assert.equal(etapa('Acabamento').data_prevista, somarCorridos(hoje, 19), 'e a seguinte andou junto');
 assert.equal(etapa('Demolição').data_planejada, somarCorridos(hoje, 10), 'a planejada continua a original');
 const ev = P.lerProcesso(id).eventos.find((e) => e.tipo === 'etapa.desbloqueada');
-assert.match(ev.resumo, /4 dia\(s\) esperando o cliente/);
+assert.match(ev.resumo, /4 天后解除阻塞（等待客户/);
 
 // ── Fornecedor: não estende ──────────────────────────────────────────
 P.acaoNaEtapa(id, dem.id, { acao: 'bloquear', tipo: 'fornecedor', motivo: 'Caçamba não chegou' });

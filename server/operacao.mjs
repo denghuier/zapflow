@@ -134,14 +134,14 @@ function placarDaUnidade(periodo) {
 function alertas(p, meta) {
   const a = [];
   // Unidade sem número nenhum aparece na coluna do WhatsApp; alerta é número que caiu.
-  if (p.whatsapp.conectados < p.whatsapp.total) a.push({ tipo: 'whatsapp', texto: `${p.whatsapp.total - p.whatsapp.conectados} de ${p.whatsapp.total} números fora do ar` });
-  if (p.maisAntigo && Date.now() - Date.parse(p.maisAntigo) > 30 * MIN) a.push({ tipo: 'espera', texto: `Cliente esperando há ${duracao(Date.now() - Date.parse(p.maisAntigo))}` });
-  if (p.semDono > 0) a.push({ tipo: 'fila', texto: `${p.semDono} ${p.semDono === 1 ? 'conversa' : 'conversas'} sem atendente` });
+  if (p.whatsapp.conectados < p.whatsapp.total) a.push({ tipo: 'whatsapp', texto: `${p.whatsapp.total - p.whatsapp.conectados}/${p.whatsapp.total} 个号码离线` });
+  if (p.maisAntigo && Date.now() - Date.parse(p.maisAntigo) > 30 * MIN) a.push({ tipo: 'espera', texto: `客户已等待 ${duracao(Date.now() - Date.parse(p.maisAntigo))}` });
+  if (p.semDono > 0) a.push({ tipo: 'fila', texto: `${p.semDono} 个对话无人接待` });
   if (meta > 0) {
     const hoje = new Date();
     const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
     const ritmo = (p.fechadoMes / Math.max(1, hoje.getDate())) * diasNoMes;
-    if (hoje.getDate() >= 5 && ritmo < meta * 0.9) a.push({ tipo: 'meta', texto: `No ritmo atual fecha o mês em ${Math.round((ritmo / meta) * 100)}% da meta` });
+    if (hoje.getDate() >= 5 && ritmo < meta * 0.9) a.push({ tipo: 'meta', texto: `按当前进度，本月将完成目标的 ${Math.round((ritmo / meta) * 100)}%` });
   }
   return a;
 }
@@ -151,10 +151,10 @@ function duracao(ms) {
   if (m < 60) return `${m} min`;
   const h = Math.floor(m / 60);
   if (h < 24) return `${h}h${String(m % 60).padStart(2, '0')}`;
-  return `${Math.floor(h / 24)} dia${h >= 48 ? 's' : ''}`;
+  return `${Math.floor(h / 24)} 天`;
 }
 
-/** R$ só para quem tem funil ou financeiro E o cargo não esconde valores (Cargos 2.0). */
+/** ¥ só para quem tem funil ou financeiro E o cargo não esconde valores (Cargos 2.0). */
 function mostraValores(user, perm, modulos = ['funil', 'financeiro']) {
   if (ehDono(user)) return true;
   if (perm?.verValores === false) return false;
@@ -169,7 +169,7 @@ function unidadesDaPessoa(user, modulo) {
 
 export function registerOperacaoRoutes(app) {
   app.get('/api/rede/operacao/placar', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     const periodo = ['hoje', '7d', '30d'].includes(req.query.periodo) ? req.query.periodo : 'hoje';
     const linhas = [];
     for (const { id, perm } of unidadesDaPessoa(req.authUser, 'painel')) {
@@ -195,7 +195,7 @@ export function registerOperacaoRoutes(app) {
   // quantas mensagens de cliente chegaram em cada hora de hoje. Só contagens, nada de conteúdo;
   // por hora só entram as unidades em que a pessoa vê todas as conversas.
   app.get('/api/rede/inicio', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     const hoje = new Date();
     const quando = 'COALESCE(updated_at, created_at)';
     const porHora = Array(24).fill(0);
@@ -224,7 +224,7 @@ export function registerOperacaoRoutes(app) {
   });
 
   app.get('/api/rede/operacao/fila', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     const itens = [];
     for (const { id, perm } of unidadesDaPessoa(req.authUser, 'conversas')) {
       const u = obterUnidade(id);
@@ -263,14 +263,14 @@ export function registerOperacaoRoutes(app) {
   });
 
   app.patch('/api/rede/operacao/meta/:id', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     const id = String(req.params.id || '');
-    if (!unidadesPermitidas(req.authUser).includes(id)) return res.status(403).json({ error: 'Você não tem acesso a esta unidade.' });
+    if (!unidadesPermitidas(req.authUser).includes(id)) return res.status(403).json({ error: '您无权访问此门店。' });
     if (!ehDono(req.authUser) && !temEspecial(permissoesNaUnidade(req.authUser.id, id), 'gerenciar_equipe')) {
-      return res.status(403).json({ error: 'Só o dono ou o gestor da unidade define a meta.' });
+      return res.status(403).json({ error: '只有所有者或门店管理者可以设定目标。' });
     }
     const valor = Number(req.body?.valor);
-    if (!Number.isFinite(valor) || valor < 0 || valor > 1e10) return res.status(400).json({ error: 'Meta inválida.' });
+    if (!Number.isFinite(valor) || valor < 0 || valor > 1e10) return res.status(400).json({ error: '目标无效。' });
     redeDb.prepare('UPDATE rede_unidades SET meta_mes = ?, atualizado_em = ? WHERE id = ?').run(valor || null, new Date().toISOString(), id);
     res.json({ ok: true, meta: valor });
   });

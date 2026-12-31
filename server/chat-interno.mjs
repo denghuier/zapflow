@@ -78,7 +78,7 @@ function decifrar(v) {
     d.setAuthTag(Buffer.from(p[2], 'base64'));
     return Buffer.concat([d.update(Buffer.from(p[3], 'base64')), d.final()]).toString('utf8');
   } catch {
-    return '[mensagem ilegível]';
+    return '[消息无法解密]';
   }
 }
 
@@ -133,7 +133,7 @@ function pessoasAlcancaveis(a) {
           .map((id) => a.porId.get(id)?.nome)
           .filter(Boolean)
           .slice(0, 2)
-          .join(', ') || 'sem unidade';
+          .join(', ') || '无所属门店';
     out.push({ id: p.id, nome: p.name, onde });
   }
   return out;
@@ -213,15 +213,15 @@ function descrever(a, s, id) {
   const onde = (u) => (u ? [u.cidade, u.uf].filter(Boolean).join('/') : '');
   switch (s.tipo) {
     case 'rede':
-      return { id, tipo: 'rede', titulo: 'Recados da rede', sub: a.dono ? 'Você fala com todo mundo' : 'Avisos do dono para todos', cor: '#111318' };
+      return { id, tipo: 'rede', titulo: '连锁网络公告', sub: a.dono ? '你可以向所有人发言' : '所有者向所有人发布的通知', cor: '#111318' };
     case 'uni': {
       const u = uni(s.x);
-      return { id, tipo: 'uni', titulo: `Equipe ${u?.nome || ''}`.trim(), sub: [u?.empresa, onde(u)].filter(Boolean).join(' · '), cor: u?.cor || '#64748b' };
+      return { id, tipo: 'uni', titulo: `团队 ${u?.nome || ''}`.trim(), sub: [u?.empresa, onde(u)].filter(Boolean).join(' · '), cor: u?.cor || '#64748b' };
     }
     case 'emp': {
       const e = emp(s.x);
       const n = a.todas.filter((u) => u.empresa_id === s.x).length;
-      return { id, tipo: 'emp', titulo: e?.nome || 'Empresa', sub: `Todas as ${n} ${n === 1 ? 'unidade' : 'unidades'}`, cor: e?.cor || '#64748b' };
+      return { id, tipo: 'emp', titulo: e?.nome || '企业', sub: `共 ${n} 家门店`, cor: e?.cor || '#64748b' };
     }
     case 'uu': {
       // A minha primeiro: "Prime Batel ↔ Pampa Palermo".
@@ -230,12 +230,12 @@ function descrever(a, s, id) {
     }
     case 'ee': {
       const [m, o] = a.empresasFala.has(s.x) ? [s.x, s.y] : [s.y, s.x];
-      return { id, tipo: 'ee', titulo: `${emp(m)?.nome} ↔ ${emp(o)?.nome}`, sub: 'Empresa com empresa', cor: emp(o)?.cor || '#64748b' };
+      return { id, tipo: 'ee', titulo: `${emp(m)?.nome} ↔ ${emp(o)?.nome}`, sub: '企业之间', cor: emp(o)?.cor || '#64748b' };
     }
     case 'dm': {
       const outro = pessoa(s.x === a.user.id ? s.y : s.x);
       const info = pessoasAlcancaveis(a).find((p) => p.id === outro?.id);
-      return { id, tipo: 'dm', titulo: outro?.name || 'Pessoa', sub: info?.onde || '', cor: '#475569' };
+      return { id, tipo: 'dm', titulo: outro?.name || '用户', sub: info?.onde || '', cor: '#475569' };
     }
   }
 }
@@ -250,7 +250,7 @@ function localDoAutor(a, s) {
     const minha = a.empresasFala.has(s.x) ? s.x : s.y;
     return empresasAtivas().find((e) => e.id === minha)?.nome || '';
   }
-  if (a.dono) return 'Dono';
+  if (a.dono) return '所有者';
   // Na sala da empresa, a unidade dela onde a pessoa está (a aberta agora, se for dessa empresa).
   const candidatas = [...a.unidades].filter((id) => s.tipo !== 'emp' || a.porId.get(id)?.empresa_id === s.x);
   const atual = unidadeDaRequisicao();
@@ -290,7 +290,7 @@ function salasDaPessoa(a, escopo = null) {
       ...descrever(a, s, id),
       podeEscrever: podeEscrever(a, s),
       naoLidas: naoLidas.get(id) || 0,
-      ultima: u ? { autor: u.autor_id === a.user.id ? 'Você' : u.autor_nome.split(' ')[0], texto: u.apagada_em ? 'mensagem apagada' : decifrar(u.texto).slice(0, 120), em: u.criado_em } : null,
+      ultima: u ? { autor: u.autor_id === a.user.id ? '你' : u.autor_nome.split(' ')[0], texto: u.apagada_em ? '消息已删除' : decifrar(u.texto).slice(0, 120), em: u.criado_em } : null,
     });
   }
   const peso = { rede: 0, emp: 1, uni: 2 };
@@ -300,7 +300,7 @@ function salasDaPessoa(a, escopo = null) {
 
 function logado(req, res) {
   if (req.authType !== 'session' || !req.authUser) {
-    res.status(403).json({ error: 'O chat interno é só para quem está logado.' });
+    res.status(403).json({ error: '内部聊天仅限已登录用户使用。' });
     return false;
   }
   return true;
@@ -352,7 +352,7 @@ export function registerChatInternoRoutes(app) {
     if (tipo === 'unidade' && de && com && de !== com && a.falaPor.has(String(de))) id = `uu:${par(String(de), String(com))}`;
     if (tipo === 'empresa' && de && com && de !== com && a.empresasFala.has(String(de))) id = `ee:${par(String(de), String(com))}`;
     const s = id && lerSala(id);
-    if (!s || !podeEscrever(a, s)) return res.status(403).json({ error: 'Não dá para abrir essa conversa.' });
+    if (!s || !podeEscrever(a, s)) return res.status(403).json({ error: '无法打开此对话。' });
     res.json({ ok: true, sala: { ...descrever(a, s, id), podeEscrever: true, naoLidas: 0, ultima: null } });
   });
 
@@ -361,10 +361,10 @@ export function registerChatInternoRoutes(app) {
     const a = alcance(req.authUser);
     const id = String(req.params.sala);
     const s = lerSala(id);
-    if (!s || !participa(a, s)) return res.status(403).json({ error: 'Você não participa desta conversa.' });
+    if (!s || !participa(a, s)) return res.status(403).json({ error: '你不在此对话中。' });
     if (req.verComoPor && id.startsWith('dm:')) {
       req.negadoPor = 'conversa direta no ver como';
-      return res.status(403).json({ error: 'Conversa direta é particular: nem no "ver como" dá para abrir.', code: 'VER_COMO_PRIVADO' });
+      return res.status(403).json({ error: '私聊属于个人隐私：即使在“以他人身份查看”中也不能打开。', code: 'VER_COMO_PRIVADO' });
     }
     const depois = typeof req.query.depois === 'string' ? req.query.depois : '';
     const msgs = depois
@@ -384,20 +384,20 @@ export function registerChatInternoRoutes(app) {
     const a = alcance(req.authUser);
     const id = String(req.params.sala);
     const s = lerSala(id);
-    if (!s || !participa(a, s)) return res.status(403).json({ error: 'Você não participa desta conversa.' });
-    if (!podeEscrever(a, s)) return res.status(403).json({ error: 'Nos recados da rede só o dono escreve.' });
+    if (!s || !participa(a, s)) return res.status(403).json({ error: '你不在此对话中。' });
+    if (!podeEscrever(a, s)) return res.status(403).json({ error: '连锁网络公告只有所有者可以发言。' });
     const texto = String(req.body?.texto || '').replace(/\r\n/g, '\n').trim();
-    if (!texto) return res.status(400).json({ error: 'Mensagem vazia.' });
-    if (texto.length > MAX_TEXTO) return res.status(400).json({ error: `Mensagem longa demais (até ${MAX_TEXTO} caracteres).` });
+    if (!texto) return res.status(400).json({ error: '消息不能为空。' });
+    if (texto.length > MAX_TEXTO) return res.status(400).json({ error: `消息过长（最多 ${MAX_TEXTO} 个字符）。` });
     const janela = (envios.get(a.user.id) || []).filter((t) => Date.now() - t < 60_000);
-    if (janela.length >= POR_MINUTO) return res.status(429).json({ error: 'Muitas mensagens seguidas. Espere um minuto.' });
+    if (janela.length >= POR_MINUTO) return res.status(429).json({ error: '发送过于频繁，请等待一分钟。' });
     janela.push(Date.now());
     envios.set(a.user.id, janela);
     // Hora sempre crescente na sala, para o "depois=" nunca pular mensagem.
     const ult = redeDb.prepare('SELECT MAX(criado_em) t FROM chat_mensagens WHERE sala = ?').get(id).t;
     let em = new Date().toISOString();
     if (ult && em <= ult) em = new Date(Date.parse(ult) + 1).toISOString();
-    const m = { id: uid('msg'), sala: id, autor_id: a.user.id, autor_nome: a.user.name || 'Alguém', autor_local: localDoAutor(a, s), texto: cifrar(texto), criado_em: em };
+    const m = { id: uid('msg'), sala: id, autor_id: a.user.id, autor_nome: a.user.name || '某人', autor_local: localDoAutor(a, s), texto: cifrar(texto), criado_em: em };
     redeDb
       .prepare('INSERT INTO chat_mensagens (id, sala, autor_id, autor_nome, autor_local, texto, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(m.id, m.sala, m.autor_id, m.autor_nome, m.autor_local, m.texto, m.criado_em);
@@ -412,11 +412,11 @@ export function registerChatInternoRoutes(app) {
     if (!logado(req, res)) return;
     const a = alcance(req.authUser);
     const s = lerSala(String(req.params.sala));
-    if (!s || !participa(a, s)) return res.status(403).json({ error: 'Você não participa desta conversa.' });
+    if (!s || !participa(a, s)) return res.status(403).json({ error: '你不在此对话中。' });
     const m = redeDb.prepare('SELECT * FROM chat_mensagens WHERE id = ? AND sala = ?').get(String(req.params.id), String(req.params.sala));
-    if (!m || m.apagada_em) return res.status(404).json({ error: 'Mensagem não encontrada.' });
-    if (m.autor_id !== a.user.id) return res.status(403).json({ error: 'Só quem enviou apaga.' });
-    if (Date.now() - Date.parse(m.criado_em) > APAGAR_ATE_MS) return res.status(409).json({ error: 'Só dá para apagar nos primeiros 15 minutos.' });
+    if (!m || m.apagada_em) return res.status(404).json({ error: '未找到消息。' });
+    if (m.autor_id !== a.user.id) return res.status(403).json({ error: '只有发送者可以删除。' });
+    if (Date.now() - Date.parse(m.criado_em) > APAGAR_ATE_MS) return res.status(409).json({ error: '仅在发送后 15 分钟内可以删除。' });
     redeDb.prepare('UPDATE chat_mensagens SET texto = ?, apagada_em = ? WHERE id = ?').run(cifrar(''), new Date().toISOString(), m.id);
     res.json({ ok: true, mensagem: formatar(redeDb.prepare('SELECT * FROM chat_mensagens WHERE id = ?').get(m.id), a.user.id) });
   });

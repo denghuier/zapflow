@@ -23,10 +23,10 @@ function fold(s) {
 }
 
 const ORIGIN_LABELS = {
-  auto: 'Automático · Mensagens do CRM',
-  'auto-reasoner': 'Automático · Investigação da Consulta',
-  'consulta-manual': 'Manual · Observação salva',
-  consulta: 'Consulta · Comando explícito',
+  auto: '自动 · CRM 消息',
+  'auto-reasoner': '自动 · 查询调查',
+  'consulta-manual': '手动 · 已保存的观察',
+  consulta: '查询 · 显式指令',
 };
 
 export function getAutoLearnConfig() {
@@ -83,7 +83,7 @@ export function getAutoLearnStatus() {
   const all = listLearnings({ limit: 80, includeInactive: true });
   const enriched = all.map((item) => ({
     ...item,
-    originLabel: ORIGIN_LABELS[item.origin] || item.origin || 'Consulta',
+    originLabel: ORIGIN_LABELS[item.origin] || item.origin || '查询',
     evidences: enrichEvidenceRefs(item.sourceRefs || []),
   }));
   const activeCount = enriched.filter((x) => x.active).length;
@@ -103,9 +103,9 @@ export function getAutoLearnStatus() {
       byOrigin,
     },
     rules: [
-      `Exige ao menos ${cfg.minOccurrences} ocorrências reais em mensagens ou evidência consolidada no CRM.`,
-      `Confiança mínima de ${Math.round(cfg.minConfidence * 100)}% em investigações automáticas.`,
-      'Conversas comuns não viram memória permanente automaticamente.',
+      `至少需要 ${cfg.minOccurrences} 条来自消息或 CRM 中已整合证据的真实记录。`,
+      `自动调查的最低置信度为 ${Math.round(cfg.minConfidence * 100)}%。`,
+      '普通对话不会自动变成永久记忆。',
     ],
     items: enriched,
   };
@@ -153,7 +153,7 @@ export function runAutoLearningPass({ force = false } = {}) {
     return {
       ok: false,
       disabled: true,
-      error: 'O Autoaprender está desativado. Ative para executar a análise de padrões.',
+      error: '自动学习已停用。请启用后再执行模式分析。',
       created: 0,
       learnings: [],
     };
@@ -164,19 +164,19 @@ export function runAutoLearningPass({ force = false } = {}) {
   const specs = [
     {
       key: 'objecao_preco',
-      title: 'Objeção recorrente: preço/valor',
+      title: '高频异议：价格/价值',
       kind: 'fact',
       items: buckets.preco,
     },
     {
       key: 'objecao_depois',
-      title: 'Objeção recorrente: “depois / pensar”',
+      title: '高频异议：“之后 / 再考虑”',
       kind: 'fact',
       items: buckets.depois,
     },
     {
       key: 'objecao_concorrente',
-      title: 'Objeção recorrente: concorrente / já tem',
+      title: '高频异议：竞品 / 已有合作',
       kind: 'hypothesis',
       items: buckets.concorrente,
     },
@@ -189,9 +189,9 @@ export function runAutoLearningPass({ force = false } = {}) {
       fold(L.title).includes(fold(s.title).slice(0, 20))
     );
     const body = [
-      `${s.items.length} trechos de clientes na base apontam esse padrão.`,
+      `${s.items.length} 条客户消息片段指向该模式。`,
       ...s.items.slice(0, 5).map((i) => `· ${i.name} (${i.stage}): “${i.body}”`),
-      'Tipo: observado nas mensagens — revisar se o funil mudar.',
+      '类型：在消息中观察到——若销售漏斗发生变化请复核。',
     ].join('\n');
     const conf = Math.min(0.85, 0.4 + s.items.length * 0.05);
     const out = saveLearning({
@@ -225,10 +225,10 @@ export function runAutoLearningPass({ force = false } = {}) {
     created: created.length,
     note:
       created.length > 0
-        ? `${created.length} padrão(ões) recorrente(s) registrado(s) com evidência.`
+        ? `已带证据记录 ${created.length} 条高频模式。`
         : scannedMessages < minOcc
-          ? `Base com ${scannedMessages} mensagem(ns) de clientes — nenhum padrão recorrente suficiente ainda.`
-          : `Nenhuma objeção atingiu o mínimo de ${minOcc} ocorrências nas ${scannedMessages} mensagens analisadas.`,
+          ? `客户消息库共 ${scannedMessages} 条——目前尚不足以形成高频模式。`
+          : `在已分析的 ${scannedMessages} 条消息中，没有任何异议达到最低 ${minOcc} 次。`,
   };
   setSetting('auto_learn_config', { ...cfg, lastRunAt: now, lastSummary: summary });
 
@@ -254,9 +254,9 @@ export function maybeAutoLearnFromInvestigation(question, result) {
       kind: 'recommendation',
       title,
       body: linesSafe(
-        `${stale.length} leads sem movimento (evidência SQLite).`,
+        `${stale.length} 条线索无动静（SQLite 证据）。`,
         ...stale.slice(0, 5).map((c) => `· ${c.name} · ${c.stage}`),
-        'Recomendação — confirmar antes de follow-up em massa.'
+        '建议——批量跟进前请先确认。'
       ),
       origin: 'auto-reasoner',
       confidence: 0.65,
@@ -267,7 +267,7 @@ export function maybeAutoLearnFromInvestigation(question, result) {
   const objs = result.data.objections?.ranked?.filter((r) => r.count >= 3);
   if (objs?.length) {
     const top = objs[0];
-    const title = `Objeção recorrente: ${top.label}`;
+    const title = `高频异议：${top.label}`;
     const existing = listLearnings({ q: title, limit: 3 }).find((L) =>
       fold(L.title).includes(fold(top.label).slice(0, 12))
     );
@@ -276,7 +276,7 @@ export function maybeAutoLearnFromInvestigation(question, result) {
       kind: 'fact',
       title,
       body: linesSafe(
-        `${top.count} trechos tagueados como “${top.label}”.`,
+        `${top.count} 条片段被标记为“${top.label}”。`,
         ...(top.samples || []).slice(0, 3).map((s) => `· ${s.name}: “${s.body}”`)
       ),
       origin: 'auto-reasoner',

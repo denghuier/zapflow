@@ -21,8 +21,8 @@ type Perfil = {
   unidades: { id: string; nome: string }[];
 };
 
-const NOME_ALCANCE: Record<string, string> = { meus: 'Só os seus', equipe: 'Você e sua equipe', unidade: 'A unidade toda' };
-const NOME_MODULO: Record<string, string> = { conversas: 'Conversas', clientes: 'Clientes', funil: 'Funil', propostas: 'Propostas', contratos: 'Contratos', processos: 'Processos', agenda: 'Agenda' };
+const NOME_ALCANCE: Record<string, string> = { meus: '仅本人', equipe: '你及你的团队', unidade: '整个门店' };
+const NOME_MODULO: Record<string, string> = { conversas: '对话', clientes: '客户', funil: '销售漏斗', propostas: '提案', contratos: '合同', processos: '流程', agenda: '日程' };
 
 /** Reduz a foto para 320×320 (corte quadrado no centro) antes de enviar. */
 function prepararFoto(arquivo: File): Promise<string> {
@@ -37,7 +37,7 @@ function prepararFoto(arquivo: File): Promise<string> {
       URL.revokeObjectURL(url);
       ok(c.toDataURL('image/jpeg', 0.88));
     };
-    img.onerror = () => falha(new Error('Não deu para ler essa imagem.'));
+    img.onerror = () => falha(new Error('无法读取该图片。'));
     img.src = url;
   });
 }
@@ -45,7 +45,7 @@ function prepararFoto(arquivo: File): Promise<string> {
 async function chamar<T>(url: string, method: string, body?: unknown): Promise<T> {
   const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível salvar.');
+  if (!r.ok) throw new Error(j.error || '无法保存。');
   return j as T;
 }
 
@@ -109,7 +109,7 @@ export function MeuPerfil({
       const { perfil } = await chamar<{ perfil: Perfil }>('/api/perfil', 'PATCH', rascunho);
       setP(perfil);
       await carregarEu();
-      onToast('Perfil salvo.');
+      onToast('个人资料已保存。');
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -120,7 +120,7 @@ export function MeuPerfil({
   async function mudarWhats(ativo: boolean) {
     if (!p || !whats) return;
     const telefone = (p.telefone || whats.telefone || '').replace(/\D/g, '');
-    if (ativo && telefone.length < 10) return setErro('Coloque seu telefone com DDD em "Seus dados" e salve antes de ligar.');
+    if (ativo && telefone.length < 10) return setErro('请先在“个人资料”中填写带区号的手机号并保存，再开启。');
     setErro('');
     try {
       const w = await chamar<{ ativo: boolean; telefone: string; ligadoNaEmpresa: boolean }>('/api/avisos/whatsapp', 'PUT', { ativo, telefone });
@@ -139,7 +139,7 @@ export function MeuPerfil({
       const { foto } = await chamar<{ foto: string }>('/api/perfil/foto', 'POST', { dataUrl });
       setP({ ...p, foto });
       await Promise.all([carregarEu(), carregarFotos(true)]);
-      onToast('Foto atualizada.');
+      onToast('头像已更新。');
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -172,7 +172,7 @@ export function MeuPerfil({
       setP({ ...p, email: r.perfil.email });
       setNovoEmail(null);
       await carregarEu();
-      onToast('E-mail trocado. Use o novo para entrar.');
+      onToast('邮箱已更换。请使用新邮箱登录。');
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -182,13 +182,13 @@ export function MeuPerfil({
 
   async function trocarSenha(e: React.FormEvent) {
     e.preventDefault();
-    if (senha.nova !== senha.confirma) return setErro('A senha nova e a confirmação não batem.');
+    if (senha.nova !== senha.confirma) return setErro('新密码与确认密码不一致。');
     setOcupado('senha');
     setErro('');
     try {
       await chamar('/api/auth/change-password', 'POST', { currentPassword: senha.atual, newPassword: senha.nova });
       setSenha({ atual: '', nova: '', confirma: '' });
-      onToast('Senha trocada. Os outros aparelhos saíram da conta.');
+      onToast('密码已更改。其他设备已退出账号。');
     } catch (err) {
       setErro((err as Error).message);
     } finally {
@@ -201,22 +201,22 @@ export function MeuPerfil({
 
   return (
     <div className="mp-fundo" onClick={fechar}>
-      <aside className="mp" role="dialog" aria-modal="true" aria-label="Meu perfil" onClick={(e) => e.stopPropagation()}>
+      <aside className="mp" role="dialog" aria-modal="true" aria-label="我的个人资料" onClick={(e) => e.stopPropagation()}>
         <header className="mp-topo">
-          <span className="mp-rotulo">Meu perfil</span>
-          <button className="mp-fechar" type="button" onClick={fechar} aria-label="Fechar">
+          <span className="mp-rotulo">我的个人资料</span>
+          <button className="mp-fechar" type="button" onClick={fechar} aria-label="关闭">
             <X size={16} />
           </button>
         </header>
 
         {!p ? (
-          <div className="mp-carregando">{erro || 'Carregando…'}</div>
+          <div className="mp-carregando">{erro || '加载中…'}</div>
         ) : (
           <div className="mp-corpo">
             <section className="mp-quem">
               <div className="mp-foto">
                 <Avatar nome={p.nome} foto={p.foto} tamanho={88} />
-                <button className="mp-foto-btn" type="button" onClick={() => arquivo.current?.click()} disabled={ocupado === 'foto'} aria-label="Trocar foto" title="Trocar foto">
+                <button className="mp-foto-btn" type="button" onClick={() => arquivo.current?.click()} disabled={ocupado === 'foto'} aria-label="更换头像" title="更换头像">
                   <Camera size={15} />
                 </button>
                 <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => trocarFoto(e.target.files?.[0])} />
@@ -231,11 +231,11 @@ export function MeuPerfil({
                       {c.nome}
                     </span>
                   ))}
-                  {!p.dono && p.nivel !== null && <span className="mp-nivel" title="Nível na hierarquia (1 é o topo)">Nível {p.nivel}</span>}
+                  {!p.dono && p.nivel !== null && <span className="mp-nivel" title="层级（1 为最高）">层级 {p.nivel}</span>}
                 </div>
                 {p.foto && (
                   <button className="mp-link" type="button" onClick={tirarFoto} disabled={ocupado === 'foto'}>
-                    <Trash2 size={12} /> Tirar foto
+                    <Trash2 size={12} /> 移除头像
                   </button>
                 )}
               </div>
@@ -248,54 +248,54 @@ export function MeuPerfil({
             )}
 
             <form className="mp-bloco" onSubmit={salvarDados}>
-              <h3>Seus dados</h3>
+              <h3>个人资料</h3>
               <label className="mp-campo">
-                <span>Nome</span>
+                <span>姓名</span>
                 <input className="input" value={rascunho.nome} onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })} />
               </label>
               <label className="mp-campo">
-                <span>Telefone</span>
-                <input className="input" inputMode="tel" placeholder="(31) 99999-0000" value={rascunho.telefone} onChange={(e) => setRascunho({ ...rascunho, telefone: e.target.value })} />
+                <span>手机号</span>
+                <input className="input" inputMode="tel" placeholder="138 0000 0000" value={rascunho.telefone} onChange={(e) => setRascunho({ ...rascunho, telefone: e.target.value })} />
               </label>
               <label className="mp-campo">
-                <span>Assinatura</span>
-                <textarea className="input" rows={2} placeholder="Ex.: Ana · Recepção · Unidade Centro" value={rascunho.assinatura} onChange={(e) => setRascunho({ ...rascunho, assinatura: e.target.value })} />
-                <small>Vai no fim das mensagens que você escolher assinar.</small>
+                <span>签名</span>
+                <textarea className="input" rows={2} placeholder="例如：张明 · 前台 · 中心门店" value={rascunho.assinatura} onChange={(e) => setRascunho({ ...rascunho, assinatura: e.target.value })} />
+                <small>会显示在你选择签名的消息末尾。</small>
               </label>
               <div className="mp-acoes">
                 <button className="pg-btn is-primario" type="submit" disabled={!mudou || ocupado === 'dados'}>
-                  Salvar
+                  保存
                 </button>
               </div>
             </form>
 
             <form className="mp-bloco" onSubmit={trocarEmail}>
               <h3>
-                <AtSign size={14} /> E-mail de login
+                <AtSign size={14} /> 登录邮箱
               </h3>
               {!novoEmail ? (
                 <div className="mp-linha-email">
                   <span>{p.email}</span>
                   <button className="pg-btn" type="button" onClick={() => setNovoEmail({ email: '', senha: '' })}>
-                    Trocar
+                    更换
                   </button>
                 </div>
               ) : (
                 <>
                   <label className="mp-campo">
-                    <span>Novo e-mail</span>
+                    <span>新邮箱</span>
                     <input className="input" type="email" autoComplete="email" value={novoEmail.email} onChange={(e) => setNovoEmail({ ...novoEmail, email: e.target.value })} autoFocus />
                   </label>
                   <label className="mp-campo">
-                    <span>Sua senha atual (para confirmar)</span>
+                    <span>当前密码（用于确认）</span>
                     <input className="input" type="password" autoComplete="current-password" value={novoEmail.senha} onChange={(e) => setNovoEmail({ ...novoEmail, senha: e.target.value })} />
                   </label>
                   <div className="mp-acoes">
                     <button className="pg-btn" type="button" onClick={() => setNovoEmail(null)}>
-                      Cancelar
+                      取消
                     </button>
                     <button className="pg-btn is-primario" type="submit" disabled={!novoEmail.email || !novoEmail.senha || ocupado === 'email'}>
-                      Trocar e-mail
+                      更换邮箱
                     </button>
                   </div>
                 </>
@@ -304,49 +304,49 @@ export function MeuPerfil({
 
             <form className="mp-bloco" onSubmit={trocarSenha}>
               <h3>
-                <KeyRound size={14} /> Senha
+                <KeyRound size={14} /> 密码
               </h3>
               <input type="text" name="username" autoComplete="username" value={p.email} readOnly hidden />
               <label className="mp-campo">
-                <span>Senha atual</span>
+                <span>当前密码</span>
                 <input className="input" type="password" autoComplete="current-password" value={senha.atual} onChange={(e) => setSenha({ ...senha, atual: e.target.value })} />
               </label>
               <div className="mp-duas">
                 <label className="mp-campo">
-                  <span>Nova senha</span>
+                  <span>新密码</span>
                   <input className="input" type="password" autoComplete="new-password" value={senha.nova} onChange={(e) => setSenha({ ...senha, nova: e.target.value })} />
                 </label>
                 <label className="mp-campo">
-                  <span>Repita a nova</span>
+                  <span>再次输入新密码</span>
                   <input className="input" type="password" autoComplete="new-password" value={senha.confirma} onChange={(e) => setSenha({ ...senha, confirma: e.target.value })} />
                 </label>
               </div>
               <div className="mp-acoes">
                 <button className="pg-btn" type="submit" disabled={!senha.atual || !senha.nova || ocupado === 'senha'}>
-                  Trocar senha
+                  修改密码
                 </button>
               </div>
             </form>
 
             <section className="mp-bloco">
               <h3>
-                <Bell size={14} /> Avisos
+                <Bell size={14} /> 通知
               </h3>
               <div className="mp-lista">
                 <div className="mp-linha">
                   <span>
-                    <b>Sino do ZapFlow</b>
-                    <small>Sempre ligado: tudo que é seu aparece no sino.</small>
+                    <b>ZapFlow 消息铃</b>
+                    <small>始终开启：所有与你相关的内容都会显示在铃铛中。</small>
                   </span>
-                  <span className="mp-fixo">Ligado</span>
+                  <span className="mp-fixo">已开启</span>
                 </div>
                 <label className="mp-linha">
                   <span>
-                    <b>No meu WhatsApp</b>
+                    <b>发送到我的 WhatsApp</b>
                     <small>
                       {whats && !whats.ligadoNaEmpresa
-                        ? 'A empresa ainda não ligou os avisos por WhatsApp.'
-                        : 'O que for urgente chega no telefone dos seus dados.'}
+                        ? '企业尚未开启 WhatsApp 通知。'
+                        : '紧急事项会发送到你个人资料中的手机号。'}
                     </small>
                   </span>
                   <input type="checkbox" className="mp-chave" disabled={!whats} checked={Boolean(whats?.ativo)} onChange={(e) => mudarWhats(e.target.checked)} />
@@ -356,24 +356,24 @@ export function MeuPerfil({
 
             <section className="mp-bloco">
               <h3>
-                {tema === 'dark' ? <Moon size={14} /> : <Sun size={14} />} Aparência
+                {tema === 'dark' ? <Moon size={14} /> : <Sun size={14} />} 外观
               </h3>
-              <div className="mp-tema" role="radiogroup" aria-label="Tema">
+              <div className="mp-tema" role="radiogroup" aria-label="主题">
                 <button type="button" role="radio" aria-checked={tema === 'light'} className={tema === 'light' ? 'on' : ''} onClick={() => tema !== 'light' && trocarTema()}>
-                  <Sun size={14} /> Claro
+                  <Sun size={14} /> 浅色
                 </button>
                 <button type="button" role="radio" aria-checked={tema === 'dark'} className={tema === 'dark' ? 'on' : ''} onClick={() => tema !== 'dark' && trocarTema()}>
-                  <Moon size={14} /> Escuro
+                  <Moon size={14} /> 深色
                 </button>
               </div>
               <div className="mp-lista">
                 <label className="mp-linha">
                   <span>
-                    <b>Animações</b>
+                    <b>动画</b>
                     <small>
                       {animacoes.sistemaPedeMenos
-                        ? 'Seu computador pede menos movimento, então elas ficam desligadas.'
-                        : 'Na entrada e na troca entre o CRM e a Central. Desligadas, tudo aparece na hora.'}
+                        ? '你的电脑要求减少动态效果，因此动画已关闭。'
+                        : '用于登录进入以及 CRM 与中心之间切换时。关闭后，所有内容立即显示。'}
                     </small>
                   </span>
                   <input
@@ -390,7 +390,7 @@ export function MeuPerfil({
             {!p.dono && (
               <section className="mp-bloco">
                 <h3>
-                  <Eye size={14} /> O que você vê aqui
+                  <Eye size={14} /> 你在这里看到的范围
                 </h3>
                 <dl className="mp-ve">
                   {alcances.map(([m, a]) => (
@@ -400,11 +400,11 @@ export function MeuPerfil({
                     </div>
                   ))}
                   <div>
-                    <dt>Valores em R$</dt>
-                    <dd>{p.verValores ? 'Visíveis' : 'Escondidos'}</dd>
+                    <dt>¥ 金额</dt>
+                    <dd>{p.verValores ? '可见' : '隐藏'}</dd>
                   </div>
                 </dl>
-                <small className="mp-nota">Quem define é o seu cargo. Precisa de mais? Fale com quem gerencia sua unidade.</small>
+                <small className="mp-nota">由你的职位决定。需要更多权限？请联系门店管理者。</small>
               </section>
             )}
             {(p.dono || (eu.permissoes?.especiais || []).includes('backup_unidade')) && <BackupUnidade />}
@@ -412,11 +412,11 @@ export function MeuPerfil({
             <footer className="mp-pe">
               {p.dono && abrirConfiguracoes && (
                 <button className="pg-btn" type="button" onClick={abrirConfiguracoes}>
-                  <Settings2 size={14} /> Configurações do sistema
+                  <Settings2 size={14} /> 系统设置
                 </button>
               )}
               <button className="pg-btn" type="button" onClick={sair}>
-                <LogOut size={14} /> Sair da conta
+                <LogOut size={14} /> 退出账号
               </button>
             </footer>
           </div>

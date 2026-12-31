@@ -61,7 +61,7 @@ export function isPrivateAddress(ip) {
   return true;
 }
 
-function guardError(msg = 'Endereço interno ou privado não é permitido.') {
+function guardError(msg = '不允许访问内部或私有地址。') {
   const err = new Error(msg);
   err.code = 'ZAPFLOW_SSRF_BLOCKED';
   return err;
@@ -78,7 +78,7 @@ function resolvePublic(hostname, callback) {
   lookup(hostname, { all: true, verbatim: true }, (err, addrs) => {
     if (err) return callback(err);
     const list = (Array.isArray(addrs) ? addrs : [{ address: addrs, family: net.isIP(addrs) }]).filter((a) => a?.address);
-    if (!list.length) return callback(guardError('Não foi possível resolver o endereço.'));
+    if (!list.length) return callback(guardError('无法解析该地址。'));
     if (list.some((a) => isBlocked(a.address))) return callback(guardError());
     callback(null, list);
   });
@@ -101,12 +101,12 @@ function parseChecked(raw) {
   try {
     u = new URL(String(raw));
   } catch {
-    throw guardError('URL inválida.');
+    throw guardError('URL 无效。');
   }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw guardError('Só endereços http(s) são permitidos.');
-  if (u.username || u.password) throw guardError('URL com usuário e senha não é permitida.');
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw guardError('仅允许 http(s) 地址。');
+  if (u.username || u.password) throw guardError('不允许使用带用户名和密码的 URL。');
   const host = u.hostname.replace(/^\[|\]$/g, '');
-  if (!host) throw guardError('URL sem endereço.');
+  if (!host) throw guardError('URL 缺少地址。');
   if (net.isIP(host) && isBlocked(host)) throw guardError();
   return u;
 }
@@ -132,7 +132,7 @@ function requestOnce(u, { method, headers, body, signal, maxBytes, timeoutMs }) 
       res.on('data', (chunk) => {
         size += chunk.length;
         if (size > maxBytes) {
-          const err = guardError(`Resposta grande demais (limite de ${Math.round(maxBytes / 1024)} KB).`);
+          const err = guardError(`响应过大（上限 ${Math.round(maxBytes / 1024)} KB）。`);
           reject(err);
           req.destroy(err);
           return;
@@ -142,7 +142,7 @@ function requestOnce(u, { method, headers, body, signal, maxBytes, timeoutMs }) 
       res.on('end', () => resolve({ res, buffer: Buffer.concat(chunks) }));
       res.on('error', reject);
     });
-    req.on('timeout', () => req.destroy(guardError('Tempo esgotado ao acessar o endereço.')));
+    req.on('timeout', () => req.destroy(guardError('访问该地址超时。')));
     req.on('error', reject);
     if (body != null) req.write(body);
     req.end();
@@ -163,7 +163,7 @@ export async function safeFetch(url, init = {}) {
   let current = parseChecked(url);
 
   for (let hop = 0; hop <= maxRedirects; hop += 1) {
-    if (allowHosts && !allowHosts.includes(current.hostname)) throw guardError(`Endereço fora do permitido: ${current.hostname}.`);
+    if (allowHosts && !allowHosts.includes(current.hostname)) throw guardError(`地址不在允许范围内：${current.hostname}。`);
     const { res, buffer } = await requestOnce(current, { method, headers, body, signal, maxBytes, timeoutMs });
     const status = res.statusCode || 0;
     const location = res.headers.location;
@@ -195,5 +195,5 @@ export async function safeFetch(url, init = {}) {
     });
     return { res: response, url: current.toString() };
   }
-  throw guardError('Redirecionamentos demais.');
+  throw guardError('重定向次数过多。');
 }

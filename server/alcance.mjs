@@ -4,7 +4,7 @@
 //   meus    → o que é dela (cliente da carteira dela ou que ela atende, processo que ela toca)
 //   equipe  → o dela + o de quem está abaixo dela na hierarquia, nesta unidade
 //   unidade → tudo da unidade
-// e se ela vê valores em R$ (verValores). Isso vale na API: listas saem filtradas,
+// e se ela vê valores em ¥ (verValores). Isso vale na API: listas saem filtradas,
 // fichas de fora do alcance respondem 403, e valores saem zerados para quem não vê.
 // Dono, integração (token) e cargo com alcance "unidade" passam direto.
 import { db } from './db.mjs';
@@ -123,7 +123,7 @@ const porCliente = (req, modulo) => {
   };
 };
 
-// ─── Valores em R$ ───────────────────────────────────────────────────────────
+// ─── Valores em ¥ ───────────────────────────────────────────────────────────
 // Chaves de dinheiro que saem zeradas para quem não vê valores. Lista explícita:
 // nada de "zerar tudo que é número".
 const CHAVES_DE_VALOR = new Set([
@@ -163,19 +163,19 @@ export function motivoContraAcaoDaConsulta(req, action, payload = {}) {
     link_customer: ['clientes', 'editar'],
     propose_followup: ['conversas', 'ver'],
   }[action];
-  if (precisa && !pode(ctx.perm, precisa[0], precisa[1])) return 'Seu cargo não dá acesso a isto.';
+  if (precisa && !pode(ctx.perm, precisa[0], precisa[1])) return '您的职位无权执行此操作。';
   const id = payload.contactId || payload.contact_id;
   if (id) {
     const c = lerCliente(String(id));
     const modulo = precisa?.[0] || 'clientes';
-    if (c && !(modulo === 'clientes' ? clienteVisivel(req, c) : clienteNoModulo(req, modulo, c))) return 'Isto está fora do alcance do seu cargo.';
+    if (c && !(modulo === 'clientes' ? clienteVisivel(req, c) : clienteNoModulo(req, modulo, c))) return '此内容超出您职位的权限范围。';
   }
   return null;
 }
 
-/** Tira os valores em R$ de um texto (resposta da Consulta para quem não vê valores). */
+/** Tira os valores em ¥ de um texto (resposta da Consulta para quem não vê valores). */
 export function semReais(v) {
-  if (typeof v === 'string') return v.replace(/R\$\s?-?[\d.,]+(\s?(mil|milhões|milhão|k))?/gi, 'R$ •••');
+  if (typeof v === 'string') return v.replace(/(?:R\$|¥|CNY)\s?-?[\d.,]+(\s?(mil|milhões|milhão|k))?/gi, '¥ •••');
   if (Array.isArray(v)) return v.map(semReais);
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, semReais(x)]));
   return v;
@@ -378,8 +378,8 @@ export function alcanceMiddleware(req, res, next) {
     if (!m) continue;
     const id = decodeURIComponent(m[m.length - 2]);
     if (!ok(req, id)) {
-      req.negadoPor = 'fora do alcance do cargo';
-      return res.status(403).json({ error: 'Isto está fora do alcance do seu cargo.', code: 'FORA_DO_ALCANCE' });
+      req.negadoPor = '超出职位权限范围';
+      return res.status(403).json({ error: '此内容超出您职位的权限范围。', code: 'FORA_DO_ALCANCE' });
     }
     break;
   }
@@ -389,8 +389,8 @@ export function alcanceMiddleware(req, res, next) {
     if (!m) continue;
     const grupos = m.slice(1).filter((g) => g !== undefined && g !== '/' && g !== '').map((g) => decodeURIComponent(g));
     if (!ok(req, ...grupos)) {
-      req.negadoPor = 'fora do alcance do cargo';
-      return res.status(403).json({ error: 'Isto está fora do alcance do seu cargo.', code: 'FORA_DO_ALCANCE' });
+      req.negadoPor = '超出职位权限范围';
+      return res.status(403).json({ error: '此内容超出您职位的权限范围。', code: 'FORA_DO_ALCANCE' });
     }
   }
   const json = res.json.bind(res);

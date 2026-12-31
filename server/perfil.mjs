@@ -75,7 +75,7 @@ export function lerPerfil(user, unidadeId) {
     foto: p.foto || null,
     telefone: p.telefone || '',
     assinatura: p.assinatura || '',
-    cargos: dono ? [{ id: 'dono', nome: 'Dono', icone: 'crown', cor: '#111318' }] : cargosNaUnidade(user.id, unidadeId),
+    cargos: dono ? [{ id: 'dono', nome: '所有者', icone: 'crown', cor: '#111318' }] : cargosNaUnidade(user.id, unidadeId),
     nivel: dono ? 0 : perm?.nivel ?? null,
     verValores: dono ? true : perm?.verValores !== false,
     unidades,
@@ -94,7 +94,7 @@ function apagarArquivo(url) {
 export function registerPerfilRoutes(app) {
   const so = (req, res) => {
     if (req.authType !== 'session' || !req.authUser) {
-      res.status(403).json({ error: 'Disponível só para quem está logado.' });
+      res.status(403).json({ error: '仅登录用户可用。' });
       return false;
     }
     return true;
@@ -111,12 +111,12 @@ export function registerPerfilRoutes(app) {
     garantir(req.authUser.id);
     if (b.nome !== undefined) {
       const nome = texto(b.nome, 80);
-      if (nome.length < 2) return res.status(400).json({ error: 'O nome precisa de pelo menos 2 letras.' });
+      if (nome.length < 2) return res.status(400).json({ error: '姓名至少需要 2 个字符。' });
       redeDb.prepare('UPDATE auth_users SET name = ?, updated_at = ? WHERE id = ?').run(nome, agora(), req.authUser.id);
     }
     if (b.telefone !== undefined) {
       const tel = texto(b.telefone, 30);
-      if (tel && !/^[+\d\s().-]{8,30}$/.test(tel)) return res.status(400).json({ error: 'Telefone inválido.' });
+      if (tel && !/^[+\d\s().-]{8,30}$/.test(tel)) return res.status(400).json({ error: '电话号码无效。' });
       redeDb.prepare('UPDATE rede_perfis SET telefone = ?, atualizado_em = ? WHERE user_id = ?').run(tel, agora(), req.authUser.id);
     }
     if (b.assinatura !== undefined) {
@@ -129,13 +129,13 @@ export function registerPerfilRoutes(app) {
   // Trocar o e-mail de login: pede a senha atual (quem pegou o computador aberto não troca).
   app.post('/api/perfil/email', (req, res) => {
     if (!so(req, res)) return;
-    if (req.verComoPor) return res.status(403).json({ error: 'No "ver como" não dá para mudar o perfil de outra pessoa.' });
+    if (req.verComoPor) return res.status(403).json({ error: '在"以他人身份查看"模式下不能修改他人的个人资料。' });
     const email = texto(req.body?.email, 160).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Informe um e-mail válido.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: '请填写有效的邮箱。' });
     const u = redeDb.prepare('SELECT id, name, email, dono, password_hash FROM auth_users WHERE id = ?').get(req.authUser.id);
-    if (!conferirSenhaDaPessoa(req, res, req.body?.senha, u?.password_hash, 'Senha atual incorreta.')) return;
-    if (email === u.email) return res.status(400).json({ error: 'Esse já é o seu e-mail.' });
-    if (redeDb.prepare('SELECT 1 FROM auth_users WHERE email = ? AND id != ?').get(email, u.id)) return res.status(409).json({ error: 'Já existe outra pessoa com esse e-mail.' });
+    if (!conferirSenhaDaPessoa(req, res, req.body?.senha, u?.password_hash, '当前密码错误。')) return;
+    if (email === u.email) return res.status(400).json({ error: '这已经是您的邮箱。' });
+    if (redeDb.prepare('SELECT 1 FROM auth_users WHERE email = ? AND id != ?').get(email, u.id)) return res.status(409).json({ error: '已有其他人员使用该邮箱。' });
     redeDb.prepare('UPDATE auth_users SET email = ?, updated_at = ? WHERE id = ?').run(email, agora(), u.id);
     res.json({ ok: true, perfil: lerPerfil({ ...u, email }, req.unidadeId) });
   });
@@ -143,12 +143,12 @@ export function registerPerfilRoutes(app) {
   app.post('/api/perfil/foto', (req, res) => {
     if (!so(req, res)) return;
     const m = String(req.body?.dataUrl || '').trim().match(/^data:image\/(?:png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\s]+)$/i);
-    if (!m) return res.status(400).json({ error: 'Envie uma imagem PNG, JPEG ou WebP.' });
+    if (!m) return res.status(400).json({ error: '请上传 PNG、JPEG 或 WebP 图片。' });
     const buf = Buffer.from(m[1].replace(/\s+/g, ''), 'base64');
-    if (!buf.length) return res.status(400).json({ error: 'Imagem vazia.' });
-    if (buf.length > MAX_AVATAR_BYTES) return res.status(413).json({ error: 'A foto pode ter no máximo 2 MB.' });
+    if (!buf.length) return res.status(400).json({ error: '图片为空。' });
+    if (buf.length > MAX_AVATAR_BYTES) return res.status(413).json({ error: '头像最大 2 MB。' });
     const tipo = detectImageTypeFromMagic(buf);
-    if (!tipo) return res.status(400).json({ error: 'O arquivo não é uma imagem PNG, JPEG ou WebP de verdade.' });
+    if (!tipo) return res.status(400).json({ error: '该文件不是有效的 PNG、JPEG 或 WebP 图片。' });
     fs.mkdirSync(AVATARS_DIR, { recursive: true });
     const nome = `profile_${crypto.randomBytes(10).toString('hex')}.${tipo.ext}`;
     fs.writeFileSync(path.join(AVATARS_DIR, nome), buf, { mode: 0o600 });

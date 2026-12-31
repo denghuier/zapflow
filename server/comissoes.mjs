@@ -61,11 +61,11 @@ export function pctDaPessoa(userId) {
 }
 
 export function definirPct(userId, pct, autor = {}) {
-  if (!redeDb.prepare('SELECT 1 FROM auth_users WHERE id = ?').get(userId)) throw erro(404, 'Pessoa não encontrada.');
+  if (!redeDb.prepare('SELECT 1 FROM auth_users WHERE id = ?').get(userId)) throw erro(404, '未找到该用户。');
   let v = null;
   if (pct !== null && pct !== undefined && pct !== '') {
     v = Math.round(Number(String(pct).replace(',', '.')) * 100) / 100;
-    if (!Number.isFinite(v) || v < 0 || v > 100) throw erro(400, 'Percentual de 0 a 100.');
+    if (!Number.isFinite(v) || v < 0 || v > 100) throw erro(400, '百分比须在 0 到 100 之间。');
   }
   redeDb
     .prepare('INSERT INTO rede_comissoes (user_id, pct, atualizado_em, atualizado_por) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET pct = excluded.pct, atualizado_em = excluded.atualizado_em, atualizado_por = excluded.atualizado_por')
@@ -169,21 +169,21 @@ export function listarComissoes({ mes = null, vendedorId = null, status = null }
 export function pagarComissoes(ids, { lancar_despesa = true } = {}, autor = {}) {
   tabela();
   const lista = (Array.isArray(ids) ? ids : []).map(String);
-  if (!lista.length) throw erro(400, 'Escolha as comissões.');
+  if (!lista.length) throw erro(400, '请选择提成记录。');
   const rows = lista.map((id) => db.prepare('SELECT * FROM comissoes WHERE id = ?').get(id));
-  if (rows.some((r) => !r)) throw erro(404, 'Comissão não encontrada.');
-  if (rows.some((r) => r.status !== 'a_pagar')) throw erro(409, 'Só comissões a pagar.');
+  if (rows.some((r) => !r)) throw erro(404, '未找到提成记录。');
+  if (rows.some((r) => r.status !== 'a_pagar')) throw erro(409, '仅可选择待支付的提成。');
   const vendedores = new Set(rows.map((r) => r.vendedor_id));
-  if (vendedores.size > 1) throw erro(400, 'Pague uma pessoa de cada vez.');
+  if (vendedores.size > 1) throw erro(400, '每次只能支付一个人的提成。');
   const total = rows.reduce((s, r) => s + Number(r.valor_cents), 0);
-  if (total < 0) throw erro(409, 'O total ficou negativo (estornos): espere novas comissões para compensar.');
+  if (total < 0) throw erro(409, '合计为负数（有退款冲回）：请等待新的提成来抵扣。');
   const agora = new Date().toISOString();
   const nome = rows[0].vendedor_nome || nomeDe(rows[0].vendedor_id);
   let despesaId = null;
   db.exec('BEGIN IMMEDIATE');
   try {
     if (lancar_despesa && total > 0) {
-      const r = createFinancialEntry({ entry_type: 'expense', title: `Comissão · ${nome}`, description: `${rows.length} comissão(ões): ${[...new Set(rows.map((x) => x.competencia))].join(', ')}`, amount_cents: total, due_date: localDate(), category_name: 'Comissões', cost_type: 'variable', status: 'paid', origin_type: 'comissao' }, { actor: autor.autorNome || 'owner' });
+      const r = createFinancialEntry({ entry_type: 'expense', title: `提成 · ${nome}`, description: `${rows.length} 笔提成：${[...new Set(rows.map((x) => x.competencia))].join(', ')}`, amount_cents: total, due_date: localDate(), category_name: '提成', cost_type: 'variable', status: 'paid', origin_type: 'comissao' }, { actor: autor.autorNome || 'owner' });
       despesaId = r.entries?.[0]?.id || null;
     }
     for (const r of rows) db.prepare("UPDATE comissoes SET status = 'paga', pago_em = ?, pago_por = ?, despesa_id = ? WHERE id = ?").run(agora, autor.autorNome || '', despesaId, r.id);
@@ -198,12 +198,12 @@ export function pagarComissoes(ids, { lancar_despesa = true } = {}, autor = {}) 
 export function cancelarComissao(id, { motivo = '' } = {}, autor = {}) {
   tabela();
   const r = db.prepare('SELECT * FROM comissoes WHERE id = ?').get(String(id || ''));
-  if (!r) throw erro(404, 'Comissão não encontrada.');
-  if (r.status !== 'a_pagar') throw erro(409, 'Só comissões a pagar.');
+  if (!r) throw erro(404, '未找到提成记录。');
+  if (r.status !== 'a_pagar') throw erro(409, '仅可选择待支付的提成。');
   const m = String(motivo || '').trim();
-  if (!m) throw erro(400, 'Diga o motivo (fica guardado).');
+  if (!m) throw erro(400, '请填写原因（将被记录）。');
   db.prepare("UPDATE comissoes SET status = 'cancelada', cancelado_motivo = ? WHERE id = ?").run(m.slice(0, 300), r.id);
-  if (r.cliente_id) registrarEvento({ clienteId: r.cliente_id, entidade: { tipo: 'contrato', id: r.contrato_id }, tipo: 'comissao.cancelada', resumo: `Comissão de ${r.vendedor_nome} cancelada`, motivo: m, autor });
+  if (r.cliente_id) registrarEvento({ clienteId: r.cliente_id, entidade: { tipo: 'contrato', id: r.contrato_id }, tipo: 'comissao.cancelada', resumo: `${r.vendedor_nome} 的提成已取消`, motivo: m, autor });
   return { ok: true };
 }
 
@@ -218,12 +218,12 @@ export function registerComissoesRoutes(app) {
     try {
       res.json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : 'Falha nas comissões.' });
+      res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : '提成操作失败。' });
       if (!e.statusCode) console.error('[comissoes]', e);
     }
   };
   const soGestor = (req) => {
-    if (!ehGestor(req)) throw erro(403, 'Só o financeiro (ou quem gerencia a equipe) mexe nas comissões.');
+    if (!ehGestor(req)) throw erro(403, '仅财务人员（或团队管理员）可操作提成。');
   };
   app.get('/api/comissoes', (req, res) =>
     responder(res, () => {
@@ -269,7 +269,7 @@ export function registerComissoesRoutes(app) {
   app.put('/api/comissoes/pessoa/:id', (req, res) =>
     responder(res, () => {
       soGestor(req);
-      if (!podeDefinirDe(req, req.params.id)) throw erro(403, 'Você só define a comissão de quem está abaixo de você, nas unidades que você gerencia.');
+      if (!podeDefinirDe(req, req.params.id)) throw erro(403, '您只能为您管理的门店中、层级低于您的用户设置提成。');
       return definirPct(req.params.id, req.body?.pct, autorDaRequisicao(req));
     })
   );

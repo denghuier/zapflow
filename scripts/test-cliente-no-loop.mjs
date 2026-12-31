@@ -12,7 +12,7 @@ const ok = async (p, init) => {
   assert.ok(r.status < 300, `${init?.method || 'GET'} ${p} → ${r.status} ${r.text}`);
   return r.json;
 };
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
   await ok('/api/settings/auto-reply', { method: 'POST', body: { enabled: false } });
@@ -44,7 +44,7 @@ try {
   assert.equal(r.processo.etapas[0].bloqueio_tipo, 'cliente');
   assert.match(r.link, /^https:\/\/zapflow\.exemplo\.com\/c\//);
   let m = (await msgs(cli.id)).at(-1);
-  assert.match(m.body, /“Logo” \(Identidade visual\) está pronto/);
+  assert.match(m.body, /“Logo”（Identidade visual）已准备好/);
   assert.match(m.body, /APROVO/);
   assert.equal((await api(`/api/processos/${proc.id}/entregaveis/${logo.id}/aprovacao`, { method: 'POST', body: {} })).status, 409, 'já está com o cliente');
   assert.equal((await api(`/api/processos/${proc.id}/etapas/${proc.etapas[0].id}/acao`, { method: 'POST', body: { acao: 'concluir' } })).status, 409);
@@ -59,7 +59,7 @@ try {
   assert.equal(x.rodadas, 1);
   assert.equal(p.etapas[0].status, 'andamento', 'destravou');
   m = (await msgs(cli.id)).at(-1);
-  assert.match(m.body, /Anotado! A equipe vai ajustar "Logo"/);
+  assert.match(m.body, /已记录！团队会修改 "Logo"/);
   let tl = (await ok(`/api/contacts/${cli.id}/linha-do-tempo?limite=100`)).itens;
   assert.ok(tl.some((e) => e.tipo === 'entregavel.ajuste' && e.motivo === 'quero o azul mais escuro'));
 
@@ -71,17 +71,17 @@ try {
   assert.equal(g.status, 200);
   let html = await g.text();
   assert.match(html, /Logo/);
-  assert.match(html, /Aprovar/);
+  assert.match(html, /批准/);
   assert.equal((await ok(`/api/processos/${proc.id}`)).etapas[0].entregaveis[0].aprovacao, 'aguardando', 'abrir o link não decide');
   assert.equal((await fetch(`${base}/c/naoexiste-naoexiste-naoexiste-123`)).status, 404);
   const post = (token, corpo) => fetch(`${base}/c/${token}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: base }, body: new URLSearchParams(corpo).toString() });
   html = await (await post(tk, { decisao: 'ajuste', comentario: '' })).text();
-  assert.match(html, /Conte o que você quer mudar/);
+  assert.match(html, /你想修改什么/);
   html = await (await post(tk, { decisao: 'ajuste', comentario: 'fonte maior <script>alert(1)</script>' })).text();
-  assert.match(html, /ajuste pedido/);
+  assert.match(html, /已请求修改/);
   assert.ok(!html.includes('<script>alert'), 'nada do cliente vira HTML');
   html = await (await post(tk, { decisao: 'aprovado' })).text();
-  assert.match(html, /ajuste pedido/, 'segunda decisão não muda nada');
+  assert.match(html, /已请求修改/, 'segunda decisão não muda nada');
   x = (await ok(`/api/processos/${proc.id}`)).etapas[0].entregaveis[0];
   assert.equal(x.rodadas, 2);
 
@@ -92,8 +92,8 @@ try {
   assert.equal(negs.length, 1);
   assert.equal(negs[0].status, 'rascunho');
   assert.equal(negs[0].origem, 'ajuste_excedente');
-  assert.match(negs[0].titulo, /rodada 3/);
-  assert.ok((await ok('/api/avisos')).avisos.some((a) => a.tipo === 'ajuste' && /negociação NG-\d+ em rascunho/.test(a.texto)));
+  assert.match(negs[0].titulo, /第 3 轮/);
+  assert.ok((await ok('/api/avisos')).avisos.some((a) => a.tipo === 'ajuste' && /商机 NG-\d+ 已存为草稿/.test(a.texto)));
 
   // Agora aprova: etapa conclui sozinha e a nota é pedida.
   await ok(`/api/processos/${proc.id}/entregaveis/${logo.id}/aprovacao`, { method: 'POST', body: {} });
@@ -103,7 +103,7 @@ try {
   assert.equal(p.etapas[0].status, 'concluida', 'aprovou tudo: etapa concluída');
   await espera(200);
   m = (await msgs(cli.id)).at(-1);
-  assert.match(m.body, /De 0 a 10, quanto você ficou satisfeito/);
+  assert.match(m.body, /0 到 10 分，你对这次交付有多满意/);
   await clienteDiz('9 adorei o resultado');
   let av = await ok(`/api/contacts/${cli.id}/avaliacoes`);
   assert.equal(av.avaliacoes[0].nota, 9);
@@ -134,7 +134,7 @@ try {
   const env = await ok(`/api/negociacoes/${extra.id}/enviar`, { method: 'POST', body: {} });
   m = (await msgs(cli.id)).at(-1);
   assert.match(m.body, /Papelaria/);
-  assert.match(m.body, /R\$\s?900,00 a mais/);
+  assert.match(m.body, /追加 ¥\s?900[.,]00/);
   assert.match(m.body, /ACEITO/);
   assert.ok(env.link);
   assert.equal((await api(`/api/negociacoes/${extra.id}`, { method: 'PUT', body: { titulo: 'Y' } })).status, 409, 'enviada não muda');
@@ -154,7 +154,7 @@ try {
   assert.equal(parcela.amount_cents, 90000);
   assert.equal(parcela.due_date, '2027-02-10');
   assert.equal(parcela.contact_id, cli.id);
-  assert.match((await msgs(cli.id)).at(-1).body, /Registramos o aceite/);
+  assert.match((await msgs(cli.id)).at(-1).body, /已登记您接受/);
 
   // Recusa pelo link, com motivo.
   const prazo = await ok('/api/negociacoes', { method: 'POST', body: { cliente_id: cli.id, processo_id: proc2.id, tipo: 'prazo', titulo: 'Mais 5 dias', dias_extra: 5 } });
@@ -163,7 +163,7 @@ try {
   html = await (await fetch(`${base}/c/${tk2}`)).text();
   assert.match(html, /Mais 5 dias/);
   html = await (await post(tk2, { decisao: 'recusada', motivo: 'Preciso no prazo' })).text();
-  assert.match(html, /Recusada/);
+  assert.match(html, /已拒绝/);
   const recusada = await ok(`/api/negociacoes/${prazo.id}`);
   assert.equal(recusada.status, 'recusada');
   assert.equal(recusada.motivoRecusa, 'Preciso no prazo');
@@ -178,8 +178,8 @@ try {
 
   // ── Status para o cliente ─────────────────────────────────────────────
   const st = await ok(`/api/processos/${proc2.id}/status-cliente`);
-  assert.match(st.texto, /Como está “Identidade visual”/);
-  assert.match(st.texto, /Entrega/);
+  assert.match(st.texto, /“Identidade visual”（.*）进展如下/);
+  assert.match(st.texto, /交付/);
   await ok(`/api/processos/${proc2.id}/status-cliente`, { method: 'POST', body: { texto: 'Status editado pela equipe' } });
   assert.equal((await msgs(cli.id)).at(-1).body, 'Status editado pela equipe');
 

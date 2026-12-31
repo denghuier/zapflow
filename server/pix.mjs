@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import QRCode from 'qrcode';
 
-// Gerador real de Pix BR Code padrão BACEN (EMVCo + CRC16-CCITT 0x1021)
+// 标准收款码生成器（BR Code / EMVCo + CRC16-CCITT 0x1021，保留原有编码结构）
 function tlv(id, value) {
   const str = String(value);
   const len = String(str.length).padStart(2, '0');
@@ -57,11 +57,11 @@ export function normalizePixKey(raw) {
 export async function generatePixCharge({ key, merchantName, city, amount, txid = `ZF${crypto.randomBytes(10).toString('hex').toUpperCase()}`, description = '' }) {
   const cleanKey = normalizePixKey(key);
   if (!cleanKey) {
-    return { ok: false, error: 'Configure sua chave Pix em Conexões antes de gerar cobranças.' };
+    return { ok: false, error: '请先在「连接」中配置收款码，再生成收款。' };
   }
 
   const name = stripAccents(merchantName || 'ZAPFLOW').slice(0, 25) || 'ZAPFLOW';
-  const cityClean = stripAccents(city || 'SAO PAULO').slice(0, 15) || 'SAO PAULO';
+  const cityClean = stripAccents(city || 'SHANGHAI').slice(0, 15) || 'SHANGHAI';
   const cleanTxid = stripAccents(txid).replace(/[^a-zA-Z0-9]/g, '').slice(0, 25) || `ZF${crypto.randomBytes(10).toString('hex').toUpperCase()}`;
   const desc = stripAccents(description).slice(0, 40);
 
@@ -98,6 +98,6 @@ export async function generatePixCharge({ key, merchantName, city, amount, txid 
     merchantName: name,
     city: cityClean,
     txid: cleanTxid,
-    description: description || 'Cobrança Pix',
+    description: description || '收款',
   };
 }

@@ -32,20 +32,20 @@ const iniciais = (s: string) =>
     .map((p) => p[0])
     .join('')
     .toUpperCase();
-const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const hora = (iso: string) => new Date(iso).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
 function quando(iso: string) {
   const d = new Date(iso);
   const hoje = new Date();
   const ontem = new Date(Date.now() - 86400_000);
   if (d.toDateString() === hoje.toDateString()) return hora(iso);
-  if (d.toDateString() === ontem.toDateString()) return 'ontem';
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  if (d.toDateString() === ontem.toDateString()) return '昨天';
+  return d.toLocaleDateString('zh-CN', { day: '2-digit', month: '2-digit' });
 }
 function dia(iso: string) {
   const d = new Date(iso);
-  if (d.toDateString() === new Date().toDateString()) return 'Hoje';
-  if (d.toDateString() === new Date(Date.now() - 86400_000).toDateString()) return 'Ontem';
-  return d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (d.toDateString() === new Date().toDateString()) return '今天';
+  if (d.toDateString() === new Date(Date.now() - 86400_000).toDateString()) return '昨天';
+  return d.toLocaleDateString('zh-CN', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 // Cor estável por pessoa, para o nome em cima do balão.
 const CORES = ['#0f766e', '#7c3aed', '#c2410c', '#1d4ed8', '#be185d', '#15803d', '#a16207', '#0369a1'];
@@ -54,7 +54,7 @@ const corDe = (id: string) => CORES[[...id].reduce((n, c) => n + c.charCodeAt(0)
 async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) } });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não deu certo. Tente de novo.');
+  if (!r.ok) throw new Error(j.error || '操作失败，请重试。');
   return j as T;
 }
 
@@ -284,7 +284,7 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
 
   return (
     <div className={`chat ${sala ? 'tem-sala' : ''} ${className}`}>
-      <aside className="chat-lado" aria-label="Conversas internas">
+      <aside className="chat-lado" aria-label="内部对话">
         {nova ? (
           <NovaConversa
             escopo={q}
@@ -298,21 +298,21 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
         ) : (
           <>
             <header className="chat-lado-topo">
-              <h2>Conversas</h2>
-              <button type="button" className="chat-redondo is-escuro" onClick={() => setNova(true)} aria-label="Nova conversa" title="Nova conversa">
+              <h2>对话</h2>
+              <button type="button" className="chat-redondo is-escuro" onClick={() => setNova(true)} aria-label="新建对话" title="新建对话">
                 <Plus size={17} />
               </button>
             </header>
             <label className="chat-busca">
               <Search size={15} aria-hidden />
-              <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar conversa" aria-label="Buscar conversa" />
+              <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="搜索对话" aria-label="搜索对话" />
             </label>
-            <div className="chat-filtros" role="radiogroup" aria-label="Mostrar">
+            <div className="chat-filtros" role="radiogroup" aria-label="显示">
               {(
                 [
-                  ['todas', 'Todas'],
-                  ['naolidas', totalNaoLidas ? `Não lidas · ${totalNaoLidas}` : 'Não lidas'],
-                  ['pessoas', 'Pessoas'],
+                  ['todas', '全部'],
+                  ['naolidas', totalNaoLidas ? `未读 · ${totalNaoLidas}` : '未读'],
+                  ['pessoas', '成员'],
                 ] as const
               ).map(([id, rot]) => (
                 <button key={id} type="button" role="radio" aria-checked={filtro === id} className={filtro === id ? 'is-on' : ''} onClick={() => setFiltro(id)}>
@@ -321,38 +321,38 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
               ))}
             </div>
             <ul className="chat-salas">
-              {salas === null && <li className="chat-dica">Carregando…</li>}
-              {salas !== null && lista.length === 0 && filtro === 'naolidas' && <li className="chat-dica">Tudo lido por aqui.</li>}
+              {salas === null && <li className="chat-dica">加载中…</li>}
+              {salas !== null && lista.length === 0 && filtro === 'naolidas' && <li className="chat-dica">全部已读。</li>}
               {filtro !== 'pessoas' && grupos.length > 0 && (
                 <li className="chat-grupo-titulo" aria-hidden>
-                  Grupos da equipe
+                  团队群组
                 </li>
               )}
               {filtro !== 'pessoas' && grupos.map(itemSala)}
               {salas !== null && filtro !== 'naolidas' && (
                 <li className="chat-grupo-titulo" aria-hidden>
-                  Suas conversas diretas
+                  您的私聊
                 </li>
               )}
               {diretas.map(itemSala)}
               {verComo && filtro !== 'naolidas' && (
                 <li className="chat-dica">
-                  <Lock size={13} aria-hidden /> As conversas diretas são particulares: no "ver como" elas não aparecem.
+                  <Lock size={13} aria-hidden /> 私聊内容是私密的：在“以他人视角查看”时不会显示。
                 </li>
               )}
-              {!verComo && salas !== null && filtro !== 'naolidas' && diretas.length === 0 && semConversa.length === 0 && <li className="chat-dica">Nenhuma conversa direta ainda.</li>}
+              {!verComo && salas !== null && filtro !== 'naolidas' && diretas.length === 0 && semConversa.length === 0 && <li className="chat-dica">暂无私聊。</li>}
               {!verComo &&
                 filtro !== 'naolidas' &&
                 semConversa.map((p) => (
                   <li key={`p-${p.id}`}>
-                    <button type="button" className="chat-sala is-comecar" onClick={() => conversarCom(p.id)} title={`Começar uma conversa com ${p.nome}`}>
+                    <button type="button" className="chat-sala is-comecar" onClick={() => conversarCom(p.id)} title={`与 ${p.nome} 开始对话`}>
                       <Avatar sala={{ tipo: 'dm', titulo: p.nome, cor: '' }} />
                       <span className="chat-sala-meio">
                         <span className="chat-sala-linha">
                           <strong>{p.nome}</strong>
                         </span>
                         <span className="chat-sala-linha">
-                          <small>{p.onde} · começar conversa</small>
+                          <small>{p.onde} · 发起对话</small>
                         </span>
                       </span>
                     </button>
@@ -363,11 +363,11 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
         )}
       </aside>
 
-      <section className="chat-conversa" aria-label={sala ? `Conversa: ${sala.titulo}` : 'Conversa'}>
+      <section className="chat-conversa" aria-label={sala ? `对话：${sala.titulo}` : '对话'}>
         {sala ? (
           <>
             <header className="chat-conversa-topo">
-              <button type="button" className="chat-redondo chat-voltar" onClick={() => setAtualCru('')} aria-label="Voltar para as conversas">
+              <button type="button" className="chat-redondo chat-voltar" onClick={() => setAtualCru('')} aria-label="返回对话列表">
                 <ArrowLeft size={17} />
               </button>
               <Avatar sala={sala} tam={40} />
@@ -375,8 +375,8 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
                 <strong>{sala.titulo}</strong>
                 <small>{sala.sub}</small>
               </span>
-              <span className="chat-cadeado" title="As mensagens ficam guardadas cifradas no servidor do ZapFlow e só quem participa da conversa lê. Nada passa pelo WhatsApp.">
-                <Lock size={13} aria-hidden /> Só no ZapFlow
+              <span className="chat-cadeado" title="消息以加密形式保存在 ZapFlow 服务器上，只有对话参与者可以查看。不经过 WhatsApp。">
+                <Lock size={13} aria-hidden /> 仅在 ZapFlow 内
               </span>
             </header>
 
@@ -388,12 +388,12 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
                 colado.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
               }}
             >
-              {carregando && <p className="chat-aviso">Carregando…</p>}
+              {carregando && <p className="chat-aviso">加载中…</p>}
               {!carregando && msgs.length === 0 && (
                 <div className="chat-vazio">
                   <Avatar sala={sala} tam={64} />
                   <strong>{sala.titulo}</strong>
-                  <p>{sala.tipo === 'rede' ? (sala.podeEscrever ? 'Escreva aqui e todo mundo da rede recebe.' : 'Quando o dono mandar um recado, ele aparece aqui.') : 'Ninguém escreveu ainda. Comece a conversa.'}</p>
+                  <p>{sala.tipo === 'rede' ? (sala.podeEscrever ? '在此输入，连锁网络内所有人都会收到。' : '所有者发布通知后，会显示在这里。') : '还没有人发言。开始对话吧。'}</p>
                 </div>
               )}
               {msgs.map((m, i) => {
@@ -415,11 +415,11 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
                             {m.local && <small> · {m.local}</small>}
                           </span>
                         )}
-                        {m.apagada ? <p className="chat-apagada">mensagem apagada</p> : <p>{m.texto}</p>}
+                        {m.apagada ? <p className="chat-apagada">消息已撤回</p> : <p>{m.texto}</p>}
                         <time dateTime={m.em}>{hora(m.em)}</time>
                         {m.podeApagar && !m.apagada && (
-                          <button type="button" className="chat-apagar" onClick={() => apagar(m)} title="Apagar para todos (até 15 min depois de enviar)" aria-label="Apagar mensagem">
-                            apagar
+                          <button type="button" className="chat-apagar" onClick={() => apagar(m)} title="对所有人撤回（发送后 15 分钟内）" aria-label="撤回消息">
+                            撤回
                           </button>
                         )}
                       </div>
@@ -455,15 +455,15 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
                       enviar();
                     }
                   }}
-                  placeholder={sala.tipo === 'rede' ? 'Recado para toda a rede' : 'Mensagem'}
-                  aria-label="Mensagem"
+                  placeholder={sala.tipo === 'rede' ? '发给全连锁网络的通知' : '消息'}
+                  aria-label="消息"
                 />
-                <button type="submit" className="chat-redondo is-enviar" disabled={!texto.trim() || enviando} aria-label="Enviar">
+                <button type="submit" className="chat-redondo is-enviar" disabled={!texto.trim() || enviando} aria-label="发送">
                   <SendHorizontal size={18} />
                 </button>
               </form>
             ) : (
-              <p className="chat-so-leitura">Só o dono escreve nos recados da rede.</p>
+              <p className="chat-so-leitura">只有所有者可以在全连锁通知中发言。</p>
             )}
           </>
         ) : (
@@ -471,8 +471,8 @@ export function ChatInterno({ className = '', soDaUnidade = false }: { className
             <span className="chat-avatar is-rede" style={{ width: 64, height: 64 }} aria-hidden>
               <Lock size={26} />
             </span>
-            <strong>Chat da equipe</strong>
-            <p>Converse com a sua unidade, com a empresa, com outras unidades e com o dono. Fica tudo no ZapFlow, cifrado, sem passar pelo WhatsApp.</p>
+            <strong>团队聊天</strong>
+            <p>与您的门店、企业、其他门店和所有者交流。所有内容都保存在 ZapFlow 中并加密，不经过 WhatsApp。</p>
           </div>
         )}
       </section>
@@ -521,23 +521,23 @@ function NovaConversa({ escopo, onFechar, onAbrir }: { escopo: string; onFechar:
             c.unidades.filter((u) => u.id !== de),
             (u) => `${u.empresa} ${u.cidade}`
           ).map((u) => ({ id: u.id, nome: u.nome, sub: [u.empresa, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · '), cor: u.cor }))
-        : filtra(c.empresas.filter((e) => e.id !== de)).map((e) => ({ id: e.id, nome: e.nome, sub: 'Empresa', cor: e.cor }));
+        : filtra(c.empresas.filter((e) => e.id !== de)).map((e) => ({ id: e.id, nome: e.nome, sub: '企业', cor: e.cor }));
   const falaPor = tipo === 'empresa' ? c?.minhasEmpresas || [] : c?.minhasUnidades || [];
 
   return (
     <div className="chat-nova">
       <header className="chat-lado-topo">
-        <h2>Nova conversa</h2>
-        <button type="button" className="chat-redondo" onClick={onFechar} aria-label="Fechar">
+        <h2>新建对话</h2>
+        <button type="button" className="chat-redondo" onClick={onFechar} aria-label="关闭">
           <X size={17} />
         </button>
       </header>
-      <div className="chat-filtros" role="radiogroup" aria-label="Conversar com">
+      <div className="chat-filtros" role="radiogroup" aria-label="对话对象">
         {(
           [
-            ['pessoa', 'Pessoa'],
-            ['unidade', 'Unidade'],
-            ['empresa', 'Empresa'],
+            ['pessoa', '成员'],
+            ['unidade', '门店'],
+            ['empresa', '企业'],
           ] as const
         ).map(([id, rot]) => (
           <button key={id} type="button" role="radio" aria-checked={tipo === id} className={tipo === id ? 'is-on' : ''} onClick={() => setTipo(id)}>
@@ -547,7 +547,7 @@ function NovaConversa({ escopo, onFechar, onAbrir }: { escopo: string; onFechar:
       </div>
       {tipo !== 'pessoa' && falaPor.length > 1 && (
         <label className="chat-falapor">
-          <span>Falando por</span>
+          <span>以谁的身份</span>
           <select value={de} onChange={(e) => setDe(e.target.value)}>
             {falaPor.map((x) => (
               <option key={x.id} value={x.id}>
@@ -557,10 +557,10 @@ function NovaConversa({ escopo, onFechar, onAbrir }: { escopo: string; onFechar:
           </select>
         </label>
       )}
-      {tipo !== 'pessoa' && falaPor.length === 0 && c && <p className="chat-dica">Você não está em nenhuma {tipo} para falar em nome dela.</p>}
+      {tipo !== 'pessoa' && falaPor.length === 0 && c && <p className="chat-dica">{tipo === 'unidade' ? '您不属于任何门店，无法以门店名义发言。' : '您不属于任何企业，无法以企业名义发言。'}</p>}
       <label className="chat-busca">
         <Search size={15} aria-hidden />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tipo === 'pessoa' ? 'Buscar pessoa' : tipo === 'unidade' ? 'Buscar unidade' : 'Buscar empresa'} aria-label="Buscar" autoFocus />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tipo === 'pessoa' ? '搜索成员' : tipo === 'unidade' ? '搜索门店' : '搜索企业'} aria-label="搜索" autoFocus />
       </label>
       {erro && (
         <p className="chat-erro" role="alert">
@@ -568,8 +568,8 @@ function NovaConversa({ escopo, onFechar, onAbrir }: { escopo: string; onFechar:
         </p>
       )}
       <ul className="chat-salas">
-        {!c && !erro && <li className="chat-dica">Carregando…</li>}
-        {c && itens.length === 0 && <li className="chat-dica">{tipo === 'pessoa' ? 'Ninguém das suas unidades com esse nome.' : 'Nada com esse nome.'}</li>}
+        {!c && !erro && <li className="chat-dica">加载中…</li>}
+        {c && itens.length === 0 && <li className="chat-dica">{tipo === 'pessoa' ? '您的门店中没有此名称的成员。' : '未找到此名称。'}</li>}
         {(tipo === 'pessoa' || falaPor.length > 0) &&
           itens.map((x) => (
             <li key={x.id}>

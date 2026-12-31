@@ -13,7 +13,7 @@ const ok = async (p, init, c = api) => {
   assert.ok(r.status < 300, `${init?.method || 'GET'} ${p} → ${r.status} ${r.text}`);
   return r.json;
 };
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 const diasDe = (iso, n) => {
   const d = new Date(`${iso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
@@ -87,7 +87,7 @@ try {
   assert.equal(cr.cronometro.processo.id, proc.id);
   assert.ok((await ok('/api/horas/cronometro')).cronometro);
   const parou = await ok('/api/horas/cronometro/parar', { method: 'POST' });
-  assert.match(parou.aviso, /Menos de 1 minuto/);
+  assert.match(parou.aviso, /不足 1 分钟/);
   assert.equal((await api('/api/horas/cronometro/parar', { method: 'POST' })).status, 409);
 
   // Aviso de extras na semana: limite 1h.

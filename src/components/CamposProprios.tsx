@@ -7,7 +7,7 @@ import { chamar } from '../lib/processos';
 export type Campo = { id: string; entidade: string; nome: string; tipo: 'texto' | 'numero' | 'data' | 'lista' | 'sim_nao'; opcoes: string[]; ajuda: string; obrigatorio: boolean; arquivado: boolean };
 type Valores = { campos: Campo[]; valores: Record<string, string | null>; faltam: string[] };
 
-export function CamposProprios({ entidade, id, titulo = 'Campos da empresa', onToast }: { entidade: 'cliente' | 'processo' | 'contrato'; id: string; titulo?: string; onToast?: (m: string) => void }) {
+export function CamposProprios({ entidade, id, titulo = '企业自定义字段', onToast }: { entidade: 'cliente' | 'processo' | 'contrato'; id: string; titulo?: string; onToast?: (m: string) => void }) {
   const [v, setV] = useState<Valores | null>(null);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState<string | null>(null);
@@ -33,9 +33,9 @@ export function CamposProprios({ entidade, id, titulo = 'Campos da empresa', onT
     setSalvando(c.id);
     try {
       setV(await chamar<Valores>(`/api/campos/${entidade}/${id}`, { method: 'PUT', body: { valores: { [c.id]: novo } } }));
-      onToast?.(`${c.nome} salvo.`);
+      onToast?.(`${c.nome} 已保存。`);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');
+      setErro(e instanceof Error ? e.message : '保存失败。');
     } finally {
       setSalvando(null);
     }
@@ -44,7 +44,7 @@ export function CamposProprios({ entidade, id, titulo = 'Campos da empresa', onT
   return (
     <section className="cab-bloco cmp">
       <h3><SlidersHorizontal size={15} /> {titulo}</h3>
-      {v.faltam.length > 0 && <p className="cmp-falta">Falta preencher: {v.faltam.join(', ')}</p>}
+      {v.faltam.length > 0 && <p className="cmp-falta">待填写：{v.faltam.join(', ')}</p>}
       {erro && <p className="proposal-error" role="alert">{erro}</p>}
       <div className="cmp-grade">
         {v.campos.map((c) => {
@@ -52,8 +52,8 @@ export function CamposProprios({ entidade, id, titulo = 'Campos da empresa', onT
           const rotulo = (
             <span>
               {c.nome}
-              {c.obrigatorio && <b className="cmp-obr" title="Obrigatório"> *</b>}
-              {salvando === c.id && <small> salvando…</small>}
+              {c.obrigatorio && <b className="cmp-obr" title="必填"> *</b>}
+              {salvando === c.id && <small> 保存中…</small>}
             </span>
           );
           if (c.tipo === 'sim_nao')
@@ -63,7 +63,7 @@ export function CamposProprios({ entidade, id, titulo = 'Campos da empresa', onT
                 <div className="segmentado cmp-simnao" role="radiogroup" aria-label={c.nome}>
                   {(['sim', 'nao'] as const).map((op) => (
                     <button key={op} type="button" role="radio" aria-checked={valor === op} className={valor === op ? 'active' : ''} onClick={() => salvar(c, valor === op ? null : op === 'sim')}>
-                      {op === 'sim' ? 'Sim' : 'Não'}
+                      {op === 'sim' ? '是' : '否'}
                     </button>
                   ))}
                 </div>

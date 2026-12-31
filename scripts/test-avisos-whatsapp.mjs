@@ -36,7 +36,7 @@ try {
   let envios = (await ok('/api/avisos/whatsapp', undefined, vd)).envios;
   assert.equal(envios.length, 1, 'a responsável recebeu no WhatsApp');
   assert.equal(envios[0].status, 'enviado');
-  assert.match(envios[0].titulo, /1 sessão restante/);
+  assert.match(envios[0].titulo, /剩余 1 次/);
 
   // O dono não pediu: não recebe. Pedindo "todos", recebe o próximo.
   assert.equal((await ok('/api/avisos/whatsapp')).envios.length, 0);

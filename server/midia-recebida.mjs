@@ -77,13 +77,13 @@ export async function baixarMidiaRecebida(m, { download, mediaDir }) {
  * `transcription`: texto do áudio, quando há provedor de transcrição.
  */
 export function mensagemDaMidia(md, { transcription = null } = {}) {
-  if (!md || md.kind === 'erro') return { text: '📎 Mídia recebida (não foi possível baixar)', hasText: false, meta: {} };
-  if (md.grandeDemais) return { text: `📎 ${md.fileName || 'Arquivo'} (${md.grandeDemais} MB): grande demais, veja no celular`, hasText: false, meta: {} };
+  if (!md || md.kind === 'erro') return { text: '📎 已收到媒体（无法下载）', hasText: false, meta: {} };
+  if (md.grandeDemais) return { text: `📎 ${md.fileName || '文件'}（${md.grandeDemais} MB）：文件过大，请在手机上查看`, hasText: false, meta: {} };
   const url = `/api/media/${md.arquivo}`;
   if (md.unverified) {
-    return { text: md.caption || `📄 ${md.fileName || 'Arquivo recebido'} (formato não confirmado)`, hasText: Boolean(md.caption), meta: { fileUrl: url, fileName: md.fileName, unverified: true } };
+    return { text: md.caption || `📄 ${md.fileName || '已收到的文件'}（格式未确认）`, hasText: Boolean(md.caption), meta: { fileUrl: url, fileName: md.fileName, unverified: true } };
   }
-  if (md.kind === 'audio') return { text: transcription || '🎤 Áudio recebido (sem transcrição)', hasText: Boolean(transcription), meta: { audioUrl: url, transcription } };
-  if (md.kind === 'image') return { text: md.caption || '📷 Imagem recebida', hasText: Boolean(md.caption), meta: { imageUrl: url, caption: md.caption } };
-  return { text: md.caption || `📄 ${md.fileName || 'Documento recebido'}`, hasText: Boolean(md.caption), meta: { fileUrl: url, fileName: md.fileName } };
+  if (md.kind === 'audio') return { text: transcription || '🎤 已收到音频（无转写）', hasText: Boolean(transcription), meta: { audioUrl: url, transcription } };
+  if (md.kind === 'image') return { text: md.caption || '📷 已收到图片', hasText: Boolean(md.caption), meta: { imageUrl: url, caption: md.caption } };
+  return { text: md.caption || `📄 ${md.fileName || '已收到的文档'}`, hasText: Boolean(md.caption), meta: { fileUrl: url, fileName: md.fileName } };
 }

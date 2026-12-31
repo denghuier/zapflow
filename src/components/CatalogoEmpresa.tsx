@@ -12,7 +12,7 @@ type Visao = { itens: Item[]; unidades: Un[] };
 type Regra = { chave: string; empresa: unknown; travado: boolean };
 type Form = { id?: string; nome: string; categoria: string; preco: string; tipo: string; descricao: string };
 
-const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const brl = (v: number) => v.toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 const vazio: Form = { nome: '', categoria: '', preco: '', tipo: 'service', descricao: '' };
 
 export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
@@ -31,7 +31,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
         setEmpresas(r.empresas);
         setEmpresa((e) => e || r.empresas.find((x) => x.unidades > 1)?.id || r.empresas[0]?.id || '');
       },
-      (e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
+      (e) => setErro(e instanceof Error ? e.message : '加载失败。')
     );
   }, []);
   const carregar = useCallback(async () => {
@@ -42,7 +42,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
       setLiberado(r.ajustes.find((a) => a.chave === 'catalogo.preco_proprio')?.empresa === true);
       setErro('');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : '加载失败。');
     }
   }, [empresa]);
   useEffect(() => {
@@ -60,7 +60,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
       await carregar();
       return true;
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu certo.');
+      setErro(e instanceof Error ? e.message : '操作失败。');
       return false;
     } finally {
       setOcupado(false);
@@ -69,21 +69,21 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
   const mudarRegra = (v: boolean) =>
     agir(
       () => chamar(`/api/rede/regras/${empresa}`, { method: 'PATCH', body: { 'catalogo.preco_proprio': { valor: v, travado: true } } }),
-      v ? 'As unidades podem pôr o preço delas nos itens da empresa.' : 'Todas as unidades usam o preço da empresa.'
+      v ? '各门店可以为企业商品自行定价。' : '所有门店均使用企业价格。'
     );
   const salvar = async (ev: React.FormEvent) => {
     ev.preventDefault();
     if (!form) return;
-    const corpo = { nome: form.nome, categoria: form.categoria || 'Geral', preco: form.preco.replace(/\./g, '').replace(',', '.'), tipo: form.tipo, descricao: form.descricao };
+    const corpo = { nome: form.nome, categoria: form.categoria || '通用', preco: form.preco.replace(/\./g, '').replace(',', '.'), tipo: form.tipo, descricao: form.descricao };
     const feito = await agir(
       () => (form.id ? chamar(`/api/rede/catalogo/${empresa}/${form.id}`, { method: 'PATCH', body: corpo }) : chamar(`/api/rede/catalogo/${empresa}`, { method: 'POST', body: corpo })),
-      form.id ? 'Item salvo. As unidades já receberam.' : 'Item criado em todas as unidades.'
+      form.id ? '商品已保存，各门店已同步。' : '已在所有门店创建该商品。'
     );
     if (feito) setForm(null);
   };
 
-  if (!empresas) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
-  if (!empresas.length) return <p className="cab-vazio">Você não cuida do catálogo de nenhuma empresa. Quem cuida é o dono ou o gestor da empresa.</p>;
+  if (!empresas) return <p className="cab-vazio">{erro || '加载中…'}</p>;
+  if (!empresas.length) return <p className="cab-vazio">您不负责任何企业的商品目录。该目录由企业所有者或管理者负责。</p>;
   const emp = empresas.find((e) => e.id === empresa);
   const ativos = visao?.itens.filter((i) => i.ativo) || [];
   const proprios = ativos.reduce((n, i) => n + Object.values(i.unidades).filter((u) => u.proprio).length, 0);
@@ -93,21 +93,21 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
     <tr className="ce-form-linha">
       <td colSpan={3 + (visao?.unidades.length || 0)}>
         <form className="ce-form" onSubmit={salvar}>
-          <input className="input" aria-label="Nome do item" placeholder="Nome do item" value={form?.nome || ''} onChange={(e) => setForm({ ...form!, nome: e.target.value })} autoFocus maxLength={120} />
-          <input className="input" aria-label="Categoria" placeholder="Categoria" value={form?.categoria || ''} onChange={(e) => setForm({ ...form!, categoria: e.target.value })} maxLength={60} />
-          <input className="input num" aria-label="Preço da empresa" placeholder="Preço (R$)" inputMode="decimal" value={form?.preco || ''} onChange={(e) => setForm({ ...form!, preco: e.target.value })} />
-          <select className="input" aria-label="Tipo" value={form?.tipo || 'service'} onChange={(e) => setForm({ ...form!, tipo: e.target.value })}>
-            <option value="service">Serviço</option>
-            <option value="physical">Produto</option>
-            <option value="digital">Digital</option>
+          <input className="input" aria-label="商品名称" placeholder="商品名称" value={form?.nome || ''} onChange={(e) => setForm({ ...form!, nome: e.target.value })} autoFocus maxLength={120} />
+          <input className="input" aria-label="分类" placeholder="分类" value={form?.categoria || ''} onChange={(e) => setForm({ ...form!, categoria: e.target.value })} maxLength={60} />
+          <input className="input num" aria-label="企业价格" placeholder="价格（¥）" inputMode="decimal" value={form?.preco || ''} onChange={(e) => setForm({ ...form!, preco: e.target.value })} />
+          <select className="input" aria-label="类型" value={form?.tipo || 'service'} onChange={(e) => setForm({ ...form!, tipo: e.target.value })}>
+            <option value="service">服务</option>
+            <option value="physical">商品</option>
+            <option value="digital">数字商品</option>
           </select>
-          <input className="input ce-desc" aria-label="Descrição" placeholder="Descrição (vai para propostas e para a IA)" value={form?.descricao || ''} onChange={(e) => setForm({ ...form!, descricao: e.target.value })} maxLength={2000} />
+          <input className="input ce-desc" aria-label="描述" placeholder="描述（会用于提案和 AI）" value={form?.descricao || ''} onChange={(e) => setForm({ ...form!, descricao: e.target.value })} maxLength={2000} />
           <span className="ce-form-acoes">
             <button type="button" className="pg-btn" onClick={() => setForm(null)}>
-              Cancelar
+              取消
             </button>
             <button type="submit" className="pg-btn is-primario" disabled={ocupado}>
-              {form?.id ? 'Salvar' : 'Criar em todas'}
+              {form?.id ? '保存' : '在所有门店创建'}
             </button>
           </span>
         </form>
@@ -119,28 +119,28 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
     <div className="rge pz ce">
       <div className="rge-topo">
         {empresas.length > 1 && (
-          <div className="rge-empresas" role="tablist" aria-label="Empresa">
+          <div className="rge-empresas" role="tablist" aria-label="企业">
             {empresas.map((e) => (
               <button key={e.id} type="button" role="tab" aria-selected={e.id === empresa} className={e.id === empresa ? 'active' : ''} onClick={() => setEmpresa(e.id)}>
-                <i style={{ background: e.cor }} aria-hidden /> {e.nome} <small>{e.unidades} {e.unidades === 1 ? 'unidade' : 'unidades'}</small>
+                <i style={{ background: e.cor }} aria-hidden /> {e.nome} <small>{e.unidades} 家门店</small>
               </button>
             ))}
           </div>
         )}
         <div className="pz-acoes">
           <span className="pz-resumo">
-            <b className="num">{ativos.length}</b> {ativos.length === 1 ? 'item' : 'itens'} da empresa nas {emp?.unidades ?? 0} unidades
+            <b className="num">{ativos.length}</b> 件企业商品，覆盖 {emp?.unidades ?? 0} 家门店
             {liberado ? (
               <>
                 {' '}
-                · <b className="num">{proprios}</b> com preço próprio
+                · <b className="num">{proprios}</b> 使用自定义价格
               </>
             ) : null}
           </span>
           {comProprios.length > 0 && (
             <span className="ce-trazer">
-              <select className="input" aria-label="Unidade de onde trazer os produtos" value={origem} onChange={(e) => setOrigem(e.target.value)}>
-                <option value="">Trazer os produtos de…</option>
+              <select className="input" aria-label="从中引入商品的门店" value={origem} onChange={(e) => setOrigem(e.target.value)}>
+                <option value="">从以下门店引入商品…</option>
                 {comProprios.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.nome} ({u.produtosProprios})
@@ -151,24 +151,24 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                 type="button"
                 className="btn"
                 disabled={!origem || ocupado}
-                onClick={async () => (await agir(() => chamar(`/api/rede/catalogo/${empresa}/trazer`, { method: 'POST', body: { unidadeId: origem } }), 'Produtos trazidos para o catálogo da empresa.')) && setOrigem('')}
+                onClick={async () => (await agir(() => chamar(`/api/rede/catalogo/${empresa}/trazer`, { method: 'POST', body: { unidadeId: origem } }), '已将商品引入企业商品目录。')) && setOrigem('')}
               >
-                <Upload size={14} /> Trazer
+                <Upload size={14} /> 引入
               </button>
             </span>
           )}
         </div>
       </div>
 
-      <div className="ce-regra" role="radiogroup" aria-label="Preço nas unidades">
-        <span>Preço nas unidades</span>
+      <div className="ce-regra" role="radiogroup" aria-label="门店定价">
+        <span>门店定价</span>
         <button type="button" role="radio" aria-checked={!liberado} className={!liberado ? 'is-on' : ''} disabled={ocupado} onClick={() => liberado && mudarRegra(false)}>
-          <Building2 size={13} /> Só o da empresa
+          <Building2 size={13} /> 仅使用企业价格
         </button>
         <button type="button" role="radio" aria-checked={liberado} className={liberado ? 'is-on' : ''} disabled={ocupado} onClick={() => !liberado && mudarRegra(true)}>
-          <Store size={13} /> Cada unidade pode ter o seu
+          <Store size={13} /> 各门店可自行定价
         </button>
-        <small>Nome, categoria e descrição são sempre da empresa. Estoque e custo continuam de cada unidade.</small>
+        <small>名称、分类和描述始终归企业。库存和成本仍由各门店自行管理。</small>
       </div>
       {erro && (
         <p className="proposal-error" role="alert">
@@ -177,18 +177,18 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
       )}
 
       {!visao ? (
-        <p className="cab-vazio">Carregando…</p>
+        <p className="cab-vazio">加载中…</p>
       ) : (
-        <section className="pz-mapa" aria-label="Preço de cada item em cada unidade">
+        <section className="pz-mapa" aria-label="各门店的商品价格">
           <table>
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Preço da empresa</th>
+                <th>商品</th>
+                <th>企业价格</th>
                 {visao.unidades.map((u) => (
                   <th key={u.id}>{u.nome}</th>
                 ))}
-                <th aria-label="Ações" />
+                <th aria-label="操作" />
               </tr>
             </thead>
             <tbody>
@@ -202,7 +202,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                         <strong>{i.nome}</strong>
                         <small>
                           {i.categoria}
-                          {i.ativo ? '' : ' · desativado'}
+                          {i.ativo ? '' : ' · 已停用'}
                         </small>
                       </span>
                     </th>
@@ -216,12 +216,12 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                           {!p ? (
                             <span className="pz-sem">—</span>
                           ) : p.proprio ? (
-                            <span className="pz-uso" title="Preço próprio desta unidade">
+                            <span className="pz-uso" title="该门店的自定义价格">
                               <Store size={12} aria-hidden /> <span className="num">{brl(p.preco)}</span>
                             </span>
                           ) : (
-                            <span className="pz-uso is-padrao" title="Usa o preço da empresa">
-                              <Building2 size={12} aria-hidden /> da empresa
+                            <span className="pz-uso is-padrao" title="使用企业价格">
+                              <Building2 size={12} aria-hidden /> 企业价格
                             </span>
                           )}
                         </td>
@@ -230,7 +230,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                     <td className="pz-trava-cel">
                       <span className="ce-acoes">
                         {i.ativo && (
-                          <button type="button" className="pg-icone" aria-label={`Editar ${i.nome}`} onClick={() => setForm({ id: i.id, nome: i.nome, categoria: i.categoria, preco: String(i.preco).replace('.', ','), tipo: i.tipo, descricao: i.descricao })}>
+                          <button type="button" className="pg-icone" aria-label={`编辑 ${i.nome}`} onClick={() => setForm({ id: i.id, nome: i.nome, categoria: i.categoria, preco: String(i.preco).replace('.', ','), tipo: i.tipo, descricao: i.descricao })}>
                             <Pencil size={14} />
                           </button>
                         )}
@@ -238,9 +238,9 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
                           type="button"
                           className="pg-btn is-quieto"
                           disabled={ocupado}
-                          onClick={() => agir(() => chamar(`/api/rede/catalogo/${empresa}/${i.id}`, { method: 'PATCH', body: { ativo: !i.ativo } }), i.ativo ? `${i.nome} saiu das unidades.` : `${i.nome} voltou para as unidades.`)}
+                          onClick={() => agir(() => chamar(`/api/rede/catalogo/${empresa}/${i.id}`, { method: 'PATCH', body: { ativo: !i.ativo } }), i.ativo ? `${i.nome} 已从门店下架。` : `${i.nome} 已重新上架到门店。`)}
                         >
-                          {i.ativo ? 'Desativar' : 'Reativar'}
+                          {i.ativo ? '停用' : '重新启用'}
                         </button>
                       </span>
                     </td>
@@ -251,7 +251,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
               {!visao.itens.length && !form && (
                 <tr>
                   <td colSpan={3 + visao.unidades.length} className="pz-sem">
-                    Nenhum item ainda. Crie um ou traga os produtos de uma unidade.
+                    暂无商品。请新建商品，或从门店引入商品。
                   </td>
                 </tr>
               )}
@@ -259,7 +259,7 @@ export function CatalogoEmpresa({ onToast }: { onToast: (m: string) => void }) {
           </table>
           {!form && (
             <button type="button" className="pg-btn is-quieto ce-novo" onClick={() => setForm({ ...vazio })}>
-              <Plus size={14} /> Novo item da empresa
+              <Plus size={14} /> 新建企业商品
             </button>
           )}
         </section>

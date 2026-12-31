@@ -9,8 +9,8 @@ export type AbaSala = 'mapa' | 'planta';
 
 const brl = (v: number) =>
   v >= 100000
-    ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
-    : `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
+    ? `¥ ${(v / 1000).toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 千`
+    : `¥ ${Math.round(v).toLocaleString('zh-CN')}`;
 
 const semMovimento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -46,7 +46,7 @@ function Relogio() {
     const t = window.setInterval(() => setAgora(new Date()), 1000);
     return () => window.clearInterval(t);
   }, []);
-  return <time className="op-relogio">{agora.toLocaleTimeString('pt-BR')}</time>;
+  return <time className="op-relogio">{agora.toLocaleTimeString('zh-CN')}</time>;
 }
 
 function Numero({ rotulo, valor, formato, sub, alerta, serie, onClick, atraso }: {
@@ -98,7 +98,7 @@ export function OperacaoFachada({
 }) {
   const rede = useRede();
   const perfil = data.companyProfile;
-  const nome = (perfil?.companyName || rede.empresaAtual?.nome || 'Sua empresa').trim();
+  const nome = (perfil?.companyName || rede.empresaAtual?.nome || '您的企业').trim();
   const iniciais = nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'Z';
   const un = rede.unidadeAtual;
   const ondeFica = un?.cidade ? `${un.cidade}${un.uf ? `/${un.uf}` : ''}` : '';
@@ -121,60 +121,60 @@ export function OperacaoFachada({
           <h2 className="op-nome">{nome}</h2>
           {linha && <p className="op-linha">{linha}</p>}
         </div>
-        <ul className="op-estado" aria-label="Estado agora">
+        <ul className="op-estado" aria-label="当前状态">
           <li className="op-estado-vivo">
-            <i aria-hidden /> Ao vivo <Relogio />
+            <i aria-hidden /> 实时 <Relogio />
           </li>
           <li>
-            <button type="button" className={wa ? '' : 'is-ruim'} onClick={() => onIr('connections')} title="Abrir conexões">
-              <MessageCircle size={13} aria-hidden /> {wa ? 'WhatsApp conectado' : 'WhatsApp desconectado'}
+            <button type="button" className={wa ? '' : 'is-ruim'} onClick={() => onIr('connections')} title="打开连接">
+              <MessageCircle size={13} aria-hidden /> {wa ? 'WhatsApp 已连接' : 'WhatsApp 未连接'}
             </button>
           </li>
           <li>
-            <Bot size={13} aria-hidden /> {agentesAtivos} de {totalAgentes} {totalAgentes === 1 ? 'agente ativo' : 'agentes ativos'}
+            <Bot size={13} aria-hidden /> {agentesAtivos} / {totalAgentes} 个智能体启用
           </li>
           {alertas > 0 && (
             <li className="is-atencao">
-              <AlertTriangle size={13} aria-hidden /> {alertas} {alertas === 1 ? 'alerta' : 'alertas'}
+              <AlertTriangle size={13} aria-hidden /> {alertas} 条告警
             </li>
           )}
         </ul>
       </div>
 
       {aba === 'planta' && temMapa ? (
-        <nav className="op-trilha" aria-label="Onde você está">
+        <nav className="op-trilha" aria-label="您所在的位置">
           <button type="button" onClick={onVoltarAoMapa}>
-            <ArrowLeft size={14} /> Mapa
+            <ArrowLeft size={14} /> 地图
           </button>
           <span aria-hidden>/</span>
-          <strong>Dentro da {nome}</strong>
+          <strong>{nome} 内</strong>
         </nav>
       ) : (
         <div className="op-numeros">
           <Numero
             atraso={0}
-            rotulo="Fechado até hoje"
+            rotulo="今日成交"
             valor={um?.commercial.closedDealsValueBrl ?? 0}
             formato={brl}
-            sub={<>{um?.commercial.closedDealsCount ?? 0} vendas{conv != null ? <> · <b>{Math.round(conv)}%</b> de conversão</> : null}</>}
+            sub={<>{um?.commercial.closedDealsCount ?? 0} 笔成交{conv != null ? <> · <b>{Math.round(conv)}%</b> 转化率</> : null}</>}
           />
-          <Numero atraso={0} rotulo="Em negociação" valor={um?.commercial.negotiationValueBrl ?? 0} formato={brl} sub={<>{um?.commercial.negotiationCount ?? 0} conversas abertas</>} onClick={() => onIr('kanban')} />
+          <Numero atraso={0} rotulo="商机中" valor={um?.commercial.negotiationValueBrl ?? 0} formato={brl} sub={<>{um?.commercial.negotiationCount ?? 0} 个进行中的对话</>} onClick={() => onIr('kanban')} />
           <Numero
             atraso={0}
-            rotulo="Esperando resposta"
+            rotulo="等待回复"
             valor={aguardando}
             formato={(n) => String(Math.round(n))}
-            sub={aguardando > 0 ? 'responder agora →' : 'ninguém esperando'}
+            sub={aguardando > 0 ? '立即回复 →' : '无人等待'}
             alerta={aguardando > 0}
             onClick={() => onIr('inbox')}
           />
-          <Numero atraso={0} rotulo="Pedidos rodando" valor={um?.orders.activeCount ?? 0} formato={(n) => String(Math.round(n))} sub={<>{um?.orders.todayCount ?? 0} entraram hoje</>} onClick={() => onIr('kanban')} />
+          <Numero atraso={0} rotulo="进行中的订单" valor={um?.orders.activeCount ?? 0} formato={(n) => String(Math.round(n))} sub={<>{um?.orders.todayCount ?? 0} 今日新增</>} onClick={() => onIr('kanban')} />
           <Numero
             atraso={0}
-            rotulo="Entrou no caixa · 7 dias"
+            rotulo="入账 · 7 天"
             valor={recebido7}
             formato={brl}
-            sub={recebido7 > 0 ? `hoje ${brl(serie[serie.length - 1] || 0)}` : 'nada recebido na semana'}
+            sub={recebido7 > 0 ? `今天 ${brl(serie[serie.length - 1] || 0)}` : '本周暂无入账'}
             serie={serie.some((v) => v > 0) ? serie : undefined}
             onClick={() => onIr('cash')}
           />

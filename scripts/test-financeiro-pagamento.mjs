@@ -13,12 +13,12 @@ const { createFinancialEntry, registerEntryPayment } = await import('../server/f
 const entry = createFinancialEntry({ entry_type: 'income', title: 'Serviço', amount: 100 }).entries[0];
 
 registerEntryPayment(entry.id, { amount: 100 });
-assert.throws(() => registerEntryPayment(entry.id, { amount: 100 }), /já está quitado/, 'segundo pagamento do mesmo título');
-assert.throws(() => registerEntryPayment(entry.id, {}), /já está quitado/, 'pagamento sem valor em título quitado');
+assert.throws(() => registerEntryPayment(entry.id, { amount: 100 }), /已结清/, 'segundo pagamento do mesmo título');
+assert.throws(() => registerEntryPayment(entry.id, {}), /已结清/, 'pagamento sem valor em título quitado');
 
 const other = createFinancialEntry({ entry_type: 'income', title: 'Outro serviço', amount: 100 }).entries[0];
-assert.throws(() => registerEntryPayment(other.id, { amount: 150 }), /excede o saldo/, 'pagamento maior que o saldo');
-assert.throws(() => registerEntryPayment(other.id, { amount_cents: 'abc' }), /maior que zero/, 'valor que não é número');
+assert.throws(() => registerEntryPayment(other.id, { amount: 150 }), /超过未结余额/, 'pagamento maior que o saldo');
+assert.throws(() => registerEntryPayment(other.id, { amount_cents: 'abc' }), /大于 0/, 'valor que não é número');
 const partial = registerEntryPayment(other.id, { amount: 40 });
 assert.ok(partial, 'pagamento parcial continua funcionando');
 

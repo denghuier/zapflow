@@ -2,38 +2,38 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const OPEN_LINES = [
-  'Tira que vou cagar',
-  'Aí tá gostoso',
-  'Para de me cutucar',
-  'Sai pra lá, chefe',
-  'Eita porra',
-  'Me respeita, irmão',
-  'Olha o dedo!',
-  'Quase derrubei o CRM',
-  'Isso aí é assédio kkkk',
-  'Vou chamar o Matheus',
+  '别点我了',
+  '这里好舒服',
+  '别再戳我啦',
+  '走开啦，老板',
+  '哎哟喂',
+  '尊重一下我，兄弟',
+  '小心手指！',
+  '差点把 CRM 弄倒了',
+  '这是骚扰吧哈哈哈',
+  '我去叫张明了',
 ];
 
 /** Se o mouse ficar em cima: só essa escada, sem repetir o cardápio inteiro */
 const HOLD_LINES = [
-  'Tira…',
-  'Tira tira…',
-  'Tira tira tira',
-  'Tira tira tira por favor',
-  'CHEFE TIRA KKKK',
+  '别…',
+  '别别…',
+  '别别别',
+  '求你别点了',
+  '老板快拿走哈哈哈',
 ];
 
 const RAGE_LINES = [
-  'TÁ ME TESTANDO?!',
-  'VOU DESTRUIR SEU CRM OTÁRIO',
-  'Apagando leads…',
-  'Formatando o banco…',
-  '3… 2… 1… BOOM',
+  '你在考验我吗？！',
+  '我要毁掉你的 CRM，笨蛋',
+  '正在删除线索…',
+  '正在格式化数据库…',
+  '3… 2… 1… 轰！',
 ];
 
-const JOKE_LINE = 'Foi só brincadeira, lindão 😌';
+const JOKE_LINE = '只是开个玩笑，帅哥 😌';
 
-const LEAVE_LINES = ['LÁ ELEEEE', 'LÁ ELE', 'FOI EMBORA', 'SUMIU KKKK', 'FLW CHEFE'];
+const LEAVE_LINES = ['他走啦', '他走了', '走啦', '消失啦哈哈哈', '拜拜老板'];
 
 type Mood = 'idle' | 'hover' | 'rage' | 'nuke' | 'boom' | 'joke';
 type BubbleKind = 'hover' | 'leave' | 'rage' | 'joke' | null;
@@ -358,7 +358,7 @@ export function ZapFlowLogo({
           <>
             <div className={`zf-rage-veil ${boom ? 'boom' : mood === 'nuke' ? 'nuke' : ''}`} aria-hidden="true">
               <div className="zf-rage-scan" />
-              {mood === 'nuke' && <div className="zf-rage-banner">DESTRUINDO CRM…</div>}
+              {mood === 'nuke' && <div className="zf-rage-banner">正在摧毁 CRM…</div>}
               {boom && <div className="zf-rage-banner boom">💥</div>}
             </div>
             <div className="zf-meltdown-stage">{logoInner}</div>

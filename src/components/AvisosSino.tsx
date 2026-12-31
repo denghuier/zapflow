@@ -17,7 +17,7 @@ export function destinoDoAviso(a: Aviso): DestinoAviso | null {
   if (a.processoId) return { tipo: 'processo', id: a.processoId };
   return null;
 }
-const ROTULO_DESTINO = { cliente: 'Abrir cliente', processo: 'Abrir processo', equipe: 'Abrir calendário', gestao: 'Abrir na Gestão' } as const;
+const ROTULO_DESTINO = { cliente: '打开客户', processo: '打开流程', equipe: '打开日历', gestao: '在管理中打开' } as const;
 
 const ICONE: Record<string, React.ReactNode> = {
   atraso: <AlertTriangle size={15} />,
@@ -27,10 +27,10 @@ const ICONE: Record<string, React.ReactNode> = {
 };
 const quando = (iso: string) => {
   const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (min < 1) return 'agora';
+  if (min < 1) return '刚刚';
   if (min < 60) return `${min} min`;
   if (min < 1440) return `${Math.round(min / 60)} h`;
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  return new Date(iso).toLocaleDateString('zh-CN', { day: '2-digit', month: 'short' });
 };
 
 export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => void }) {
@@ -87,9 +87,9 @@ export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => vo
       <button
         type="button"
         className="topbar-circle-btn sino-botao"
-        aria-label={dados.naoLidos ? `Avisos: ${dados.naoLidos} novo(s)` : 'Avisos'}
+        aria-label={dados.naoLidos ? `通知：${dados.naoLidos} 条新消息` : '通知'}
         aria-expanded={aberto}
-        title="Avisos"
+        title="通知"
         onClick={() => {
           setAberto((v) => !v);
           if (!aberto) void carregar();
@@ -103,12 +103,12 @@ export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => vo
         )}
       </button>
       {aberto && (
-        <div className="sino-caixa" role="dialog" aria-label="Avisos">
+        <div className="sino-caixa" role="dialog" aria-label="通知">
           <div className="sino-topo">
-            <strong>Avisos</strong>
-            <button type="button" className={`btn btn-quieto sino-mini${verWhats ? ' on' : ''}`} onClick={() => setVerWhats(!verWhats)} aria-expanded={verWhats}><MessageCircle size={14} /> No WhatsApp</button>
+            <strong>通知</strong>
+            <button type="button" className={`btn btn-quieto sino-mini${verWhats ? ' on' : ''}`} onClick={() => setVerWhats(!verWhats)} aria-expanded={verWhats}><MessageCircle size={14} /> 在 WhatsApp 中</button>
             {dados.naoLidos > 0 && (
-              <button type="button" className="btn btn-quieto sino-mini" onClick={() => marcar()}><CheckCheck size={14} /> Marcar todos como lidos</button>
+              <button type="button" className="btn btn-quieto sino-mini" onClick={() => marcar()}><CheckCheck size={14} /> 全部标记为已读</button>
             )}
           </div>
           {verWhats && <AvisoNoWhats />}
@@ -121,7 +121,7 @@ export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => vo
                     <button
                       type="button"
                       className={`sino-item t-${a.tipo}${a.lido ? '' : ' novo'}${destino ? ' tem-destino' : ''}`}
-                      title={destino ? ROTULO_DESTINO[destino.tipo] : 'Marcar como lido'}
+                      title={destino ? ROTULO_DESTINO[destino.tipo] : '标记为已读'}
                       onClick={() => {
                         if (!a.lido) void marcar([a.id]);
                         if (destino) {
@@ -147,7 +147,7 @@ export function AvisosSino({ onAbrir }: { onAbrir: (destino: DestinoAviso) => vo
               })}
             </ul>
           ) : (
-            <p className="sino-vazio">Nada por aqui. Quando uma etapa atrasar, travar ou um cliente chegar de outra unidade, aparece aqui.</p>
+            <p className="sino-vazio">暂无通知。当阶段逾期、受阻或有客户从其他门店转入时，会显示在这里。</p>
           )}
         </div>
       )}
@@ -173,7 +173,7 @@ function useSelo(naoLidos: number) {
 }
 
 type PrefWhats = { telefone: string; ativo: boolean; todos: boolean; podeTodos: boolean; ligadoNaEmpresa: boolean; envios: { status: string; motivo: string; em: string; titulo: string }[] };
-const STATUS_ENVIO: Record<string, string> = { enviado: 'enviado', falhou: 'não foi', silencio: 'fora do horário', limite: 'limite da hora' };
+const STATUS_ENVIO: Record<string, string> = { enviado: '已发送', falhou: '未发送', silencio: '非发送时段', limite: '达到每小时上限' };
 
 /** Cada pessoa liga o aviso no próprio WhatsApp (sai pelo WhatsApp da unidade). */
 function AvisoNoWhats() {
@@ -189,18 +189,18 @@ function AvisoNoWhats() {
     try {
       const r = await chamar<PrefWhats>('/api/avisos/whatsapp', { method: 'PUT', body: { telefone: tel, ativo: p.ativo, todos: p.todos, ...mudar } });
       setP({ ...p, ...r });
-      setEstado('Salvo.');
+      setEstado('已保存。');
     } catch (e) {
-      setEstado(e instanceof Error ? e.message : 'Não salvou.');
+      setEstado(e instanceof Error ? e.message : '未能保存。');
     }
   };
   return (
     <div className="sino-whats">
-      {!p.ligadoNaEmpresa && <small className="sino-whats-off">O aviso no WhatsApp está desligado nos ajustes da empresa.</small>}
-      <label className="pp-check"><input type="checkbox" checked={p.ativo} onChange={(e) => salvar({ ativo: e.target.checked })} /> Receber meus avisos no WhatsApp</label>
+      {!p.ligadoNaEmpresa && <small className="sino-whats-off">企业在设置中关闭了 WhatsApp 通知。</small>}
+      <label className="pp-check"><input type="checkbox" checked={p.ativo} onChange={(e) => salvar({ ativo: e.target.checked })} /> 通过 WhatsApp 接收我的通知</label>
       <div className="sino-whats-linha">
-        <input className="input" inputMode="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="Seu WhatsApp com DDD" aria-label="Seu WhatsApp" />
-        <button type="button" className="btn btn-quieto" onClick={() => salvar({})}>Salvar</button>
+        <input className="input" inputMode="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="你的 WhatsApp（含区号）" aria-label="你的 WhatsApp" />
+        <button type="button" className="btn btn-quieto" onClick={() => salvar({})}>保存</button>
         {p.telefone && (
           <button
             type="button"
@@ -208,21 +208,21 @@ function AvisoNoWhats() {
             onClick={async () => {
               try {
                 await chamar('/api/avisos/whatsapp/teste', { method: 'POST' });
-                setEstado('Mandei um teste.');
+                setEstado('已发送测试。');
               } catch (e) {
-                setEstado(e instanceof Error ? e.message : 'Não enviou.');
+                setEstado(e instanceof Error ? e.message : '发送失败。');
               }
             }}
           >
-            Testar
+            测试
           </button>
         )}
       </div>
-      {p.podeTodos && <label className="pp-check"><input type="checkbox" checked={p.todos} onChange={(e) => salvar({ todos: e.target.checked })} /> Todos os avisos da unidade (não só os meus)</label>}
-      <small>Das 22h às 7h não mando: fica só aqui no sino.</small>
+      {p.podeTodos && <label className="pp-check"><input type="checkbox" checked={p.todos} onChange={(e) => salvar({ todos: e.target.checked })} /> 门店的所有通知（不只是我的）</label>}
+      <small>22:00 至 7:00 不发送：只在这里的铃铛中显示。</small>
       {estado && <small role="status">{estado}</small>}
       {p.envios.length > 0 && (
-        <small className="sino-whats-envios">Últimos: {p.envios.slice(0, 3).map((e) => `${e.titulo} (${STATUS_ENVIO[e.status] || e.status})`).join(' · ')}</small>
+        <small className="sino-whats-envios">最近：{p.envios.slice(0, 3).map((e) => `${e.titulo} (${STATUS_ENVIO[e.status] || e.status})`).join(' · ')}</small>
       )}
     </div>
   );

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { startTestServer } from './lib/servidor-de-teste.mjs';
 
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 const diasDe = (iso, n) => {
   const d = new Date(`${iso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
@@ -39,7 +39,7 @@ const diasDe = (iso, n) => {
     assert.equal(g.operacional.numeros.ativos, 2);
     assert.equal(g.operacional.numeros.atrasados, 1);
     assert.equal(g.operacional.listas.atrasados[0].ir.id, pa.id, 'o número abre a origem');
-    assert.match(g.operacional.listas.atrasados[0].texto, /Demolição: 18 dia/);
+    assert.match(g.operacional.listas.atrasados[0].texto, /Demolição：比计划晚 18 天/);
     assert.equal(g.operacional.numeros.esperandoCliente, 1);
     assert.match(g.operacional.listas.esperandoCliente[0].texto, /Mandar a planta/);
     const garg = g.operacional.gargalos.find((x) => x.etapa === 'Demolição');
@@ -57,7 +57,7 @@ const diasDe = (iso, n) => {
     const resp = await ok('/api/gestao/perguntar', { method: 'POST', body: { pergunta: 'O que está travando?' } });
     assert.equal(resp.fonte, 'regras');
     assert.ok(resp.resposta.includes(`[[processo:${pb.id}`), 'cita o processo travado');
-    assert.match(resp.aviso, /Sem IA configurada/);
+    assert.match(resp.aviso, /未配置 AI/);
     const resp2 = await ok('/api/gestao/perguntar', { method: 'POST', body: { pergunta: 'quem está atrasado?' } });
     assert.ok(resp2.resposta.includes(`[[processo:${pa.id}`));
     assert.equal((await api('/api/gestao/perguntar', { method: 'POST', body: { pergunta: '  ' } })).status, 400);
@@ -65,14 +65,14 @@ const diasDe = (iso, n) => {
     // Resumo do processo (regras): próximo passo é cobrar o cliente.
     const rs = await ok(`/api/processos/${pb.id}/resumo-ia`, { method: 'POST' });
     assert.equal(rs.fonte, 'regras');
-    assert.match(rs.resumo, /Próximo passo: cobrar o cliente/);
+    assert.match(rs.resumo, /下一步：通过 WhatsApp 催促客户/);
     const rsA = await ok(`/api/processos/${pa.id}/resumo-ia`, { method: 'POST' });
-    assert.match(rsA.resumo, /Atrasada: Demolição/);
+    assert.match(rsA.resumo, /逾期：Demolição/);
 
     // IA monta modelos sem IA configurada: explica.
     const semIa = await api('/api/construtor/ia-modelos', { method: 'POST', body: { descricao: 'Instalamos ar-condicionado em casas e escritórios.' } });
     assert.equal(semIa.status, 409);
-    assert.match(semIa.json.error, /Sem IA configurada/);
+    assert.match(semIa.json.error, /未配置 AI/);
 
     // ── Cargo: Vendedor vê operação mas não dinheiro nem contratos completos ──
     const unidade = (await api('/api/rede')).json.unidadeAtual.id;
@@ -149,9 +149,9 @@ const diasDe = (iso, n) => {
   try {
     assert.equal((await api('/api/construtor/ia-modelos', { method: 'POST', body: { descricao: 'curto' } })).status, 400);
     const sug = await ok('/api/construtor/ia-modelos', { method: 'POST', body: { descricao: 'Instalamos ar-condicionado em casas e escritórios, da visita ao teste.' } });
-    assert.equal(sug.modelos[0].nome, 'Instalação de ar-condicionado');
+    assert.equal(sug.modelos[0].nome, '空调安装');
     assert.equal(sug.modelos[0].etapas.length, 4);
-    assert.equal(sug.modelos[0].etapas[0].entregaveis[0].nome, 'Fotos do local');
+    assert.equal(sug.modelos[0].etapas[0].entregaveis[0].nome, '现场照片');
     assert.equal((await ok('/api/processos/modelos')).modelos.length, 0, 'a IA só sugere: nada foi criado');
 
     const cli = await ok('/api/contacts', { method: 'POST', body: { name: 'Caio', phone: '5531955556666' } });

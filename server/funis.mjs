@@ -26,11 +26,11 @@ export const PRINCIPAL = 'principal';
 const MAX_FUNIS = 30;
 const MAX_ETAPAS = 20;
 const PADRAO = [
-  { id: 'novo', label: 'Novo' },
-  { id: 'qualificacao', label: 'Em análise' },
-  { id: 'proposta', label: 'Proposta' },
-  { id: 'reuniao', label: 'Reunião' },
-  { id: 'fechado', label: 'Fechado' },
+  { id: 'novo', label: '新建' },
+  { id: 'qualificacao', label: '分析中' },
+  { id: 'proposta', label: '提案' },
+  { id: 'reuniao', label: '会议' },
+  { id: 'fechado', label: '已成交' },
 ];
 
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
@@ -52,13 +52,13 @@ function ler(r) {
 export function listarFunis({ arquivados = false } = {}) {
   const extras = db.prepare(`SELECT * FROM funis ${arquivados ? '' : 'WHERE arquivado = 0'} ORDER BY ordem, criado_em`).all().map(ler);
   const contagem = new Map(db.prepare("SELECT COALESCE(NULLIF(funil_id, ''), ?) f, COUNT(*) n FROM contacts GROUP BY 1").all(PRINCIPAL).map((r) => [r.f, Number(r.n)]));
-  return [{ id: PRINCIPAL, nome: 'Principal', etapas: etapasDoPrincipal(), arquivado: false, principal: true }, ...extras].map((f) => ({ ...f, clientes: contagem.get(f.id) || 0 }));
+  return [{ id: PRINCIPAL, nome: '主漏斗', etapas: etapasDoPrincipal(), arquivado: false, principal: true }, ...extras].map((f) => ({ ...f, clientes: contagem.get(f.id) || 0 }));
 }
 
 export function lerFunil(id) {
-  if (!id || id === PRINCIPAL) return { id: PRINCIPAL, nome: 'Principal', etapas: etapasDoPrincipal(), arquivado: false, principal: true };
+  if (!id || id === PRINCIPAL) return { id: PRINCIPAL, nome: '主漏斗', etapas: etapasDoPrincipal(), arquivado: false, principal: true };
   const r = db.prepare('SELECT * FROM funis WHERE id = ?').get(String(id));
-  if (!r) throw erro(404, 'Funil não encontrado.');
+  if (!r) throw erro(404, '未找到该销售漏斗。');
   return ler(r);
 }
 
@@ -82,13 +82,13 @@ export function etapasDoCliente(contato) {
 }
 
 function limparEtapas(lista, atuais = []) {
-  if (!Array.isArray(lista) || !lista.length) throw erro(400, 'O funil precisa de ao menos uma etapa.');
-  if (lista.length > MAX_ETAPAS) throw erro(400, `No máximo ${MAX_ETAPAS} etapas.`);
+  if (!Array.isArray(lista) || !lista.length) throw erro(400, '销售漏斗至少需要一个阶段。');
+  if (lista.length > MAX_ETAPAS) throw erro(400, `最多 ${MAX_ETAPAS} 个阶段。`);
   const ids = new Set(atuais.map((e) => e.id));
   const vistos = new Set();
   return lista.map((e, i) => {
     const label = String(typeof e === 'string' ? e : e?.label || '').trim().slice(0, 60);
-    if (!label) throw erro(400, `Etapa ${i + 1}: dê um nome.`);
+    if (!label) throw erro(400, `阶段 ${i + 1}：请填写名称。`);
     // Etapa que já existia mantém o id (os clientes nela não se perdem); nova ganha um id fx….
     let id = typeof e === 'object' && ids.has(e?.id) ? e.id : `fx${uid('').replace(/[^a-z0-9]/gi, '').slice(-8).toLowerCase()}${i}`;
     if (vistos.has(id)) id = `${id}${i}`;
@@ -99,10 +99,10 @@ function limparEtapas(lista, atuais = []) {
 
 export function criarFunil({ nome, etapas }) {
   const n = String(nome || '').trim().slice(0, 60);
-  if (!n) throw erro(400, 'Dê um nome ao funil (ex.: Corporativo, Rápido, Indicação).');
-  if (n.toLowerCase() === 'principal' || db.prepare('SELECT 1 FROM funis WHERE lower(nome) = lower(?) AND arquivado = 0').get(n)) throw erro(409, `Já existe um funil "${n}".`);
-  if (db.prepare('SELECT COUNT(*) n FROM funis WHERE arquivado = 0').get().n >= MAX_FUNIS) throw erro(400, `No máximo ${MAX_FUNIS} funis.`);
-  const limpas = limparEtapas(etapas && etapas.length ? etapas : ['Novo', 'Em conversa', 'Proposta', 'Fechado']);
+  if (!n) throw erro(400, '请为销售漏斗填写名称（例如：大客户、快速、转介绍）。');
+  if (n.toLowerCase() === 'principal' || db.prepare('SELECT 1 FROM funis WHERE lower(nome) = lower(?) AND arquivado = 0').get(n)) throw erro(409, `已存在名为"${n}"的销售漏斗。`);
+  if (db.prepare('SELECT COUNT(*) n FROM funis WHERE arquivado = 0').get().n >= MAX_FUNIS) throw erro(400, `最多 ${MAX_FUNIS} 个销售漏斗。`);
+  const limpas = limparEtapas(etapas && etapas.length ? etapas : ['新建', '沟通中', '提案', '已成交']);
   const id = uid('fun');
   const t = new Date().toISOString();
   const ordem = db.prepare('SELECT COALESCE(MAX(ordem), 0) + 1 o FROM funis').get().o;
@@ -111,11 +111,11 @@ export function criarFunil({ nome, etapas }) {
 }
 
 export function editarFunil(id, { nome, etapas, arquivado }) {
-  if (id === PRINCIPAL) throw erro(400, 'As etapas do funil Principal se mudam pelo quadro do funil.');
+  if (id === PRINCIPAL) throw erro(400, '主漏斗的阶段请在漏斗看板中修改。');
   const atual = lerFunil(id);
   const n = nome === undefined ? atual.nome : String(nome || '').trim().slice(0, 60);
-  if (!n) throw erro(400, 'Dê um nome ao funil.');
-  if (n.toLowerCase() === 'principal' || db.prepare('SELECT 1 FROM funis WHERE lower(nome) = lower(?) AND arquivado = 0 AND id != ?').get(n, id)) throw erro(409, `Já existe um funil "${n}".`);
+  if (!n) throw erro(400, '请为销售漏斗填写名称。');
+  if (n.toLowerCase() === 'principal' || db.prepare('SELECT 1 FROM funis WHERE lower(nome) = lower(?) AND arquivado = 0 AND id != ?').get(n, id)) throw erro(409, `已存在名为"${n}"的销售漏斗。`);
   let novas = atual.etapas;
   if (etapas !== undefined) {
     novas = limparEtapas(etapas, atual.etapas);
@@ -123,13 +123,13 @@ export function editarFunil(id, { nome, etapas, arquivado }) {
     for (const e of atual.etapas) {
       if (ficam.has(e.id)) continue;
       const qtd = db.prepare('SELECT COUNT(*) n FROM contacts WHERE funil_id = ? AND stage = ?').get(id, e.id).n;
-      if (qtd) throw erro(409, `A etapa "${e.label}" ainda tem ${qtd} cliente(s). Mova antes de tirar.`);
+      if (qtd) throw erro(409, `阶段"${e.label}"中仍有 ${qtd} 个客户，请先移走再删除。`);
     }
   }
   const arq = arquivado === undefined ? atual.arquivado : Boolean(arquivado);
   if (arq && !atual.arquivado) {
     const qtd = db.prepare('SELECT COUNT(*) n FROM contacts WHERE funil_id = ?').get(id).n;
-    if (qtd) throw erro(409, `O funil tem ${qtd} cliente(s). Passe para outro funil antes de arquivar.`);
+    if (qtd) throw erro(409, `该销售漏斗中有 ${qtd} 个客户，请先转入其他漏斗再归档。`);
   }
   db.prepare('UPDATE funis SET nome = ?, etapas_json = ?, arquivado = ?, atualizado_em = ? WHERE id = ?').run(n, JSON.stringify(novas), arq ? 1 : 0, new Date().toISOString(), id);
   return lerFunil(id);

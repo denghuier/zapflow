@@ -20,8 +20,8 @@ type Ajuste = {
 };
 type Resposta = { ajustes: Ajuste[]; podeEmpresa: boolean; empresaNaCentral?: boolean };
 
-const mostra = (a: Ajuste, v: number | boolean | null) => (v === null ? '—' : a.tipo === 'sim_nao' ? (v ? 'Sim' : 'Não') : `${v}${a.unidadeMedida ? ` ${a.unidadeMedida}` : ''}`);
-const ORIGEM = { padrao: 'padrão do ZapFlow', empresa: 'definido pela empresa', unidade: 'ajustado nesta unidade' };
+const mostra = (a: Ajuste, v: number | boolean | null) => (v === null ? '—' : a.tipo === 'sim_nao' ? (v ? '是' : '否') : `${v}${a.unidadeMedida ? ` ${a.unidadeMedida}` : ''}`);
+const ORIGEM = { padrao: 'ZapFlow 默认值', empresa: '企业设定', unidade: '本门店已调整' };
 
 export function RegrasDeTrabalho({ onToast }: { onToast?: (m: string) => void }) {
   const [r, setR] = useState<Resposta | null>(null);
@@ -32,7 +32,7 @@ export function RegrasDeTrabalho({ onToast }: { onToast?: (m: string) => void })
     try {
       setR(await chamar<Resposta>('/api/ajustes'));
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : '加载失败。');
     }
   }, []);
   useEffect(() => {
@@ -45,35 +45,35 @@ export function RegrasDeTrabalho({ onToast }: { onToast?: (m: string) => void })
       setR(await chamar<Resposta>(url, { method: 'PATCH', body }));
       onToast?.(ok);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');
+      setErro(e instanceof Error ? e.message : '无法保存。');
     }
   };
-  const naUnidade = (a: Ajuste, v: number | boolean | null) => salvar('/api/ajustes', { [a.chave]: v }, v === null ? 'Voltou a seguir o padrão.' : 'Ajuste da unidade salvo.');
-  const naEmpresa = (a: Ajuste, valor: number | boolean | null, travado: boolean) => salvar('/api/ajustes/empresa', { [a.chave]: { valor, travado } }, 'Padrão da empresa salvo.');
+  const naUnidade = (a: Ajuste, v: number | boolean | null) => salvar('/api/ajustes', { [a.chave]: v }, v === null ? '已恢复遵循默认值。' : '门店设置已保存。');
+  const naEmpresa = (a: Ajuste, valor: number | boolean | null, travado: boolean) => salvar('/api/ajustes/empresa', { [a.chave]: { valor, travado } }, '企业默认值已保存。');
 
-  if (!r) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
+  if (!r) return <p className="cab-vazio">{erro || '加载中…'}</p>;
   const grupos = [...new Set(r.ajustes.map((a) => a.grupo))];
 
   return (
     <div className="rdt">
       <div className="cab-cabeca">
         <p className="prc-explica">
-          Cada decisão do dia a dia tem um ajuste. <strong>A empresa</strong> define o padrão e pode <strong>travar</strong> (vale igual em todas as unidades). <strong>A unidade</strong> ajusta o que não está travado.
+          日常的每项决策都有一个设置。<strong>企业</strong>设定默认值并可<strong>锁定</strong>（所有门店统一生效）。<strong>门店</strong>调整未锁定的部分。
         </p>
         {r.empresaNaCentral ? (
           <div className="rdt-central">
             <Building2 size={15} aria-hidden />
-            <span>O padrão da empresa e as travas ficam na <strong>Central › Regras</strong>, porque a empresa tem mais de uma unidade.</span>
+            <span>企业默认值和锁定设置在 <strong>总部 › 规则</strong> 中，因为该企业有不止一家门店。</span>
             {r.podeEmpresa && (
               <button type="button" className="btn rdt-mini" onClick={() => { sessionStorage.setItem('zf-central-aba', 'regras'); window.dispatchEvent(new Event('zapflow:abrir-central')); }}>
-                Abrir na Central
+                在总部打开
               </button>
             )}
           </div>
         ) : r.podeEmpresa && (
-          <div className="segmentado" role="tablist" aria-label="Camada">
-            <button type="button" role="tab" aria-selected={camada === 'unidade'} className={camada === 'unidade' ? 'active' : ''} onClick={() => setCamada('unidade')}><Store size={14} /> Esta unidade</button>
-            <button type="button" role="tab" aria-selected={camada === 'empresa'} className={camada === 'empresa' ? 'active' : ''} onClick={() => setCamada('empresa')}><Building2 size={14} /> Padrão da empresa</button>
+          <div className="segmentado" role="tablist" aria-label="层级">
+            <button type="button" role="tab" aria-selected={camada === 'unidade'} className={camada === 'unidade' ? 'active' : ''} onClick={() => setCamada('unidade')}><Store size={14} /> 本门店</button>
+            <button type="button" role="tab" aria-selected={camada === 'empresa'} className={camada === 'empresa' ? 'active' : ''} onClick={() => setCamada('empresa')}><Building2 size={14} /> 企业默认值</button>
           </div>
         )}
       </div>
@@ -91,14 +91,14 @@ export function RegrasDeTrabalho({ onToast }: { onToast?: (m: string) => void })
                   <div className="rdt-texto">
                     <strong>{a.nome}</strong>
                     <small>
-                      {camada === 'unidade' ? `Vale: ${mostra(a, a.valor)} · ${ORIGEM[a.origem]}` : `Padrão do ZapFlow: ${mostra(a, a.padrao)}${a.empresa !== null ? ` · empresa: ${mostra(a, a.empresa)}` : ''}`}
+                      {camada === 'unidade' ? `生效值：${mostra(a, a.valor)} · ${ORIGEM[a.origem]}` : `ZapFlow 默认值：${mostra(a, a.padrao)}${a.empresa !== null ? ` · 企业：${mostra(a, a.empresa)}` : ''}`}
                     </small>
                   </div>
                   <div className="rdt-controle">
                     {a.tipo === 'sim_nao' ? (
                       <label className="pp-check">
                         <input type="checkbox" disabled={travadoAqui} checked={Boolean(atual)} onChange={(e) => mudar(e.target.checked)} aria-label={a.nome} />
-                        {atual ? 'Sim' : 'Não'}
+                        {atual ? '是' : '否'}
                       </label>
                     ) : (
                       <input
@@ -113,18 +113,18 @@ export function RegrasDeTrabalho({ onToast }: { onToast?: (m: string) => void })
                         onBlur={(e) => Number(e.target.value) !== Number(atual) && mudar(Number(e.target.value))}
                       />
                     )}
-                    {travadoAqui && <span className="rdt-trava" title="A empresa travou este ajuste"><Lock size={13} /> travado pela empresa</span>}
+                    {travadoAqui && <span className="rdt-trava" title="企业已锁定此项设置"><Lock size={13} /> 企业已锁定</span>}
                     {camada === 'unidade' && !a.travado && a.origem === 'unidade' && (
-                      <button type="button" className="btn btn-quieto rdt-mini" onClick={() => naUnidade(a, null)} title="Voltar a seguir o padrão"><RotateCcw size={13} /> padrão</button>
+                      <button type="button" className="btn btn-quieto rdt-mini" onClick={() => naUnidade(a, null)} title="恢复遵循默认值"><RotateCcw size={13} /> 默认</button>
                     )}
                     {camada === 'empresa' && (
                       <button
                         type="button"
                         className={`btn rdt-mini${a.travado ? ' btn-acao' : ''}`}
                         onClick={() => naEmpresa(a, a.empresa ?? a.valor, !a.travado)}
-                        title={a.travado ? 'Destravar: as unidades voltam a poder ajustar' : 'Travar: vale igual em todas as unidades'}
+                        title={a.travado ? '解锁：门店重新可以调整' : '锁定：所有门店统一生效'}
                       >
-                        {a.travado ? <><Lock size={13} /> Travado</> : <><LockOpen size={13} /> Travar</>}
+                        {a.travado ? <><Lock size={13} /> 已锁定</> : <><LockOpen size={13} /> 锁定</>}
                       </button>
                     )}
                   </div>

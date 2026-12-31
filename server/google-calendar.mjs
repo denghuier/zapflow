@@ -36,7 +36,7 @@ const DEFAULT_AUTOMATION = {
   workHoursStart: '08:00',
   workHoursEnd: '18:00',
   slotDurationMinutes: 30,
-  timezone: 'America/Sao_Paulo',
+  timezone: 'Asia/Shanghai',
 };
 
 const pendingStates = new Map();
@@ -146,7 +146,7 @@ function loadRawConfig() {
     connected: Boolean(saved.connected && (saved.refreshTokenEnc || saved.accessTokenEnc)),
     email: saved.email || '',
     selectedCalendarId: saved.selectedCalendarId || 'primary',
-    selectedCalendarSummary: saved.selectedCalendarSummary || 'Calendário principal',
+    selectedCalendarSummary: saved.selectedCalendarSummary || '主日历',
     calendars: Array.isArray(saved.calendars) ? saved.calendars : [],
     syncToken: saved.syncToken || '',
     lastSyncAt: saved.lastSyncAt || null,
@@ -166,7 +166,7 @@ function saveRawConfig(next) {
     connected: Boolean(next.connected),
     email: String(next.email || ''),
     selectedCalendarId: String(next.selectedCalendarId || 'primary'),
-    selectedCalendarSummary: String(next.selectedCalendarSummary || 'Calendário principal'),
+    selectedCalendarSummary: String(next.selectedCalendarSummary || '主日历'),
     calendars: Array.isArray(next.calendars) ? next.calendars : [],
     syncToken: String(next.syncToken || ''),
     lastSyncAt: next.lastSyncAt || null,
@@ -198,9 +198,9 @@ export function getGoogleCalendarStatus(origin = '') {
     automation: cfg.automation,
     scopes: GCAL_SCOPES,
     missingForLiveOAuth: !cfg.clientId || !cfg.clientSecret
-      ? 'Informe o OAuth Client ID e Client Secret do Google Cloud Console (Google Calendar API habilitada) e cadastre a Redirect URI.'
+      ? '请填写 Google Cloud Console 的 OAuth Client ID 和 Client Secret（需启用 Google Calendar API），并登记 Redirect URI。'
       : !cfg.connected
-        ? 'Credenciais salvas. Clique em "Conectar conta Google" para concluir o consentimento OAuth2.'
+        ? '凭证已保存。请点击"连接 Google 账号"完成 OAuth2 授权。'
         : null,
   };
 }
@@ -235,7 +235,7 @@ async function googleFetch(url, options = {}) {
 export function buildGoogleOAuthUrl(origin = '', userId = null) {
   const cfg = loadRawConfig();
   if (!cfg.clientId || !cfg.clientSecret) {
-    const err = new Error('Configure primeiro o OAuth Client ID e Client Secret do Google Cloud em Conexões → Agenda & Meet.');
+    const err = new Error('请先在 连接 → 日程与 Meet 中配置 Google Cloud 的 OAuth Client ID 和 Client Secret。');
     err.statusCode = 400;
     throw err;
   }
@@ -275,15 +275,15 @@ export async function completeGoogleOAuthCallback({ code, state, origin = '', us
     return naUnidade(pedido.unidadeId, () => completeGoogleOAuthCallback({ code, state, origin, userId }));
   }
   const cfg = loadRawConfig();
-  if (!code) throw new Error('Código de autorização OAuth ausente.');
+  if (!code) throw new Error('缺少 OAuth 授权码。');
   const st = state ? pendingStates.get(state) : null;
   // Sem state válido não troca o código (proteção CSRF do OAuth).
   if (!st && !customTransport) {
-    throw new Error('Estado OAuth inválido ou expirado. Tente conectar novamente.');
+    throw new Error('OAuth 状态无效或已过期，请重新连接。');
   }
   if (state) pendingStates.delete(state);
   if (st?.userId && userId !== undefined && st.userId !== userId) {
-    throw new Error('Esta conexão foi pedida por outra pessoa. Entre com a sua conta e conecte de novo.');
+    throw new Error('此连接由其他人员发起。请使用您的账号重新登录并连接。');
   }
 
   const redirectUri =
@@ -305,7 +305,7 @@ export async function completeGoogleOAuthCallback({ code, state, origin = '', us
     body: body.toString(),
   });
   if (!tokRes.ok || !tokRes.data?.access_token) {
-    throw new Error(tokRes.data?.error_description || tokRes.data?.error || 'Falha ao trocar código OAuth com o Google.');
+    throw new Error(tokRes.data?.error_description || tokRes.data?.error || '与 Google 交换 OAuth 授权码失败。');
   }
 
   const accessToken = tokRes.data.access_token;
@@ -323,7 +323,7 @@ export async function completeGoogleOAuthCallback({ code, state, origin = '', us
 
   let calendars = [];
   let selectedCalendarId = cfg.selectedCalendarId || 'primary';
-  let selectedCalendarSummary = cfg.selectedCalendarSummary || 'Calendário principal';
+  let selectedCalendarSummary = cfg.selectedCalendarSummary || '主日历';
   try {
     const calRes = await googleFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -386,8 +386,8 @@ async function getValidAccessToken() {
     body: body.toString(),
   });
   if (!res.ok || !res.data?.access_token) {
-    saveRawConfig({ ...cfg, lastSyncError: 'Sessão Google expirada. Reconecte a conta em Conexões.' });
-    throw new Error('Falha ao renovar token do Google Calendar. Reconecte sua conta em Conexões.');
+    saveRawConfig({ ...cfg, lastSyncError: 'Google 登录已过期，请在 连接 中重新连接账号。' });
+    throw new Error('刷新 Google Calendar 令牌失败，请在 连接 中重新连接账号。');
   }
   const accessToken = res.data.access_token;
   const expiresIn = Number(res.data.expires_in || 3600);
@@ -405,7 +405,7 @@ async function getValidAccessToken() {
 export async function listGoogleCalendars() {
   const cfg = loadRawConfig();
   if (!cfg.connected) {
-    return { ok: false, error: 'Google Calendar não conectado.', calendars: [] };
+    return { ok: false, error: 'Google Calendar 未连接。', calendars: [] };
   }
   const token = await getValidAccessToken();
   const res = await googleFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
@@ -429,9 +429,9 @@ export async function listGoogleCalendars() {
 
 export function selectGoogleCalendar(calendarId) {
   const cfg = loadRawConfig();
-  if (!cfg.connected) throw new Error('Conecte primeiro sua conta Google.');
+  if (!cfg.connected) throw new Error('请先连接您的 Google 账号。');
   const found = cfg.calendars.find((c) => c.id === calendarId);
-  const summary = found?.summary || (calendarId === 'primary' ? 'Calendário principal' : calendarId);
+  const summary = found?.summary || (calendarId === 'primary' ? '主日历' : calendarId);
   saveRawConfig({
     ...cfg,
     selectedCalendarId: calendarId,
@@ -444,10 +444,10 @@ export function selectGoogleCalendar(calendarId) {
 export async function testGoogleCalendarConnection() {
   const cfg = loadRawConfig();
   if (!cfg.clientId || !cfg.clientSecret) {
-    return { ok: false, error: 'Client ID e Client Secret não configurados.' };
+    return { ok: false, error: '未配置 Client ID 和 Client Secret。' };
   }
   if (!cfg.connected) {
-    return { ok: false, error: 'Conta Google ainda não autorizada via OAuth2.' };
+    return { ok: false, error: 'Google 账号尚未通过 OAuth2 授权。' };
   }
   const started = Date.now();
   try {
@@ -457,7 +457,7 @@ export async function testGoogleCalendarConnection() {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!res.ok) {
-      return { ok: false, status: res.status, error: res.data?.error?.message || `Erro HTTP ${res.status} ao acessar calendário.` };
+      return { ok: false, status: res.status, error: res.data?.error?.message || `访问日历时 HTTP ${res.status} 错误。` };
     }
     return {
       ok: true,
@@ -546,12 +546,12 @@ function zonedWallTimeToMs(wall, tz) {
 }
 
 function configuredTimezone() {
-  return loadRawConfig().automation.timezone || 'America/Sao_Paulo';
+  return loadRawConfig().automation.timezone || 'Asia/Shanghai';
 }
 
 function normalizeStartEnd(scheduledAt, durationMinutes = 30) {
   const raw = String(scheduledAt || '').trim();
-  if (!raw) throw new Error('Data e horário são obrigatórios.');
+  if (!raw) throw new Error('日期和时间为必填项。');
   const dur = Math.max(15, Math.min(480, Number(durationMinutes) || 30));
   // Aceita YYYY-MM-DDTHH:mm ou ISO completo
   const normalizedStart = raw.length === 16 ? `${raw}:00` : raw;
@@ -560,7 +560,7 @@ function normalizeStartEnd(scheduledAt, durationMinutes = 30) {
   const tz = configuredTimezone();
   const startDate = new Date(hasTz ? normalizedStart : zonedWallTimeToMs(normalizedStart, tz));
   if (Number.isNaN(startDate.getTime())) {
-    throw new Error('Data/horário inválido. Use o formato YYYY-MM-DDTHH:mm.');
+    throw new Error('日期/时间无效，请使用 YYYY-MM-DDTHH:mm 格式。');
   }
   const endDate = new Date(startDate.getTime() + dur * 60 * 1000);
   // Preserva formato local YYYY-MM-DDTHH:mm quando vier sem timezone para não deslocar na grade local
@@ -638,14 +638,14 @@ function findOverlappingMeetings(startMs, endMs, excludeMeetingId = null) {
 export async function getAvailability({ date, durationMinutes = 30, actor = 'owner' } = {}) {
   const cfg = loadRawConfig();
   if (actor === 'agent' && !cfg.automation.allowAgentsReadAvailability) {
-    const err = new Error('Consulta de disponibilidade por agentes está desativada em Conexões → Agenda & Meet.');
+    const err = new Error('智能体查询可用时间已在 连接 → 日程与 Meet 中停用。');
     err.statusCode = 403;
     throw err;
   }
-  const tz = cfg.automation.timezone || 'America/Sao_Paulo';
+  const tz = cfg.automation.timezone || 'Asia/Shanghai';
   const day = String(date || formatInZone(Date.now(), tz)).slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
-    throw new Error('Data inválida para disponibilidade. Use YYYY-MM-DD.');
+    throw new Error('可用时间查询的日期无效，请使用 YYYY-MM-DD。');
   }
   const dur = Math.max(15, Math.min(240, Number(durationMinutes) || cfg.automation.slotDurationMinutes || 30));
   const [sh, sm] = String(cfg.automation.workHoursStart || '08:00').split(':').map(Number);
@@ -679,7 +679,7 @@ export async function getAvailability({ date, durationMinutes = 30, actor = 'own
         body: JSON.stringify({
           timeMin: dayStart.toISOString(),
           timeMax: dayEnd.toISOString(),
-          timeZone: cfg.automation.timezone || 'America/Sao_Paulo',
+          timeZone: cfg.automation.timezone || 'Asia/Shanghai',
           items: [{ id: cfg.selectedCalendarId || 'primary' }],
         }),
       });
@@ -690,7 +690,7 @@ export async function getAvailability({ date, durationMinutes = 30, actor = 'own
           const s = new Date(b.start).getTime();
           const e = new Date(b.end).getTime();
           if (Number.isFinite(s) && Number.isFinite(e)) {
-            busy.push({ startMs: s, endMs: e, source: 'google', title: 'Ocupado no Google Calendar' });
+            busy.push({ startMs: s, endMs: e, source: 'google', title: 'Google Calendar 忙碌' });
           }
         }
       }
@@ -729,7 +729,7 @@ export async function getAvailability({ date, durationMinutes = 30, actor = 'own
 async function notifyContactAboutMeeting({ meeting, contact, kind, linkChanged = false, reason = '' }) {
   const cfg = loadRawConfig();
   if (!contact?.phone) {
-    return { sent: false, reason: 'Contato sem telefone cadastrado.' };
+    return { sent: false, reason: '客户未登记电话。' };
   }
   const allowMap = {
     created: cfg.automation.autoSendConfirmation,
@@ -739,37 +739,37 @@ async function notifyContactAboutMeeting({ meeting, contact, kind, linkChanged =
   if (!allowMap[kind]) {
     recordMeetingHistory(meeting.id, 'notification_skipped', {
       actor: 'system',
-      summary: `Automação de aviso (${kind}) desativada em Conexões.`,
+      summary: `通知自动化（${kind}）已在 连接 中停用。`,
     });
-    return { sent: false, reason: 'Automação desativada na configuração.' };
+    return { sent: false, reason: '自动化已在配置中停用。' };
   }
 
   const waStatus = getWhatsAppStatus();
   if (waStatus?.status !== 'connected') {
     recordMeetingHistory(meeting.id, 'notification_skipped', {
       actor: 'system',
-      summary: `WhatsApp desconectado — confirmação (${kind}) não enviada.`,
+      summary: `WhatsApp 未连接——未发送确认（${kind}）。`,
     });
-    return { sent: false, reason: 'WhatsApp não conectado.' };
+    return { sent: false, reason: 'WhatsApp 未连接。' };
   }
 
-  const whenLabel = `${meeting.scheduled_at.slice(8, 10)}/${meeting.scheduled_at.slice(5, 7)}/${meeting.scheduled_at.slice(0, 4)} às ${meeting.scheduled_at.slice(11, 16)}`;
-  const meetPart = meeting.meet_url ? `\nLink Google Meet: ${meeting.meet_url}` : '';
+  const whenLabel = `${meeting.scheduled_at.slice(8, 10)}/${meeting.scheduled_at.slice(5, 7)}/${meeting.scheduled_at.slice(0, 4)} ${meeting.scheduled_at.slice(11, 16)}`;
+  const meetPart = meeting.meet_url ? `\nGoogle Meet 链接：${meeting.meet_url}` : '';
   let text = '';
   if (kind === 'created') {
-    text = `Olá ${contact.name.split(' ')[0]}! Sua reunião "${meeting.title}" está confirmada para ${whenLabel}.${meetPart}`;
+    text = `您好 ${contact.name.split(' ')[0]}！您的会议"${meeting.title}"已确认，时间为 ${whenLabel}。${meetPart}`;
   } else if (kind === 'rescheduled') {
-    text = `Olá ${contact.name.split(' ')[0]}! Sua reunião "${meeting.title}" foi reagendada para ${whenLabel}.${
-      linkChanged && meeting.meet_url ? `\nNovo link Google Meet: ${meeting.meet_url}` : meetPart
+    text = `您好 ${contact.name.split(' ')[0]}！您的会议"${meeting.title}"已改期至 ${whenLabel}。${
+      linkChanged && meeting.meet_url ? `\n新的 Google Meet 链接：${meeting.meet_url}` : meetPart
     }`;
   } else {
-    text = `Olá ${contact.name.split(' ')[0]}! Informamos que a reunião "${meeting.title}" prevista para ${whenLabel} foi cancelada.${reason ? `\nMotivo: ${reason}` : ''}`;
+    text = `您好 ${contact.name.split(' ')[0]}！原定于 ${whenLabel} 的会议"${meeting.title}"已取消。${reason ? `\n原因：${reason}` : ''}`;
   }
 
   // Idempotência: nunca envia duas vezes a mesma notificação
   const hash = crypto.createHash('sha256').update(`${kind}|${meeting.scheduled_at}|${meeting.meet_url || ''}|${reason}`).digest('hex').slice(0, 16);
   if (meeting.last_notified_hash === hash) {
-    return { sent: false, deduplicated: true, reason: 'Notificação idêntica já enviada anteriormente.' };
+    return { sent: false, deduplicated: true, reason: '相同通知此前已发送。' };
   }
 
   const wa = await sendWhatsAppText(contact.phone, text);
@@ -784,7 +784,7 @@ async function notifyContactAboutMeeting({ meeting, contact, kind, linkChanged =
       uid('msg'),
       contact.id,
       'ai',
-      'Agenda · ZapFlow',
+      '日程 · ZapFlow',
       text,
       JSON.stringify({ meetingId: meeting.id, kind, meetUrl: meeting.meet_url || null, ...wa }),
       now
@@ -792,12 +792,12 @@ async function notifyContactAboutMeeting({ meeting, contact, kind, linkChanged =
     db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
     recordMeetingHistory(meeting.id, 'notification_sent', {
       actor: 'system',
-      summary: `Aviso (${kind}) enviado no WhatsApp para ${contact.name}.`,
+      summary: `通知（${kind}）已通过 WhatsApp 发送给 ${contact.name}。`,
       after: { hash, phone: contact.phone },
     });
     return { sent: true, text };
   }
-  return { sent: false, reason: wa?.reason || 'Falha no envio via WhatsApp.' };
+  return { sent: false, reason: wa?.reason || '通过 WhatsApp 发送失败。' };
 }
 
 function appendClientMeetingTimeline(contactId, text, meta = {}) {
@@ -807,7 +807,7 @@ function appendClientMeetingTimeline(contactId, text, meta = {}) {
       uid('msg'),
       contactId,
       'system',
-      'Agenda',
+      '日程',
       text,
       JSON.stringify(meta),
       new Date().toISOString()
@@ -822,7 +822,7 @@ function appendClientMeetingTimeline(contactId, text, meta = {}) {
 export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
   const cfg = loadRawConfig();
   if (actor === 'agent' && !cfg.automation.allowAgentsSchedule) {
-    const err = new Error('Agendamento automático por agentes está desativado em Conexões → Agenda & Meet.');
+    const err = new Error('智能体自动预约已在 连接 → 日程与 Meet 中停用。');
     err.statusCode = 403;
     throw err;
   }
@@ -830,13 +830,13 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
   const contactId = String(payload.contact_id || '').trim();
   const title = String(payload.title || '').trim();
   if (!contactId || !title || !payload.scheduled_at) {
-    const err = new Error('Contato, título e data/horário são obrigatórios.');
+    const err = new Error('客户、标题和日期/时间为必填项。');
     err.statusCode = 400;
     throw err;
   }
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(contactId);
   if (!contact) {
-    const err = new Error('Contato não encontrado.');
+    const err = new Error('未找到该客户。');
     err.statusCode = 404;
     throw err;
   }
@@ -852,7 +852,7 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
       ok: true,
       deduplicated: true,
       meeting: hydrateMeeting({ ...duplicate, contact_name: contact.name }),
-      warning: 'Compromisso idêntico já existente neste horário (duplicação evitada).',
+      warning: '同一时间已存在相同预约（已避免重复创建）。',
     };
   }
 
@@ -860,7 +860,7 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
   if (!payload.force) {
     const conflicts = findOverlappingMeetings(timing.startMs, timing.endMs);
     if (conflicts.length > 0) {
-      const err = new Error(`Conflito de horário com "${conflicts[0].title}" (${conflicts[0].scheduled_at.slice(11, 16)}). Escolha outro horário.`);
+      const err = new Error(`与"${conflicts[0].title}"（${conflicts[0].scheduled_at.slice(11, 16)}）时间冲突，请选择其他时间。`);
       err.statusCode = 409;
       err.conflicts = conflicts;
       throw err;
@@ -892,9 +892,9 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
       const calId = encodeURIComponent(cfg.selectedCalendarId || 'primary');
       const evBody = {
         summary: title,
-        description: [payload.notes || '', `Cliente: ${contact.name} (${contact.phone})`, `Ref ZapFlow: ${id}`].filter(Boolean).join('\n'),
-        start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
-        end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
+        description: [payload.notes || '', `客户：${contact.name}（${contact.phone}）`, `Ref ZapFlow: ${id}`].filter(Boolean).join('\n'),
+        start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || 'Asia/Shanghai' },
+        end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || 'Asia/Shanghai' },
         attendees: attendees.map((a) => ({ email: a.email, ...(a.displayName ? { displayName: a.displayName } : {}) })),
         extendedProperties: { private: { zapflowMeetingId: id, contactId } },
       };
@@ -926,14 +926,14 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
           meetStatus = 'created';
         } else if (wantMeet && !manualMeet) {
           meetStatus = 'unavailable';
-          googleSyncWarning = 'Evento criado no Google Calendar, mas a conta não retornou link automático do Google Meet.';
+          googleSyncWarning = '事件已在 Google Calendar 中创建，但账号未返回自动生成的 Google Meet 链接。';
         }
       } else {
-        googleSyncWarning = gRes.data?.error?.message || `Google Calendar retornou HTTP ${gRes.status}; reunião salva localmente.`;
+        googleSyncWarning = gRes.data?.error?.message || `Google Calendar 返回 HTTP ${gRes.status}；会议已保存在本地。`;
         if (wantMeet && !manualMeet) meetStatus = 'unavailable';
       }
     } catch (err) {
-      googleSyncWarning = `Falha ao sincronizar com Google Calendar: ${err.message}. Reunião salva localmente.`;
+      googleSyncWarning = `与 Google Calendar 同步失败：${err.message}。会议已保存在本地。`;
       if (wantMeet && !manualMeet) meetStatus = 'unavailable';
     }
   } else if (wantMeet && !manualMeet) {
@@ -987,20 +987,20 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
 
   recordMeetingHistory(id, 'created', {
     actor,
-    summary: `Reunião agendada para ${timing.scheduledAt}${googleEventId ? ' e sincronizada no Google Calendar' : ''}.`,
+    summary: `会议已预约在 ${timing.scheduledAt}${googleEventId ? '，并已同步到 Google Calendar' : ''}。`,
     after: { scheduled_at: timing.scheduledAt, meet_url: finalMeetUrl || null, meet_status: meetStatus, google_event_id: googleEventId },
   });
 
   appendClientMeetingTimeline(
     contactId,
-    `Reunião agendada: ${title} (${timing.scheduledAt.slice(8, 10)}/${timing.scheduledAt.slice(5, 7)} às ${timing.scheduledAt.slice(11, 16)})${finalMeetUrl ? ` · Meet: ${finalMeetUrl}` : ''}`,
+    `会议已预约：${title}（${timing.scheduledAt.slice(8, 10)}/${timing.scheduledAt.slice(5, 7)} ${timing.scheduledAt.slice(11, 16)}）${finalMeetUrl ? ` · Meet：${finalMeetUrl}` : ''}`,
     { meetingId: id, kind: 'meeting_created', meetUrl: finalMeetUrl || null }
   );
 
   const shouldNotify = payload.send_confirmation !== undefined ? Boolean(payload.send_confirmation) : true;
   const notification = shouldNotify
     ? await notifyContactAboutMeeting({ meeting: saved, contact, kind: 'created' })
-    : { sent: false, reason: 'Envio desmarcado nesta criação.' };
+    : { sent: false, reason: '本次创建未勾选发送。' };
 
   return {
     ok: true,
@@ -1014,14 +1014,14 @@ export async function createMeeting(payload = {}, { actor = 'owner' } = {}) {
 export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } = {}) {
   const cfg = loadRawConfig();
   if (actor === 'agent' && !cfg.automation.allowAgentsReschedule) {
-    const err = new Error('Reagendamento automático por agentes está desativado em Conexões → Agenda & Meet.');
+    const err = new Error('智能体自动改期已在 连接 → 日程与 Meet 中停用。');
     err.statusCode = 403;
     throw err;
   }
 
   const cur = db.prepare('SELECT * FROM meetings WHERE id = ?').get(meetingId);
   if (!cur) {
-    const err = new Error('Reunião não encontrada.');
+    const err = new Error('未找到该会议。');
     err.statusCode = 404;
     throw err;
   }
@@ -1048,7 +1048,7 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
   if (rescheduled && nextStatus === 'scheduled' && !patch.force) {
     const conflicts = findOverlappingMeetings(timing.startMs, timing.endMs, meetingId);
     if (conflicts.length > 0) {
-      const err = new Error(`Conflito de horário com "${conflicts[0].title}" (${conflicts[0].scheduled_at.slice(11, 16)}).`);
+      const err = new Error(`与"${conflicts[0].title}"（${conflicts[0].scheduled_at.slice(11, 16)}）时间冲突。`);
       err.statusCode = 409;
       err.conflicts = conflicts;
       throw err;
@@ -1068,9 +1068,9 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
       const calId = encodeURIComponent(cur.google_calendar_id || cfg.selectedCalendarId || 'primary');
       const gBody = {
         summary: nextTitle,
-        description: [nextNotes, contact ? `Cliente: ${contact.name} (${contact.phone})` : '', `Ref ZapFlow: ${cur.id}`].filter(Boolean).join('\n'),
-        start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
-        end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || 'America/Sao_Paulo' },
+        description: [nextNotes, contact ? `客户：${contact.name}（${contact.phone}）` : '', `Ref ZapFlow: ${cur.id}`].filter(Boolean).join('\n'),
+        start: { dateTime: timing.startIso, timeZone: cfg.automation.timezone || 'Asia/Shanghai' },
+        end: { dateTime: timing.endIso, timeZone: cfg.automation.timezone || 'Asia/Shanghai' },
         attendees: nextAttendees.map((a) => ({ email: a.email, ...(a.displayName ? { displayName: a.displayName } : {}) })),
       };
       const qs = new URLSearchParams({
@@ -1095,10 +1095,10 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
           linkChanged = true;
         }
       } else {
-        googleSyncWarning = gRes.data?.error?.message || `Google Calendar retornou HTTP ${gRes.status} ao atualizar.`;
+        googleSyncWarning = gRes.data?.error?.message || `更新时 Google Calendar 返回 HTTP ${gRes.status}。`;
       }
     } catch (err) {
-      googleSyncWarning = `Falha ao sincronizar atualização no Google Calendar: ${err.message}`;
+      googleSyncWarning = `在 Google Calendar 中同步更新失败：${err.message}`;
     }
   }
 
@@ -1140,8 +1140,8 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
   recordMeetingHistory(meetingId, rescheduled ? 'rescheduled' : nextStatus === 'done' ? 'done' : 'synced_to_google', {
     actor,
     summary: rescheduled
-      ? `Reagendada de ${cur.scheduled_at} para ${timing.scheduledAt}${linkChanged ? ' (novo link Meet aplicado)' : ' (link Meet preservado)'}.`
-      : `Compromisso atualizado (${nextStatus}).`,
+      ? `已从 ${cur.scheduled_at} 改期至 ${timing.scheduledAt}${linkChanged ? '（已应用新的 Meet 链接）' : '（已保留 Meet 链接）'}。`
+      : `预约已更新（${nextStatus}）。`,
     before: { scheduled_at: cur.scheduled_at, meet_url: cur.meet_url, status: cur.status },
     after: { scheduled_at: timing.scheduledAt, meet_url: nextMeetUrl, status: nextStatus, linkChanged },
   });
@@ -1149,14 +1149,14 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
   if (rescheduled || linkChanged) {
     appendClientMeetingTimeline(
       cur.contact_id,
-      `Reunião reagendada: ${nextTitle} para ${timing.scheduledAt.slice(8, 10)}/${timing.scheduledAt.slice(5, 7)} às ${timing.scheduledAt.slice(11, 16)}${
-        linkChanged && nextMeetUrl ? ` · Novo Meet: ${nextMeetUrl}` : nextMeetUrl ? ` · Meet: ${nextMeetUrl}` : ''
+      `会议已改期：${nextTitle} 改为 ${timing.scheduledAt.slice(8, 10)}/${timing.scheduledAt.slice(5, 7)} ${timing.scheduledAt.slice(11, 16)}${
+        linkChanged && nextMeetUrl ? ` · 新 Meet：${nextMeetUrl}` : nextMeetUrl ? ` · Meet: ${nextMeetUrl}` : ''
       }`,
       { meetingId, kind: 'meeting_rescheduled', linkChanged, meetUrl: nextMeetUrl || null }
     );
   }
 
-  let notification = { sent: false, reason: 'Sem alteração de horário.' };
+  let notification = { sent: false, reason: '时间未变更。' };
   if ((rescheduled || linkChanged) && nextStatus === 'scheduled' && patch.send_notification !== false) {
     notification = await notifyContactAboutMeeting({ meeting: updated, contact, kind: 'rescheduled', linkChanged });
   }
@@ -1167,14 +1167,14 @@ export async function updateMeeting(meetingId, patch = {}, { actor = 'owner' } =
 export async function cancelMeeting(meetingId, { reason = '', actor = 'owner', sendNotification = true } = {}) {
   const cfg = loadRawConfig();
   if (actor === 'agent' && !cfg.automation.allowAgentsCancel) {
-    const err = new Error('Cancelamento automático por agentes está desativado em Conexões → Agenda & Meet.');
+    const err = new Error('智能体自动取消已在 连接 → 日程与 Meet 中停用。');
     err.statusCode = 403;
     throw err;
   }
 
   const cur = db.prepare('SELECT * FROM meetings WHERE id = ?').get(meetingId);
   if (!cur) {
-    const err = new Error('Reunião não encontrada.');
+    const err = new Error('未找到该会议。');
     err.statusCode = 404;
     throw err;
   }
@@ -1193,10 +1193,10 @@ export async function cancelMeeting(meetingId, { reason = '', actor = 'owner', s
         }
       );
       if (!gRes.ok && gRes.status !== 404 && gRes.status !== 410) {
-        googleSyncWarning = gRes.data?.error?.message || `Google Calendar retornou HTTP ${gRes.status} ao cancelar.`;
+        googleSyncWarning = gRes.data?.error?.message || `取消时 Google Calendar 返回 HTTP ${gRes.status}。`;
       }
     } catch (err) {
-      googleSyncWarning = `Falha ao remover evento no Google Calendar: ${err.message}`;
+      googleSyncWarning = `在 Google Calendar 中删除事件失败：${err.message}`;
     }
   }
 
@@ -1221,20 +1221,20 @@ export async function cancelMeeting(meetingId, { reason = '', actor = 'owner', s
 
   recordMeetingHistory(meetingId, 'canceled', {
     actor,
-    summary: `Reunião cancelada${reason ? `: ${reason}` : ''}.`,
+    summary: `会议已取消${reason ? `：${reason}` : ''}。`,
     before: { status: cur.status, scheduled_at: cur.scheduled_at },
     after: { status: 'canceled', reason },
   });
 
   appendClientMeetingTimeline(
     cur.contact_id,
-    `Reunião cancelada: ${cur.title} (${cur.scheduled_at.slice(8, 10)}/${cur.scheduled_at.slice(5, 7)} às ${cur.scheduled_at.slice(11, 16)})${reason ? ` · Motivo: ${reason}` : ''}`,
+    `会议已取消：${cur.title}（${cur.scheduled_at.slice(8, 10)}/${cur.scheduled_at.slice(5, 7)} ${cur.scheduled_at.slice(11, 16)}）${reason ? ` · 原因：${reason}` : ''}`,
     { meetingId, kind: 'meeting_canceled', reason }
   );
 
   const notification = sendNotification
     ? await notifyContactAboutMeeting({ meeting: updated, contact, kind: 'canceled', reason })
-    : { sent: false, reason: 'Envio desmarcado.' };
+    : { sent: false, reason: '未勾选发送。' };
 
   return { ok: true, meeting: updated, googleSyncWarning, notification };
 }
@@ -1246,7 +1246,7 @@ export async function cancelMeeting(meetingId, { reason = '', actor = 'owner', s
 export async function syncFromGoogleCalendar({ fullResync = false } = {}) {
   const cfg = loadRawConfig();
   if (!cfg.connected) {
-    return { ok: false, error: 'Google Calendar não conectado.' };
+    return { ok: false, error: 'Google Calendar 未连接。' };
   }
 
   const token = await getValidAccessToken();
@@ -1274,7 +1274,7 @@ export async function syncFromGoogleCalendar({ fullResync = false } = {}) {
     res = await runList(false);
   }
   if (!res.ok) {
-    const errMsg = res.data?.error?.message || `Erro HTTP ${res.status} na sincronização.`;
+    const errMsg = res.data?.error?.message || `同步时 HTTP ${res.status} 错误。`;
     saveRawConfig({ ...cfg, lastSyncError: errMsg });
     return { ok: false, error: errMsg };
   }
@@ -1294,13 +1294,13 @@ export async function syncFromGoogleCalendar({ fullResync = false } = {}) {
 
     if (ev.status === 'cancelled') {
       if (existing && existing.status !== 'canceled') {
-        db.prepare("UPDATE meetings SET status = 'canceled', cancel_reason = 'Cancelado no Google Calendar', updated_at = ? WHERE id = ?").run(
+        db.prepare("UPDATE meetings SET status = 'canceled', cancel_reason = '已在 Google Calendar 中取消', updated_at = ? WHERE id = ?").run(
           now,
           existing.id
         );
         recordMeetingHistory(existing.id, 'synced_from_google', {
           actor: 'google_calendar',
-          summary: 'Evento cancelado diretamente no Google Calendar.',
+          summary: '事件已在 Google Calendar 中直接取消。',
           before: { status: existing.status },
           after: { status: 'canceled' },
         });
@@ -1360,8 +1360,8 @@ export async function syncFromGoogleCalendar({ fullResync = false } = {}) {
       recordMeetingHistory(existing.id, linkReplaced ? 'meet_link_updated' : 'synced_from_google', {
         actor: 'google_calendar',
         summary: linkReplaced
-          ? 'Alteração recebida do Google Calendar com novo link Google Meet.'
-          : 'Alteração de data/título recebida do Google Calendar.',
+          ? '收到来自 Google Calendar 的变更，包含新的 Google Meet 链接。'
+          : '收到来自 Google Calendar 的日期/标题变更。',
         before: { scheduled_at: existing.scheduled_at, title: existing.title, meet_url: existing.meet_url },
         after: { scheduled_at: scheduledLocal, title: ev.summary || existing.title, meet_url: finalMeet },
       });
@@ -1392,7 +1392,7 @@ export async function syncFromGoogleCalendar({ fullResync = false } = {}) {
       ).run(
         id,
         linkedContactId,
-        ev.summary || 'Compromisso Google Calendar',
+        ev.summary || 'Google Calendar 预约',
         scheduledLocal,
         endLocal,
         durMin,
@@ -1409,7 +1409,7 @@ export async function syncFromGoogleCalendar({ fullResync = false } = {}) {
       );
       recordMeetingHistory(id, 'synced_from_google', {
         actor: 'google_calendar',
-        summary: 'Evento importado do Google Calendar.',
+        summary: '事件已从 Google Calendar 导入。',
         after: { google_event_id: ev.id, scheduled_at: scheduledLocal, meet_url: meetLink || null },
       });
       created += 1;
@@ -1580,7 +1580,7 @@ export function registerGoogleCalendarRoutes(app) {
 
   app.delete('/api/meetings/:id', async (req, res) => {
     try {
-      const out = await cancelMeeting(req.params.id, { reason: String(req.body?.reason || 'Cancelado pelo usuário') });
+      const out = await cancelMeeting(req.params.id, { reason: String(req.body?.reason || '用户取消') });
       res.json(out);
     } catch (err) {
       res.status(err.statusCode || 400).json({ ok: false, error: err.message });

@@ -56,7 +56,7 @@ function mesesDaUnidade(meses) {
 
 export function registerRelatoriosRedeRoutes(app) {
   app.get('/api/rede/relatorios', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     const n = [3, 6, 12].includes(Number(req.query.meses)) ? Number(req.query.meses) : 6;
     const meses = ultimosMeses(n);
     const unidades = [];

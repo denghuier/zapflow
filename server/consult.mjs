@@ -101,16 +101,16 @@ const KNOWN_BRANDS = {
   korely: {
     name: 'Korely',
     blurb:
-      'Produto do Matheus: kit de sistemas (Barbearia, Pet shop e Estética) — pagamento único R$ 97.',
+      'Matheus 的产品：系统套装（理发店、宠物店和美容院）——一次性付款 ¥ 97。',
     site: 'deidegraca.com.br',
-    tags: ['SaaS', 'nicho local', 'pagamento único'],
+    tags: ['SaaS', '本地行业', '一次性付款'],
   },
   notholy: {
     name: 'NotHoly',
     blurb:
-      'Provedor BR de modelos de IA uncensored/abliterated pra segurança ofensiva (RE, pentest, malware, OSINT). Chat, CLI, VS Code e API compatível OpenAI/Anthropic — paga por token.',
+      '巴西的 AI 模型提供商，提供面向攻击性安全（逆向、渗透测试、恶意软件、OSINT）的无审查/去对齐模型。聊天、CLI、VS Code 和兼容 OpenAI/Anthropic 的 API——按 token 付费。',
     site: 'notholy.com',
-    tags: ['IA', 'segurança ofensiva', 'API', 'pay-per-token'],
+    tags: ['AI', '攻击性安全', 'API', '按 token 付费'],
   },
 };
 
@@ -180,15 +180,15 @@ async function probeBrandOnline(subject) {
     if (page?.ok) {
       blocks.push(
         lines(
-          `Site vivo · **${host}**`,
-          page.title ? `Título: ${page.title}` : null,
+          `在线网站 · **${host}**`,
+          page.title ? `标题：${page.title}` : null,
           page.desc ? page.desc : null,
-          `URL: ${page.url}`
+          `链接：${page.url}`
         )
       );
       sources.push({ name: 'HTTP meta', ms: page.ms, note: host });
     } else {
-      blocks.push(`Domínio **${host}** resolve DNS, mas a home não abriu agora.`);
+      blocks.push(`域名 **${host}** 可解析 DNS，但首页目前无法打开。`);
     }
 
     const [rdapBr, rdapCom, ssl] = await Promise.all([
@@ -215,7 +215,7 @@ async function probeBrandOnline(subject) {
     .catch(() => null);
   if (wikiEn?.ok && wikiEn.json?.extract) {
     blocks.push(
-      lines(`Wikipedia EN · **${wikiEn.json.title}**`, clip(wikiEn.json.extract, 420))
+      lines(`维基百科 EN · **${wikiEn.json.title}**`, clip(wikiEn.json.extract, 420))
     );
     sources.push({ name: 'Wikipedia EN', note: 'ok' });
   }
@@ -228,7 +228,7 @@ async function probeBrandOnline(subject) {
         `GitHub · **${gh.json.login}**`,
         gh.json.bio || null,
         gh.json.html_url,
-        gh.json.public_repos != null ? `${gh.json.public_repos} repos públicos` : null
+        gh.json.public_repos != null ? `${gh.json.public_repos} 个公开仓库` : null
       )
     );
     sources.push({ name: gh.toolName, ms: gh.ms, note: 'ok' });
@@ -245,13 +245,13 @@ async function probeBrandOnline(subject) {
     const abs = ddgJson?.AbstractText || ddgJson?.Abstract;
     const heading = ddgJson?.Heading;
     if (abs) {
-      blocks.push(lines(`Web · **${heading || subject}**`, clip(abs, 420), ddgJson?.AbstractURL || null));
+      blocks.push(lines(`网页 · **${heading || subject}**`, clip(abs, 420), ddgJson?.AbstractURL || null));
       sources.push({ name: 'DuckDuckGo', note: 'instant' });
     } else if (Array.isArray(ddgJson?.RelatedTopics) && ddgJson.RelatedTopics.length) {
       const tips = ddgJson.RelatedTopics.filter((t) => t.Text).slice(0, 3);
       if (tips.length) {
         blocks.push(
-          'Pistas na web:\n' + tips.map((t) => `· ${clip(t.Text, 120)}`).join('\n')
+          '网页线索：\n' + tips.map((t) => `· ${clip(t.Text, 120)}`).join('\n')
         );
         sources.push({ name: 'DuckDuckGo', note: 'related' });
       }
@@ -306,8 +306,8 @@ async function runWhoIs(subjectRaw) {
   if (!subject || subject.length < 2) {
     return {
       ok: false,
-      title: 'Quem / o quê',
-      answer: 'Manda o nome (empresa, marca, pessoa pública). Ex: `quem é a Korely`.',
+      title: '是谁 / 是什么',
+      answer: '请发送名称（企业、品牌、公众人物）。例：`quem é a Korely`。',
       sources: [],
     };
   }
@@ -321,13 +321,13 @@ async function runWhoIs(subjectRaw) {
     bumpKnowledgeHit(subject);
     blocks.push(
       lines(
-        `**${saved.name}** (conhecimento salvo)`,
+        `**${saved.name}**（已保存知识）`,
         saved.blurb || null,
-        saved.site ? `Site: ${saved.site}` : null,
-        saved.tags?.length ? `Tags: ${saved.tags.join(' · ')}` : null
+        saved.site ? `网站：${saved.site}` : null,
+        saved.tags?.length ? `标签：${saved.tags.join(' · ')}` : null
       )
     );
-    sources.push({ name: 'Conhecimento salvo', note: `${saved.hits || 1} hit(s)` });
+    sources.push({ name: '已保存知识', note: `${saved.hits || 1} 次命中` });
   }
 
   const known =
@@ -344,13 +344,13 @@ async function runWhoIs(subjectRaw) {
   if (known && !saved) {
     blocks.push(
       lines(
-        `**${known.name}** (na operação)`,
+        `**${known.name}**（在运营中）`,
         known.blurb,
-        known.site ? `Site: ${known.site}` : null,
-        known.tags?.length ? `Tags: ${known.tags.join(' · ')}` : null
+        known.site ? `网站：${known.site}` : null,
+        known.tags?.length ? `标签：${known.tags.join(' · ')}` : null
       )
     );
-    sources.push({ name: 'Base local ZapFlow', note: 'marca conhecida' });
+    sources.push({ name: 'ZapFlow 本地库', note: '已知品牌' });
   }
 
   let products = [];
@@ -369,26 +369,26 @@ async function runWhoIs(subjectRaw) {
       .all(like, like);
     if (products.length) {
       blocks.push(
-        'No catálogo CRM:\n' +
+        'CRM 商品目录：\n' +
           products
             .map(
               (p) =>
-                `· **${p.name}** — ${p.category || '—'} · R$ ${Number(p.price || 0).toFixed(0)}${
+                `· **${p.name}** — ${p.category || '—'} · ¥ ${Number(p.price || 0).toFixed(0)}${
                   p.pitch ? ` — ${clip(p.pitch, 70)}` : ''
                 }`
             )
             .join('\n')
       );
-      sources.push({ name: 'CRM · produtos', note: `${products.length} hit(s)` });
+      sources.push({ name: 'CRM · 商品', note: `${products.length} 次命中` });
     }
     if (contacts.length) {
       blocks.push(
-        'Na base de contatos:\n' +
+        '联系人库中：\n' +
           contacts
             .map((c) => `· **${c.name}** · ${c.phone || '—'}${c.stage ? ` · ${c.stage}` : ''}`)
             .join('\n')
       );
-      sources.push({ name: 'CRM · contatos', note: `${contacts.length} hit(s)` });
+      sources.push({ name: 'CRM · 联系人', note: `${contacts.length} 次命中` });
     }
   } catch {
     /* db opcional */
@@ -402,7 +402,7 @@ async function runWhoIs(subjectRaw) {
   if (wiki.ok && (wiki.json?.extract || wiki.json?.title)) {
     blocks.push(
       lines(
-        `Wikipedia · **${wiki.json.title || subject}**`,
+        `维基百科 · **${wiki.json.title || subject}**`,
         clip(wiki.json.extract || wiki.json.description || '', 420)
       )
     );
@@ -419,7 +419,7 @@ async function runWhoIs(subjectRaw) {
     if (ml.ok && (ml.json?.products || ml.json?.results)?.length) {
       const results = ml.json.products || ml.json.results;
       blocks.push(
-        'Não achei ficha pronta. Achados de produto (demo):\n' +
+        '没有现成档案。以下是商品搜索结果（演示）：\n' +
           results
             .slice(0, 4)
             .map((x) => `· **${x.title}** — ${x.price != null ? `US$ ${x.price}` : '—'}`)
@@ -450,7 +450,7 @@ async function runWhoIs(subjectRaw) {
 
   return {
     ok: true,
-    title: `Sobre · ${displayName}`,
+    title: `关于 · ${displayName}`,
     answer: blocks.join('\n\n'),
     sources,
     intent: 'who_is',
@@ -471,24 +471,24 @@ async function runWhoIs(subjectRaw) {
     actions: [
       {
         id: 'create_lead',
-        label: 'Criar lead',
+        label: '创建线索',
         payload: {
           name: displayName,
-          note: `Consulta: quem é ${subject}`,
+          note: `咨询：${subject} 是谁`,
           productId: productHit?.id,
           site,
         },
       },
       {
         id: 'pipeline',
-        label: 'Colocar na esteira',
+        label: '推进漏斗',
         payload: { name: displayName, productId: productHit?.id },
       },
       ...(site
         ? [
             {
               id: 'copy',
-              label: 'Copiar site',
+              label: '复制网站',
               kind: 'copy',
               value: site.startsWith('http') ? site : `https://${site}`,
             },
@@ -496,18 +496,18 @@ async function runWhoIs(subjectRaw) {
         : []),
     ],
     suggestions: [
-      'Abre a ficha',
-      'Vira lead',
-      'Colocar na esteira',
-      site ? `consulta domínio ${site}` : `domínio ${fold(subject).replace(/\s+/g, '')}.com`,
+      '打开档案',
+      '转为线索',
+      '推进漏斗',
+      site ? `查询域名 ${site}` : `域名 ${fold(subject).replace(/\s+/g, '')}.com`,
     ].filter(Boolean),
     followUps: [
-      'Abre a ficha',
-      'Salvar conhecimento',
-      'Vira lead',
-      'Colocar na esteira',
-      site ? 'Copia o site' : null,
-      site ? `consulta o site` : null,
+      '打开档案',
+      '保存知识',
+      '转为线索',
+      '推进漏斗',
+      site ? '复制网站' : null,
+      site ? `查询网站` : null,
     ].filter(Boolean),
     canSaveKnowledge: true,
     knowledgeDraft: {
@@ -532,14 +532,14 @@ const UA = 'ZapFlowOS/1.0 Consulta (+https://zapflow.local)';
 
 async function hitCatalog(id, input = '') {
   const tool = PUBLIC_API_CATALOG.find((c) => c.id === id);
-  if (!tool) return { ok: false, error: `Ferramenta ${id} não encontrada.` };
+  if (!tool) return { ok: false, error: `未找到工具 ${id}。` };
   const param = String(input ?? tool.sampleInput ?? '').trim();
   if (String(tool.url).includes('{{input}}') && !param) {
     return {
       ok: false,
       toolId: id,
       toolName: tool.name,
-      error: `Falta o parâmetro. Exemplo: ${tool.sampleInput || '…'}`,
+      error: `缺少参数。示例：${tool.sampleInput || '…'}`,
       needInput: true,
       sampleInput: tool.sampleInput || '',
     };
@@ -606,10 +606,10 @@ function lines(...parts) {
 }
 
 function summarizeJson(json, depth = 0) {
-  if (json == null) return 'Sem dados.';
+  if (json == null) return '无数据。';
   if (typeof json !== 'object') return String(json);
   if (Array.isArray(json)) {
-    if (!json.length) return '(lista vazia)';
+    if (!json.length) return '（空列表）';
     const head = json.slice(0, 12);
     return head
       .map((item, i) => {
@@ -642,7 +642,7 @@ function summarizeJson(json, depth = 0) {
         if (name) return `· **${clip(String(name), 70)}**`;
         return `· ${clip(JSON.stringify(item), 100)}`;
       })
-      .join('\n') + (json.length > head.length ? `\n… +${json.length - head.length} itens` : '');
+      .join('\n') + (json.length > head.length ? `\n… 还有 ${json.length - head.length} 项` : '');
   }
   if (depth > 1) return clip(JSON.stringify(json), 160);
   const keys = Object.keys(json).slice(0, 14);
@@ -651,33 +651,33 @@ function summarizeJson(json, depth = 0) {
       const v = json[k];
       if (v == null) return `**${k}**: —`;
       if (typeof v !== 'object') return `**${k}**: ${clip(String(v), 100)}`;
-      if (Array.isArray(v)) return `**${k}**: ${v.length} item(ns)`;
+      if (Array.isArray(v)) return `**${k}**：${v.length} 项`;
       return `**${k}**: ${clip(JSON.stringify(v), 90)}`;
     })
     .join('\n');
 }
 
 function formatCnpj(j) {
-  if (!j) return 'Sem dados.';
+  if (!j) return '无数据。';
   const socios = (j.qsa || []).slice(0, 4).map((s) => s.nome_socio || s.nome).filter(Boolean);
   return lines(
-    `**${j.razao_social || j.nome || 'Empresa'}**`,
-    j.nome_fantasia ? `Fantasia: ${j.nome_fantasia}` : null,
-    `CNPJ: ${j.cnpj || '—'} · Situação: ${j.descricao_situacao_cadastral || j.situacao || '—'}`,
+    `**${j.razao_social || j.nome || '企业'}**`,
+    j.nome_fantasia ? `简称：${j.nome_fantasia}` : null,
+    `统一社会信用代码：${j.cnpj || '—'} · 状态：${j.descricao_situacao_cadastral || j.situacao || '—'}`,
     j.cnae_fiscal_descricao ? `CNAE: ${j.cnae_fiscal_descricao}` : null,
-    j.municipio || j.uf ? `Local: ${[j.logradouro || j.street, j.municipio || j.cidade, j.uf].filter(Boolean).join(' · ')}` : null,
-    socios.length ? `Sócios: ${socios.join(', ')}` : null,
-    j.capital_social != null ? `Capital: ${j.capital_social}` : null
+    j.municipio || j.uf ? `所在地：${[j.logradouro || j.street, j.municipio || j.cidade, j.uf].filter(Boolean).join(' · ')}` : null,
+    socios.length ? `股东：${socios.join(', ')}` : null,
+    j.capital_social != null ? `注册资本：${j.capital_social}` : null
   );
 }
 
 function formatCep(j) {
-  if (!j || j.erro) return 'CEP não encontrado.';
+  if (!j || j.erro) return '未找到该邮编。';
   const loc = j.location?.coordinates;
   return lines(
-    `**${j.street || j.logradouro || 'Logradouro'}**`,
+    `**${j.street || j.logradouro || '街道'}**`,
     [j.neighborhood || j.bairro, j.city || j.localidade, j.state || j.uf].filter(Boolean).join(' · '),
-    `CEP ${j.cep || ''}`,
+    `邮编 ${j.cep || ''}`,
     j.ibge != null && j.ibge !== ''
       ? `IBGE: ${
           typeof j.ibge === 'object'
@@ -685,7 +685,7 @@ function formatCep(j) {
             : j.ibge
         }`
       : null,
-    loc ? `Geo: ${loc.latitude}, ${loc.longitude}` : null
+    loc ? `坐标：${loc.latitude}, ${loc.longitude}` : null
   );
 }
 
@@ -699,12 +699,12 @@ const ROUTES = [
     format: (r) => {
       const j = r.json || {};
       return lines(
-        j.bitcoin ? `**Bitcoin**: R$ ${j.bitcoin.brl} · US$ ${j.bitcoin.usd}` : null,
-        j.ethereum ? `**Ethereum**: R$ ${j.ethereum.brl} · US$ ${j.ethereum.usd}` : null,
-        j.solana ? `**Solana**: R$ ${j.solana.brl} · US$ ${j.solana.usd}` : null
+        j.bitcoin ? `**Bitcoin**: ¥ ${j.bitcoin.brl} · US$ ${j.bitcoin.usd}` : null,
+        j.ethereum ? `**Ethereum**: ¥ ${j.ethereum.brl} · US$ ${j.ethereum.usd}` : null,
+        j.solana ? `**Solana**: ¥ ${j.solana.brl} · US$ ${j.solana.usd}` : null
       );
     },
-    title: 'Cripto (CoinGecko)',
+    title: '加密货币（CoinGecko）',
   },
   {
     id: 'bin',
@@ -713,11 +713,11 @@ const ROUTES = [
     input: (_l, q, d) => d.slice(0, 8) || '45717360',
     format: (r) =>
       lines(
-        `**${r.json?.scheme || 'Cartão'}** · ${r.json?.type || ''} · ${r.json?.brand || ''}`,
-        `Banco: ${r.json?.bank?.name || '—'}`,
-        `País: ${r.json?.country?.name || '—'}`
+        `**${r.json?.scheme || '银行卡'}** · ${r.json?.type || ''} · ${r.json?.brand || ''}`,
+        `银行：${r.json?.bank?.name || '—'}`,
+        `国家：${r.json?.country?.name || '—'}`
       ),
-    title: 'BIN do cartão',
+    title: '银行卡 BIN',
   },
   {
     id: 'cambio',
@@ -731,10 +731,10 @@ const ROUTES = [
       return ['USDBRL', 'EURBRL', 'BTCBRL']
         .map((k) => j[k])
         .filter(Boolean)
-        .map((x) => `**${x.name}**: R$ ${x.bid} (var ${x.pctChange}%)`)
+        .map((x) => `**${x.name}**: ¥ ${x.bid} (var ${x.pctChange}%)`)
         .join('\n');
     },
-    title: 'Câmbio ao vivo',
+    title: '实时汇率',
   },
   {
     id: 'bcb_selic',
@@ -745,7 +745,7 @@ const ROUTES = [
       Array.isArray(r.json)
         ? r.json.map((x) => `· ${x.data}: **${x.valor}%**`).join('\n')
         : summarizeJson(r.json),
-    title: 'BCB · SELIC diária',
+    title: 'BCB · SELIC 日利率',
   },
   {
     id: 'bcb_ipca',
@@ -756,7 +756,7 @@ const ROUTES = [
       Array.isArray(r.json)
         ? r.json.map((x) => `· ${x.data}: **${x.valor}%**`).join('\n')
         : summarizeJson(r.json),
-    title: 'BCB · IPCA mensal',
+    title: 'BCB · IPCA 月度',
   },
   {
     id: 'bcb_ptax',
@@ -772,7 +772,7 @@ const ROUTES = [
             .join('\n')
         : summarizeJson(r.json);
     },
-    title: 'BCB · Moedas PTAX',
+    title: 'BCB · PTAX 货币',
   },
   {
     id: 'taxas',
@@ -783,7 +783,7 @@ const ROUTES = [
       Array.isArray(r.json)
         ? r.json.map((t) => `**${t.nome}**: ${t.valor}%`).join('\n')
         : summarizeJson(r.json),
-    title: 'Taxas (SELIC / CDI / IPCA)',
+    title: '利率（SELIC / CDI / IPCA）',
   },
   {
     id: 'datajud',
@@ -801,8 +801,8 @@ const ROUTES = [
       if (!input || input.length !== 20) {
         return {
           ok: false,
-          title: 'Processo CNJ',
-          answer: 'Manda o número CNJ completo (20 dígitos). Ex: `0000832-35.2018.4.01.3202`',
+          title: 'CNJ 案件',
+          answer: '请发送完整的 CNJ 编号（20 位数字）。例：`0000832-35.2018.4.01.3202`',
           sources: [],
         };
       }
@@ -810,9 +810,9 @@ const ROUTES = [
       if (!dj.ok) {
         return {
           ok: false,
-          title: 'Processo CNJ',
-          answer: dj.error || 'Não achei no DataJud público.',
-          sources: [{ name: 'CNJ DataJud', note: 'pode dar timeout/429' }],
+          title: 'CNJ 案件',
+          answer: dj.error || '在公开 DataJud 中没找到。',
+          sources: [{ name: 'CNJ DataJud', note: '可能超时/429' }],
         };
       }
       const moves = (dj.movimentos || [])
@@ -821,22 +821,22 @@ const ROUTES = [
         .join('\n');
       const linked = attachProcessEntities(dj);
       const matchLines = linked.matches.length
-        ? `\nJá na base\n${linked.matches.map((m) => `· ${m.name} (${m.phone}) — ${m.reason}`).join('\n')}`
-        : '\nNenhum cliente com esse processo ainda.';
+        ? `\n已在库中\n${linked.matches.map((m) => `· ${m.name} (${m.phone}) — ${m.reason}`).join('\n')}`
+        : '\n还没有客户关联此案件。';
       return {
         ok: true,
-        title: `Processo · ${dj.tribunal}`,
+        title: `案件 · ${dj.tribunal}`,
         answer: lines(
-          `Nº ${dj.numeroProcesso}`,
-          `Classe: ${dj.classe}`,
-          `Órgão: ${dj.orgaoJulgador}`,
-          `Grau / Formato: ${[dj.grau, dj.formato].filter(Boolean).join(' · ') || '—'}`,
-          dj.assuntos?.length ? `Assuntos: ${dj.assuntos.join(', ')}` : null,
+          `编号 ${dj.numeroProcesso}`,
+          `类别：${dj.classe}`,
+          `审理机构：${dj.orgaoJulgador}`,
+          `审级 / 格式：${[dj.grau, dj.formato].filter(Boolean).join(' · ') || '—'}`,
+          dj.assuntos?.length ? `主题：${dj.assuntos.join(', ')}` : null,
           '',
           dj.resumoCliente,
-          moves ? `\nMovimentações\n${moves}` : null,
+          moves ? `\n动态\n${moves}` : null,
           matchLines,
-          '\nDataJud público não traz nomes das partes (LGPD).'
+          '\n公开 DataJud 不提供当事人姓名（《个人信息保护法》）。'
         ),
         sources: [{ name: 'CNJ DataJud' }],
         data: dj,
@@ -856,7 +856,7 @@ const ROUTES = [
       return onlyDigits(m?.[0] || '');
     },
     run: async (input) => dossierCnpj(input, hitCatalog),
-    title: 'Dossiê CNPJ',
+    title: '统一社会信用代码档案',
   },
   {
     id: 'cep',
@@ -872,7 +872,7 @@ const ROUTES = [
     },
     format: (r) => formatCep(r.json),
     fallbackIds: ['cat_viacep'],
-    title: 'Consulta CEP',
+    title: '邮编查询',
   },
   {
     id: 'ddd',
@@ -882,11 +882,11 @@ const ROUTES = [
     format: (r) => {
       const cities = (r.json?.cities || []).slice(0, 16).join(', ');
       return lines(
-        `Estado: **${r.json?.state || '—'}**`,
-        cities ? `Cidades: ${cities}${(r.json?.cities || []).length > 16 ? '…' : ''}` : null
+        `州：**${r.json?.state || '—'}**`,
+        cities ? `城市：${cities}${(r.json?.cities || []).length > 16 ? '…' : ''}` : null
       );
     },
-    title: 'Consulta DDD',
+    title: '区号查询',
   },
   {
     id: 'dominio',
@@ -903,7 +903,7 @@ const ROUTES = [
       return (m?.[1] || '').toLowerCase();
     },
     run: async (input) => dossierDomain(input, hitCatalog),
-    title: 'Dossiê domínio',
+    title: '域名档案',
   },
   {
     id: 'banco',
@@ -912,10 +912,10 @@ const ROUTES = [
     input: (_l, q) => (q.match(/\b(\d{1,3})\b/) || [])[1] || '260',
     format: (r) =>
       lines(
-        `**${r.json?.fullName || r.json?.name || 'Banco'}**`,
-        `Código: ${r.json?.code} · ISPB: ${r.json?.ispb || '—'}`
+        `**${r.json?.fullName || r.json?.name || '银行'}**`,
+        `代码：${r.json?.code} · ISPB：${r.json?.ispb || '—'}`
       ),
-    title: 'Banco (COMPE)',
+    title: '银行（COMPE）',
   },
   {
     id: 'pix',
@@ -926,7 +926,7 @@ const ROUTES = [
       const list = Array.isArray(r.json) ? r.json.slice(0, 15) : [];
       return list.map((p) => `· **${p.nome || p.name}** (${p.ispb || p.codigo_ispb || '—'})`).join('\n');
     },
-    title: 'Participantes Pix',
+    title: 'Pix 参与机构',
   },
   {
     id: 'fipe_motos',
@@ -934,7 +934,7 @@ const ROUTES = [
     test: (l) => /\bfipe\b/.test(l) && /\bmoto/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'FIPE · Motos',
+    title: 'FIPE · 摩托车',
   },
   {
     id: 'fipe_caminhoes',
@@ -942,7 +942,7 @@ const ROUTES = [
     test: (l) => /\bfipe\b/.test(l) && /\bcaminh/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'FIPE · Caminhões',
+    title: 'FIPE · 卡车',
   },
   {
     id: 'fipe',
@@ -950,7 +950,7 @@ const ROUTES = [
     test: (l) => /\bfipe\b|tabela fipe|marcas.*(carro|auto)/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'FIPE · Carros',
+    title: 'FIPE · 汽车',
   },
   {
     id: 'feriados',
@@ -959,7 +959,7 @@ const ROUTES = [
     input: (_l, q) => (q.match(/\b(20\d{2})\b/) || [])[1] || String(new Date().getFullYear()),
     format: (r) =>
       Array.isArray(r.json) ? r.json.map((f) => `· ${f.date} — ${f.name}`).join('\n') : summarizeJson(r.json),
-    title: 'Feriados nacionais',
+    title: '法定节假日',
   },
   {
     id: 'clima',
@@ -969,10 +969,10 @@ const ROUTES = [
     format: (r) => {
       const w = r.json?.current_weather;
       return w
-        ? `Temperatura: **${w.temperature}°C** · Vento: ${w.windspeed} km/h · Código: ${w.weathercode}`
+        ? `温度：**${w.temperature}°C** · 风速：${w.windspeed} km/h · 天气代码：${w.weathercode}`
         : summarizeJson(r.json);
     },
-    title: 'Clima (Open-Meteo)',
+    title: '天气（Open-Meteo）',
   },
   {
     id: 'cptec',
@@ -984,7 +984,7 @@ const ROUTES = [
         .replace(/[?:]/g, '')
         .trim() || 'Sao Paulo',
     format: (r) => summarizeJson(r.json),
-    title: 'CPTEC · Cidades',
+    title: 'CPTEC · 城市',
   },
   {
     id: 'isbn',
@@ -993,9 +993,9 @@ const ROUTES = [
     input: (_l, q, d) => onlyDigits((q.match(/\b97[89][\d-]{10,}\b/) || [])[0] || d),
     format: (r) =>
       lines(
-        `**${r.json?.title || r.json?.titulo || 'Livro'}**`,
+        `**${r.json?.title || r.json?.titulo || '图书'}**`,
         (r.json?.authors || r.json?.autores || []).join(', ') || null,
-        `Editora: ${r.json?.publisher || r.json?.editora || '—'}`
+        `出版社：${r.json?.publisher || r.json?.editora || '—'}`
       ),
     title: 'ISBN',
   },
@@ -1007,10 +1007,10 @@ const ROUTES = [
     format: (r) => {
       const p = r.json?.product;
       return p
-        ? lines(`**${p.product_name || 'Produto'}**`, `Marca: ${p.brands || '—'}`, `Qtd: ${p.quantity || '—'}`)
-        : 'Produto não encontrado.';
+        ? lines(`**${p.product_name || '商品'}**`, `品牌：${p.brands || '—'}`, `数量：${p.quantity || '—'}`)
+        : '未找到商品。';
     },
-    title: 'Código de barras (EAN)',
+    title: '条形码（EAN）',
   },
   {
     id: 'github',
@@ -1026,8 +1026,8 @@ const ROUTES = [
     format: (r) =>
       lines(
         `**${r.json?.name || r.json?.login}**`,
-        `@${r.json?.login} · ${r.json?.bio || 'sem bio'}`,
-        `Repos: ${r.json?.public_repos} · Seguidores: ${r.json?.followers}`
+        `@${r.json?.login} · ${r.json?.bio || '暂无简介'}`,
+        `仓库：${r.json?.public_repos} · 粉丝：${r.json?.followers}`
       ),
     title: 'GitHub',
   },
@@ -1039,9 +1039,9 @@ const ROUTES = [
       q.replace(/.*(endere[cç]o|onde fica|localiza|geocod|coordenad)\w*\s*(de|do|da)?\s*/i, '').trim() || q,
     format: (r) => {
       const hit = Array.isArray(r.json) ? r.json[0] : null;
-      return hit ? lines(`**${hit.display_name}**`, `Lat: ${hit.lat} · Lon: ${hit.lon}`) : 'Endereço não encontrado.';
+      return hit ? lines(`**${hit.display_name}**`, `纬度：${hit.lat} · 经度：${hit.lon}`) : '未找到该地址。';
     },
-    title: 'Geocodificação',
+    title: '地理编码',
   },
   {
     id: 'ncm',
@@ -1049,7 +1049,7 @@ const ROUTES = [
     test: (l) => /\bncm\b/.test(l),
     input: (_l, q) => q.replace(/.*\bncm\b/i, '').replace(/[:?]/g, '').trim() || 'computador',
     format: (r) => summarizeJson(r.json),
-    title: 'Tabela NCM',
+    title: 'NCM 表',
   },
   {
     id: 'cnae',
@@ -1065,7 +1065,7 @@ const ROUTES = [
     test: (l) => /\bcvm\b|corretora/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'Corretoras CVM',
+    title: 'CVM 经纪商',
   },
   {
     id: 'estados',
@@ -1080,7 +1080,7 @@ const ROUTES = [
             .map((e) => `· **${e.sigla}** — ${e.nome}`)
             .join('\n')
         : summarizeJson(r.json),
-    title: 'Estados (IBGE)',
+    title: '州（IBGE）',
   },
   {
     id: 'municipios',
@@ -1096,10 +1096,10 @@ const ROUTES = [
         list
           .slice(0, 20)
           .map((m) => `· ${m.nome}`)
-          .join('\n') + (list.length > 20 ? `\n… +${list.length - 20} municípios` : '')
+          .join('\n') + (list.length > 20 ? `\n… 还有 ${list.length - 20} 个市镇` : '')
       );
     },
-    title: 'Municípios (IBGE)',
+    title: '市镇（IBGE）',
   },
   {
     id: 'nomes',
@@ -1112,7 +1112,7 @@ const ROUTES = [
         .trim()
         .split(/\s+/)[0] || 'matheus',
     format: (r) => summarizeJson(r.json),
-    title: 'Frequência de nomes (IBGE)',
+    title: '姓名频率（IBGE）',
   },
   {
     id: 'pncp',
@@ -1120,7 +1120,7 @@ const ROUTES = [
     test: (l) => /\bpncp\b|licitac|compras publicas|pregao/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'PNCP · Licitações',
+    title: 'PNCP · 招标',
   },
   {
     id: 'deputados',
@@ -1136,7 +1136,7 @@ const ROUTES = [
             .join('\n')
         : summarizeJson(r.json);
     },
-    title: 'Deputados (Câmara)',
+    title: '众议员（众议院）',
   },
   {
     id: 'pls',
@@ -1152,7 +1152,7 @@ const ROUTES = [
             .join('\n')
         : summarizeJson(r.json);
     },
-    title: 'Projetos de Lei',
+    title: '法案',
   },
   {
     id: 'senado',
@@ -1160,7 +1160,7 @@ const ROUTES = [
     test: (l) => /\bsenad/.test(l),
     input: () => '',
     format: (r) => summarizeJson(r.json),
-    title: 'Senado Federal',
+    title: '联邦参议院',
   },
   {
     id: 'webhook',
@@ -1169,9 +1169,9 @@ const ROUTES = [
     input: (_l, q) => q.replace(/.*(webhook|n8n|make)\s*/i, '').trim() || 'teste',
     format: (r) =>
       r.ok
-        ? `Webhook demo OK (httpbin).\nTroque a URL na Biblioteca pelo seu n8n/Make/ERP.\n\n${summarizeJson(r.json)}`
-        : r.error || 'Falha no webhook demo.',
-    title: 'Webhook (demo)',
+        ? `Webhook 演示成功（httpbin）。\n请在“库”中把 URL 换成你的 n8n/Make/ERP。\n\n${summarizeJson(r.json)}`
+        : r.error || 'Webhook 演示失败。',
+    title: 'Webhook（演示）',
   },
   {
     id: 'banks_all',
@@ -1180,9 +1180,9 @@ const ROUTES = [
     input: () => '',
     format: (r) => {
       const list = Array.isArray(r.json) ? r.json.filter((b) => b.code != null).slice(0, 20) : [];
-      return list.map((b) => `· **${b.code}** — ${b.fullName || b.name}`).join('\n') + '\n… (lista completa na API)';
+      return list.map((b) => `· **${b.code}** — ${b.fullName || b.name}`).join('\n') + '\n…（完整列表见 API）';
     },
-    title: 'Bancos (lista)',
+    title: '银行（列表）',
   },
   {
     id: 'ip_geo',
@@ -1195,7 +1195,7 @@ const ROUTES = [
         `IP: ${r.json?.query} · ISP: ${r.json?.isp || '—'}`,
         r.json?.lat != null ? `Geo: ${r.json.lat}, ${r.json.lon}` : null
       ),
-    title: 'Geolocalização por IP',
+    title: 'IP 地理位置',
   },
   {
     id: 'acoes',
@@ -1210,13 +1210,13 @@ const ROUTES = [
       return meta
         ? lines(
             `**${meta.symbol}** · ${meta.exchangeName || 'B3'}`,
-            `Preço: R$ ${meta.regularMarketPrice}`,
-            meta.previousClose != null ? `Fech. ant.: R$ ${meta.previousClose}` : null,
-            meta.currency ? `Moeda: ${meta.currency}` : null
+            `价格：¥ ${meta.regularMarketPrice}`,
+            meta.previousClose != null ? `昨收：¥ ${meta.previousClose}` : null,
+            meta.currency ? `货币：${meta.currency}` : null
           )
         : summarizeJson(r.json);
     },
-    title: 'Ação B3',
+    title: 'B3 股票',
   },
   {
     id: 'wikipedia',
@@ -1263,7 +1263,7 @@ const ROUTES = [
     },
     format: (r) => {
       const c = Array.isArray(r.json) ? r.json[0] : r.json;
-      if (!c) return 'País não encontrado.';
+      if (!c) return '未找到该国家。';
       const nome = c.nome?.abreviado || c.name?.common || c.name || '—';
       const iso = c.id?.['ISO-3166-1-ALPHA-2'] || c.cca2 || '—';
       const capital = c.governo?.capital?.nome || (Array.isArray(c.capital) ? c.capital.join(', ') : '—');
@@ -1276,11 +1276,11 @@ const ROUTES = [
       const linguas = Array.isArray(c.linguas) ? c.linguas.map((l) => l.nome).join(', ') : '';
       return lines(
         `**${nome}** (${iso})`,
-        `Região: ${regiao} · Capital: ${capital}`,
-        `Moeda: ${moedas}${linguas ? ` · Idioma: ${linguas}` : ''}`
+        `地区：${regiao} · 首都：${capital}`,
+        `货币：${moedas}${linguas ? ` · 语言：${linguas}` : ''}`
       );
     },
-    title: 'País (IBGE)',
+    title: '国家（IBGE）',
   },
   {
     id: 'fuso',
@@ -1288,17 +1288,17 @@ const ROUTES = [
     test: (l) => /\bfuso\b|\btimezone\b|\bhorario (em|de)\b|\bworldtime\b|\btimeapi\b/.test(l),
     input: (_l, q) => {
       const tz = (q.match(/([A-Za-z]+\/[A-Za-z_]+)/) || [])[1];
-      return tz || 'America/Sao_Paulo';
+      return tz || 'Asia/Shanghai';
     },
     format: (r) =>
       lines(
         `**${r.json?.timeZone || r.json?.timezone || '—'}**`,
-        `Agora: ${r.json?.dateTime || r.json?.datetime || '—'}`,
+        `现在：${r.json?.dateTime || r.json?.datetime || '—'}`,
         r.json?.dayOfWeek || r.json?.day_of_week
-          ? `Dia: ${r.json?.dayOfWeek || r.json?.day_of_week}`
+          ? `星期：${r.json?.dayOfWeek || r.json?.day_of_week}`
           : null
       ),
-    title: 'Fuso horário',
+    title: '时区',
   },
   {
     id: 'minhareceita',
@@ -1306,7 +1306,7 @@ const ROUTES = [
     test: (l) => /\bminha receita\b/.test(l),
     input: (_l, q, d) => (d.length === 14 ? d : onlyDigits((q.match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/) || [])[0] || '')),
     format: (r) => formatCnpj(r.json),
-    title: 'Minha Receita · CNPJ',
+    title: 'Minha Receita · 统一社会信用代码',
   },
   {
     id: 'ssl',
@@ -1319,7 +1319,7 @@ const ROUTES = [
         ? list.map((c) => `· ${c.common_name || c.name_value} — ${String(c.not_before || '').slice(0, 10)}`).join('\n')
         : summarizeJson(r.json);
     },
-    title: 'Certificados SSL',
+    title: 'SSL 证书',
   },
   {
     id: 'libras',
@@ -1328,9 +1328,9 @@ const ROUTES = [
     input: () => '',
     format: (r) => {
       const x = r.json?.GBPBRL;
-      return x ? `**${x.name}**: R$ ${x.bid} (var ${x.pctChange}%)` : summarizeJson(r.json);
+      return x ? `**${x.name}**: ¥ ${x.bid} (var ${x.pctChange}%)` : summarizeJson(r.json);
     },
-    title: 'Libra / Real',
+    title: '英镑 / 雷亚尔',
   },
   {
     id: 'ml',
@@ -1349,7 +1349,7 @@ const ROUTES = [
             .join('\n')
         : summarizeJson(r.json);
     },
-    title: 'Busca produto',
+    title: '商品搜索',
   },
   {
     id: 'email_descartavel',
@@ -1358,11 +1358,11 @@ const ROUTES = [
     input: (_l, q) => (q.match(/[\w.+-]+@[\w.-]+\.\w+/i) || [])[0] || 'teste@mailinator.com',
     format: (r) =>
       r.json?.disposable === true
-        ? '⚠️ E-mail **descartável** — risco no cadastro.'
+        ? '⚠️ **一次性**邮箱——注册风险。'
         : r.json?.disposable === false
-          ? 'OK · E-mail parece permanente.'
+          ? 'OK · 邮箱看起来是长期可用的。'
           : summarizeJson(r.json),
-    title: 'E-mail descartável?',
+    title: '一次性邮箱？',
   },
   {
     id: 'encurtar',
@@ -1370,7 +1370,7 @@ const ROUTES = [
     test: (l) => /\bencurtar\b|\blink curto\b|\bis\.gd\b/.test(l),
     input: (_l, q) => (q.match(/https?:\/\/\S+/i) || [])[0] || 'https://example.com',
     format: (r) => (r.json?.shorturl ? `**${r.json.shorturl}**` : summarizeJson(r.json)),
-    title: 'Encurtar URL',
+    title: '缩短 URL',
   },
   {
     id: 'nager',
@@ -1381,7 +1381,7 @@ const ROUTES = [
       Array.isArray(r.json)
         ? r.json.slice(0, 12).map((f) => `· ${f.date} — ${f.localName || f.name}`).join('\n')
         : summarizeJson(r.json),
-    title: 'Feriados (Nager)',
+    title: '节假日（Nager）',
   },
   {
     id: 'who_is',
@@ -1395,7 +1395,7 @@ const ROUTES = [
       ),
     input: (_l, q) => extractWhoSubject(q),
     run: async (input) => runWhoIs(input),
-    title: 'Quem / o quê',
+    title: '是谁 / 是什么',
   },
 ];
 
@@ -1517,9 +1517,9 @@ function detectRoute(raw) {
         input: () => hit.sampleInput || '',
         format: (r) => {
           if (r.ok && r.json == null && r.status === 200) {
-            return `OK · ${hit.name}\nURL: ${r.url}\n_(resposta binária/imagem — abra a URL)_`;
+            return `OK · ${hit.name}\nURL: ${r.url}\n_（二进制/图片响应——请打开 URL）_`;
           }
-          return summarizeJson(r.json) || r.text || 'Sem corpo.';
+          return summarizeJson(r.json) || r.text || '无内容。';
         },
         title: hit.name,
       },
@@ -1558,7 +1558,7 @@ async function executeRoute(match) {
   return {
     ok: Boolean(r.ok),
     title: route.title,
-    answer: r.ok ? route.format(r) || summarizeJson(r.json) || r.text : r.error || 'Falha na consulta.',
+    answer: r.ok ? route.format(r) || summarizeJson(r.json) || r.text : r.error || '查询失败。',
     sources: [{ name: r.toolName, toolId: r.toolId, ms: r.ms }],
     data: r.json,
     intent: route.id,
@@ -1580,18 +1580,18 @@ function isHelpIntent(lower) {
 function helpAnswer() {
   return {
     ok: true,
-    title: 'Consulta',
+    title: '咨询',
     answer: lines(
-      'Pergunta em português. Eu puxo dado público e amarro no CRM.',
+      '用中文提问即可。我会查询公开数据并关联到 CRM。',
       '',
-      'Empresa → CNPJ',
-      'Endereço → CEP ou rua',
-      'Justiça → número do processo',
-      'Site → domínio',
-      'Dinheiro → dólar, SELIC, ação, bitcoin',
+      '企业 → 统一社会信用代码',
+      '地址 → 邮编或街道',
+      '司法 → 案件编号',
+      '网站 → 域名',
+      '行情 → 汇率、利率、股票、比特币',
       '',
-      'Depois disso dá pra seguir no mesmo assunto: sócios, telefone, lead, esteira.',
-      'Pra trocar, manda outro dado. Sem cardápio gigante aqui.'
+      '之后可以顺着同一主题继续问：股东、电话、线索、进度。',
+      '想换话题，直接发另一个信息即可。'
     ),
     sources: [],
     suggestions: [],
@@ -1612,7 +1612,7 @@ function answerFromOpsContext(question, context = {}) {
   if (brain) return brain;
 
   const l = fold(question);
-  const name = entities.fantasy || entities.name || 'esta operação';
+  const name = entities.fantasy || entities.name || '本次操作';
 
   const pack = (title, answer) => ({
     ok: true,
@@ -1624,16 +1624,16 @@ function answerFromOpsContext(question, context = {}) {
     matches,
     actions: context.actions || [],
     followUps: decorateOpsResult({ entities, data: context.data, matches }).followUps,
-    sources: [{ name: 'Contexto da operação aberta', note: 'ok' }],
+    sources: [{ name: '当前打开的操作上下文', note: 'ok' }],
   });
 
   if (/\bsocio|sócio|quadro|diretor|pessoas|quem (manda|controla|e o dono|é o dono)\b/.test(l)) {
     const socios = company.socios || [];
     if (!socios.length) {
-      return pack(`Sócios · ${name}`, 'As fontes públicas não trouxeram quadro societário.');
+      return pack(`股东 · ${name}`, '公开数据源没有提供股东信息。');
     }
     return pack(
-      `Sócios · ${name}`,
+      `股东 · ${name}`,
       lines(
         name,
         ...socios.map((s) => `· ${s.nome}${s.qual ? ` — ${s.qual}` : ''}`)
@@ -1643,40 +1643,40 @@ function answerFromOpsContext(question, context = {}) {
 
   if (/\b(telefone|whatsapp|email|e-mail|contato|fone|celular|zap)\b/.test(l)) {
     return pack(
-      `Contatos · ${name}`,
+      `联系方式 · ${name}`,
       lines(
         (entities.phones || []).length
-          ? `Telefone: ${(entities.phones || []).join(' · ')}`
-          : 'Telefone público: não veio',
+          ? `电话：${(entities.phones || []).join(' · ')}`
+          : '公开电话：无数据',
         (entities.emails || []).length
-          ? `E-mail: ${(entities.emails || []).join(' · ')}`
-          : 'E-mail público: não veio',
-        (entities.sites || []).length ? `Site: ${(entities.sites || []).join(' · ')}` : null
+          ? `邮箱：${(entities.emails || []).join(' · ')}`
+          : '公开邮箱：无数据',
+        (entities.sites || []).length ? `网站：${(entities.sites || []).join(' · ')}` : null
       )
     );
   }
 
   if (/\b(endereco|endereço|onde fica|cep|cidade|local|mapa)\b/.test(l)) {
     return pack(
-      `Endereço · ${name}`,
+      `地址 · ${name}`,
       lines(
-        entities.address || 'Endereço não informado',
+        entities.address || '未提供地址',
         [entities.city, entities.uf].filter(Boolean).join(' / ') || null,
-        entities.cep ? `CEP ${entities.cep}` : null
+        entities.cep ? `邮编 ${entities.cep}` : null
       )
     );
   }
 
   if (/\b(cnae|atividade|natureza|porte|abertura|ramo|segmento)\b/.test(l)) {
     return pack(
-      `Atividade · ${name}`,
+      `经营活动 · ${name}`,
       lines(
-        entities.cnae ? `CNAE: ${entities.cnae}` : null,
-        company.natureza ? `Natureza: ${company.natureza}` : null,
-        company.porte ? `Porte: ${company.porte}` : null,
-        company.abertura ? `Abertura: ${company.abertura}` : null,
+        entities.cnae ? `CNAE：${entities.cnae}` : null,
+        company.natureza ? `性质：${company.natureza}` : null,
+        company.porte ? `规模：${company.porte}` : null,
+        company.abertura ? `成立日期：${company.abertura}` : null,
         (company.secundarias || []).length
-          ? `Secundárias:\n${company.secundarias
+          ? `次要活动：\n${company.secundarias
               .slice(0, 5)
               .map((s) => `· ${s}`)
               .join('\n')}`
@@ -1689,29 +1689,29 @@ function answerFromOpsContext(question, context = {}) {
     if (!matches.length) {
       return pack(
         `CRM · ${name}`,
-        'Não está na base. Dá pra criar lead ou colocar na esteira — é só pedir.'
+        '不在库中。可以直接创建线索或推进漏斗——吩咐一声即可。'
       );
     }
     return pack(
       `CRM · ${name}`,
       lines(
-        'Na base:',
+        '在库中:',
         ...matches.map((m) => `· ${m.name} · ${m.phone}${m.stage ? ` · ${m.stage}` : ''} — ${m.reason}`)
       )
     );
   }
 
   if (/\b(cnpj|documento)\b/.test(l) && entities.cnpj) {
-    return pack(`CNPJ · ${name}`, `${entities.cnpj} · ${entities.situation || '—'}`);
+    return pack(`统一社会信用代码 · ${name}`, `${entities.cnpj} · ${entities.situation || '—'}`);
   }
 
   if (!detectRoute(question)) {
     return {
       ok: true,
-      title: `Sobre · ${name}`,
+      title: `关于 · ${name}`,
       answer: lines(
-        `Ainda em **${name}**.`,
-        'Sócios, site, contato, lead, esteira — ou manda outro CNPJ/domínio/processo pra trocar.'
+        `仍在 **${name}**。`,
+        '股东、网站、联系方式、线索、漏斗——或者发另一个统一社会信用代码/域名/案件来切换。'
       ),
       intent: 'chat_react',
       entities,
@@ -1760,7 +1760,7 @@ function parseSiteQuestion(raw) {
 
 export async function consultQuery(question, context = null) {
   const raw = String(question || '').trim();
-  if (!raw) return { ok: false, answer: 'Manda a pergunta.', sources: [] };
+  if (!raw) return { ok: false, answer: '请发送问题。', sources: [] };
 
   const { question: q, corrected, from } = fixTypos(raw);
   const helpish = fold(q);
@@ -1795,10 +1795,10 @@ export async function consultQuery(question, context = null) {
     }
     return packOut({
       ok: saved.ok,
-      title: 'Aprendizado',
+      title: '学习记录',
       answer: saved.ok
-        ? lines(`Salvei o aprendizado: ${saved.learning.title}.`, 'Isso fica na memória permanente da Consulta.')
-        : saved.error || 'Não deu pra salvar.',
+        ? lines(`已保存学习记录：${saved.learning.title}。`, '它会保留在咨询的永久记忆中。')
+        : saved.error || '无法保存。',
       intent: 'learning_save',
       learningId: saved.id,
       question: q,
@@ -1883,7 +1883,7 @@ export async function consultQuery(question, context = null) {
       crmIntel.answer = lines(
         crmIntel.answer,
         '',
-        'Memória relacionada:',
+        '相关记忆:',
         ...mem.map((L) => `· ${L.title} (${Math.round((L.confidence || 0) * 100)}%)`)
       );
       crmIntel.data = { ...(crmIntel.data || {}), learnings: mem };
@@ -1901,7 +1901,7 @@ export async function consultQuery(question, context = null) {
     if (ctx) {
       return packOut({
         ok: true,
-        title: `Jornada · ${ctx.contact.name}`,
+        title: `轨迹 · ${ctx.contact.name}`,
         answer: formatClientDossier(ctx),
         intent: 'crm_intel',
         entities: context.entities,
@@ -1934,8 +1934,8 @@ export async function consultQuery(question, context = null) {
       const url = host.startsWith('http') ? host : `https://${host}`;
       return packOut({
         ok: true,
-        title: `Site · ${siteSubject}`,
-        answer: lines(`Site de **${siteSubject}**: \`${host.replace(/^https?:\/\//, '')}\``, url),
+        title: `网站 · ${siteSubject}`,
+        answer: lines(`**${siteSubject}** 的网站：\`${host.replace(/^https?:\/\//, '')}\``, url),
         intent: 'site_answer',
         copyValue: url,
         entities: {
@@ -1945,16 +1945,16 @@ export async function consultQuery(question, context = null) {
           sites: [host.replace(/^https?:\/\//, '').replace(/\/.*$/, '')],
         },
         actions: [
-          { id: 'copy', label: 'Copiar site', kind: 'copy', value: url },
+          { id: 'copy', label: '复制网站', kind: 'copy', value: url },
           {
             id: 'create_lead',
-            label: 'Criar lead',
+            label: '创建线索',
             payload: { name: siteSubject, site: host },
           },
         ],
-        suggestions: ['Abre a ficha', 'Consulta o site', 'Vira lead'],
-        followUps: ['Abre a ficha', 'Consulta o site', 'Vira lead'],
-        sources: [{ name: 'Site lookup', note: 'direto' }],
+        suggestions: ['打开档案', '查询网站', '转为线索'],
+        followUps: ['打开档案', '查询网站', '转为线索'],
+        sources: [{ name: '网站查询', note: '直接' }],
         question: q,
         corrected: Boolean(corrected),
       });
@@ -1976,14 +1976,14 @@ export async function consultQuery(question, context = null) {
       return packOut(
         {
           ok: Boolean(saved.ok),
-          title: saved.ok ? 'Conhecimento' : 'Falha',
+          title: saved.ok ? '知识' : '失败',
           answer: saved.ok
             ? lines(
-                `Salvei **${draft.name}** no conhecimento da Consulta.`,
-                draft.site ? `Site: ${draft.site}` : null,
-                'Da próxima vez que alguém perguntar, eu já lembro.'
+                `已将 **${draft.name}** 保存到咨询知识中。`,
+                draft.site ? `网站：${draft.site}` : null,
+                '下次有人问起，我就能想起来。'
               )
-            : saved.error || 'Não deu pra salvar.',
+            : saved.error || '无法保存。',
           intent: 'ops_command',
           entities: context.entities,
           data: context.data,
@@ -2010,8 +2010,8 @@ export async function consultQuery(question, context = null) {
       const hit = r.ok ? r : alt;
       return packOut({
         ok: Boolean(hit?.ok),
-        title: `CEP · ${context.entities.fantasy || context.entities.name || cmd.cep}`,
-        answer: hit?.ok ? formatCep(hit.json) : hit?.error || 'CEP sem resposta.',
+        title: `邮编 · ${context.entities.fantasy || context.entities.name || cmd.cep}`,
+        answer: hit?.ok ? formatCep(hit.json) : hit?.error || '邮编查询无结果。',
         intent: 'ops_context',
         entities: context.entities,
         data: context.data,
@@ -2024,15 +2024,15 @@ export async function consultQuery(question, context = null) {
     if (cmd?.type === 'open_ficha') {
       return packOut({
         ok: true,
-        title: cmd.title || `Ficha · ${context.entities.fantasy || context.entities.name}`,
+        title: cmd.title || `档案 · ${context.entities.fantasy || context.entities.name}`,
         answer: cmd.answer,
         intent: 'open_ficha',
         entities: context.entities,
         matches: context.matches || [],
         actions: context.actions || [],
         data: context.data,
-        followUps: context.followUps || ['Vira lead', 'Colocar na esteira', 'Copia o site'],
-        sources: [{ name: 'Ficha aberta', note: 'contexto' }],
+        followUps: context.followUps || ['转为线索', '推进漏斗', '复制网站'],
+        sources: [{ name: '已打开档案', note: '上下文' }],
         question: q,
         corrected: Boolean(corrected),
       });
@@ -2075,9 +2075,9 @@ export async function consultQuery(question, context = null) {
         const out = await runWhoIs(subject);
         return packOut({
           ...out,
-          title: `Ficha · ${out.entities?.fantasy || subject}`,
+          title: `档案 · ${out.entities?.fantasy || subject}`,
           answer: lines(
-            `Ficha de **${out.entities?.fantasy || subject}** aberta.`,
+            `已打开 **${out.entities?.fantasy || subject}** 的档案。`,
             out.answer
           ),
           intent: 'open_ficha',
@@ -2098,12 +2098,12 @@ export async function consultQuery(question, context = null) {
     const byType = map.stats?.byType || {};
     return packOut({
       ok: true,
-      title: map.title || 'Mapa de inteligência',
+      title: map.title || '智能图谱',
       answer: lines(
-        `Grafo vivo: **${map.stats?.nodes || 0} nós** · **${map.stats?.edges || 0} arestas**`,
+        `实时图谱：**${map.stats?.nodes || 0} 个节点** · **${map.stats?.edges || 0} 条边**`,
         ...Object.entries(byType).map(([t, n]) => `· ${t}: ${n}`),
         '',
-        'Exemplos de nós:',
+        '节点示例:',
         ...(map.nodes || [])
           .filter((n) => n.type !== 'hub')
           .slice(0, 12)
@@ -2111,7 +2111,7 @@ export async function consultQuery(question, context = null) {
       ),
       intent: 'mindmap',
       data: { mindmap: map },
-      sources: [{ name: 'Knowledge graph', note: 'sqlite' }],
+      sources: [{ name: '知识图谱', note: 'sqlite' }],
       question: q,
       corrected: Boolean(corrected),
     });
@@ -2153,11 +2153,11 @@ export async function consultQuery(question, context = null) {
         ok: true,
         title: 'CRM',
         answer: lines(
-          'Consultei o que deu no CRM e não fechei um achado sólido.',
-          'Tenta nome do lead, “leads sem resposta”, “visão geral do funil” ou “diagnóstico do CRM”.'
+          '我查了 CRM 能查到的内容，但没有得出可靠结论。',
+          '试试线索名称、“没有回复的线索”、“漏斗概览”或“CRM 诊断”。'
         ),
         intent: 'crm_miss',
-        sources: [{ name: 'CRM ZapFlow', note: 'sem match' }],
+        sources: [{ name: 'CRM ZapFlow', note: '无匹配' }],
         question: q,
         corrected: Boolean(corrected),
       });
@@ -2172,7 +2172,7 @@ export async function consultQuery(question, context = null) {
   try {
     let out = await executeRoute(match);
     if (out?.entities) out = decorateOpsResult(out);
-    const prefix = corrected ? `Corrigido: “${from}” → “${q}”\n\n` : '';
+    const prefix = corrected ? `已纠正：“${from}” → “${q}”\n\n` : '';
     return packOut({
       ...out,
       answer: prefix + (out.answer || ''),
@@ -2183,7 +2183,7 @@ export async function consultQuery(question, context = null) {
   } catch (err) {
     return packOut({
       ok: false,
-      answer: err.message || 'Falha na consulta.',
+      answer: err.message || '查询失败。',
       sources: [],
       question: q,
     });
@@ -2195,18 +2195,18 @@ export { getMindMap, applyConsultAction } from './consult-intel.mjs';
 export const CONSULT_SUGGESTIONS = [
   { label: 'CEP', prompt: 'CEP 01310-100' },
   { label: 'CNPJ', prompt: 'CNPJ 19131243000197' },
-  { label: 'Processo', prompt: 'processo 00008323520184013202' },
-  { label: 'Dólar', prompt: 'dólar hoje' },
+  { label: '案件', prompt: 'processo 00008323520184013202' },
+  { label: '美元', prompt: 'dólar hoje' },
   { label: 'SELIC', prompt: 'SELIC' },
   { label: 'DDD', prompt: 'DDD 11' },
-  { label: 'Municípios', prompt: 'municípios SP' },
-  { label: 'Domínio', prompt: 'domínio google.com.br' },
+  { label: '市镇', prompt: 'municípios SP' },
+  { label: '域名', prompt: 'domínio google.com.br' },
   { label: 'FIPE', prompt: 'FIPE carros' },
   { label: 'Pix', prompt: 'pix participantes' },
   { label: 'NCM', prompt: 'NCM computador' },
-  { label: 'Deputados', prompt: 'deputados' },
-  { label: 'Feriados', prompt: 'feriados 2026' },
-  { label: 'Tudo', prompt: 'o que dá pra consultar' },
+  { label: '众议员', prompt: 'deputados' },
+  { label: '节假日', prompt: 'feriados 2026' },
+  { label: '全部', prompt: 'o que dá pra consultar' },
 ];
 
 export function consultCoverage() {

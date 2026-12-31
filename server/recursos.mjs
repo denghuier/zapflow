@@ -62,24 +62,24 @@ aoAbrirUnidade(() => {
 });
 
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
 const centavos = (reaisValor) => Math.round(Number(reaisValor || 0) * 100);
 const fmtQtd = (q) => String(roundQty(q)).replace('.', ',');
 const SISTEMA = { autorNome: 'ZapFlow', origem: 'sistema' };
 const COMPRA_ABERTA = ['draft', 'approved', 'sent'];
-const STATUS_COMPRA = { draft: 'Rascunho', approved: 'Aprovada', sent: 'Enviada', received: 'Recebida', canceled: 'Cancelada' };
+const STATUS_COMPRA = { draft: '草稿', approved: '已批准', sent: '已发送', received: '已收货', canceled: '已取消' };
 
 function processo(id) {
   const p = db.prepare('SELECT * FROM processos WHERE id = ?').get(String(id || ''));
-  if (!p) throw erro(404, 'Processo não encontrado.');
+  if (!p) throw erro(404, '未找到流程。');
   return p;
 }
 const aberto = (p) => !['concluido', 'cancelado'].includes(p.status);
 function etapaDo(p, etapaId) {
   if (!etapaId) return null;
   const e = db.prepare('SELECT * FROM processo_etapas WHERE id = ? AND processo_id = ?').get(etapaId, p.id);
-  if (!e) throw erro(400, 'Etapa não é deste processo.');
+  if (!e) throw erro(400, '该阶段不属于此流程。');
   return e;
 }
 function evento(p, tipo, resumo, extra = {}, autor = SISTEMA) {
@@ -134,7 +134,7 @@ function reservarO(m, p, actor = 'sistema') {
   const livre = Math.max(0, roundQty(Number(prod?.stock || 0) - Number(prod?.reserved_stock || 0)));
   const qtd = roundQty(Math.min(precisa, livre));
   if (qtd <= 0) return 0;
-  recordStockMovement({ product_id: m.product_id, movement_type: 'reserve', quantity: qtd, reference_type: 'processo', reference_id: p.id, notes: `Reserva para ${p.numero} (${m.nome})`, actor, skipTransaction: true });
+  recordStockMovement({ product_id: m.product_id, movement_type: 'reserve', quantity: qtd, reference_type: 'processo', reference_id: p.id, notes: `为 ${p.numero} 预留（${m.nome}）`, actor, skipTransaction: true });
   db.prepare('UPDATE processo_materiais SET reservado = reservado + ? WHERE id = ?').run(qtd, m.id);
   return qtd;
 }
@@ -198,7 +198,7 @@ export function planejarMateriais(processoId) {
     }
   });
   const lista = materiaisDoProcesso(p.id);
-  evento(p, 'materiais.planejados', `materiais da venda: ${lista.length} item(ns)${faltando.length ? `; falta: ${faltando.map((f) => `${f.nome} (${fmtQtd(f.falta)} ${f.unidade})`).join(', ')}` : ', tudo reservado no estoque'}`);
+  evento(p, 'materiais.planejados', `销售物料：${lista.length} 项${faltando.length ? `；缺少：${faltando.map((f) => `${f.nome}（${fmtQtd(f.falta)} ${f.unidade}）`).join('、')}` : '，已全部由库存预留'}`);
   if (faltando.length) avisarFalta(p, faltando);
   return lista;
 }
@@ -208,8 +208,8 @@ function avisarFalta(p, faltando) {
   criarAviso({
     chave: `falta:${p.id}:${faltando.map((f) => f.id).join(',')}`,
     tipo: 'falta_material',
-    titulo: `Falta material: ${cliente?.name} › ${p.titulo}`,
-    texto: `${p.numero} · ${faltando.map((f) => `${f.nome}: faltam ${fmtQtd(f.falta)} ${f.unidade}`).join('; ')}. Abra o processo para criar a compra.`,
+    titulo: `物料不足：${cliente?.name} › ${p.titulo}`,
+    texto: `${p.numero} · ${faltando.map((f) => `${f.nome}：缺少 ${fmtQtd(f.falta)} ${f.unidade}`).join('；')}。请打开流程创建采购。`,
     clienteId: p.cliente_id,
     processoId: p.id,
     responsavelId: p.responsavel_id || null,
@@ -218,13 +218,13 @@ function avisarFalta(p, faltando) {
 
 export function adicionarMaterial(processoId, { product_id, quantidade, etapa_id = null } = {}, autor = {}) {
   const p = processo(processoId);
-  if (!aberto(p)) throw erro(409, 'Processo encerrado.');
+  if (!aberto(p)) throw erro(409, '流程已结束。');
   const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(String(product_id || ''));
-  if (!prod) throw erro(400, 'Escolha o item do catálogo.');
+  if (!prod) throw erro(400, '请选择商品目录中的商品。');
   const qtd = roundQty(Number(quantidade));
-  if (!(qtd > 0) || qtd > 1e7) throw erro(400, 'Quantidade inválida.');
+  if (!(qtd > 0) || qtd > 1e7) throw erro(400, '数量无效。');
   const e = etapaDo(p, etapa_id);
-  if (e && ['concluida', 'pulada'].includes(e.status)) throw erro(409, 'Essa etapa já terminou.');
+  if (e && ['concluida', 'pulada'].includes(e.status)) throw erro(409, '该阶段已结束。');
   const id = uid('pmat');
   emTransacao(() => {
     db.prepare('INSERT INTO processo_materiais (id, processo_id, etapa_id, product_id, nome, quantidade, unidade, custo_unit_cents, controla_estoque, origem, criado_por, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
@@ -234,26 +234,26 @@ export function adicionarMaterial(processoId, { product_id, quantidade, etapa_id
     atualizarStatus(id);
   });
   const m = formatarMaterial(db.prepare('SELECT * FROM processo_materiais WHERE id = ?').get(id));
-  evento(p, 'material.adicionado', `material: ${m.nome} (${fmtQtd(m.quantidade)} ${m.unidade})${e ? ` para "${e.nome}"` : ''}${m.falta ? `; faltam ${fmtQtd(m.falta)}` : m.controlaEstoque ? '; reservado' : ''}`, {}, autor);
+  evento(p, 'material.adicionado', `物料：${m.nome}（${fmtQtd(m.quantidade)} ${m.unidade}）${e ? ` 用于“${e.nome}”` : ''}${m.falta ? `；缺少 ${fmtQtd(m.falta)}` : m.controlaEstoque ? '；已预留' : ''}`, {}, autor);
   return m;
 }
 
 export function editarMaterial(processoId, materialId, { etapa_id, remover = false } = {}, autor = {}) {
   const p = processo(processoId);
   const m = db.prepare('SELECT * FROM processo_materiais WHERE id = ? AND processo_id = ?').get(materialId, p.id);
-  if (!m) throw erro(404, 'Material não encontrado.');
-  if (m.consumido > 0) throw erro(409, 'Este material já foi usado: não muda mais.');
+  if (!m) throw erro(404, '未找到物料。');
+  if (m.consumido > 0) throw erro(409, '该物料已被使用，不能再修改。');
   if (remover) {
     emTransacao(() => {
-      if (m.reservado > 0) recordStockMovement({ product_id: m.product_id, movement_type: 'release', quantity: m.reservado, reference_type: 'processo', reference_id: p.id, notes: `Tirado de ${p.numero}`, actor: autor.autorNome || 'equipe', skipTransaction: true });
+      if (m.reservado > 0) recordStockMovement({ product_id: m.product_id, movement_type: 'release', quantity: m.reservado, reference_type: 'processo', reference_id: p.id, notes: `已从 ${p.numero} 移除`, actor: autor.autorNome || 'equipe', skipTransaction: true });
       db.prepare('DELETE FROM processo_materiais WHERE id = ?').run(m.id);
     });
-    evento(p, 'material.removido', `material removido: ${m.nome}`, {}, autor);
+    evento(p, 'material.removido', `物料已移除：${m.nome}`, {}, autor);
     return null;
   }
   if (etapa_id !== undefined) {
     const e = etapaDo(p, etapa_id || null);
-    if (e && ['concluida', 'pulada'].includes(e.status)) throw erro(409, 'Essa etapa já terminou.');
+    if (e && ['concluida', 'pulada'].includes(e.status)) throw erro(409, '该阶段已结束。');
     db.prepare('UPDATE processo_materiais SET etapa_id = ? WHERE id = ?').run(e?.id || null, m.id);
   }
   return formatarMaterial(db.prepare('SELECT * FROM processo_materiais WHERE id = ?').get(m.id));
@@ -280,7 +280,7 @@ function usarMateriais(p, filtro, motivo) {
       if (fim.status === 'faltando') faltaram.push(`${m.nome} (${fmtQtd(fim.quantidade - fim.consumido)} ${m.unidade})`);
     }
   });
-  if (usados.length || faltaram.length) evento(p, 'materiais.usados', `${motivo}: baixa de ${usados.join(', ') || 'nada'}${faltaram.length ? `; não havia: ${faltaram.join(', ')}` : ''}`);
+  if (usados.length || faltaram.length) evento(p, 'materiais.usados', `${motivo}：领用 ${usados.join('、') || '无'}${faltaram.length ? `；库存不足：${faltaram.join('、')}` : ''}`);
 }
 
 function liberarMateriais(p, motivo) {
@@ -292,7 +292,7 @@ function liberarMateriais(p, motivo) {
     db.prepare("UPDATE processo_materiais SET reservado = 0, status = 'liberado' WHERE processo_id = ? AND consumido = 0").run(p.id);
     db.prepare("UPDATE processo_materiais SET reservado = 0 WHERE processo_id = ?").run(p.id);
   });
-  if (lista.length) evento(p, 'materiais.liberados', `${motivo}: reserva devolvida ao estoque (${lista.map((m) => m.nome).join(', ')})`);
+  if (lista.length) evento(p, 'materiais.liberados', `${motivo}：预留已退回库存（${lista.map((m) => m.nome).join('、')}）`);
 }
 
 // ── compras ──────────────────────────────────────────────────────────────
@@ -363,41 +363,41 @@ export function sugestaoDeCompra(processoId) {
 
 export function criarCompraDoProcesso(processoId, { supplier_id, itens = [], etapa_id = null, previsto_em = null, observacao = '' } = {}, autor = {}) {
   const p = processo(processoId);
-  if (!aberto(p)) throw erro(409, 'Processo encerrado.');
+  if (!aberto(p)) throw erro(409, '流程已结束。');
   const e = etapaDo(p, etapa_id);
-  if (e && ['concluida', 'pulada'].includes(e.status)) throw erro(409, 'Essa etapa já terminou.');
-  if (previsto_em && !dataValida(previsto_em)) throw erro(400, 'Data prevista inválida.');
-  if (!Array.isArray(itens) || !itens.length) throw erro(400, 'Inclua pelo menos um item.');
+  if (e && ['concluida', 'pulada'].includes(e.status)) throw erro(409, '该阶段已结束。');
+  if (previsto_em && !dataValida(previsto_em)) throw erro(400, '预计日期无效。');
+  if (!Array.isArray(itens) || !itens.length) throw erro(400, '请至少包含一个项目。');
   const limpos = itens.map((i) => ({ product_id: String(i.product_id || ''), quantity: Number(i.quantidade ?? i.quantity), unit_cost: i.custo_unit_cents !== undefined ? Number(i.custo_unit_cents) / 100 : undefined }));
   for (const i of limpos) {
-    if (!db.prepare('SELECT 1 FROM products WHERE id = ?').get(i.product_id)) throw erro(400, 'Item do catálogo não encontrado.');
-    if (!(i.quantity > 0)) throw erro(400, 'Quantidade inválida.');
+    if (!db.prepare('SELECT 1 FROM products WHERE id = ?').get(i.product_id)) throw erro(400, '未找到商品目录中的商品。');
+    if (!(i.quantity > 0)) throw erro(400, '数量无效。');
   }
-  const obs = [`Para ${p.numero} · ${p.titulo}`, String(observacao || '').trim()].filter(Boolean).join(' · ').slice(0, 500);
+  const obs = [`用于 ${p.numero} · ${p.titulo}`, String(observacao || '').trim()].filter(Boolean).join(' · ').slice(0, 500);
   const po = createPurchaseOrder({ supplier_id, items: limpos, notes: obs, actor: autor.autorNome || 'equipe' });
   db.prepare('UPDATE purchase_orders SET processo_id = ?, etapa_id = ?, previsto_em = ? WHERE id = ?').run(p.id, e?.id || null, previsto_em || null, po.id);
   ligar({ origem: { tipo: 'processo', id: p.id }, destino: { tipo: 'compra', id: po.id }, relacao: 'gerou', autor });
   const c = formatarCompra(db.prepare('SELECT * FROM purchase_orders WHERE id = ?').get(po.id));
-  evento(p, 'compra.criada', `compra com ${c.fornecedor} (${reais(c.totalCents)})${e ? ` para "${e.nome}"` : ''}${previsto_em ? `, chega até ${dataBr(previsto_em)}` : ''}: ${c.itens.map((i) => `${fmtQtd(i.quantidade)} ${i.unidade} ${i.nome}`).join(', ')}`, { depois: { compraId: po.id } }, autor);
+  evento(p, 'compra.criada', `向 ${c.fornecedor} 采购（${reais(c.totalCents)}）${e ? `，用于“${e.nome}”` : ''}${previsto_em ? `，预计 ${dataBr(previsto_em)} 到货` : ''}：${c.itens.map((i) => `${fmtQtd(i.quantidade)} ${i.unidade} ${i.nome}`).join('、')}`, { depois: { compraId: po.id } }, autor);
   return c;
 }
 
 export function mudarPrevisaoDaCompra(processoId, compraId, { previsto_em, motivo = '' } = {}, autor = {}) {
   const p = processo(processoId);
   const po = db.prepare('SELECT * FROM purchase_orders WHERE id = ? AND processo_id = ?').get(compraId, p.id);
-  if (!po) throw erro(404, 'Compra não encontrada neste processo.');
-  if (!COMPRA_ABERTA.includes(po.status)) throw erro(409, 'Compra já encerrada.');
-  if (!dataValida(previsto_em)) throw erro(400, 'Data inválida.');
+  if (!po) throw erro(404, '该流程中未找到此采购。');
+  if (!COMPRA_ABERTA.includes(po.status)) throw erro(409, '采购已结束。');
+  if (!dataValida(previsto_em)) throw erro(400, '日期无效。');
   db.prepare('UPDATE purchase_orders SET previsto_em = ? WHERE id = ?').run(previsto_em, po.id);
-  evento(p, 'compra.prevista', `fornecedor ${db.prepare('SELECT name FROM suppliers WHERE id = ?').get(po.supplier_id)?.name}: chegada ${dataBr(po.previsto_em) || 'sem data'} → ${dataBr(previsto_em)}`, { motivo: String(motivo || '').slice(0, 500) || null }, autor);
+  evento(p, 'compra.prevista', `供应商 ${db.prepare('SELECT name FROM suppliers WHERE id = ?').get(po.supplier_id)?.name}：到货 ${dataBr(po.previsto_em) || '无日期'} → ${dataBr(previsto_em)}`, { motivo: String(motivo || '').slice(0, 500) || null }, autor);
   // Nova data no futuro e a trava foi nossa: destrava.
-  if (po.travou_etapa && previsto_em >= localDate()) destravar(p, po, 'nova data do fornecedor');
+  if (po.travou_etapa && previsto_em >= localDate()) destravar(p, po, '供应商新日期');
   return formatarCompra(db.prepare('SELECT * FROM purchase_orders WHERE id = ?').get(po.id));
 }
 
 function motivoDaTrava(po) {
-  const sup = db.prepare('SELECT name FROM suppliers WHERE id = ?').get(po.supplier_id)?.name || 'fornecedor';
-  return `Esperando a compra de ${sup} (prevista para ${dataBr(po.previsto_em)})`;
+  const sup = db.prepare('SELECT name FROM suppliers WHERE id = ?').get(po.supplier_id)?.name || '供应商';
+  return `Esperando a compra de ${sup}（等待 ${sup} 的采购，预计 ${dataBr(po.previsto_em)}）`;
 }
 
 function destravar(p, po, porque) {
@@ -425,7 +425,7 @@ export function verificarAtrasos(processoId = null) {
       db.prepare('UPDATE purchase_orders SET travou_etapa = 1 WHERE id = ?').run(po.id);
       n += 1;
       const cliente = db.prepare('SELECT name FROM contacts WHERE id = ?').get(p.cliente_id);
-      criarAviso({ chave: `compra-atrasada:${po.id}`, tipo: 'compra_atrasada', titulo: `Fornecedor atrasou: ${cliente?.name} › ${e.nome}`, texto: `${p.numero} · ${motivoDaTrava(po)}. A etapa travou; cobre o fornecedor ou mude a data prevista.`, clienteId: p.cliente_id, processoId: p.id, responsavelId: p.responsavel_id || null });
+      criarAviso({ chave: `compra-atrasada:${po.id}`, tipo: 'compra_atrasada', titulo: `供应商延期：${cliente?.name} › ${e.nome}`, texto: `${p.numero} · ${motivoDaTrava(po)}。阶段已阻塞，请联系供应商或修改预计日期。`, clienteId: p.cliente_id, processoId: p.id, responsavelId: p.responsavel_id || null });
     } catch (err) {
       console.warn('[recursos] trava de compra', err.message);
     }
@@ -438,7 +438,7 @@ aoMudarCompra(({ poId, mudanca }) => {
   if (!po?.processo_id) return;
   const p = db.prepare('SELECT * FROM processos WHERE id = ?').get(po.processo_id);
   if (!p) return;
-  const sup = db.prepare('SELECT name FROM suppliers WHERE id = ?').get(po.supplier_id)?.name || 'fornecedor';
+  const sup = db.prepare('SELECT name FROM suppliers WHERE id = ?').get(po.supplier_id)?.name || '供应商';
   if (mudanca === 'recebida') {
     if (po.finance_entry_id) db.prepare('UPDATE fin_entries SET processo_id = ?, etapa_id = ?, contact_id = COALESCE(contact_id, ?) WHERE id = ?').run(p.id, po.etapa_id, p.cliente_id, po.finance_entry_id);
     // O que chegou e faz falta neste processo fica reservado para ele, com o custo da compra.
@@ -455,37 +455,37 @@ aoMudarCompra(({ poId, mudanca }) => {
         }
       });
     }
-    evento(p, 'compra.recebida', `chegou a compra de ${sup}${reservados.length ? `; reservado: ${reservados.join(', ')}` : ''}`, { depois: { compraId: po.id } });
-    if (aberto(p)) destravar(p, po, 'compra chegou');
+    evento(p, 'compra.recebida', `${sup} 的采购已到货${reservados.length ? `；已预留：${reservados.join('、')}` : ''}`, { depois: { compraId: po.id } });
+    if (aberto(p)) destravar(p, po, '采购已到货');
     const cliente = db.prepare('SELECT name FROM contacts WHERE id = ?').get(p.cliente_id);
-    criarAviso({ chave: `compra-chegou:${po.id}`, tipo: 'compra_chegou', titulo: `Chegou: compra de ${sup} › ${cliente?.name}`, texto: `${p.numero} · ${p.titulo}${po.etapa_id ? ' · a etapa pode seguir' : ''}`, clienteId: p.cliente_id, processoId: p.id, responsavelId: p.responsavel_id || null });
+    criarAviso({ chave: `compra-chegou:${po.id}`, tipo: 'compra_chegou', titulo: `到货：${sup} 的采购 › ${cliente?.name}`, texto: `${p.numero} · ${p.titulo}${po.etapa_id ? ' · 阶段可以继续' : ''}`, clienteId: p.cliente_id, processoId: p.id, responsavelId: p.responsavel_id || null });
   } else if (mudanca === 'cancelada') {
-    evento(p, 'compra.cancelada', `compra de ${sup} cancelada`);
-    if (aberto(p) && po.travou_etapa) destravar(p, po, 'compra cancelada');
+    evento(p, 'compra.cancelada', `${sup} 的采购已取消`);
+    if (aberto(p) && po.travou_etapa) destravar(p, po, '采购已取消');
   }
 });
 
 antesDeConcluirEtapa(({ etapa }) => {
   const abertas = db.prepare("SELECT po.id, s.name FROM purchase_orders po LEFT JOIN suppliers s ON s.id = po.supplier_id WHERE po.etapa_id = ? AND po.status IN ('draft','approved','sent')").all(etapa.id);
   if (!abertas.length) return null;
-  return `Esperando a compra de ${abertas.map((c) => c.name || 'fornecedor').join(', ')}: receba a compra (ou cancele) antes de concluir.`;
+  return `Esperando a compra de ${abertas.map((c) => c.name || '供应商').join('、')}：请先收货（或取消）再完成。`;
 });
 
 // ── despesas ─────────────────────────────────────────────────────────────
 export function lancarDespesa(processoId, { titulo, valor_cents, vencimento = null, pago = false, etapa_id = null } = {}, autor = {}) {
   const p = processo(processoId);
   const t = String(titulo || '').trim().slice(0, 160);
-  if (!t) throw erro(400, 'Diga o que foi (ex.: frete, domínio, terceirizado).');
+  if (!t) throw erro(400, '请说明费用内容（例如：运费、域名、外包）。');
   const v = Math.round(Number(valor_cents));
-  if (!(v > 0) || v > 1e11) throw erro(400, 'Valor inválido.');
-  if (vencimento && !dataValida(vencimento)) throw erro(400, 'Vencimento inválido.');
+  if (!(v > 0) || v > 1e11) throw erro(400, '金额无效。');
+  if (vencimento && !dataValida(vencimento)) throw erro(400, '到期日无效。');
   const e = etapaDo(p, etapa_id);
   const r = createFinancialEntry(
     {
       entry_type: 'expense',
       status: pago ? 'paid' : 'pending',
       title: `${t} · ${p.numero}`,
-      description: `Custo do processo ${p.numero} (${p.titulo})`,
+      description: `流程 ${p.numero} 的成本（${p.titulo}）`,
       amount_cents: v,
       cost_type: 'direct',
       contact_id: p.cliente_id,
@@ -499,7 +499,7 @@ export function lancarDespesa(processoId, { titulo, valor_cents, vencimento = nu
   );
   const ids = (r.entries || []).map((x) => x.id);
   for (const id of ids) db.prepare('UPDATE fin_entries SET processo_id = ?, etapa_id = ? WHERE id = ?').run(p.id, e?.id || null, id);
-  evento(p, 'despesa.lancada', `custo lançado: ${t} (${reais(v)})${e ? ` em "${e.nome}"` : ''}`, {}, autor);
+  evento(p, 'despesa.lancada', `已登记成本：${t}（${reais(v)}）${e ? `，阶段“${e.nome}”` : ''}`, {}, autor);
   return { ids };
 }
 
@@ -517,23 +517,23 @@ function parcelasDoProcesso(p) {
 export function ligarParcela(processoId, entryId, { etapa_id = null, dias = 0 } = {}, autor = {}) {
   const p = processo(processoId);
   const f = parcelasDoProcesso(p).find((x) => x.id === entryId);
-  if (!f) throw erro(404, 'Parcela não é deste processo.');
-  if (Number(f.paid_cents) > 0 || ['paid', 'partial', 'refunded'].includes(f.status)) throw erro(409, 'Parcela já (parcialmente) paga: não muda.');
+  if (!f) throw erro(404, '该分期不属于此流程。');
+  if (Number(f.paid_cents) > 0 || ['paid', 'partial', 'refunded'].includes(f.status)) throw erro(409, '该分期已（部分）付款，不能修改。');
   const valor = reais(Number(f.amount_cents) - Number(f.discount_cents || 0));
   if (!etapa_id) {
     if (!f.etapa_id) return parcelaFormatada(f);
     const venc = f.vencimento_original || f.due_date;
     db.prepare("UPDATE fin_entries SET etapa_id = NULL, liberar_dias = NULL, status = ?, due_date = ?, updated_at = ? WHERE id = ?").run(venc < localDate() ? 'overdue' : 'pending', venc, new Date().toISOString(), f.id);
-    evento(p, 'parcela.desligada', `parcela de ${valor} volta a vencer em ${dataBr(venc)} (não espera mais etapa)`, {}, autor);
+    evento(p, 'parcela.desligada', `分期 ${valor} 恢复为 ${dataBr(venc)} 到期（不再等待阶段）`, {}, autor);
     return parcelaFormatada(db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(f.id));
   }
   const e = etapaDo(p, etapa_id);
-  if (['concluida', 'pulada'].includes(e.status)) throw erro(409, 'Essa etapa já terminou: cobre direto no Financeiro.');
+  if (['concluida', 'pulada'].includes(e.status)) throw erro(409, '该阶段已结束：请直接在财务中收款。');
   const d = Math.round(Number(dias || 0));
-  if (!Number.isInteger(d) || d < 0 || d > 365) throw erro(400, 'Dias depois da etapa: 0 a 365.');
+  if (!Number.isInteger(d) || d < 0 || d > 365) throw erro(400, '阶段后天数：0 到 365。');
   db.prepare("UPDATE fin_entries SET processo_id = ?, etapa_id = ?, liberar_dias = ?, vencimento_original = COALESCE(vencimento_original, due_date), status = 'planned', updated_at = ? WHERE id = ?").run(p.id, e.id, d, new Date().toISOString(), f.id);
   ligar({ origem: { tipo: 'etapa', id: e.id }, destino: { tipo: 'parcela', id: f.id }, relacao: 'libera', autor });
-  evento(p, 'parcela.ligada', `parcela de ${valor} só vence quando "${e.nome}" concluir${d ? ` (+${d} dia(s))` : ''}`, {}, autor);
+  evento(p, 'parcela.ligada', `分期 ${valor} 仅在“${e.nome}”完成后到期${d ? `（+${d} 天）` : ''}`, {}, autor);
   return parcelaFormatada(db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(f.id));
 }
 
@@ -546,8 +546,8 @@ function liberarParcelas(p, etapa, comoTerminou) {
     const venc = somarCorridos(hoje, Number(f.liberar_dias || 0));
     db.prepare("UPDATE fin_entries SET status = 'pending', due_date = ?, updated_at = ? WHERE id = ?").run(venc, new Date().toISOString(), f.id);
     const valor = reais(Number(f.amount_cents) - Number(f.discount_cents || 0));
-    evento(p, 'parcela.liberada', `"${etapa.nome}" ${comoTerminou}: parcela de ${valor} liberada, vence em ${dataBr(venc)}`, { depois: { parcelaId: f.id } });
-    criarAviso({ chave: `parcela-liberada:${f.id}`, tipo: 'parcela_liberada', titulo: `Pode cobrar: ${cliente?.name} · ${valor}`, texto: `${p.numero} · "${etapa.nome}" ${comoTerminou}. Vencimento: ${dataBr(venc)}.`, clienteId: p.cliente_id, processoId: p.id, responsavelId: p.responsavel_id || null });
+    evento(p, 'parcela.liberada', `“${etapa.nome}”${comoTerminou}：分期 ${valor} 已释放，将于 ${dataBr(venc)} 到期`, { depois: { parcelaId: f.id } });
+    criarAviso({ chave: `parcela-liberada:${f.id}`, tipo: 'parcela_liberada', titulo: `可以收款：${cliente?.name} · ${valor}`, texto: `${p.numero} · “${etapa.nome}”${comoTerminou}。到期日：${dataBr(venc)}。`, clienteId: p.cliente_id, processoId: p.id, responsavelId: p.responsavel_id || null });
   }
 }
 
@@ -632,12 +632,12 @@ aoRegistrarEvento((ev) => {
         if (ev.tipo === 'etapa.concluida' || ev.tipo === 'etapa.pulada') {
           const e = db.prepare('SELECT * FROM processo_etapas WHERE id = ?').get(etapaId);
           if (!e) return;
-          liberarParcelas(p, e, ev.tipo === 'etapa.concluida' ? 'concluída' : 'saiu do cronograma');
-          if (ev.tipo === 'etapa.concluida') usarMateriais(p, { sql: 'etapa_id = ?', args: [e.id] }, `"${e.nome}" concluída`);
+          liberarParcelas(p, e, ev.tipo === 'etapa.concluida' ? '已完成' : '已移出计划');
+          if (ev.tipo === 'etapa.concluida') usarMateriais(p, { sql: 'etapa_id = ?', args: [e.id] }, `“${e.nome}”已完成`);
           else db.prepare('UPDATE processo_materiais SET etapa_id = NULL WHERE etapa_id = ?').run(e.id); // fica para o fim do processo
         }
-        if (ev.tipo === 'processo.concluido') usarMateriais(p, { sql: '1 = 1', args: [] }, 'processo concluído');
-        if (ev.tipo === 'processo.cancelado') liberarMateriais(p, 'processo cancelado');
+        if (ev.tipo === 'processo.concluido') usarMateriais(p, { sql: '1 = 1', args: [] }, '流程已完成');
+        if (ev.tipo === 'processo.cancelado') liberarMateriais(p, '流程已取消');
       } catch (e) {
         console.warn('[recursos]', ev.tipo, e.message);
       }
@@ -663,7 +663,7 @@ export function iniciarRodadaDeRecursos() {
 // ── catálogo: o que acontece quando é vendido ────────────────────────────
 export function quandoVendido(productId) {
   const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(String(productId || ''));
-  if (!prod) throw erro(404, 'Item não encontrado.');
+  if (!prod) throw erro(404, '未找到商品。');
   const modelo = prod.processo_modelo_id ? db.prepare('SELECT id, nome, versao FROM processo_modelos WHERE id = ?').get(prod.processo_modelo_id) : null;
   const materiais = db
     .prepare('SELECT pc.quantity, pc.unit, p.name, p.cost FROM product_components pc JOIN products p ON p.id = pc.component_product_id WHERE pc.parent_product_id = ? ORDER BY pc.created_at')
@@ -688,14 +688,14 @@ export function quandoVendido(productId) {
 
 export function salvarQuandoVendido(productId, { modelo_id, recorrente, recorrencia_dias } = {}, autor = {}) {
   const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(String(productId || ''));
-  if (!prod) throw erro(404, 'Item não encontrado.');
+  if (!prod) throw erro(404, '未找到商品。');
   if (modelo_id !== undefined) {
-    if (modelo_id && !db.prepare('SELECT 1 FROM processo_modelos WHERE id = ? AND arquivado = 0').get(modelo_id)) throw erro(400, 'Modelo não encontrado.');
+    if (modelo_id && !db.prepare('SELECT 1 FROM processo_modelos WHERE id = ? AND arquivado = 0').get(modelo_id)) throw erro(400, '未找到模板。');
     db.prepare('UPDATE products SET processo_modelo_id = ? WHERE id = ?').run(modelo_id || null, prod.id);
   }
   if (recorrente !== undefined) {
     const dias = recorrente ? Math.round(Number(recorrencia_dias ?? 30)) : null;
-    if (recorrente && (!Number.isInteger(dias) || dias < 1 || dias > 3650)) throw erro(400, 'Recorrência: de 1 a 3650 dias.');
+    if (recorrente && (!Number.isInteger(dias) || dias < 1 || dias > 3650)) throw erro(400, '复购周期：1 到 3650 天。');
     db.prepare('UPDATE products SET recorrente = ?, recorrencia_dias = ? WHERE id = ?').run(recorrente ? 1 : 0, dias, prod.id);
   }
   void autor;
@@ -708,7 +708,7 @@ export function registerRecursosRoutes(app) {
     try {
       res.status(status).json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '操作失败。' });
     }
   };
   // Materiais: quem toca o processo.

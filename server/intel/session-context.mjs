@@ -125,7 +125,7 @@ export function groundContext(question, context = null) {
       context: {
         ...context,
         entities: { kind: 'contact', name: contact.name, contactId: contact.id },
-        matches: [{ id: contact.id, name: contact.name, reason: 'selecionado com @' }],
+        matches: [{ id: contact.id, name: contact.name, reason: '通过 @ 选中' }],
         investigationFocus: focus,
         followUp: true,
       },
@@ -165,8 +165,8 @@ export function groundContext(question, context = null) {
       grounded.matches = [
         {
           id: focus.contactId,
-          name: focus.focusName || 'contato',
-          reason: 'foco da investigação',
+          name: focus.focusName || '联系人',
+          reason: '调查焦点',
         },
       ];
     }

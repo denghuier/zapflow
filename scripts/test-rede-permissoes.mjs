@@ -40,8 +40,8 @@ assert.deepEqual(semRegra, [], `rotas sem permissão definida:\n${semRegra.join(
 // ─── 2. Auditoria: só de inclusão e com corrente verificável ───────────
 registrarAuditoria({ tipo: 'escrita', userNome: 'Teste', caminho: '/x', detalhe: { senha: 'segredo123', nome: 'ok' } });
 registrarAuditoria({ tipo: 'escrita', userNome: 'Teste', caminho: '/y' });
-assert.throws(() => redeDb.prepare("UPDATE rede_auditoria SET user_nome = 'Outro'").run(), /só de inclusão/, 'UPDATE recusado pelo banco');
-assert.throws(() => redeDb.prepare('DELETE FROM rede_auditoria').run(), /só de inclusão/, 'DELETE recusado pelo banco');
+assert.throws(() => redeDb.prepare("UPDATE rede_auditoria SET user_nome = 'Outro'").run(), /仅可追加/, 'UPDATE recusado pelo banco');
+assert.throws(() => redeDb.prepare('DELETE FROM rede_auditoria').run(), /仅可追加/, 'DELETE recusado pelo banco');
 assert.ok(!redeDb.prepare('SELECT detalhe FROM rede_auditoria').all().some((r) => String(r.detalhe).includes('segredo123')), 'senha não vai para a auditoria');
 assert.equal(verificarAuditoria().integra, true);
 // Mesmo quem mexe no arquivo por fora (tirando a trava) é pego pela corrente.

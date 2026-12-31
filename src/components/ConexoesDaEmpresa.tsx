@@ -57,14 +57,14 @@ export function AssistentePadroes({
           setOrigem(melhor);
         }
       },
-      (e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
+      (e) => setErro(e instanceof Error ? e.message : '加载失败。')
     );
   }, [empresaId, origemId]);
 
   const unidades = visao?.grupos[0]?.unidades || [];
   const disponiveis = useMemo(() => (visao?.grupos || []).filter((g) => g.unidades.find((u) => u.id === origem)?.temPropria), [visao, origem]);
   useEffect(() => setMarcados(new Set(disponiveis.filter((g) => !g.padrao).map((g) => g.id))), [disponiveis]);
-  const nomeOrigem = unidades.find((u) => u.id === origem)?.nome || 'a unidade';
+  const nomeOrigem = unidades.find((u) => u.id === origem)?.nome || '该门店';
 
   const subir = async () => {
     setOcupado(true);
@@ -72,34 +72,34 @@ export function AssistentePadroes({
     try {
       const r = await chamar<{ subidos: string[] }>(`/api/padroes/empresa/${empresaId}/subir`, { method: 'POST', body: { unidadeId: origem, grupos: [...marcados] } });
       const nomesSubidos = (visao?.grupos || []).filter((g) => r.subidos.includes(g.id)).map((g) => g.nome);
-      onToast(nomesSubidos.length ? `${nomesSubidos.join(', ')}: agora é padrão da empresa` : 'Nada mudou.');
+      onToast(nomesSubidos.length ? `${nomesSubidos.join(', ')}：已设为企业的默认配置` : '没有变化。');
       onFeito?.();
       fechar();
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para subir.');
+      setErro(e instanceof Error ? e.message : '提交失败。');
     } finally {
       setOcupado(false);
     }
   };
 
   return (
-    <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Padrões da empresa" onClick={fechar}>
+    <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="企业默认配置" onClick={fechar}>
       <section className="proposal-drawer pz-assistente" onClick={(e) => e.stopPropagation()}>
         <div className="proposal-drawer-head">
           <div>
-            <span className="proposal-kicker">PADRÕES DA EMPRESA</span>
-            <h2>O que vale para todas as unidades de {empresaNome}</h2>
+            <span className="proposal-kicker">企业默认配置</span>
+            <h2>适用于 {empresaNome} 所有门店的配置</h2>
           </div>
-          <button type="button" className="pg-icone" aria-label="Fechar" onClick={fechar}>
+          <button type="button" className="pg-icone" aria-label="关闭" onClick={fechar}>
             <X size={16} />
           </button>
         </div>
         <p className="pz-texto">
-          Escolha o que <strong>{nomeOrigem}</strong> já usa e deve virar o padrão. As outras unidades passam a usar o mesmo, sem configurar de novo. Cada unidade ainda pode usar uma própria, a não ser que você trave.
+          选择 <strong>{nomeOrigem}</strong> 已在使用且应设为默认的配置。其他门店将自动沿用，无需重复配置。除非您锁定，否则各门店仍可使用自己的配置。
         </p>
         {unidades.length > 1 && (
           <label className="pz-origem">
-            <span>Trazer de</span>
+            <span>来源门店</span>
             <select className="input" value={origem} onChange={(e) => setOrigem(e.target.value)}>
               {unidades.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -111,9 +111,9 @@ export function AssistentePadroes({
         )}
         {erro && <p className="proposal-error" role="alert">{erro}</p>}
         {!visao ? (
-          <p className="cab-vazio">Carregando…</p>
+          <p className="cab-vazio">加载中…</p>
         ) : disponiveis.length === 0 ? (
-          <p className="cab-vazio">{nomeOrigem} ainda não tem conexão que possa virar padrão (IA, voz, Pix, e-mail…). O WhatsApp é sempre de cada unidade.</p>
+          <p className="cab-vazio">{nomeOrigem} 暂无可设为默认的连接（AI、语音、收款、邮箱…）。WhatsApp 始终由各门店独立配置。</p>
         ) : (
           <ul className="pz-lista">
             {disponiveis.map((g) => {
@@ -137,8 +137,8 @@ export function AssistentePadroes({
                     <span>
                       <strong>{g.nome}</strong>
                       <small>
-                        {nomes[g.id]?.[u?.propria || ''] || u?.propria || 'configurado'}
-                        {g.padrao && <> · substitui o padrão atual ({nomes[g.id]?.[g.padrao] || g.padrao})</>}
+                        {nomes[g.id]?.[u?.propria || ''] || u?.propria || '已配置'}
+                        {g.padrao && <> · 替换当前默认配置（{nomes[g.id]?.[g.padrao] || g.padrao}）</>}
                       </small>
                     </span>
                   </label>
@@ -147,13 +147,13 @@ export function AssistentePadroes({
             })}
           </ul>
         )}
-        <p className="pz-nota">Fica de fora: WhatsApp, Agenda (login do Google) e MCP, que são de cada unidade.</p>
+        <p className="pz-nota">不包含：WhatsApp、日程（Google 登录）和 MCP，这些均由各门店独立配置。</p>
         <div className="pg-form-acoes">
           <button className="pg-btn" type="button" onClick={fechar}>
-            Agora não
+            暂不
           </button>
           <button className="pg-btn is-primario" type="button" disabled={ocupado || marcados.size === 0} onClick={subir}>
-            <Upload size={14} /> Virar padrão da empresa
+            <Upload size={14} /> 设为企业的默认配置
           </button>
         </div>
       </section>
@@ -176,7 +176,7 @@ export function ConexoesDaEmpresa({ onToast }: { onToast: (m: string) => void })
         setEmpresas(r.empresas);
         setEmpresa((e) => e || r.empresas.find((x) => x.unidades > 1)?.id || r.empresas[0]?.id || '');
       },
-      (e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
+      (e) => setErro(e instanceof Error ? e.message : '加载失败。')
     );
   }, []);
   const carregar = useCallback(async () => {
@@ -187,7 +187,7 @@ export function ConexoesDaEmpresa({ onToast }: { onToast: (m: string) => void })
       setNomes(n);
       setErro('');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : '加载失败。');
     }
   }, [empresa]);
   useEffect(() => {
@@ -198,9 +198,9 @@ export function ConexoesDaEmpresa({ onToast }: { onToast: (m: string) => void })
   const travar = async (g: Grupo) => {
     try {
       setVisao(await chamar<Visao>(`/api/padroes/empresa/${empresa}/trava`, { method: 'PUT', body: { grupo: g.id, travado: !g.travado } }));
-      onToast(g.travado ? `${g.nome}: cada unidade pode usar a própria` : `${g.nome}: todas as unidades usam o padrão`);
+      onToast(g.travado ? `${g.nome}：各门店可使用自己的配置` : `${g.nome}：所有门店使用默认配置`);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para travar.');
+      setErro(e instanceof Error ? e.message : '锁定失败。');
     }
   };
 
@@ -209,60 +209,60 @@ export function ConexoesDaEmpresa({ onToast }: { onToast: (m: string) => void })
   const herdando = (visao?.grupos || []).reduce((n, g) => n + (g.padrao ? g.unidades.filter((u) => u.modo === 'herdar').length : 0), 0);
   const nomeDe = (gid: string, pid: string | null) => (pid ? nomes[gid]?.[pid] || pid : '');
 
-  if (!empresas) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
-  if (!empresas.length) return <p className="cab-vazio">Você não define os padrões de nenhuma empresa. Quem define é o dono ou o gestor da empresa.</p>;
+  if (!empresas) return <p className="cab-vazio">{erro || '加载中…'}</p>;
+  if (!empresas.length) return <p className="cab-vazio">您无权设置任何企业的默认配置。只有企业所有者或管理员可以设置。</p>;
 
   return (
     <div className="rge pz">
       <div className="rge-topo">
         {empresas.length > 1 && (
-          <div className="rge-empresas" role="tablist" aria-label="Empresa">
+          <div className="rge-empresas" role="tablist" aria-label="企业">
             {empresas.map((e) => (
               <button key={e.id} type="button" role="tab" aria-selected={e.id === empresa} className={e.id === empresa ? 'active' : ''} onClick={() => setEmpresa(e.id)}>
-                <i style={{ background: e.cor }} aria-hidden /> {e.nome} <small>{e.unidades} {e.unidades === 1 ? 'unidade' : 'unidades'}</small>
+                <i style={{ background: e.cor }} aria-hidden /> {e.nome} <small>{e.unidades} {e.unidades === 1 ? '个门店' : '个门店'}</small>
               </button>
             ))}
           </div>
         )}
         <div className="pz-acoes">
           <span className="pz-resumo">
-            <b className="num">{comPadrao}</b> de {visao?.grupos.length ?? 0} conexões com padrão · <b className="num">{herdando}</b> {herdando === 1 ? 'uso' : 'usos'} do padrão nas {emp?.unidades ?? 0} {emp?.unidades === 1 ? 'unidade' : 'unidades'}
+            <b className="num">{comPadrao}</b> / {visao?.grupos.length ?? 0} 项连接已设默认 · <b className="num">{herdando}</b> 次沿用于 {emp?.unidades ?? 0} 个门店
           </span>
           <button type="button" className="btn" onClick={() => setAssistente(true)}>
-            <Upload size={14} /> Trazer de uma unidade
+            <Upload size={14} /> 从门店导入
           </button>
         </div>
       </div>
       {erro && <p className="proposal-error" role="alert">{erro}</p>}
 
       {!visao ? (
-        <p className="cab-vazio">Carregando…</p>
+        <p className="cab-vazio">加载中…</p>
       ) : (
-        <section className="pz-mapa" aria-label="Como cada unidade está">
+        <section className="pz-mapa" aria-label="各门店配置情况">
           <table>
             <thead>
               <tr>
-                <th>Conexão</th>
-                <th>Padrão da empresa</th>
+                <th>连接</th>
+                <th>企业默认</th>
                 {(visao.grupos[0]?.unidades || []).map((u) => (
                   <th key={u.id}>{u.nome}</th>
                 ))}
-                <th aria-label="Trava" />
+                <th aria-label="锁定" />
               </tr>
             </thead>
             <tbody>
               {visao.grupos.map((g) => (
                 <tr key={g.id} className={g.travado ? 'travada' : ''}>
                   <th scope="row">{g.nome}</th>
-                  <td>{g.padrao ? <b>{nomeDe(g.id, g.padrao)}</b> : <span className="pz-sem">cada unidade usa a sua</span>}</td>
+                  <td>{g.padrao ? <b>{nomeDe(g.id, g.padrao)}</b> : <span className="pz-sem">各门店使用自己的配置</span>}</td>
                   {g.unidades.map((u) => {
                     const usaPadrao = Boolean(g.padrao) && u.modo === 'herdar';
                     return (
-                      <td key={u.id} title={usaPadrao ? 'Usa o padrão da empresa' : u.temPropria ? 'Usa a própria' : 'Não configurado'}>
+                      <td key={u.id} title={usaPadrao ? '使用企业默认配置' : u.temPropria ? '使用独立配置' : '未配置'}>
                         {usaPadrao ? (
-                          <span className="pz-uso is-padrao"><Building2 size={12} aria-hidden /> padrão</span>
+                          <span className="pz-uso is-padrao"><Building2 size={12} aria-hidden /> 默认</span>
                         ) : u.temPropria ? (
-                          <span className="pz-uso"><Store size={12} aria-hidden /> {nomeDe(g.id, u.propria) || 'própria'}</span>
+                          <span className="pz-uso"><Store size={12} aria-hidden /> {nomeDe(g.id, u.propria) || '独立配置'}</span>
                         ) : (
                           <span className="pz-sem">—</span>
                         )}
@@ -275,10 +275,10 @@ export function ConexoesDaEmpresa({ onToast }: { onToast: (m: string) => void })
                         type="button"
                         className={`pz-trava ${g.travado ? 'on' : ''}`}
                         aria-pressed={g.travado}
-                        title={g.travado ? 'Travado: todas as unidades usam o padrão. Clique para liberar.' : 'Liberado: cada unidade escolhe. Clique para travar.'}
+                        title={g.travado ? '已锁定：所有门店使用默认配置。点击解锁。' : '已解锁：各门店自行选择。点击锁定。'}
                         onClick={() => travar(g)}
                       >
-                        {g.travado ? <Lock size={13} /> : <LockOpen size={13} />} {g.travado ? 'Travado' : 'Liberado'}
+                        {g.travado ? <Lock size={13} /> : <LockOpen size={13} />} {g.travado ? '已锁定' : '已解锁'}
                       </button>
                     )}
                   </td>
@@ -291,9 +291,9 @@ export function ConexoesDaEmpresa({ onToast }: { onToast: (m: string) => void })
 
       <section className="pz-editor">
         <h3>
-          <Check size={15} aria-hidden /> Editar o padrão de {emp?.nome || 'empresa'}
+          <Check size={15} aria-hidden /> 编辑 {emp?.nome || '企业'} 的默认配置
         </h3>
-        <p className="pz-texto">O que você salvar aqui passa a valer, na hora, para todas as unidades que usam o padrão.</p>
+        <p className="pz-texto">您在此保存的配置会立即对所有沿用默认配置的门店生效。</p>
         {empresa && (
           <ConnectionsHub
             key={`${empresa}-${versao}`}

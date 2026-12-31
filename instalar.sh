@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Instalador do ZapFlow OS (macOS e Linux).
-# 1. Confere o Node.js: se não tiver, instala; se for antigo, atualiza (via nvm, sem sudo).
-# 2. Instala as dependências e gera a interface.
-# Uso: ./instalar.sh
+# ZapFlow OS 安装程序（macOS 和 Linux）。
+# 1. 检查 Node.js：未安装则安装；版本过旧则更新（通过 nvm，无需 sudo）。
+# 2. 安装依赖并构建界面。
+# 用法：./instalar.sh
 set -u
 
 MINIMO="22.13.0"
@@ -17,8 +17,8 @@ falhou() {
   printf '\n\033[31m✖ %s\033[0m\n' "$1"
   shift
   for linha in "$@"; do printf '  %s\n' "$linha"; done
-  printf '\n  Detalhes do erro ficaram em: %s\n' "$LOG"
-  printf '  Dúvida? Manda esse arquivo no grupo: https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV\n\n'
+  printf '\n  错误详情已保存到：%s\n' "$LOG"
+  printf '  有疑问？请把此文件发到群里：https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV\n\n'
   exit 1
 }
 
@@ -41,28 +41,31 @@ carregar_nvm() {
 }
 
 instalar_node() {
-  local acao="$1" # "instalar" ou "atualizar"
+  local acao="$1" # "instalar" 或 "atualizar"
+  # 仅用于界面显示：把逻辑动作值映射为中文
+  local acao_texto="安装"
+  [ "$acao" = "atualizar" ] && acao_texto="更新"
   if ! carregar_nvm; then
-    passo "Baixando o nvm (gerenciador de versões do Node, fica só na sua pasta, sem sudo)"
+    passo "正在下载 nvm（Node 版本管理器，仅安装在你的用户目录下，无需 sudo）"
     if command -v curl >/dev/null 2>&1; then
       curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_VERSAO/install.sh" | bash >>"$LOG" 2>&1
     elif command -v wget >/dev/null 2>&1; then
       wget -qO- "https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_VERSAO/install.sh" | bash >>"$LOG" 2>&1
     else
-      falhou "Não consegui $acao o Node: falta o curl (ou o wget) para baixar." \
-        "Instale o curl, ou baixe o Node LTS direto em https://nodejs.org," \
-        "feche e abra o terminal e rode ./instalar.sh de novo."
+      falhou "无法${acao_texto} Node：缺少用于下载的 curl（或 wget）。" \
+        "请安装 curl，或直接从 https://nodejs.org 下载 Node LTS，" \
+        "关闭并重新打开终端，然后再次运行 ./instalar.sh。"
     fi
-    carregar_nvm || falhou "Não consegui $acao o Node: o nvm não instalou." \
-      "Baixe o Node LTS direto em https://nodejs.org," \
-      "feche e abra o terminal e rode ./instalar.sh de novo."
+    carregar_nvm || falhou "无法${acao_texto} Node：nvm 安装失败。" \
+      "请直接从 https://nodejs.org 下载 Node LTS，" \
+      "关闭并重新打开终端，然后再次运行 ./instalar.sh。"
   fi
 
-  passo "Baixando o Node.js LTS (pode levar 1 ou 2 minutos)"
+  passo "正在下载 Node.js LTS（可能需要 1 到 2 分钟）"
   if ! nvm install --lts >>"$LOG" 2>&1; then
-    falhou "Não consegui $acao o Node.js." \
-      "Geralmente é internet instável ou falta de espaço no disco. Tente de novo em instantes." \
-      "Se continuar, baixe o Node LTS em https://nodejs.org e rode ./instalar.sh de novo."
+    falhou "无法${acao_texto} Node.js。" \
+      "通常是网络不稳定或磁盘空间不足。请稍后重试。" \
+      "如果仍然失败，请从 https://nodejs.org 下载 Node LTS，然后再次运行 ./instalar.sh。"
   fi
   nvm alias default 'lts/*' >>"$LOG" 2>&1
   nvm use default >>"$LOG" 2>&1
@@ -70,44 +73,44 @@ instalar_node() {
   local nova
   nova="$(node -v 2>/dev/null)"
   if [ -z "$nova" ] || ! versao_ok "$nova"; then
-    falhou "O Node até foi baixado, mas o terminal continua usando outra versão (${nova:-nenhuma})." \
-      "Feche e abra o terminal e rode ./instalar.sh de novo." \
-      "Se o erro voltar, desinstale o Node antigo e instale o LTS de https://nodejs.org."
+    falhou "Node 已下载，但终端仍在使用其他版本（${nova:-无}）。" \
+      "请关闭并重新打开终端，然后再次运行 ./instalar.sh。" \
+      "如果错误依旧，请卸载旧版 Node，并从 https://nodejs.org 安装 LTS 版本。"
   fi
-  verde "✓ Node.js $nova pronto."
-  amarelo "  Nos próximos terminais ele já vem certo. Se algum comando disser 'node: command not found', feche e abra o terminal."
+  verde "✓ Node.js $nova 已就绪。"
+  amarelo "  之后新开的终端会自动使用正确版本。如果某个命令提示 'node: command not found'，请关闭并重新打开终端。"
 }
 
-cd "$(dirname "$0")" || falhou "Não achei a pasta do ZapFlow."
-printf '\033[1mZapFlow OS · instalador\033[0m\n'
+cd "$(dirname "$0")" || falhou "未找到 ZapFlow 文件夹。"
+printf '\033[1mZapFlow OS · 安装程序\033[0m\n'
 
 # ── 1. Node.js ─────────────────────────────────────────────
-passo "Conferindo o Node.js (precisa do $MINIMO ou mais novo)"
+passo "正在检查 Node.js（需要 $MINIMO 或更高版本）"
 carregar_nvm || true
 if command -v node >/dev/null 2>&1; then
   ATUAL="$(node -v)"
   if versao_ok "$ATUAL"; then
-    verde "✓ Node.js $ATUAL já está numa versão boa."
+    verde "✓ Node.js $ATUAL 版本符合要求。"
   else
-    amarelo "Seu Node.js é o $ATUAL, antigo para o ZapFlow. Vou atualizar."
+    amarelo "你的 Node.js 是 $ATUAL，对 ZapFlow 来说版本过旧。我将进行更新。"
     instalar_node "atualizar"
   fi
 else
-  amarelo "Não achei o Node.js. Vou instalar."
+  amarelo "未找到 Node.js，我将进行安装。"
   instalar_node "instalar"
 fi
 
-# ── 2. Dependências e interface ────────────────────────────
-passo "Instalando as dependências (npm ci)"
-npm ci >>"$LOG" 2>&1 || falhou "O npm ci falhou." \
-  "Confira a internet e rode ./instalar.sh de novo." \
-  "Se continuar, apague a pasta node_modules e tente outra vez."
-verde "✓ Dependências instaladas."
+# ── 2. 依赖与界面 ────────────────────────────────────────────
+passo "正在安装依赖 (npm ci)"
+npm ci >>"$LOG" 2>&1 || falhou "npm ci 失败。" \
+  "请检查网络后再次运行 ./instalar.sh。" \
+  "如果仍然失败，请删除 node_modules 文件夹后重试。"
+verde "✓ 依赖已安装。"
 
-passo "Gerando a interface (npm run build)"
-npm run build >>"$LOG" 2>&1 || falhou "O build da interface falhou." "Rode ./instalar.sh de novo; se continuar, manda o log no grupo."
-verde "✓ Interface pronta."
+passo "正在构建界面 (npm run build)"
+npm run build >>"$LOG" 2>&1 || falhou "界面构建失败。" "请再次运行 ./instalar.sh；如果仍然失败，请把日志发到群里。"
+verde "✓ 界面已就绪。"
 
 rm -f "$LOG"
-printf '\n\033[32m\033[1m✓ ZapFlow instalado.\033[0m\n'
-printf '  Para abrir: \033[1mnpm start\033[0m e acesse http://127.0.0.1:4180\n\n'
+printf '\n\033[32m\033[1m✓ ZapFlow 已安装。\033[0m\n'
+printf '  启动方式：\033[1mnpm start\033[0m 并访问 http://127.0.0.1:4180\n\n'

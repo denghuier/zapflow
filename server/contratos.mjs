@@ -113,7 +113,7 @@ function somarDias(dataIso, dias) {
 
 function lerProposta(id) {
   const p = db.prepare('SELECT * FROM proposals WHERE id = ?').get(String(id || ''));
-  if (!p) throw erro(404, 'Proposta não encontrada.');
+  if (!p) throw erro(404, '未找到提案。');
   return p;
 }
 
@@ -146,22 +146,22 @@ export function detalheDaProposta(id) {
 
 // ── itens e escopo (só rascunho) ──────────────────────────────────────────
 function exigirRascunho(p) {
-  if (p.status !== 'draft') throw erro(409, 'Só rascunhos podem ser alterados. Para mudar uma proposta enviada, duplique e envie a nova versão.');
+  if (p.status !== 'draft') throw erro(409, '只有草稿可以修改。如需更改已发送的提案，请复制并发送新版本。');
 }
 
 function limparItem(bruto, ordem) {
   const productId = bruto?.product_id ? String(bruto.product_id) : null;
   const prod = productId ? db.prepare('SELECT * FROM products WHERE id = ?').get(productId) : null;
-  if (productId && !prod) throw erro(400, `Item ${ordem + 1}: produto não encontrado no catálogo.`);
+  if (productId && !prod) throw erro(400, `第 ${ordem + 1} 项：商品目录中未找到该商品。`);
   const nome = String(bruto?.nome ?? prod?.name ?? '').trim().slice(0, 200);
-  if (!nome) throw erro(400, `Item ${ordem + 1}: informe o nome.`);
+  if (!nome) throw erro(400, `第 ${ordem + 1} 项：请填写名称。`);
   const quantidade = bruto?.quantidade === undefined ? 1 : Number(bruto.quantidade);
-  if (!Number.isFinite(quantidade) || quantidade <= 0 || quantidade > 1_000_000) throw erro(400, `Item ${ordem + 1}: quantidade inválida.`);
+  if (!Number.isFinite(quantidade) || quantidade <= 0 || quantidade > 1_000_000) throw erro(400, `第 ${ordem + 1} 项：数量无效。`);
   const preco = bruto?.preco_unit_cents !== undefined ? Number(bruto.preco_unit_cents) : centavos(prod?.price);
-  if (!Number.isInteger(preco) || preco < 0 || preco > 1e12) throw erro(400, `Item ${ordem + 1}: preço inválido (em centavos).`);
+  if (!Number.isInteger(preco) || preco < 0 || preco > 1e12) throw erro(400, `第 ${ordem + 1} 项：价格无效（单位：分）。`);
   const bruto_cents = Math.round(preco * quantidade);
   const desconto = bruto?.desconto_cents === undefined ? 0 : Number(bruto.desconto_cents);
-  if (!Number.isInteger(desconto) || desconto < 0 || desconto > bruto_cents) throw erro(400, `Item ${ordem + 1}: desconto inválido.`);
+  if (!Number.isInteger(desconto) || desconto < 0 || desconto > bruto_cents) throw erro(400, `第 ${ordem + 1} 项：折扣无效。`);
   return {
     product_id: productId,
     nome,
@@ -178,8 +178,8 @@ function limparItem(bruto, ordem) {
 export function salvarItens(propostaId, itensBrutos, autor) {
   const p = lerProposta(propostaId);
   exigirRascunho(p);
-  if (!Array.isArray(itensBrutos)) throw erro(400, 'Envie a lista de itens.');
-  if (itensBrutos.length > MAX_ITENS) throw erro(400, `No máximo ${MAX_ITENS} itens por proposta.`);
+  if (!Array.isArray(itensBrutos)) throw erro(400, '请提交项目列表。');
+  if (itensBrutos.length > MAX_ITENS) throw erro(400, `每个提案最多 ${MAX_ITENS} 项。`);
   const itens = itensBrutos.map(limparItem);
   const total = itens.reduce((s, i) => s + i.total_cents, 0);
   db.exec('BEGIN IMMEDIATE');
@@ -211,27 +211,27 @@ export function salvarCondicoes(propostaId, corpo = {}) {
   if (corpo.escopo_excluido !== undefined) novo.escopo_excluido = String(corpo.escopo_excluido).slice(0, 20000);
   if (corpo.limite_ajustes !== undefined) {
     const n = corpo.limite_ajustes === null || corpo.limite_ajustes === '' ? null : Number(corpo.limite_ajustes);
-    if (n !== null && (!Number.isInteger(n) || n < 0 || n > 100)) throw erro(400, 'Limite de ajustes: de 0 a 100 (vazio = sem limite).');
+    if (n !== null && (!Number.isInteger(n) || n < 0 || n > 100)) throw erro(400, '修改次数上限：0 到 100（留空 = 不限）。');
     novo.limite_ajustes = n;
   }
   for (const campo of ['validade', 'prazo_entrega']) {
     if (corpo[campo] === undefined) continue;
     const v = String(corpo[campo] || '');
-    if (v && !dataValida(v)) throw erro(400, `Data inválida em ${campo === 'validade' ? 'validade' : 'prazo de entrega'} (use AAAA-MM-DD).`);
+    if (v && !dataValida(v)) throw erro(400, `${campo === 'validade' ? '有效期' : '交付期限'}日期无效（请使用 YYYY-MM-DD）。`);
     novo[campo] = v;
   }
   if (corpo.cond_parcelas !== undefined) {
     const n = Number(corpo.cond_parcelas);
-    if (!Number.isInteger(n) || n < 1 || n > 60) throw erro(400, 'Parcelas: de 1 a 60.');
+    if (!Number.isInteger(n) || n < 1 || n > 60) throw erro(400, '期数：1 到 60。');
     novo.cond_parcelas = n;
   }
   if (corpo.cond_periodicidade !== undefined) {
-    if (!PERIODICIDADES.includes(corpo.cond_periodicidade)) throw erro(400, 'Periodicidade inválida.');
+    if (!PERIODICIDADES.includes(corpo.cond_periodicidade)) throw erro(400, '周期无效。');
     novo.cond_periodicidade = corpo.cond_periodicidade;
   }
   if (corpo.cond_dia_vencimento !== undefined) {
     const n = corpo.cond_dia_vencimento === null || corpo.cond_dia_vencimento === '' ? null : Number(corpo.cond_dia_vencimento);
-    if (n !== null && (!Number.isInteger(n) || n < 1 || n > 28)) throw erro(400, 'Dia de vencimento: de 1 a 28.');
+    if (n !== null && (!Number.isInteger(n) || n < 1 || n > 28)) throw erro(400, '到期日：1 到 28。');
     novo.cond_dia_vencimento = n;
   }
   const campos = Object.keys(novo);
@@ -257,20 +257,20 @@ export function copiarDetalhes(deId, paraId) {
 export function aoEnviarProposta(propostaId, autor) {
   const p = lerProposta(propostaId);
   if (!p.validade) db.prepare('UPDATE proposals SET validade = ? WHERE id = ?').run(somarDias(localDate(), lerAjuste('proposta.validade_dias')), p.id);
-  registrarEvento({ clienteId: p.contact_id, entidade: { tipo: 'proposta', id: p.id }, tipo: 'proposta.enviada', resumo: `Proposta "${p.title}" enviada`, autor });
+  registrarEvento({ clienteId: p.contact_id, entidade: { tipo: 'proposta', id: p.id }, tipo: 'proposta.enviada', resumo: `提案“${p.title}”已发送`, autor });
 }
 
 export function aoCriarProposta(propostaId, autor) {
   const p = lerProposta(propostaId);
-  registrarEvento({ clienteId: p.contact_id, entidade: { tipo: 'proposta', id: p.id }, tipo: 'proposta.criada', resumo: `Proposta "${p.title}" criada`, autor });
+  registrarEvento({ clienteId: p.contact_id, entidade: { tipo: 'proposta', id: p.id }, tipo: 'proposta.criada', resumo: `提案“${p.title}”已创建`, autor });
 }
 
 export function recusarProposta(propostaId, { motivo = '' } = {}, autor = {}) {
   const p = lerProposta(propostaId);
-  if (p.status !== 'sent') throw erro(409, 'Só uma proposta enviada pode ser recusada.');
+  if (p.status !== 'sent') throw erro(409, '只有已发送的提案可以被拒绝。');
   const m = String(motivo || '').trim().slice(0, 1000);
   db.prepare("UPDATE proposals SET status = 'rejected', recusa_motivo = ? WHERE id = ?").run(m, p.id);
-  registrarEvento({ clienteId: p.contact_id, entidade: { tipo: 'proposta', id: p.id }, tipo: 'proposta.recusada', resumo: `Proposta "${p.title}" recusada`, motivo: m, autor });
+  registrarEvento({ clienteId: p.contact_id, entidade: { tipo: 'proposta', id: p.id }, tipo: 'proposta.recusada', resumo: `提案“${p.title}”已被拒绝`, motivo: m, autor });
   return detalheDaProposta(p.id);
 }
 
@@ -309,11 +309,11 @@ export function aceitarProposta(propostaId, { canal = 'manual', quem = '', obser
     // Aceita antes da V2 (sem contrato): continua como está.
     return { ok: true, jaAceita: true, proposta: detalheDaProposta(p0.id), contrato: null };
   }
-  if (!['draft', 'sent'].includes(p0.status)) throw erro(409, 'Esta proposta foi recusada. Volte para rascunho e envie de novo para poder aceitar.');
-  if (!CANAIS_DE_ACEITE.includes(canal)) throw erro(400, 'Canal de aceite inválido.');
-  if (p0.status === 'draft' && canal === 'whatsapp') throw erro(409, 'Esta proposta ainda não foi enviada pelo WhatsApp.');
+  if (!['draft', 'sent'].includes(p0.status)) throw erro(409, '该提案已被拒绝。请退回草稿并重新发送后再接受。');
+  if (!CANAIS_DE_ACEITE.includes(canal)) throw erro(400, '接受渠道无效。');
+  if (p0.status === 'draft' && canal === 'whatsapp') throw erro(409, '该提案尚未通过 WhatsApp 发送。');
   const hoje = localDate();
-  if (p0.validade && p0.validade < hoje) throw erro(409, `Proposta vencida em ${p0.validade.split('-').reverse().join('/')}. Renove a validade antes de aceitar.`);
+  if (p0.validade && p0.validade < hoje) throw erro(409, `提案已于 ${p0.validade.split('-').reverse().join('/')} 过期。请先延长有效期再接受。`);
 
   const aceite = {
     canal,
@@ -326,7 +326,7 @@ export function aceitarProposta(propostaId, { canal = 'manual', quem = '', obser
   const docType = p0.doc_type || 'proposta';
   if (!GERAM_CONTRATO.includes(docType)) {
     db.prepare("UPDATE proposals SET status = 'accepted', aceite_json = ? WHERE id = ?").run(JSON.stringify(aceite), p0.id);
-    registrarEvento({ clienteId: p0.contact_id, entidade: { tipo: 'proposta', id: p0.id }, tipo: 'proposta.aceita', resumo: `"${p0.title}" confirmado`, autor });
+    registrarEvento({ clienteId: p0.contact_id, entidade: { tipo: 'proposta', id: p0.id }, tipo: 'proposta.aceita', resumo: `“${p0.title}”已确认`, autor });
     return { ok: true, proposta: detalheDaProposta(p0.id), contrato: null };
   }
 
@@ -362,7 +362,7 @@ export function aceitarProposta(propostaId, { canal = 'manual', quem = '', obser
         status: 'active',
         owner_name: vendedor.autorNome || '',
         generate_entries: total > 0,
-        notes: `Gerado pela proposta "${p.title}".`,
+        notes: `由提案“${p.title}”生成。`,
       },
       { actor: autor.autorNome || 'sistema' }
     );
@@ -393,19 +393,19 @@ export function aceitarProposta(propostaId, { canal = 'manual', quem = '', obser
     db.prepare(
       `INSERT INTO contrato_escopos (id, contrato_id, versao, incluido, excluido, limite_ajustes, prazo_comprometido, motivo, autor_id, autor_nome, criado_em)
        VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(uid('escopo'), contrato.id, p.escopo_incluido || '', p.escopo_excluido || '', p.limite_ajustes ?? null, p.prazo_entrega || '', 'Escopo da proposta aceita.', autor.autorId || null, autor.autorNome || '', agora);
+    ).run(uid('escopo'), contrato.id, p.escopo_incluido || '', p.escopo_excluido || '', p.limite_ajustes ?? null, p.prazo_entrega || '', '已接受提案的范围。', autor.autorId || null, autor.autorNome || '', agora);
 
     db.prepare("UPDATE proposals SET status = 'accepted', aceite_json = ?, contrato_id = ? WHERE id = ?").run(JSON.stringify(aceite), contrato.id, p.id);
 
     ligar({ origem: { tipo: 'proposta', id: p.id }, destino: { tipo: 'contrato', id: contrato.id }, relacao: 'gerou', autor });
     for (const e of criado.generatedEntries || []) ligar({ origem: { tipo: 'contrato', id: contrato.id }, destino: { tipo: 'parcela', id: e.id }, relacao: 'gerou', autor });
 
-    const quemTxt = aceite.quem ? ` por ${aceite.quem}` : '';
+    const quemTxt = aceite.quem ? ` 由 ${aceite.quem}` : '';
     registrarEvento({
       clienteId: p.contact_id,
       entidade: { tipo: 'proposta', id: p.id },
       tipo: 'proposta.aceita',
-      resumo: `Proposta "${p.title}" aceita${quemTxt} (${canal})`,
+      resumo: `提案“${p.title}”已接受${quemTxt}（${canal}）`,
       depois: aceite,
       autor,
     });
@@ -413,7 +413,7 @@ export function aceitarProposta(propostaId, { canal = 'manual', quem = '', obser
       clienteId: p.contact_id,
       entidade: { tipo: 'contrato', id: contrato.id },
       tipo: 'contrato.criado',
-      resumo: `Contrato ${numero} criado: ${(total / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} em ${parcelas}x`,
+      resumo: `合同 ${numero} 已创建：金额 ${(total / 100).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' })}，分 ${parcelas} 期`,
       depois: { numero, total_cents: total, parcelas, itens: itens.length },
       autor,
     });
@@ -430,7 +430,7 @@ export function aceitarProposta(propostaId, { canal = 'manual', quem = '', obser
   // O cliente vai para "Fechado" no funil (fora da transação: o funil tem a dele).
   try {
     const c = db.prepare('SELECT stage FROM contacts WHERE id = ?').get(p0.contact_id);
-    if (c && c.stage !== 'fechado') moveKanbanCard({ board: 'commercial', entityId: p0.contact_id, toStage: 'fechado', actor: autor.autorNome || 'sistema', note: 'Proposta aceita: contrato criado.' });
+    if (c && c.stage !== 'fechado') moveKanbanCard({ board: 'commercial', entityId: p0.contact_id, toStage: 'fechado', actor: autor.autorNome || 'sistema', note: '提案已接受：合同已创建。' });
   } catch {}
 
   return { ok: true, proposta: detalheDaProposta(p0.id), contrato: lerContrato(contratoId) };
@@ -439,7 +439,7 @@ export function aceitarProposta(propostaId, { canal = 'manual', quem = '', obser
 // ── contratos ─────────────────────────────────────────────────────────────
 export function lerContrato(id) {
   const c = db.prepare('SELECT * FROM fin_contracts WHERE id = ?').get(String(id || ''));
-  if (!c) throw erro(404, 'Contrato não encontrado.');
+  if (!c) throw erro(404, '未找到合同。');
   const cliente = c.contact_id ? db.prepare('SELECT id, name, phone FROM contacts WHERE id = ?').get(c.contact_id) : null;
   const parcelas = db
     .prepare("SELECT id, title, status, amount_cents, paid_cents, due_date, installment_no, installment_total FROM fin_entries WHERE contract_id = ? AND status != 'canceled' ORDER BY due_date, installment_no")
@@ -506,22 +506,22 @@ export function listarContratos({ clienteId = null } = {}) {
 /** Encerrar (cancelar) o contrato: exige motivo; parcelas em aberto podem ser canceladas junto. */
 export function encerrarContrato(id, { motivo = '', cancelar_parcelas = false } = {}, autor = {}) {
   const c = db.prepare('SELECT * FROM fin_contracts WHERE id = ?').get(String(id || ''));
-  if (!c) throw erro(404, 'Contrato não encontrado.');
-  if (c.status === 'canceled') throw erro(409, 'Já está encerrado.');
+  if (!c) throw erro(404, '未找到合同。');
+  if (c.status === 'canceled') throw erro(409, '已终止。');
   const m = String(motivo || '').trim();
-  if (!m) throw erro(400, 'Diga o motivo do encerramento (fica guardado).');
+  if (!m) throw erro(400, '请填写终止原因（将被记录）。');
   const agora = new Date().toISOString();
   let canceladas = 0;
   db.exec('BEGIN IMMEDIATE');
   try {
-    db.prepare("UPDATE fin_contracts SET status = 'canceled', notes = TRIM(notes || ?), updated_at = ? WHERE id = ?").run(`\nEncerrado em ${hoje()}: ${m}`, agora, c.id);
+    db.prepare("UPDATE fin_contracts SET status = 'canceled', notes = TRIM(notes || ?), updated_at = ? WHERE id = ?").run(`\n于 ${hoje()} 终止：${m}`, agora, c.id);
     if (cancelar_parcelas) canceladas = db.prepare("UPDATE fin_entries SET status = 'canceled', updated_at = ? WHERE contract_id = ? AND status IN ('planned','pending','overdue') AND COALESCE(paid_cents, 0) = 0").run(agora, c.id).changes;
     db.exec('COMMIT');
   } catch (e) {
     db.exec('ROLLBACK');
     throw e;
   }
-  registrarEvento({ clienteId: c.contact_id, entidade: { tipo: 'contrato', id: c.id }, tipo: 'contrato.encerrado', resumo: `Contrato ${c.numero || c.title} encerrado${canceladas ? ` (${canceladas} parcela(s) em aberto cancelada(s))` : ''}`, antes: { status: c.status }, depois: { status: 'canceled' }, motivo: m, autor });
+  registrarEvento({ clienteId: c.contact_id, entidade: { tipo: 'contrato', id: c.id }, tipo: 'contrato.encerrado', resumo: `合同 ${c.numero || c.title} 已终止${canceladas ? `（已取消 ${canceladas} 笔未结分期）` : ''}`, antes: { status: c.status }, depois: { status: 'canceled' }, motivo: m, autor });
   return { ...lerContrato(c.id), parcelasCanceladas: canceladas };
 }
 
@@ -530,7 +530,7 @@ function responder(res, fn) {
   try {
     res.json(fn());
   } catch (e) {
-    res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : 'Erro ao processar.' });
+    res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : '处理失败。' });
     if (!e.statusCode) console.error('[contratos]', e);
   }
 }

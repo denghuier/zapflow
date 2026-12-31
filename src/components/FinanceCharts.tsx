@@ -12,20 +12,20 @@ export interface CashflowPoint {
 function shortMoney(v: number) {
   const abs = Math.abs(v);
   const sign = v < 0 ? '−' : '';
-  if (abs >= 1_000_000) return `${sign}R$ ${(abs / 1_000_000).toFixed(1)}M`;
-  if (abs >= 1_000) return `${sign}R$ ${(abs / 1_000).toFixed(abs >= 10_000 ? 0 : 1)}k`;
-  return `${sign}R$ ${Math.round(abs)}`;
+  if (abs >= 1_000_000) return `${sign}¥ ${(abs / 1_000_000).toFixed(1)}M`;
+  if (abs >= 1_000) return `${sign}¥ ${(abs / 1_000).toFixed(abs >= 10_000 ? 0 : 1)}k`;
+  return `${sign}¥ ${Math.round(abs)}`;
 }
 
 function fullMoney(v: number) {
-  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return Number(v || 0).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 }
 
 function fmtAxisDate(iso: string) {
   if (!iso) return '';
   if (iso.length === 7) {
     const [y, m] = iso.split('-');
-    const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
     return `${months[Math.max(0, Number(m) - 1)]}/${y.slice(2)}`;
   }
   const parts = iso.split('-');
@@ -40,8 +40,8 @@ export function CashflowPillChart({
   series,
   mode = 'both',
   chartStyle = 'bars',
-  emptyTitle = 'Sem movimentações no período',
-  emptyNote = 'Registre um lançamento, pedido ou importe um extrato para visualizar o fluxo financeiro.',
+  emptyTitle = '期间暂无收支流水',
+  emptyNote = '登记一笔账目、订单或导入对账单以查看资金流水。',
 }: {
   series: CashflowPoint[];
   mode?: 'both' | 'realized' | 'forecast';
@@ -110,7 +110,7 @@ export function CashflowPillChart({
 
   return (
     <div className="fin-svg-chart" onMouseLeave={() => setHoverIdx(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Gráfico de fluxo financeiro realizado versus previsto">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="实际与预计资金流水图">
         <defs>
           <pattern id={`hatch-${hatchId}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
             <rect width="6" height="6" className="fin-hatch-bg" />
@@ -199,9 +199,9 @@ export function CashflowPillChart({
           style={{ left: `${Math.min(82, Math.max(18, ((padL + slotW * hoverIdx + slotW / 2) / W) * 100))}%` }}
         >
           <strong className="mono">{fmtAxisDate(activePoint.date)}</strong>
-          <div><span>Recebido</span><b className="mono">{fullMoney(activePoint.realizedInBrl)}</b></div>
-          <div><span>Previsto (a receber)</span><b className="mono">{fullMoney(activePoint.forecastInBrl)}</b></div>
-          <div><span>Pago</span><b className="mono">{fullMoney(activePoint.realizedOutBrl)}</b></div>
+          <div><span>已收</span><b className="mono">{fullMoney(activePoint.realizedInBrl)}</b></div>
+          <div><span>预计（待收）</span><b className="mono">{fullMoney(activePoint.forecastInBrl)}</b></div>
+          <div><span>已付</span><b className="mono">{fullMoney(activePoint.realizedOutBrl)}</b></div>
         </div>
       )}
     </div>
@@ -228,7 +228,7 @@ export function RadialSegmentedGauge({
 
   return (
     <div className="fin-gauge">
-      <svg viewBox="0 0 240 132" role="img" aria-label={value != null ? `Índice ${value} de 100` : 'Índice indisponível'}>
+      <svg viewBox="0 0 240 132" role="img" aria-label={value != null ? `指数 ${value} / 100` : '指数不可用'}>
         {Array.from({ length: segments }).map((_, i) => {
           const angleDeg = 180 + (i / (segments - 1)) * 180;
           const rad = (angleDeg * Math.PI) / 180;
@@ -244,7 +244,7 @@ export function RadialSegmentedGauge({
           {value != null ? value : '—'}
         </text>
         <text x={cx} y={cy + 6} textAnchor="middle" className="fin-gauge-sub">
-          {value != null ? 'de 100 pontos' : 'Sem base suficiente'}
+          {value != null ? '满分 100 分' : '数据不足'}
         </text>
       </svg>
       <p className="fin-gauge-caption">{subtitle}</p>

@@ -58,8 +58,9 @@
   --info-suave: #ebf3ff;
 
   /* Tipografia geométrica moderna (ZERO serifada) */
-  --fonte-titulo: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --fonte-texto: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  /* NOTE: 拉丁字符用 Plus Jakarta Sans，中文回退到系统内置中文字体（PingFang SC / 微软雅黑 / Noto Sans SC），两边字形都完整 */
+  --fonte-titulo: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  --fonte-texto: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
   /* Sem fonte mono na interface (regra do designer): números e códigos curtos usam a fonte do texto
      com algarismos de largura fixa. Só bloco de código de verdade (config, JSON) usa --fonte-codigo. */
   --fonte-mono: var(--fonte-texto);

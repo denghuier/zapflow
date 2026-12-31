@@ -120,7 +120,7 @@ try {
   const cli = await ok(api, '/api/contacts', { method: 'POST', body: { name: 'Caio Cliente', phone: '5531977776666' } });
   await ok(vera.cli, `/api/contacts/${cli.id}/assumir`, { method: 'POST' }).catch(() => null);
   // "Hoje" no fuso da operação (em UTC, depois das 21h já seria amanhã).
-  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
   const mt = await ok(api, '/api/meetings', { method: 'POST', body: { contact_id: cli.id, title: 'Avaliação', scheduled_at: `${hoje}T15:00:00.000Z` } });
   const mid = mt.meeting?.id || mt.id;
   const rec = (await ok(rita.cli, '/api/mesa')).dados.recepcao;

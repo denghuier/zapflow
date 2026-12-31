@@ -83,7 +83,7 @@ try {
   await ok('/api/system/connections/whatsapp/evolution', { method: 'POST', body: { activate: false, fields: { url: 'https://evo.exemplo.invalid', apiKey: 'SEGREDO-CONEXAO', instancia: 'zap' } } });
   r = await cfg('/api/system/connections/whatsapp/evolution', { method: 'POST', body: { activate: false, fields: { url: 'https://evil.exemplo.invalid' } } });
   assert.equal(r.status, 400, `Evolution: URL nova sem a chave → 400 (${r.text})`);
-  assert.ok(/trocou o endereço/i.test(r.text), 'e explica o porquê');
+  assert.ok(/更改了地址/.test(r.text), 'e explica o porquê');
 
   // ── 4. Google Agenda ──
   assert.equal((await recep('/api/integrations/google-calendar/config', { method: 'POST', body: { clientId: 'x', clientSecret: 'y' } })).status, 403, 'recepção não troca o OAuth do Google');
@@ -95,7 +95,7 @@ try {
   const { state } = await ok('/api/integrations/google-calendar/auth-url');
   const volta = await fetch(`${base}/api/integrations/google-calendar/callback?code=abc&state=${state}`, { redirect: 'manual' });
   const destino = decodeURIComponent(volta.headers.get('location') || '');
-  assert.ok(/gcal=error/.test(destino) && /outra pessoa/.test(destino), `volta do Google sem a sessão de quem pediu: recusada (${destino})`);
+  assert.ok(/gcal=error/.test(destino) && /其他人员/.test(destino), `从 Google 回跳时没有发起人的会话，被拒绝 (${destino})`);
 
   console.log('ok: segredos mascarados, webhook só com acesso total, chave não segue endereço novo, Google em Configurações');
 } finally {

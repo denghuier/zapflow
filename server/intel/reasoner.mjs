@@ -720,22 +720,22 @@ async function planWithLlm(question, context, interp, aiConfig, fetchImpl = fetc
   // nunca roda sozinha a partir do que o modelo decidiu.
   const defs = listToolDefs().filter(t => !t.sensitive && (t.permissions || ['read']).every((p) => p === 'read') && !['list_public_apis','call_public_api'].includes(t.name));
   const catalog = defs.map((t) => `- ${t.name}: ${t.description}`).join('\n');
-  const sys = `Você é o planejador da Consulta ZapFlow. Responda APENAS JSON válido:
-{"steps":[{"tool":"nome","args":{...}}]}
-Tools:
+  const sys = `你是 ZapFlow 咨询的规划器。只输出合法的 JSON：
+{"steps":[{"tool":"name","args":{...}}]}
+工具：
 ${catalog}
-Regras: CRM para leads/clientes; nunca peça CNPJ se a pergunta for pessoa/CRM; máx 6 steps; args curtos; use crm_origin_funnel / proposals_no_reply / objection_stats / operation_diagnosis / finance_summary / catalog_overview quando couber.`;
+规则：涉及线索/客户时使用 CRM 工具；如果问题关于个人或 CRM，绝不要索要统一社会信用代码；最多 6 个步骤；参数保持简短；适用时使用 crm_origin_funnel / proposals_no_reply / objection_stats / operation_diagnosis / finance_summary / catalog_overview。`;
   const res = await callBYOK({
     system: sys,
     messages: [
       {
         role: 'user',
         content: lines(
-          `Pergunta: ${question}`,
-          `Goals: ${(interp?.goals || []).join(', ')}`,
-          interp?.nameHint ? `Nome: ${interp.nameHint}` : null,
-          interp?.source ? `Origem: ${interp.source}` : null,
-          context?.entities ? `Foco: ${JSON.stringify(context.entities).slice(0, 300)}` : null
+          `问题：${question}`,
+          `目标：${(interp?.goals || []).join(', ')}`,
+          interp?.nameHint ? `名称：${interp.nameHint}` : null,
+          interp?.source ? `来源：${interp.source}` : null,
+          context?.entities ? `焦点：${JSON.stringify(context.entities).slice(0, 300)}` : null
         ),
       },
     ],
@@ -779,7 +779,7 @@ async function synthesizeWithLlm(question, baseOut, traces, context, aiConfig, m
       aiEngine: {
         mode: 'local',
         provider: null,
-        providerName: 'Modo local',
+        providerName: '本地模式',
         model: null,
         usedLlm: false,
       },
@@ -789,29 +789,29 @@ async function synthesizeWithLlm(question, baseOut, traces, context, aiConfig, m
   const traceDigest = (traces || [])
     .slice(0, 10)
     .map((t) => {
-      const payload = t.ok ? JSON.stringify(t.data ?? {}).slice(0, 650) : `ERRO: ${t.error || 'falhou'}`;
-      return `[${t.tool}] (${t.ok ? 'ok' : 'falhou'}): ${payload}`;
+      const payload = t.ok ? JSON.stringify(t.data ?? {}).slice(0, 650) : `错误：${t.error || '失败'}`;
+      return `[${t.tool}] (${t.ok ? 'ok' : '失败'}): ${payload}`;
     })
     .join('\n');
 
   const sys = [
-    'Você é a Consulta do ZapFlow OS — um copiloto operacional conectado diretamente ao CRM, Financeiro, Rastreamento, Catálogo, Agenda e APIs públicas.',
-    'REGRAS INVIOLÁVEIS:',
-    '1. Responda em português do Brasil, de forma direta, clara, analítica e natural, sem rodeios nem meta-fala.',
-    '2. Use EXCLUSIVAMENTE os fatos, números, nomes e resultados presentes nas evidências das ferramentas abaixo.',
-    '3. NUNCA invente números, contatos, vendas, links, saldos ou respostas de integrações que falharam ou não foram consultadas.',
-    '4. Se alguma ferramenta ou API falhou ou faltou dado, informe objetivamente a limitação.',
-    '5. Quando houver recomendação prática baseada nos dados reais, destaque o próximo passo objetivo.',
+    '你是 ZapFlow OS 的「咨询」助手——一个直连 CRM、财务、追踪、商品目录、日程和公共 API 的运营副驾。',
+    '不可违背的规则：',
+    '1. 用简体中文回答，直接、清晰、有分析性、自然，不绕弯子也不说套话。',
+    '2. 只使用下面工具证据中存在的事实、数字、名称和结果。',
+    '3. 绝不编造数字、联系人、成交、链接、余额，或失败/未查询的集成的结果。',
+    '4. 如果某个工具或 API 失败或缺少数据，客观说明该限制。',
+    '5. 当基于真实数据有可执行的建议时，突出明确的下一步。',
   ].join('\n');
 
   const userPrompt = lines(
-    `Pergunta do operador: ${question}`,
+    `操作员的问题：${question}`,
     '',
-    'Resumo determinístico local (referência fiel):',
+    '本地确定性摘要（可信参照）：',
     String(baseOut.answer || '').slice(0, 1800),
     '',
-    'Evidências coletadas das ferramentas do ZapFlow:',
-    traceDigest || '(nenhuma ferramenta retornou dados extras)'
+    'ZapFlow 工具收集到的证据：',
+    traceDigest || '（没有工具返回额外数据）'
   );
 
   const res = await callBYOK({
@@ -860,7 +860,7 @@ async function synthesizeWithLlm(question, baseOut, traces, context, aiConfig, m
       answer: res.text.trim(),
       sources: [
         ...(baseOut.sources || []),
-        { name: `${aiConfig.providerName} · ${aiConfig.model}`, note: 'síntese sobre evidências' },
+        { name: `${aiConfig.providerName} · ${aiConfig.model}`, note: '基于证据的综合' },
       ],
     },
     aiEngine: {
@@ -882,7 +882,7 @@ function analyzeGaps(interp, traces, question, context) {
   for (const slot of interp.requiredSlots || []) {
     if (!ok(slot)) {
       gaps.push({
-        reason: `slot obrigatório: ${slot}`,
+        reason: `必需槽位：${slot}`,
         tool: slot,
         args: argsForTool(slot, interp, question, context, 2),
       });
@@ -893,7 +893,7 @@ function analyzeGaps(interp, traces, question, context) {
   if (resolved?.data?.kind === 'agent' && !ok('agent_contact_messages') && !ok('agent_performance')) {
     const ag = resolved.data.agents?.[0]?.name || interp.agent;
     gaps.push({
-      reason: 'agente resolvido — buscar mensagens/performance',
+      reason: '已解析智能体——获取消息/表现',
       tool: interp.contactFromPair || interp.nameHint ? 'agent_contact_messages' : 'agent_performance',
       args: {
         agent: ag,
@@ -906,7 +906,7 @@ function analyzeGaps(interp, traces, question, context) {
     const id = resolved.data.contacts?.[0]?.id;
     if (id) {
       gaps.push({
-        reason: 'nome é contato — ficha',
+        reason: '名称是联系人——获取档案',
         tool: 'get_client_context',
         args: { contactId: id },
       });
@@ -918,7 +918,7 @@ function analyzeGaps(interp, traces, question, context) {
     !ok('agent_contact_messages')
   ) {
     gaps.push({
-      reason: 'ambíguo — priorizar agente no atendimento',
+      reason: '有歧义——优先在会话中匹配智能体',
       tool: 'agent_contact_messages',
       args: {
         agent: resolved.data.agents?.[0]?.name || interp.agent,
@@ -930,7 +930,7 @@ function analyzeGaps(interp, traces, question, context) {
   const search = traces.find((t) => t.tool === 'search_contacts' && t.ok && t.data?.contacts?.[0]);
   if (search && !ok('get_client_context')) {
     gaps.push({
-      reason: 'enriquecer contato encontrado',
+      reason: '补充已找到联系人的信息',
       tool: 'get_client_context',
       args: { contactId: search.data.contacts[0].id },
     });
@@ -938,7 +938,7 @@ function analyzeGaps(interp, traces, question, context) {
 
   if (interp.goals.includes('campaign_agent_orders') && !ok('campaign_agent_orders')) {
     gaps.push({
-      reason: 'cruzar campanhas×agente×pedidos',
+      reason: '交叉分析广告系列×智能体×订单',
       tool: 'campaign_agent_orders',
       args: { agent: interp.agent || '', limit: 20 },
     });
@@ -966,115 +966,115 @@ function buildEvidence(traces) {
     }
     const d = t.data || {};
     if (t.tool === 'get_client_context' && d.client?.contact) {
-      found.push(`Contato ${d.client.contact.name} · estágio ${d.client.contact.stage}`);
+      found.push(`联系人 ${d.client.contact.name} · 阶段 ${d.client.contact.stage}`);
     }
-    if (t.tool === 'search_contacts') found.push(`${d.count || 0} contatos na busca`);
+    if (t.tool === 'search_contacts') found.push(`${d.count || 0} 个搜索结果联系人`);
     if (t.tool === 'ops_snapshot') {
-      found.push(`${d.totalContacts} contatos · ${d.orderCount} pedidos`);
-      calculated.push(`Receita pedidos R$ ${Number(d.orderSum || 0).toFixed(0)}`);
+      found.push(`${d.totalContacts} 个联系人 · ${d.orderCount} 个订单`);
+      calculated.push(`订单收入 ¥ ${Number(d.orderSum || 0).toFixed(0)}`);
     }
-    if (t.tool === 'stale_leads') found.push(`${(d.leads || []).length} leads parados (${d.days}d)`);
-    if (t.tool === 'campaign_stats') found.push(`${(d.campaigns || []).length} campanhas agregadas`);
+    if (t.tool === 'stale_leads') found.push(`${(d.leads || []).length} 个停滞线索（${d.days} 天）`);
+    if (t.tool === 'campaign_stats') found.push(`${(d.campaigns || []).length} 个聚合广告系列`);
     if (t.tool === 'crm_origin_funnel') {
-      found.push(`${d.count || 0} leads no filtro de origem`);
-      if (d.filters?.source) found.push(`Filtro origem: ${d.filters.source}`);
+      found.push(`${d.count || 0} 个符合来源筛选的线索`);
+      if (d.filters?.source) found.push(`来源筛选：${d.filters.source}`);
     }
-    if (t.tool === 'proposals_no_reply') found.push(`${d.count || 0} propostas sem resposta`);
+    if (t.tool === 'proposals_no_reply') found.push(`${d.count || 0} 个未获回复的提案`);
     if (t.tool === 'objection_stats') {
-      found.push(`${d.totalTagged || 0} trechos com objeção tagueada`);
+      found.push(`${d.totalTagged || 0} 条标记了异议的消息片段`);
       const top = d.ranked?.[0];
-      if (top?.count > 0) calculated.push(`Objeção mais frequente: ${top.label} (${top.count})`);
+      if (top?.count > 0) calculated.push(`最常见异议：${top.label}（${top.count}）`);
     }
     if (t.tool === 'response_vs_conversion') {
       if (d.sampleSize >= 5) {
         calculated.push(
-          `Resp. méd. fechados ${d.avgResponseMinutesWon ?? '—'} min vs abertos ${d.avgResponseMinutesOpen ?? '—'} min (n=${d.sampleSize})`
+          `平均响应 已成交 ${d.avgResponseMinutesWon ?? '—'} 分钟 vs 未成交 ${d.avgResponseMinutesOpen ?? '—'} 分钟（n=${d.sampleSize}）`
         );
-        inferred.push(d.note || 'Correlação observada, não causalidade.');
+        inferred.push(d.note || '观察到的是相关性，不是因果关系。');
       } else {
-        missing.push('Amostra insuficiente para tempo×conversão');
+        missing.push('样本不足，无法分析响应时间×转化');
       }
     }
     if (t.tool === 'open_opportunities') {
-      found.push(`${(d.valuedOpen || []).length} deals com valor · ${(d.stale5d || []).length} parados 5d`);
+      found.push(`${(d.valuedOpen || []).length} 个有金额商机 · ${(d.stale5d || []).length} 个停滞 5 天`);
     }
     if (t.tool === 'operation_diagnosis') {
-      found.push('Diagnóstico operacional montado');
-      if (d.conversionRatePct != null) calculated.push(`Taxa fechado ${d.conversionRatePct}%`);
-      for (const m of d.missing || []) missing.push(`Sem dados de ${m}`);
+      found.push('已生成运营诊断');
+      if (d.conversionRatePct != null) calculated.push(`成交率 ${d.conversionRatePct}%`);
+      for (const m of d.missing || []) missing.push(`缺少 ${m} 的数据`);
     }
     if (t.tool === 'conversation_learnings' || t.tool === 'list_learnings') {
       const items = d.learnings || d.items || [];
-      found.push(`${items.length} aprendizados recuperados`);
+      found.push(`已检索 ${items.length} 条学习记录`);
     }
     if (t.tool === 'hybrid_retrieve') {
-      found.push(`${(d.hits || []).length} hits híbridos (fts=${d.fts} local=${d.localVector} neural=${d.apiVector})`);
+      found.push(`${(d.hits || []).length} 条混合命中（fts=${d.fts} local=${d.localVector} neural=${d.apiVector}）`);
     }
     if (t.tool === 'list_meetings') {
-      found.push(`${d.count || 0} compromissos na agenda CRM`);
+      found.push(`${d.count || 0} 个 CRM 日程预约`);
       if (d.unavailable) missing.push(d.unavailable);
     }
     if (t.tool === 'tracking_stats') {
-      found.push(`${d.count || 0} tracking_clicks`);
+      found.push(`${d.count || 0} 个 tracking_clicks`);
       if (d.unavailable) missing.push(d.unavailable);
     }
     if (t.tool === 'agent_contact_messages') {
-      found.push(`${d.count || 0} msgs agente×contato`);
+      found.push(`${d.count || 0} 条智能体×联系人消息`);
       if (d.unavailable) missing.push(d.unavailable);
     }
     if (t.tool === 'agent_performance') {
-      found.push(`Agente ${d.agent}: ${d.contactsTouched || 0} contatos · pedidos R$ ${Number(d.orderRevenue || 0).toFixed(0)}`);
+      found.push(`智能体 ${d.agent}：${d.contactsTouched || 0} 个联系人 · 订单 ¥ ${Number(d.orderRevenue || 0).toFixed(0)}`);
     }
     if (t.tool === 'compare_periods') {
       const c = d.current?.metrics || {};
       const p = d.previous?.metrics || {};
       calculated.push(
-        `Período ${d.current?.label || 'A'}: ${c.contacts || 0} contatos / ${c.orders || 0} pedidos`
+        `时段 ${d.current?.label || 'A'}：${c.contacts || 0} 个联系人 / ${c.orders || 0} 个订单`
       );
       calculated.push(
-        `Período ${d.previous?.label || 'B'}: ${p.contacts || 0} contatos / ${p.orders || 0} pedidos`
+        `时段 ${d.previous?.label || 'B'}：${p.contacts || 0} 个联系人 / ${p.orders || 0} 个订单`
       );
-      if (d.delta?.contacts?.pct != null) calculated.push(`Δ contatos ${d.delta.contacts.pct}%`);
+      if (d.delta?.contacts?.pct != null) calculated.push(`Δ 联系人 ${d.delta.contacts.pct}%`);
       else if (d.delta?.contacts?.note) inferred.push(d.delta.contacts.note);
     }
     if (t.tool === 'campaign_agent_orders') {
-      found.push(`${(d.campaigns || []).length} campanhas · ${(d.orders || []).length} pedidos`);
+      found.push(`${(d.campaigns || []).length} 个广告系列 · ${(d.orders || []).length} 个订单`);
       if (d.note) missing.push(d.note);
     }
     if (t.tool === 'resolve_entity') {
-      found.push(`Entidade “${d.name}”: ${d.kind}`);
+      found.push(`实体“${d.name}”：${d.kind}`);
     }
     if (t.tool === 'purchase_intent_scan') {
-      found.push(`${d.count || 0} contatos com sinal de intenção`);
+      found.push(`${d.count || 0} 个有购买意向信号的联系人`);
       if (d.contradictions?.length) {
-        calculated.push(`${d.contradictions.length} contradições stage×msg`);
+        calculated.push(`${d.contradictions.length} 处阶段×消息矛盾`);
       }
     }
     if (t.tool === 'contact_journey' && d.ok) {
-      found.push(`Jornada ${d.contact?.name}: ${(d.events || []).length} eventos`);
-      if (d.stall) inferred.push(`Estagnação: ${d.stall.kind}`);
+      found.push(`轨迹 ${d.contact?.name}：${(d.events || []).length} 个事件`);
+      if (d.stall) inferred.push(`停滞：${d.stall.kind}`);
     }
     if (t.tool === 'agent_intel' && d.agent) {
-      found.push(`Agente ${d.agent.name}: ${d.messageCount || 0} msgs`);
-      if (d.improvements?.length) calculated.push(`${d.improvements.length} melhorias propostas`);
+      found.push(`智能体 ${d.agent.name}：${d.messageCount || 0} 条消息`);
+      if (d.improvements?.length) calculated.push(`提出 ${d.improvements.length} 项改进`);
     }
     if (t.tool === 'compare_agents' && d.comparison) {
-      for (const r of d.reports || []) found.push(r.agent.name+' · '+r.messageCount+' respostas no período');
+      for (const r of d.reports || []) found.push(r.agent.name+' · 时段内 '+r.messageCount+' 条回复');
     }
     if (t.tool === 'recovery_opportunities') {
-      found.push(`${d.count || 0} oportunidades de recuperação`);
+      found.push(`${d.count || 0} 个可挽回商机`);
     }
     if (t.tool === 'investigate_operation' && d.diagnosis) {
-      found.push('Investigação operacional montada');
+      found.push('已生成运营调查');
       if (d.diagnosis.conversionRatePct != null) {
-        calculated.push(`Fechados ${d.diagnosis.conversionRatePct}% da base`);
+        calculated.push(`成交占客户基数 ${d.diagnosis.conversionRatePct}%`);
       }
       for (const h of d.hypotheses || []) hypotheses.push(h);
     }
   }
 
   if (!found.length && !calculated.length) {
-    missing.push('Evidência insuficiente nas fontes consultadas');
+    missing.push('已查询的数据源中证据不足');
   }
 
   return { found, calculated, inferred, hypotheses, missing };
@@ -1122,7 +1122,7 @@ function synthesize(question, traces, context, interp, meta) {
           name: c.name,
           phone: c.phone,
           stage: c.stage,
-          reason: 'busca',
+          reason: '搜索',
         }));
       }
     }
@@ -1228,17 +1228,17 @@ function synthesize(question, traces, context, interp, meta) {
     const c = data.client.contact;
     const last = data.client.messages?.[0];
     const nextStep = c.stage === 'fechado'
-      ? 'Próximo passo sugerido: conferir entrega e satisfação; só propor nova oferta se houver uma necessidade registrada.'
+      ? '建议下一步：确认交付和满意度；只有在记录了新需求时才提出新方案。'
       : c.stage === 'proposta'
-        ? 'Próximo passo sugerido: conferir se a proposta foi enviada e preparar acompanhamento; confirme antes de enviar.'
+        ? '建议下一步：确认提案是否已发送并准备跟进；发送前请先确认。'
         : last
-          ? 'Próximo passo sugerido: revisar a última conversa e preparar um retorno específico; confirme antes de enviar.'
-          : 'Próximo passo sugerido: iniciar contato e registrar a necessidade antes de propor ou agendar.';
+          ? '建议下一步：回顾最后一次对话并准备针对性的回复；发送前请先确认。'
+          : '建议下一步：先联系并记录需求，再提出方案或预约。';
     parts.push(
-      `${c.name} está em ${c.stage || 'estágio não informado'}${c.dealValue ? `, com negócio de ${Number(c.dealValue).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : ''}.`,
-      last ? `Última mensagem registrada: ${String(last.body || '').slice(0, 180)}` : 'Não há mensagens registradas para avaliar a conversa.',
-      data.client.proposals?.length ? `${data.client.proposals.length} proposta(s) registrada(s).` : 'Nenhuma proposta registrada.',
-      data.client.meetings?.length ? `${data.client.meetings.length} reunião(ões) registrada(s).` : 'Nenhuma reunião registrada.',
+      `${c.name} 当前处于 ${c.stage || '未提供阶段'}${c.dealValue ? `，商机金额 ${Number(c.dealValue).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' })}` : ''}。`,
+      last ? `最后一条消息：${String(last.body || '').slice(0, 180)}` : '没有已登记的消息可供评估对话。',
+      data.client.proposals?.length ? `已登记 ${data.client.proposals.length} 个提案。` : '没有已登记的提案。',
+      data.client.meetings?.length ? `已登记 ${data.client.meetings.length} 个会议。` : '没有已登记的会议。',
       nextStep
     );
   } else if (clientBlock && data.client?.contact && followMetric) {
@@ -1246,18 +1246,18 @@ function synthesize(question, traces, context, interp, meta) {
     const o = c.origin || {};
     if (/\b(deal|valor|negocio|negócio)\b/.test(ql)) {
       parts.push(
-        `**${c.name}** · deal value: R$ ${Number(c.dealValue || 0).toFixed(2)}`,
-        `Estágio: ${c.stage}`
+        `**${c.name}** · 商机金额：¥ ${Number(c.dealValue || 0).toFixed(2)}`,
+        `阶段：${c.stage}`
       );
     } else if (/\b(origem|utm)\b/.test(ql)) {
       parts.push(
-        `**${c.name}** · origem:`,
+        `**${c.name}** · 来源：`,
         o.source || o.campaign || o.medium
           ? `· source=${o.source || '—'} · medium=${o.medium || '—'} · campaign=${o.campaign || '—'} · term=${o.term || '—'} · ref=${o.ref || '—'}`
-          : '· Origem não atribuída neste contato (campos origin_* vazios).'
+          : '· 该联系人未归因来源（origin_* 字段为空）。'
       );
     } else if (/\b(stage|estagio|estágio)\b/.test(ql)) {
-      parts.push(`**${c.name}** · estágio: ${c.stage}`);
+      parts.push(`**${c.name}** · 阶段：${c.stage}`);
     } else {
       parts.push(clientBlock);
     }
@@ -1265,7 +1265,7 @@ function synthesize(question, traces, context, interp, meta) {
     parts.push(clientBlock);
   } else if (data.contacts?.length) {
     parts.push(
-      'Contatos na base:',
+      '库中联系人:',
       ...data.contacts.map((c) => `· ${c.name} · ${c.stage}${c.campaign ? ` · ${c.campaign}` : ''}`)
     );
   }
@@ -1276,22 +1276,22 @@ function synthesize(question, traces, context, interp, meta) {
     if (!hasFilter) {
       parts.push(
         '',
-        'Sem filtro de origem/agente na pergunta — não listo a base inteira como “origem”.',
-        'Diz a campanha/fonte (ex.: Instagram) ou o contato.'
+        '问题中没有来源/智能体筛选——我不会把整个客户库都列为“来源”。',
+        '请说明广告系列/来源（例如 Instagram）或联系人。'
       );
     } else {
       parts.push(
         '',
-        `Origem${f.filters?.source ? ` · ${f.filters.source}` : ''}${f.filters?.agent ? ` · agente ${f.filters.agent}` : ''}${f.filters?.withoutPurchase ? ' · sem compra' : ''}: ${f.count} lead(s)`,
+        `来源${f.filters?.source ? ` · ${f.filters.source}` : ''}${f.filters?.agent ? ` · 智能体 ${f.filters.agent}` : ''}${f.filters?.withoutPurchase ? ' · 未购买' : ''}：${f.count} 个线索`,
         ...(f.leads || [])
           .slice(0, 12)
           .map(
             (c) =>
-              `· ${c.name} · ${c.stage}${c.origin?.campaign ? ` · ${c.origin.campaign}` : ''}${c.agents?.length ? ` · ${c.agents.join(',')}` : ''}${c.proposals?.length ? ` · ${c.proposals.length} prop.` : ''}`
+              `· ${c.name} · ${c.stage}${c.origin?.campaign ? ` · ${c.origin.campaign}` : ''}${c.agents?.length ? ` · ${c.agents.join(',')}` : ''}${c.proposals?.length ? ` · ${c.proposals.length} 个提案` : ''}`
           )
       );
       if (!f.count) {
-        parts.push('Nenhum lead bateu esse cruzamento nos dados atuais (origem/agente/compra).');
+        parts.push('当前数据中没有线索符合该交叉条件（来源/智能体/购买）。');
       }
     }
   }
@@ -1299,10 +1299,10 @@ function synthesize(question, traces, context, interp, meta) {
   if (data.proposalsNoReply) {
     parts.push(
       '',
-      `Propostas sem resposta do cliente: ${data.proposalsNoReply.count}`,
+      `客户未回复的提案：${data.proposalsNoReply.count}`,
       ...(data.proposalsNoReply.items || [])
         .slice(0, 10)
-        .map((p) => `· ${p.name} · ${p.title || 'proposta'} · ${p.daysSince ?? '?'}d · ${p.stage}`)
+        .map((p) => `· ${p.name} · ${p.title || '提案'} · ${p.daysSince ?? '?'} 天 · ${p.stage}`)
     );
   }
 
@@ -1310,45 +1310,45 @@ function synthesize(question, traces, context, interp, meta) {
     const s = data.snapshot;
     parts.push(
       '',
-      `Funil: ${s.totalContacts} contatos · ${s.msgCount} msgs · ${s.orderCount} pedidos · R$ ${Number(s.orderSum || 0).toFixed(0)}`,
+      `漏斗：${s.totalContacts} 个联系人 · ${s.msgCount} 条消息 · ${s.orderCount} 个订单 · ¥ ${Number(s.orderSum || 0).toFixed(0)}`,
       ...Object.entries(s.byStage || {}).map(([k, v]) => `· ${k}: ${v}`),
-      s.staleCount ? `${s.staleCount} leads parados (7d+)` : null
+      s.staleCount ? `${s.staleCount} 个停滞线索（7 天+）` : null
     );
   }
 
   if (data.stale?.leads?.length) {
     parts.push(
       '',
-      `Precisam de atenção (${data.stale.days}d):`,
-      ...data.stale.leads.slice(0, 10).map((c) => `· ${c.name} · ${c.stage} · ${c.last_message_at || 'sem msg'}`)
+      `需要关注（${data.stale.days} 天）：`,
+      ...data.stale.leads.slice(0, 10).map((c) => `· ${c.name} · ${c.stage} · ${c.last_message_at || '无消息'}`)
     );
   } else if (data.stale && Array.isArray(data.stale.leads) && data.stale.leads.length === 0) {
-    parts.push('', `Nenhum lead parado além de ${data.stale.days} dias (pelo last_message_at).`);
+    parts.push('', `没有超过 ${data.stale.days} 天未活动的线索（按 last_message_at）。`);
   }
 
   if (data.campaigns?.length) {
     parts.push(
       '',
-      'Campanhas:',
+      '广告系列:',
       ...data.campaigns
         .slice(0, 8)
         .map(
           (c) =>
-            `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · R$ ${Number(c.orderRevenue || 0).toFixed(0)}`
+            `· ${c.campaign}：${c.leads} 个线索 · ${c.won} 个成交 · ¥ ${Number(c.orderRevenue || 0).toFixed(0)}`
         )
     );
   }
   if (data.buyers?.length) {
     parts.push(
       '',
-      'Top compradores:',
-      ...data.buyers.slice(0, 8).map((b) => `· ${b.name}: R$ ${Number(b.revenue || 0).toFixed(0)}`)
+      '消费最高:',
+      ...data.buyers.slice(0, 8).map((b) => `· ${b.name}: ¥ ${Number(b.revenue || 0).toFixed(0)}`)
     );
   }
   if (data.objections?.ranked?.length) {
     parts.push(
       '',
-      'Objeções (mensagens reais):',
+      '异议（真实消息）:',
       ...data.objections.ranked
         .filter((r) => r.count > 0)
         .slice(0, 6)
@@ -1359,9 +1359,9 @@ function synthesize(question, traces, context, interp, meta) {
     const r = data.responseConversion;
     parts.push(
       '',
-      `Tempo de resposta × conversão (n=${r.sampleSize}):`,
-      `· Fechados: ${r.avgResponseMinutesWon ?? '—'} min médios`,
-      `· Abertos: ${r.avgResponseMinutesOpen ?? '—'} min médios`,
+      `响应时间 × 转化（n=${r.sampleSize}）：`,
+      `· 已成交：平均 ${r.avgResponseMinutesWon ?? '—'} 分钟`,
+      `· 未成交：平均 ${r.avgResponseMinutesOpen ?? '—'} 分钟`,
       r.note
     );
   }
@@ -1369,43 +1369,43 @@ function synthesize(question, traces, context, interp, meta) {
     const o = data.opportunities;
     parts.push(
       '',
-      'Oportunidades:',
-      ...(o.valuedOpen || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · R$ ${Number(c.deal_value || 0).toFixed(0)}`),
-      (o.stale5d || []).length ? `${o.stale5d.length} parados 5d+` : null,
-      (o.proposalsNoReply || []).length ? `${o.proposalsNoReply.length} propostas sem reply` : null
+      '商机:',
+      ...(o.valuedOpen || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · ¥ ${Number(c.deal_value || 0).toFixed(0)}`),
+      (o.stale5d || []).length ? `${o.stale5d.length} 个停滞 5 天+` : null,
+      (o.proposalsNoReply || []).length ? `${o.proposalsNoReply.length} 个提案无回复` : null
     );
   }
   if (data.diagnosis) {
     const d = data.diagnosis;
     parts.push(
       '',
-      'Diagnóstico da operação (dados reais):',
+      '运营诊断（真实数据）:',
       d.snapshot
-        ? `${d.snapshot.totalContacts} contatos · ${d.snapshot.orderCount} pedidos · R$ ${Number(d.snapshot.orderSum || 0).toFixed(0)}`
+        ? `${d.snapshot.totalContacts} 个联系人 · ${d.snapshot.orderCount} 个订单 · ¥ ${Number(d.snapshot.orderSum || 0).toFixed(0)}`
         : null,
-      d.conversionRatePct != null ? `Fechados: ${d.conversionRatePct}% da base` : null,
-      d.campaigns?.[0] ? `Top origem: ${d.campaigns[0].campaign} (${d.campaigns[0].leads} leads)` : null,
+      d.conversionRatePct != null ? `成交：占客户基数 ${d.conversionRatePct}%` : null,
+      d.campaigns?.[0] ? `主要来源：${d.campaigns[0].campaign}（${d.campaigns[0].leads} 个线索）` : null,
       d.objections?.ranked?.[0]?.count
-        ? `Objeção top: ${d.objections.ranked[0].label} (${d.objections.ranked[0].count})`
+        ? `主要异议：${d.objections.ranked[0].label}（${d.objections.ranked[0].count}）`
         : null,
-      (d.stale || []).length ? `${d.stale.length} leads parados 5d+` : null,
-      d.missing?.length ? `Falta na base: ${d.missing.join(', ')}` : null
+      (d.stale || []).length ? `${d.stale.length} 个停滞 5 天+ 的线索` : null,
+      d.missing?.length ? `库中缺失：${d.missing.join(', ')}` : null
     );
   }
   if (data.messages?.length) {
     parts.push(
       '',
-      'Trechos de conversa:',
+      '对话片段:',
       ...data.messages.slice(0, 6).map((m) => `· ${m.contactName}: “${m.body}”`)
     );
   }
   if (data.paidCampaigns?.length) {
     parts.push(
       '',
-      'Campanhas de Mídia Paga (Rastreamento 3.0):',
+      '付费媒体广告系列（追踪 3.0）:',
       ...data.paidCampaigns.slice(0, 8).map(
         (c) =>
-          `· ${c.name} [${c.provider}]: gasto R$ ${Number(c.financial?.spend || 0).toFixed(2)} · ${c.observedMetrics?.leads || 0} leads · ${c.observedMetrics?.sales || 0} vendas · receita líq. R$ ${Number(c.observedMetrics?.netRevenue || 0).toFixed(2)}${c.financial?.roas != null ? ` · ROAS ${c.financial.roas}x` : ''}`
+          `· ${c.name} [${c.provider}]：花费 ¥ ${Number(c.financial?.spend || 0).toFixed(2)} · ${c.observedMetrics?.leads || 0} 个线索 · ${c.observedMetrics?.sales || 0} 笔销售 · 净收入 ¥ ${Number(c.observedMetrics?.netRevenue || 0).toFixed(2)}${c.financial?.roas != null ? ` · ROAS ${c.financial.roas}x` : ''}`
       )
     );
   }
@@ -1413,35 +1413,35 @@ function synthesize(question, traces, context, interp, meta) {
     const c = data.campaignContext.campaign;
     parts.push(
       '',
-      `Dossiê da Campanha "${c.name}" (${c.provider}):`,
-      `· Investimento: R$ ${Number(c.financial?.spend || 0).toFixed(2)} · Leads: ${c.observedMetrics?.leads || 0} · Vendas: ${c.observedMetrics?.sales || 0} · Receita líquida: R$ ${Number(c.observedMetrics?.netRevenue || 0).toFixed(2)}`,
-      c.financial?.cpl != null ? `· CPL: R$ ${c.financial.cpl} · CPA: ${c.financial.cpa ?? '—'} · ROAS: ${c.financial.roas ?? '—'}x` : null
+      `广告系列档案“${c.name}”（${c.provider}）：`,
+      `· 投入：¥ ${Number(c.financial?.spend || 0).toFixed(2)} · 线索：${c.observedMetrics?.leads || 0} · 销售：${c.observedMetrics?.sales || 0} · 净收入：¥ ${Number(c.observedMetrics?.netRevenue || 0).toFixed(2)}`,
+      c.financial?.cpl != null ? `· CPL：¥ ${c.financial.cpl} · CPA：${c.financial.cpa ?? '—'} · ROAS：${c.financial.roas ?? '—'}x` : null
     );
   }
   if (data.revenueLeakage?.length) {
     parts.push(
       '',
-      'Vazamentos comerciais detectados:',
+      '发现商业流失:',
       ...data.revenueLeakage.slice(0, 6).map((l) => `· [${l.severity}] ${l.title} — ${l.recommendation}`)
     );
   }
   if (data.discrepancies?.length) {
     parts.push(
       '',
-      'Divergências Plataforma × CRM:',
+      '平台 × CRM 差异:',
       ...data.discrepancies.slice(0, 6).map(
         (d) =>
-          `· ${d.campaignName}: plataforma reportou ${d.platformReportedConversions} conv. vs CRM ${d.crmObservedLeads} leads / ${d.crmAttributedSales} vendas (Δ vendas: ${d.diffPlatformMinusCrmSales})`
+          `· ${d.campaignName}：平台报告 ${d.platformReportedConversions} 次转化 vs CRM ${d.crmObservedLeads} 个线索 / ${d.crmAttributedSales} 笔销售（Δ 销售：${d.diffPlatformMinusCrmSales}）`
       )
     );
   }
   if (data.importedReports?.length) {
     parts.push(
       '',
-      `Relatórios importados (${data.importedReports.length}):`,
+      `导入的报告（${data.importedReports.length}）：`,
       ...data.importedReports.slice(0,5).flatMap(r=>[
-        `· ${r.filename} · ${r.platform} · ${r.valid_rows} linhas · ${r.status}`,
-        ...(r.campaigns || []).slice(0,5).map(c=>`  ${c.name}: ${c.observedMetrics.sales} vendas atribuídas no CRM, receita líquida acumulada de R$ ${c.observedMetrics.netRevenue}.`)
+        `· ${r.filename} · ${r.platform} · ${r.valid_rows} 行 · ${r.status}`,
+        ...(r.campaigns || []).slice(0,5).map(c=>`  ${c.name}：CRM 归因 ${c.observedMetrics.sales} 笔销售，累计净收入 ¥ ${c.observedMetrics.netRevenue}。`)
       ])
     );
   }
@@ -1450,57 +1450,57 @@ function synthesize(question, traces, context, interp, meta) {
     const lp = data.attributionCompare.last_paid;
     parts.push(
       '',
-      `Comparação de atribuição (${data.attributionCompare.windowDays}d):`,
-      `· Primeira origem: ${ft.byCampaign?.slice(0, 3).map((x) => `${x.name} (R$ ${x.netRevenue})`).join(', ') || 'sem vendas atribuídas'}`,
-      `· Última paga: ${lp.byCampaign?.slice(0, 3).map((x) => `${x.name} (R$ ${x.netRevenue})`).join(', ') || 'sem vendas atribuídas'}`
+      `归因对比（${data.attributionCompare.windowDays} 天）：`,
+      `· 首次来源：${ft.byCampaign?.slice(0, 3).map((x) => `${x.name} (¥ ${x.netRevenue})`).join(', ') || '没有归因销售'}`,
+      `· 最后付费：${lp.byCampaign?.slice(0, 3).map((x) => `${x.name} (¥ ${x.netRevenue})`).join(', ') || '没有归因销售'}`
     );
   }
   if (data.budgetSimulation?.allocations?.length) {
     parts.push(
       '',
-      `Simulação de orçamento (total R$ ${data.budgetSimulation.simulatedBudget}):`,
+      `预算模拟（总额 ¥ ${data.budgetSimulation.simulatedBudget}）：`,
       ...data.budgetSimulation.allocations.slice(0, 5).map(
-        (a) => `· ${a.campaignName}: atual R$ ${a.currentSpend} → sugerido R$ ${a.suggestedSpend} (${a.delta >= 0 ? '+' : ''}${a.delta}) · ${a.rationale}`
+        (a) => `· ${a.campaignName}：当前 ¥ ${a.currentSpend} → 建议 ¥ ${a.suggestedSpend}（${a.delta >= 0 ? '+' : ''}${a.delta}）· ${a.rationale}`
       ),
-      `Obs.: ${data.budgetSimulation.disclaimer}`
+      `备注：${data.budgetSimulation.disclaimer}`
     );
   }
   if (data.trackingHealth) {
     const h = data.trackingHealth;
     parts.push(
       '',
-      `Saúde do Rastreamento: cobertura de origem ${h.originCoveragePct}% (${h.contactsWithoutOrigin} sem origem), ${h.sitesCount} site(s), ${h.totalEvents} evento(s) SDK.`,
-      ...(h.alerts || []).map((a) => `· Alerta: ${a}`)
+      `追踪健康状况：来源覆盖率 ${h.originCoveragePct}%（${h.contactsWithoutOrigin} 个无来源），${h.sitesCount} 个网站，${h.totalEvents} 个 SDK 事件。`,
+      ...(h.alerts || []).map((a) => `· 警报：${a}`)
     );
   }
   if (data.learnings?.length) {
     parts.push(
       '',
-      'Memória:',
+      '记忆:',
       ...data.learnings.slice(0, 5).map((L) => `· ${L.title} (${Math.round((L.confidence || 0) * 100)}%)`)
     );
   }
   if (data.mindmap?.stats) {
-    parts.push('', `Grafo: ${data.mindmap.stats.nodes} nós · ${data.mindmap.stats.edges} arestas`);
+    parts.push('', `图谱：${data.mindmap.stats.nodes} 个节点 · ${data.mindmap.stats.edges} 条边`);
   }
   if (data.api?.preview) {
-    parts.push('', `API ${data.api.toolName || ''}: ${data.api.preview}`);
+    parts.push('', `API ${data.api.toolName || ''}：${data.api.preview}`);
   }
   if (data.meetings) {
-    if (/\b(marcar|agendar|criar)\b/.test(ql)) parts.push('Para marcar uma reunião, preciso do cliente, data, horário e título. Ainda não criei nenhum compromisso.');
-    parts.push('', `Agenda CRM (meetings): ${data.meetings.count}`);
+    if (/\b(marcar|agendar|criar)\b/.test(ql)) parts.push('要预约会议，我需要客户、日期、时间和标题。我还没有创建任何预约。');
+    parts.push('', `CRM 日程（meetings）：${data.meetings.count}`);
     if (data.meetings.count) {
       parts.push(
         ...data.meetings.meetings
           .slice(0, 10)
-          .map((m) => `· ${m.scheduledAt || '—'} · ${m.title} · ${m.contactName || 'sem contato'}`)
+          .map((m) => `· ${m.scheduledAt || '—'} · ${m.title} · ${m.contactName || '无联系人'}`)
       );
     } else {
-      parts.push(data.meetings.unavailable || 'Nenhum compromisso cadastrado.');
+      parts.push(data.meetings.unavailable || '没有已登记的预约。');
     }
   }
   if (data.tracking) {
-    parts.push('', `Tracking clicks: ${data.tracking.count}`);
+    parts.push('', `追踪点击：${data.tracking.count}`);
     if (data.tracking.count) {
       parts.push(
         ...Object.entries(data.tracking.bySource || {})
@@ -1508,17 +1508,17 @@ function synthesize(question, traces, context, interp, meta) {
           .map(([k, v]) => `· ${k}: ${v}`)
       );
     } else {
-      parts.push(data.tracking.unavailable || 'Nenhum clique de rastreio na base.');
+      parts.push(data.tracking.unavailable || '库中没有追踪点击。');
     }
   }
   if (data.entityResolve) {
     const e = data.entityResolve;
-    parts.push('', `Resolução de “${e.name}”: **${e.kind}**`);
+    parts.push('', `“${e.name}”的解析结果：**${e.kind}**`);
     if (e.agents?.length) {
-      parts.push(...e.agents.slice(0, 3).map((a) => `· agente: ${a.name}${a.role ? ` (${a.role})` : ''}`));
+      parts.push(...e.agents.slice(0, 3).map((a) => `· 智能体：${a.name}${a.role ? `（${a.role}）` : ''}`));
     }
     if (e.contacts?.length) {
-      parts.push(...e.contacts.slice(0, 3).map((c) => `· contato: ${c.name} · ${c.stage}`));
+      parts.push(...e.contacts.slice(0, 3).map((c) => `· 联系人：${c.name} · ${c.stage}`));
     }
     if (e.note) parts.push(e.note);
   }
@@ -1526,7 +1526,7 @@ function synthesize(question, traces, context, interp, meta) {
     const a = data.agentMessages;
     parts.push(
       '',
-      `Mensagens${a.agent ? ` · agente ${a.agent}` : ''}: ${a.count}`,
+      `消息${a.agent ? ` · 智能体 ${a.agent}` : ''}：${a.count}`,
       ...(a.messages || []).slice(0, 8).map((m) => `· ${m.contactName}: “${m.body}”`),
       a.unavailable || null
     );
@@ -1535,37 +1535,37 @@ function synthesize(question, traces, context, interp, meta) {
     const a = data.agentPerf;
     parts.push(
       '',
-      `Desempenho · ${a.agent}: ${a.contactsTouched} contatos · pedidos R$ ${Number(a.orderRevenue || 0).toFixed(0)}`,
-      ...(a.contacts || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · ${c.msgs} msgs`)
+      `表现 · ${a.agent}：${a.contactsTouched} 个联系人 · 订单 ¥ ${Number(a.orderRevenue || 0).toFixed(0)}`,
+      ...(a.contacts || []).slice(0, 8).map((c) => `· ${c.name} · ${c.stage} · ${c.msgs} 条消息`)
     );
   }
   if (data.periodCompare) {
     const p = data.periodCompare;
     const fmt = (m) =>
-      `${m?.contacts ?? 0} contatos · ${m?.orders ?? 0} pedidos · R$ ${Number(m?.orderRevenue || 0).toFixed(0)} · ${m?.messages ?? 0} msgs`;
+      `${m?.contacts ?? 0} 个联系人 · ${m?.orders ?? 0} 个订单 · ¥ ${Number(m?.orderRevenue || 0).toFixed(0)} · ${m?.messages ?? 0} 条消息`;
     parts.push(
       '',
-      `Comparação de períodos${p.label ? ` (${p.label})` : ''}:`,
-      `· ${p.current?.label || 'atual'} [${p.current?.from?.slice(0, 10)} → ${p.current?.to?.slice(0, 10)}]: ${fmt(p.current?.metrics)}`,
-      `· ${p.previous?.label || 'anterior'} [${p.previous?.from?.slice(0, 10)} → ${p.previous?.to?.slice(0, 10)}]: ${fmt(p.previous?.metrics)}`,
-      p.delta?.contacts?.pct != null ? `· Δ contatos: ${p.delta.contacts.pct}%` : `· Δ contatos: ${p.delta?.contacts?.note || '—'}`,
-      p.delta?.orders?.pct != null ? `· Δ pedidos: ${p.delta.orders.pct}%` : `· Δ pedidos: ${p.delta?.orders?.note || '—'}`
+      `时段对比${p.label ? `（${p.label}）` : ''}：`,
+      `· ${p.current?.label || '当前'} [${p.current?.from?.slice(0, 10)} → ${p.current?.to?.slice(0, 10)}]：${fmt(p.current?.metrics)}`,
+      `· ${p.previous?.label || '上一个'} [${p.previous?.from?.slice(0, 10)} → ${p.previous?.to?.slice(0, 10)}]：${fmt(p.previous?.metrics)}`,
+      p.delta?.contacts?.pct != null ? `· Δ 联系人：${p.delta.contacts.pct}%` : `· Δ 联系人：${p.delta?.contacts?.note || '—'}`,
+      p.delta?.orders?.pct != null ? `· Δ 订单：${p.delta.orders.pct}%` : `· Δ 订单：${p.delta?.orders?.note || '—'}`
     );
   }
   if (data.campaignAgentOrders) {
     const x = data.campaignAgentOrders;
     parts.push(
       '',
-      'Cruzamento campanhas × pedidos' + (x.agent?.agent ? ` × agente ${x.agent.agent}` : '') + ':',
+      '广告系列 × 订单交叉' + (x.agent?.agent ? ` × 智能体 ${x.agent.agent}` : '') + '：',
       ...(x.campaigns || [])
         .slice(0, 6)
         .map(
           (c) =>
-            `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · pedidos R$ ${Number(c.orderRevenue || 0).toFixed(0)}`
+            `· ${c.campaign}：${c.leads} 个线索 · ${c.won} 个成交 · 订单 ¥ ${Number(c.orderRevenue || 0).toFixed(0)}`
         ),
       ...(x.orders || [])
         .slice(0, 6)
-        .map((o) => `· pedido ${o.item}: R$ ${Number(o.amount || 0).toFixed(0)} · ${o.contactName} · campanha ${o.campaign || '—'} · atendimento ${o.agents || 'sem registro'}`),
+        .map((o) => `· 订单 ${o.item}：¥ ${Number(o.amount || 0).toFixed(0)} · ${o.contactName} · 广告系列 ${o.campaign || '—'} · 会话 ${o.agents || '无记录'}`),
       x.note || null
     );
   }
@@ -1573,16 +1573,16 @@ function synthesize(question, traces, context, interp, meta) {
     const p = data.purchaseIntent;
     parts.push(
       '',
-      (p.mode==='unanswered'?'Intenção explícita sem retorno registrado':p.mode==='mismatch'?'Intenção explícita em cadastro novo ou frio':p.mode==='qualified'?'Qualificação por intenção explícita de compra':'Sinais comerciais nas conversas')+' · '+p.count+' contato(s)'+(p.window?' · '+p.window.label:''),
-      ...(p.mode==='qualified'?p.campaigns.map(c=>(c.name||'Sem campanha atribuída')+' · '+c.count):[]),
+      (p.mode==='unanswered'?'有明确意向但无回复记录':p.mode==='mismatch'?'新登记或冷线索有明确意向':p.mode==='qualified'?'按明确购买意向筛选':'对话中的商业信号')+' · '+p.count+' 个联系人'+(p.window?' · '+p.window.label:''),
+      ...(p.mode==='qualified'?p.campaigns.map(c=>(c.name||'未归因广告系列')+' · '+c.count):[]),
       ...(p.items || [])
         .slice(0, 8)
         .map(
           (c) =>
-            `· ${c.name} · ${c.stage} · ${c.intents.map((i) => i.label).join(', ')} · “${c.samples?.[0]?.body}” (msg ${c.samples?.[0]?.messageId})`
+            `· ${c.name} · ${c.stage} · ${c.intents.map((i) => i.label).join(', ')} · “${c.samples?.[0]?.body}”（消息 ${c.samples?.[0]?.messageId}）`
         ),
       p.contradictions?.length
-        ? `Contradições stage×msg: ${p.contradictions.length}`
+        ? `阶段×消息矛盾：${p.contradictions.length}`
         : null
     );
   }
@@ -1590,9 +1590,9 @@ function synthesize(question, traces, context, interp, meta) {
     const j = data.journey;
     parts.push(
       '',
-      `Jornada · ${j.contact?.name} (${j.contact?.stage})`,
-      j.advanced?.length ? `Avanços: ${j.advanced.join(' · ')}` : null,
-      j.stall ? `Estagnação: ${j.stall.kind} — ${j.stall.evidence || ''}` : null,
+      `轨迹 · ${j.contact?.name}（${j.contact?.stage}）`,
+      j.advanced?.length ? `进展：${j.advanced.join(' · ')}` : null,
+      j.stall ? `停滞：${j.stall.kind} — ${j.stall.evidence || ''}` : null,
       ...((j.events || []).slice(-8).map((e) => `· ${String(e.at || '').slice(0, 16)} · ${e.label}`))
     );
   }
@@ -1600,8 +1600,8 @@ function synthesize(question, traces, context, interp, meta) {
     const a = data.agentIntel;
     parts.push(
       '',
-      `Agente · ${a.agent.name}${a.agent.role ? ` (${a.agent.role})` : ''}`,
-      a.agent.promptPreview ? `Prompt: ${a.agent.promptPreview}` : null,
+      `智能体 · ${a.agent.name}${a.agent.role ? `（${a.agent.role}）` : ''}`,
+      a.agent.promptPreview ? `提示词：${a.agent.promptPreview}` : null,
       ...(a.findings || []).map((f) => `· ${f.text}`),
       a.note || null
     );
@@ -1609,90 +1609,90 @@ function synthesize(question, traces, context, interp, meta) {
   const reports = data.compareAgents?.reports || [];
   if (reports.length && /mostr|exib|quais conversa/.test(ql) && /conversa|mensage/.test(ql)) {
     const gapsOnly = context?.investigationFocus?.evidenceKind === 'unanswered';
-    const examples = reports.flatMap(r=>r.examples.filter(x=>!gapsOnly || x.kind.startsWith('intenção')).map(x=>r.agent.name+' com '+x.contact+' · '+x.kind+' · “'+(x.excerpt||x.reply)+'” (msgs '+x.relatedId+' / '+x.messageId+')'));
-    parts.push(examples.length?'Conversas que sustentam o achado:':'Nenhuma conversa com esse sinal no período.',...examples.slice(0,12));
+    const examples = reports.flatMap(r=>r.examples.filter(x=>!gapsOnly || x.kind.startsWith('intenção')).map(x=>r.agent.name+' 与 '+x.contact+' · '+x.kind+' · “'+(x.excerpt||x.reply)+'” （消息 '+x.relatedId+' / '+x.messageId+'）'));
+    parts.push(examples.length?'支持该结论的对话：':'该时段内没有带此信号的对话。',...examples.slice(0,12));
   } else if (reports.length && /plano|recomen/.test(ql)) {
-    parts.push(recommendations.length?'Plano para os atendimentos examinados:':'A amostra não sustenta uma mudança específica de atendimento.');
+    parts.push(recommendations.length?'针对所检查会话的计划：':'样本不足以支持具体的会话调整。');
   } else if (data.compareAgents?.reports?.length && /melhor|trat.*objec/.test(fold(question))) {
-    parts.push('Atendimento observado por agente:');
+    parts.push('各智能体会话观察：');
     for (const r of data.compareAgents.reports) {
       const cases=r.examples.filter(x=>x.kind==='resposta após objeção');
-      parts.push(r.agent.name+' · '+cases.length+' respostas a objeções na amostra.',...cases.slice(0,2).map(x=>'“'+x.excerpt+'” → “'+x.reply+'” · '+x.messageId));
+      parts.push(r.agent.name+' · 样本中有 '+cases.length+' 条异议回复。',...cases.slice(0,2).map(x=>'“'+x.excerpt+'” → “'+x.reply+'” · '+x.messageId));
     }
-    parts.push('Os registros mostram quem respondeu. Para classificar a qualidade é preciso verificar o desfecho dessas conversas.');
+    parts.push('记录显示了谁做了回复。要评价质量，需要核实这些对话的结果。');
   } else if (data.compareAgents?.reports?.length && /perd|oportun|sem retorno/.test(fold(question))) {
-    parts.push('Sinais de compra sem retorno até o fim do período:');
+    parts.push('截至时段结束未获回复的购买信号：');
     for (const report of data.compareAgents.reports) {
       const unanswered = report.examples.filter(x=>x.kind.startsWith('intenção'));
-      parts.push(report.agent.name+' · '+unanswered.length+' na amostra',...unanswered.map(x=>x.contact+' · “'+x.excerpt+'” · msg '+x.relatedId));
+      parts.push(report.agent.name+' · 样本中有 '+unanswered.length+' 条',...unanswered.map(x=>x.contact+' · “'+x.excerpt+'” · 消息 '+x.relatedId));
     }
-    parts.push('A perda da venda e sua causa não estão comprovadas.');
+    parts.push('销售损失及其原因尚未得到证实。');
   } else if (data.compareAgents?.synthesis) {
-    parts.push('', 'Comparativo de agentes:', ...data.compareAgents.synthesis.map((s) => `· ${s}`));
+    parts.push('', '智能体对比:', ...data.compareAgents.synthesis.map((s) => `· ${s}`));
   }
   if (data.opsInvestigation?.temporal) {
     const t=data.opsInvestigation.temporal;
-    parts.push(t.current.label+' frente a '+t.previous.label);
-    for (const [key,label] of [['messages','mensagens'],['orders','pedidos criados'],['contacts','novos contatos']]) parts.push(label+': '+t.current.metrics[key]+' contra '+t.previous.metrics[key]);
+    parts.push(t.current.label+' 对比 '+t.previous.label);
+    for (const [key,label] of [['messages','消息'],['orders','新建订单'],['contacts','新联系人']]) parts.push(label+'：'+t.current.metrics[key]+' 对比 '+t.previous.metrics[key]);
     parts.push(data.opsInvestigation.modeNote);
   }
   if (data.opsInvestigation?.diagnosis) {
     const d = data.opsInvestigation.diagnosis;
     parts.push(
       '',
-      'Diagnóstico operacional:',
+      '运营诊断:',
       d.snapshot
-        ? `${d.snapshot.totalContacts} contatos · ${d.snapshot.orderCount} pedidos · R$ ${Number(d.snapshot.orderSum || 0).toFixed(0)} · fechados ${d.conversionRatePct ?? '—'}%`
+        ? `${d.snapshot.totalContacts} 个联系人 · ${d.snapshot.orderCount} 个订单 · ¥ ${Number(d.snapshot.orderSum || 0).toFixed(0)} · 成交 ${d.conversionRatePct ?? '—'}%`
         : null,
-      `Intenção tagueada: ${d.purchaseIntentContacts} · contradições: ${d.contradictions}`,
-      ...(d.learnings || []).map(k=>'Memória anterior para revisão: '+k.title+' ('+k.id+')'),
+      `已标记意向：${d.purchaseIntentContacts} · 矛盾：${d.contradictions}`,
+      ...(d.learnings || []).map(k=>'待复核的历史记忆：'+k.title+'（'+k.id+'）'),
       data.opsInvestigation.modeNote || null
     );
     if (data.opsInvestigation.hypotheses?.length) {
-      parts.push('Hipóteses (não fatos):', ...data.opsInvestigation.hypotheses.map((h) => `· ${h}`));
+      parts.push('假设（非事实）:', ...data.opsInvestigation.hypotheses.map((h) => `· ${h}`));
     }
   }
   // Síntese Financeiro 3.0 & AI Cost Control
   if (data.catalogSales) {
     const cs = data.catalogSales;
-    const label = cs.days === 1 ? 'hoje' : `nos últimos ${cs.days} dias`;
+    const label = cs.days === 1 ? '今天' : `最近 ${cs.days} 天`;
     if (!cs.items?.length) {
-      parts.push(`Sem pedidos registrados ${label} no catálogo.`);
+      parts.push(`商品目录中${label}没有登记订单。`);
     } else {
       parts.push(
-        `Vendas ${label}: ${cs.totalOrders} pedido(s) (${cs.totalUnitsSold} un.) · Receita R$ ${cs.totalRevenueBrl.toFixed(2)} · Custo apurado dos pedidos R$ ${cs.totalCostBrl.toFixed(2)} · Lucro bruto R$ ${cs.grossProfitBrl.toFixed(2)}.`
+        `销售（${label}）：${cs.totalOrders} 个订单（${cs.totalUnitsSold} 件）· 收入 ¥ ${cs.totalRevenueBrl.toFixed(2)} · 订单核算成本 ¥ ${cs.totalCostBrl.toFixed(2)} · 毛利 ¥ ${cs.grossProfitBrl.toFixed(2)}。`
       );
       for (const it of cs.items.slice(0, 6)) {
-        parts.push(`· ${it.name}: ${it.unitsSold} un. · Receita R$ ${it.revenueBrl.toFixed(2)} · Custo R$ ${it.costBrl.toFixed(2)}${it.marginPct != null ? ` (margem ${it.marginPct}%)` : ''}`);
+        parts.push(`· ${it.name}：${it.unitsSold} 件 · 收入 ¥ ${it.revenueBrl.toFixed(2)} · 成本 ¥ ${it.costBrl.toFixed(2)}${it.marginPct != null ? `（毛利率 ${it.marginPct}%）` : ''}`);
       }
     }
   }
   if (data.catalogMargins) {
     const cm = data.catalogMargins;
     if (cm.highestMargin?.length) {
-      parts.push('Produtos com maior margem estimada:');
+      parts.push('估计毛利率最高的商品：');
       for (const p of cm.highestMargin.slice(0, 5)) {
-        parts.push(`· ${p.name}: venda R$ ${p.price.toFixed(2)} · custo R$ ${p.cost.toFixed(2)} · margem ${p.marginPct != null ? `${p.marginPct}%` : '—'} (R$ ${p.marginBrl.toFixed(2)})`);
+        parts.push(`· ${p.name}：售价 ¥ ${p.price.toFixed(2)} · 成本 ¥ ${p.cost.toFixed(2)} · 毛利率 ${p.marginPct != null ? `${p.marginPct}%` : '—'}（¥ ${p.marginBrl.toFixed(2)}）`);
       }
     }
     if (cm.highVolumeLowMargin?.length) {
-      parts.push('Alto volume com baixa rentabilidade (<30%):');
+      parts.push('高销量低毛利（<30%）：');
       for (const p of cm.highVolumeLowMargin.slice(0, 5)) {
-        parts.push(`· ${p.name}: ${p.unitsSold} un. vendidas · margem ${p.marginPct}% (custo R$ ${p.cost.toFixed(2)} vs venda R$ ${p.price.toFixed(2)})`);
+        parts.push(`· ${p.name}：已售 ${p.unitsSold} 件 · 毛利率 ${p.marginPct}%（成本 ¥ ${p.cost.toFixed(2)} vs 售价 ¥ ${p.price.toFixed(2)}）`);
       }
     }
   }
   if (data.catalogRestock) {
     const cr = data.catalogRestock;
     if (!cr.suggestions?.length) {
-      parts.push('Nenhum item ou insumo abaixo do nível de reposição no momento.');
+      parts.push('目前没有低于补货水平的商品或原料。');
     } else {
       parts.push(
-        `Reposição sugerida: ${cr.totalItemsToRestock} item(ns) · investimento estimado R$ ${cr.totalEstimatedBrl.toFixed(2)}:`
+        `建议补货：${cr.totalItemsToRestock} 项 · 预计投入 ¥ ${cr.totalEstimatedBrl.toFixed(2)}：`
       );
       for (const s of cr.suggestions.slice(0, 6)) {
         parts.push(
-          `· ${s.productName} [${s.urgency}]: livre ${s.available} ${s.unit} (mín. ${s.minStock}) · sugerido comprar ${s.suggestedQty} ${s.unit}${s.daysOfCover != null ? ` · cobertura ${s.daysOfCover}d` : ' · sem histórico de consumo'} · Fornecedor: ${s.supplierName}`
+          `· ${s.productName} [${s.urgency}]：可用 ${s.available} ${s.unit}（最低 ${s.minStock}）· 建议采购 ${s.suggestedQty} ${s.unit}${s.daysOfCover != null ? ` · 可支撑 ${s.daysOfCover} 天` : ' · 无消耗历史'} · 供应商：${s.supplierName}`
         );
       }
     }
@@ -1700,24 +1700,24 @@ function synthesize(question, traces, context, interp, meta) {
   if (data.catalogCapacity) {
     const caps = data.catalogCapacity.capacities || [];
     if (!caps.length) {
-      parts.push('Nenhum produto composto ou kit com ficha técnica cadastrada para calcular capacidade de produção.');
+      parts.push('没有登记了组成清单的套装或组合商品可用于计算产能。');
     } else {
-      parts.push('Capacidade de produção com o estoque atual:');
+      parts.push('按当前库存的产能：');
       for (const c of caps.slice(0, 8)) {
-        const gargalo = c.bottleneck ? ` (gargalo: ${c.bottleneck.name}, livre ${c.bottleneck.available} ${c.bottleneck.unit})` : '';
-        parts.push(`· ${c.productName}: até ${c.unlimited ? 'ilimitadas' : c.producibleUnits} unidade(s)${gargalo}`);
+        const gargalo = c.bottleneck ? `（瓶颈：${c.bottleneck.name}，可用 ${c.bottleneck.available} ${c.bottleneck.unit}）` : '';
+        parts.push(`· ${c.productName}：最多 ${c.unlimited ? '不限' : c.producibleUnits} 件${gargalo}`);
       }
     }
   }
   if (data.catalogSuppliers) {
     const offers = data.catalogSuppliers.offers || [];
     if (!offers.length) {
-      parts.push('Nenhuma tabela de preço/condição de fornecedor registrada por produto ainda.');
+      parts.push('还没有按商品登记供应商价格/条件表。');
     } else {
-      parts.push('Melhores condições de fornecedores registradas:');
+      parts.push('已登记的最优供应商条件：');
       for (const o of offers.slice(0, 6)) {
         parts.push(
-          `· ${o.product_name} → ${o.supplier_name}: R$ ${Number(o.purchase_price).toFixed(2)}/${o.product_unit} · prazo ${o.lead_time_days}d · mín. ${o.min_order_qty}${o.commercial_terms ? ` · ${o.commercial_terms}` : ''}`
+          `· ${o.product_name} → ${o.supplier_name}：¥ ${Number(o.purchase_price).toFixed(2)}/${o.product_unit} · 交期 ${o.lead_time_days} 天 · 起订 ${o.min_order_qty}${o.commercial_terms ? ` · ${o.commercial_terms}` : ''}`
         );
       }
     }
@@ -1725,92 +1725,92 @@ function synthesize(question, traces, context, interp, meta) {
   if (data.financialSnapshot?.summary) {
     const s = data.financialSnapshot.summary;
     parts.push(
-      `Resumo financeiro (${data.financialSnapshot.windowDays}d): Recebido R$ ${(s.receivedBrl || 0).toFixed(2)} · Faturado R$ ${(s.billedBrl || 0).toFixed(2)} · Despesas (competência) R$ ${(s.competenceExpensesBrl || 0).toFixed(2)} · Resultado gerencial R$ ${(s.operatingResultBrl || 0).toFixed(2)} · Saldo em contas R$ ${(s.accountsBalanceBrl || 0).toFixed(2)}.`,
-      `A receber: R$ ${(s.arOpenBrl || 0).toFixed(2)} (vencido: R$ ${(s.arOverdueBrl || 0).toFixed(2)}) · A pagar: R$ ${(s.apOpenBrl || 0).toFixed(2)} (vencido: R$ ${(s.apOverdueBrl || 0).toFixed(2)}) · IA: ${s.aiCostBrl != null ? `R$ ${s.aiCostBrl.toFixed(4)}` : 'indisponível'} (${s.aiCalls} chamadas).`
+      `财务摘要（${data.financialSnapshot.windowDays} 天）：已收 ¥ ${(s.receivedBrl || 0).toFixed(2)} · 已开票 ¥ ${(s.billedBrl || 0).toFixed(2)} · 支出（权责发生）¥ ${(s.competenceExpensesBrl || 0).toFixed(2)} · 管理结果 ¥ ${(s.operatingResultBrl || 0).toFixed(2)} · 账户余额 ¥ ${(s.accountsBalanceBrl || 0).toFixed(2)}。`,
+      `应收：¥ ${(s.arOpenBrl || 0).toFixed(2)}（逾期：¥ ${(s.arOverdueBrl || 0).toFixed(2)}）· 应付：¥ ${(s.apOpenBrl || 0).toFixed(2)}（逾期：¥ ${(s.apOverdueBrl || 0).toFixed(2)}）· AI：${s.aiCostBrl != null ? `¥ ${s.aiCostBrl.toFixed(4)}` : '不可用'}（${s.aiCalls} 次调用）。`
     );
-    evidence.calculated.push(`Margem operacional: ${s.operatingMarginPct != null ? `${s.operatingMarginPct}%` : 'indisponível (sem receita líquida)'}`);
+    evidence.calculated.push(`经营利润率：${s.operatingMarginPct != null ? `${s.operatingMarginPct}%` : '不可用（无净收入）'}`);
   }
   if (data.accountsReceivable || data.accountsPayable) {
     parts.push(
-      `Contas a receber: R$ ${(data.accountsReceivable?.totalOpenBrl || 0).toFixed(2)} (${data.accountsReceivable?.count || 0} títulos, vencidos R$ ${(data.accountsReceivable?.overdueBrl || 0).toFixed(2)}).`,
-      `Contas a pagar: R$ ${(data.accountsPayable?.totalOpenBrl || 0).toFixed(2)} (${data.accountsPayable?.count || 0} títulos, vencidos R$ ${(data.accountsPayable?.overdueBrl || 0).toFixed(2)}).`
+      `应收：¥ ${(data.accountsReceivable?.totalOpenBrl || 0).toFixed(2)}（${data.accountsReceivable?.count || 0} 笔，逾期 ¥ ${(data.accountsReceivable?.overdueBrl || 0).toFixed(2)}）。`,
+      `应付：¥ ${(data.accountsPayable?.totalOpenBrl || 0).toFixed(2)}（${data.accountsPayable?.count || 0} 笔，逾期 ¥ ${(data.accountsPayable?.overdueBrl || 0).toFixed(2)}）。`
     );
   }
   if (data.contracts) {
     parts.push(
-      `Contratos: ${data.contracts.active} ativos de ${data.contracts.total} · ${data.contracts.expiringSoon?.length || 0} vencendo nos próximos 30 dias · ${data.contracts.expired?.length || 0} vencido(s).`
+      `合同：${data.contracts.active} 份有效 / 共 ${data.contracts.total} 份 · ${data.contracts.expiringSoon?.length || 0} 份将在未来 30 天内到期 · ${data.contracts.expired?.length || 0} 份已过期。`
     );
     for (const c of (data.contracts.expiringSoon || []).slice(0, 5)) {
-      parts.push(`· ${c.title} (${c.counterpartyName}) — vence em ${c.end_date} · R$ ${(c.recurringBrl || c.totalBrl || 0).toFixed(2)}`);
+      parts.push(`· ${c.title}（${c.counterpartyName}）— 到期于 ${c.end_date} · ¥ ${(c.recurringBrl || c.totalBrl || 0).toFixed(2)}`);
     }
   }
   if (data.aiUsage?.summary) {
     const a = data.aiUsage.summary;
     parts.push(
-      `Consumo de IA: ${a.totalCostBrl != null ? `R$ ${a.totalCostBrl.toFixed(4)}` : 'custo indisponível'} · ${a.totalCalls} chamadas · ${a.totalTokens.toLocaleString('pt-BR')} tokens (entrada ${a.inputTokens.toLocaleString('pt-BR')} / saída ${a.outputTokens.toLocaleString('pt-BR')} / cache ${a.cacheReadTokens.toLocaleString('pt-BR')}).`
+      `AI 用量：${a.totalCostBrl != null ? `¥ ${a.totalCostBrl.toFixed(4)}` : '成本不可用'} · ${a.totalCalls} 次调用 · ${a.totalTokens.toLocaleString('zh-CN')} tokens（输入 ${a.inputTokens.toLocaleString('zh-CN')} / 输出 ${a.outputTokens.toLocaleString('zh-CN')} / 缓存 ${a.cacheReadTokens.toLocaleString('zh-CN')}）。`
     );
     if (data.aiUsage.byModel?.length) {
-      parts.push(`Top modelos: ${data.aiUsage.byModel.slice(0, 4).map((m) => `${m.label}: R$ ${m.costBrl.toFixed(4)} (${m.calls}x)`).join(' · ')}.`);
+      parts.push(`主要模型：${data.aiUsage.byModel.slice(0, 4).map((m) => `${m.label}: ¥ ${m.costBrl.toFixed(4)}（${m.calls}x）`).join(' · ')}。`);
     }
   }
   if (data.agentProfitability?.agents?.length) {
     const topAg = data.agentProfitability.agents.filter((a) => a.calls > 0 || a.attendances > 0).slice(0, 5);
     if (topAg.length) {
-      parts.push('Rentabilidade por agente (receita associada sem dupla contagem):');
+      parts.push('各智能体收益（关联收入不重复计算）：');
       for (const a of topAg) {
-        parts.push(`· ${a.agentName}: ${a.attendances} atendimentos · ${a.calls} chamadas IA (${a.tokens.toLocaleString('pt-BR')} tokens, R$ ${a.costBrl.toFixed(4)}) · Receita associada R$ ${a.associatedRevenueBrl.toFixed(2)}`);
+        parts.push(`· ${a.agentName}：${a.attendances} 次会话 · ${a.calls} 次 AI 调用（${a.tokens.toLocaleString('zh-CN')} tokens，¥ ${a.costBrl.toFixed(4)}）· 关联收入 ¥ ${a.associatedRevenueBrl.toFixed(2)}`);
       }
     }
   }
   if (data.consultCost) {
     parts.push(
-      `Custos da Consulta: ${data.consultCost.investigationsCount} investigações · ${data.consultCost.totalCalls} chamadas · ${data.consultCost.totalTokens.toLocaleString('pt-BR')} tokens · R$ ${(data.consultCost.totalCostBrl || 0).toFixed(4)}.`
+      `咨询成本：${data.consultCost.investigationsCount} 次调查 · ${data.consultCost.totalCalls} 次调用 · ${data.consultCost.totalTokens.toLocaleString('zh-CN')} tokens · ¥ ${(data.consultCost.totalCostBrl || 0).toFixed(4)}。`
     );
   }
   if (data.aiContext?.parts?.length) {
     parts.push(
-      `Composição estimada de contexto (${data.aiContext.measuredCalls} chamadas): ${data.aiContext.parts.slice(0, 5).map((p) => `${p.part} ${p.sharePct}% (${p.tokens} tok)`).join(' · ')}.`
+      `上下文估计构成（${data.aiContext.measuredCalls} 次调用）：${data.aiContext.parts.slice(0, 5).map((p) => `${p.part} ${p.sharePct}%（${p.tokens} tok）`).join(' · ')}。`
     );
   }
   if (data.aiAnomalies?.anomalies?.length) {
-    parts.push('Anomalias e desperdícios de IA:');
+    parts.push('AI 异常与浪费：');
     for (const w of data.aiAnomalies.anomalies.slice(0, 5)) parts.push(`· ${w.title} — ${w.evidence}`);
   }
   if (data.projectProfitability?.projects?.length) {
-    parts.push('Rentabilidade por projeto:');
+    parts.push('各项目收益：');
     for (const p of data.projectProfitability.projects.slice(0, 6)) {
-      parts.push(`· ${p.name}: Receita R$ ${(p.revenueBrl || 0).toFixed(2)} · Custo total (direto+IA+rateio) R$ ${(p.totalCostBrl || 0).toFixed(2)} · Resultado R$ ${(p.profitBrl || 0).toFixed(2)} · Margem ${p.marginPct != null ? `${p.marginPct}%` : 'indisponível'}`);
+      parts.push(`· ${p.name}：收入 ¥ ${(p.revenueBrl || 0).toFixed(2)} · 总成本（直接+AI+分摊）¥ ${(p.totalCostBrl || 0).toFixed(2)} · 结果 ¥ ${(p.profitBrl || 0).toFixed(2)} · 利润率 ${p.marginPct != null ? `${p.marginPct}%` : '不可用'}`);
     }
   }
   if (data.campaignProfitability?.campaigns?.length) {
-    parts.push('Rentabilidade por campanha (ROAS × Margem com IA):');
+    parts.push('各广告系列收益（ROAS × 含 AI 的利润率）：');
     for (const c of data.campaignProfitability.campaigns.slice(0, 6)) {
-      parts.push(`· ${c.name}: Mídia R$ ${c.mediaSpendBrl.toFixed(2)} + IA R$ ${c.aiCostBrl.toFixed(4)} · Receita R$ ${c.attributedRevenueBrl.toFixed(2)} · ROAS ${c.roas != null ? `${c.roas}x` : '—'} · Margem R$ ${c.contributionMarginBrl.toFixed(2)}`);
+      parts.push(`· ${c.name}：媒体 ¥ ${c.mediaSpendBrl.toFixed(2)} + AI ¥ ${c.aiCostBrl.toFixed(4)} · 收入 ¥ ${c.attributedRevenueBrl.toFixed(2)} · ROAS ${c.roas != null ? `${c.roas}x` : '—'} · 利润 ¥ ${c.contributionMarginBrl.toFixed(2)}`);
     }
   }
   if (data.costOptimization?.recommendations?.length) {
-    parts.push('Oportunidades de redução de custo:');
+    parts.push('降本机会：');
     for (const r of data.costOptimization.recommendations.slice(0, 5)) parts.push(`· [${r.area}] ${r.title} — ${r.action}`);
   }
   if (data.financialForecast) {
     const f = data.financialForecast;
     parts.push(
-      `Previsão conservadora (${f.horizonDays}d até ${f.until}): Saldo atual R$ ${(f.currentBalanceBrl || 0).toFixed(2)} + A receber R$ ${(f.scheduledReceivablesBrl || 0).toFixed(2)} − A pagar R$ ${(f.scheduledPayablesBrl || 0).toFixed(2)} − IA projetada R$ ${(f.projectedAiCostBrl || 0).toFixed(2)} = Saldo projetado R$ ${(f.projectedEndBalanceBrl || 0).toFixed(2)}.`
+      `保守预测（${f.horizonDays} 天，至 ${f.until}）：当前余额 ¥ ${(f.currentBalanceBrl || 0).toFixed(2)} + 应收 ¥ ${(f.scheduledReceivablesBrl || 0).toFixed(2)} − 应付 ¥ ${(f.scheduledPayablesBrl || 0).toFixed(2)} − 预计 AI 成本 ¥ ${(f.projectedAiCostBrl || 0).toFixed(2)} = 预计余额 ¥ ${(f.projectedEndBalanceBrl || 0).toFixed(2)}。`
     );
   }
   if (data.budgetStatus?.budgets?.length) {
     parts.push(
-      `Orçamentos ativos: ${data.budgetStatus.budgets.map((b) => `${b.scope_label}: R$ ${b.spentBrl.toFixed(2)} / R$ ${b.limitBrl.toFixed(2)} (${b.pct ?? 0}%)`).join(' · ')}.`
+      `生效中的预算：${data.budgetStatus.budgets.map((b) => `${b.scope_label}: ¥ ${b.spentBrl.toFixed(2)} / ¥ ${b.limitBrl.toFixed(2)}（${b.pct ?? 0}%）`).join(' · ')}。`
     );
   }
 
   if (recommendations.length) {
-    parts.push('', 'Recomendações (copiloto — ações sensíveis pedem confirmação):');
+    parts.push('', '建议（副驾——敏感操作需要确认）：');
     for (const r of recommendations.slice(0, 8)) {
       parts.push(
         `### ${r.priority?.toUpperCase?.() || 'MEDIA'} · ${r.problem}`,
-        `Evidência: ${(r.evidence || []).slice(0, 3).join(' · ')}`,
-        `Ação: ${r.action}`,
+        `证据：${(r.evidence || []).slice(0, 3).join(' · ')}`,
+        `行动：${r.action}`,
         r.limitations
       );
     }
@@ -1818,16 +1818,16 @@ function synthesize(question, traces, context, interp, meta) {
 
   // Camadas de evidência na resposta
   if (evidence.found.length || evidence.calculated.length || evidence.missing.length) {
-    parts.push('', '— Evidência —');
-    if (evidence.found.length) parts.push('Encontrado:', ...evidence.found.slice(0, 8).map((x) => `· ${x}`));
+    parts.push('', '— 证据 —');
+    if (evidence.found.length) parts.push('已发现:', ...evidence.found.slice(0, 8).map((x) => `· ${x}`));
     if (evidence.calculated.length) {
-      parts.push('Calculado:', ...evidence.calculated.slice(0, 6).map((x) => `· ${x}`));
+      parts.push('已计算:', ...evidence.calculated.slice(0, 6).map((x) => `· ${x}`));
     }
     if (evidence.inferred.length) {
-      parts.push('Inferido:', ...evidence.inferred.slice(0, 4).map((x) => `· ${x}`));
+      parts.push('已推断:', ...evidence.inferred.slice(0, 4).map((x) => `· ${x}`));
     }
     if (evidence.missing.length) {
-      parts.push('Indisponível:', ...evidence.missing.slice(0, 6).map((x) => `· ${x}`));
+      parts.push('不可用:', ...evidence.missing.slice(0, 6).map((x) => `· ${x}`));
     }
   }
 
@@ -1837,22 +1837,22 @@ function synthesize(question, traces, context, interp, meta) {
   if (!parts.filter(Boolean).length) {
     return {
       ok: true,
-      title: 'Investigação',
+      title: '调查',
       answer: lines(
         isCrmish(question)
-          ? 'Consultei o CRM e não achei evidência suficiente pra fechar a resposta.'
-          : 'Consultei as fontes disponíveis e não fechei um achado sólido.',
-        `Ferramentas: ${consulted.join(', ') || '—'}`,
-        failed.length ? `Falhas: ${failed.map((f) => `${f.tool} (${f.error})`).join('; ')}` : null,
+          ? '我查了 CRM，但没有足够证据给出结论。'
+          : '我查了可用数据源，但没有得出可靠结论。',
+        `工具：${consulted.join(', ') || '—'}`,
+        failed.length ? `失败：${failed.map((f) => `${f.tool} (${f.error})`).join('; ')}` : null,
         isCrmish(question)
-          ? 'Tenta nome completo, telefone, ou “leads sem resposta” / “visão geral do funil”.'
-          : 'Se for empresa/site, manda domínio ou CNPJ.'
+          ? '试试完整姓名、电话，或“没有回复的线索” / “漏斗概览”。'
+          : '如果是企业/网站，请发域名或统一社会信用代码。'
       ),
       intent: 'reasoner',
       evidence: evidenceRows,
       evidenceLayers: evidence,
       toolsUsed: consulted,
-      sources: [{ name: 'Reasoning Engine', note: 'sem achado' }],
+      sources: [{ name: 'Reasoning Engine', note: '无结果' }],
       confidence: 0.35,
       investigation: meta.investigation,
       data: { traces: consulted, needsConfirmation },
@@ -1862,12 +1862,12 @@ function synthesize(question, traces, context, interp, meta) {
   return {
     ok: true,
     title: data.opsInvestigation
-      ? 'Operação · diagnóstico'
+      ? '运营 · 诊断'
       : data.journey?.ok
-        ? `Jornada · ${data.journey.contact?.name || 'Contato'}`
+        ? `轨迹 · ${data.journey.contact?.name || '联系人'}`
         : clientBlock
-          ? `Ficha · ${entities?.name || 'Contato'}`
-          : 'Investigação',
+          ? `档案 · ${entities?.name || '联系人'}`
+          : '调查',
     answer: lines(...parts),
     intent: 'reasoner',
     entities,
@@ -1890,10 +1890,10 @@ function synthesize(question, traces, context, interp, meta) {
       { name: 'Reasoning Engine', note: `${okTraces.length} tools · ${meta.rounds} round(s)` },
       ...okTraces.slice(0, 8).map((t) => ({ name: t.tool, ms: t.ms, note: 'ok' })),
     ],
-    followUps: interp.agentIds ? ['Mostre essas conversas','Prepare um plano para melhorar isso'] : recommendations.length
-      ? ['Quais oportunidades posso recuperar hoje?', 'Analise meus agentes', 'Investigue minha operação comercial']
-      : ['Quem precisa de atenção?', 'Visão geral do funil', 'Análise completa da operação'],
-    suggestions: ['Recuperar leads', 'Intenção de compra', 'Jornada do contato'],
+    followUps: interp.agentIds ? ['展示这些对话','制定改进计划'] : recommendations.length
+      ? ['今天可以挽回哪些商机？', '分析我的智能体', '调查我的商业运营']
+      : ['谁需要关注？', '漏斗概览', '完整运营分析'],
+    suggestions: ['挽回线索', '购买意向', '联系人轨迹'],
     pendingAction: needsConfirmation || undefined,
   };
 }
@@ -1901,11 +1901,11 @@ function synthesize(question, traces, context, interp, meta) {
 async function executeSteps(steps, traces, timeline, budget) {
   for (const step of steps) {
     if (budget.calls >= BUDGET.maxToolCalls) {
-      timeline.push({ phase: 'limit', label: 'Orçamento de tools esgotado', ok: false });
+      timeline.push({ phase: 'limit', label: '工具预算已用尽', ok: false });
       break;
     }
     if (Date.now() - budget.started > BUDGET.timeoutMs) {
-      timeline.push({ phase: 'limit', label: 'Timeout da investigação', ok: false });
+      timeline.push({ phase: 'limit', label: '调查超时', ok: false });
       break;
     }
     // loop prevention: same tool+args already ok
@@ -1916,7 +1916,7 @@ async function executeSteps(steps, traces, timeline, budget) {
     const def = getToolDef(step.tool);
     timeline.push({
       phase: 'execute',
-      label: `Executar ${step.tool}`,
+      label: `执行 ${step.tool}`,
       tool: step.tool,
       risk: def?.risk,
     });
@@ -1925,7 +1925,7 @@ async function executeSteps(steps, traces, timeline, budget) {
     traces.push(tr);
     timeline.push({
       phase: 'result',
-      label: tr.ok ? `${step.tool} ok` : `${step.tool} falhou`,
+      label: tr.ok ? `${step.tool} ok` : `${step.tool} 失败`,
       tool: step.tool,
       ok: tr.ok,
       ms: tr.ms,
@@ -1945,7 +1945,7 @@ async function executeSteps(steps, traces, timeline, budget) {
         traces.push(ctxTr);
         timeline.push({
           phase: 'result',
-          label: ctxTr.ok ? 'get_client_context ok' : 'get_client_context falhou',
+          label: ctxTr.ok ? 'get_client_context ok' : 'get_client_context 失败',
           tool: 'get_client_context',
           ok: ctxTr.ok,
           ms: ctxTr.ms,
@@ -1974,33 +1974,33 @@ export async function reason(question, { context = null, aiOverride = null, fetc
   timeline.push({
     phase: 'interpret',
     label: grounded.followUp
-      ? 'Interpretar follow-up (contexto herdado)'
+      ? '解析跟进（继承上下文）'
       : grounded.topicChange
-        ? 'Interpretar (mudança de assunto)'
-        : 'Interpretar solicitação',
+        ? '解析（话题切换）'
+        : '解析请求',
   });
   const interp = interpret(q, ctx);
 
   if (/antes.+depois/.test(l) && /instru|prompt|campanh/.test(l) && !resolveComparePeriods(l)) {
-    return {ok:true,intent:'reasoner',title:'Comparação de períodos',answer:'Preciso de uma data de referência. O CRM não registra a publicação da campanha nem versões datadas das instruções do agente.',sources:[{name:'CRM',note:'data do evento indisponível'}]};
+    return {ok:true,intent:'reasoner',title:'时段对比',answer:'我需要一个基准日期。CRM 不记录广告系列的发布时间，也不记录智能体指令的带日期版本。',sources:[{name:'CRM',note:'事件日期不可用'}]};
   }
-  if (interp.unresolved) return {ok:true,intent:'reasoner',answer:'Não identifiquei '+interp.unresolved+' como agente no cadastro. Qual é o nome usado em Agentes?',sources:[{name:'Agentes do CRM'}]};
+  if (interp.unresolved) return {ok:true,intent:'reasoner',answer:'在登记信息中未能将 '+interp.unresolved+' 识别为智能体。“智能体”中使用的名称是什么？',sources:[{name:'Agentes do CRM'}]};
   if (interp.needsClarification) {
     return {
       ok: true,
-      title: 'Esclarecer',
+      title: '澄清',
       answer:
-        'Pra seguir o follow-up preciso do contato em foco (nome ou telefone). O contexto anterior não trouxe um lead âncora.',
+        '要继续跟进，我需要当前焦点的联系人（姓名或电话）。之前的上下文没有提供锚定线索。',
       intent: 'reasoner',
       confidence: 0.3,
       investigation: { steps: timeline, toolsUsed: [], rounds: 0 },
-      sources: [{ name: 'Reasoning Engine', note: 'clarification' }],
+      sources: [{ name: 'Reasoning Engine', note: '需要澄清' }],
     };
   }
 
   timeline.push({
     phase: 'plan',
-    label: `Goals: ${(interp.goals || []).join(', ') || 'explore'} · slots: ${(interp.requiredSlots || []).join(', ') || '—'}`,
+    label: `目标：${(interp.goals || []).join(', ') || '探索'} · 槽位：${(interp.requiredSlots || []).join(', ') || '—'}`,
   });
 
   // Plano magro local primeiro (slots). LLM só se modo LLM ativo e não for específico / follow-up.
@@ -2019,7 +2019,7 @@ export async function reason(question, { context = null, aiOverride = null, fetc
 
   timeline.push({
     phase: 'plan',
-    label: `Plano (${plannedVia}): ${steps.map((s) => s.tool).join(' → ')}`,
+    label: `计划（${plannedVia}）：${steps.map((s) => s.tool).join(' → ')}`,
   });
 
   const traces = [];
@@ -2029,7 +2029,7 @@ export async function reason(question, { context = null, aiOverride = null, fetc
 
   while (rounds < BUDGET.maxRounds) {
     rounds += 1;
-    timeline.push({ phase: 'round', label: `Rodada ${rounds}` });
+    timeline.push({ phase: 'round', label: `第 ${rounds} 轮` });
     await executeSteps(current, traces, timeline, budget);
 
     const listApi = traces.filter((t) => t.tool === 'list_public_apis').at(-1);
@@ -2048,7 +2048,7 @@ export async function reason(question, { context = null, aiOverride = null, fetc
         traces.push(tr);
         timeline.push({
           phase: 'result',
-          label: tr.ok ? 'call_public_api ok' : 'call_public_api falhou',
+          label: tr.ok ? 'call_public_api ok' : 'call_public_api 失败',
           tool: 'call_public_api',
           ok: tr.ok,
           ms: tr.ms,
@@ -2056,19 +2056,19 @@ export async function reason(question, { context = null, aiOverride = null, fetc
       }
     }
 
-    timeline.push({ phase: 'analyze', label: 'Analisar resultados e lacunas' });
+    timeline.push({ phase: 'analyze', label: '分析结果与缺口' });
     const gaps = analyzeGaps(interp, traces, q, ctx);
     if (!gaps.length) break;
     if (budget.calls >= BUDGET.maxToolCalls || Date.now() - started > BUDGET.timeoutMs) break;
 
     timeline.push({
       phase: 'replan',
-      label: `Lacunas: ${gaps.map((g) => g.reason).join('; ')}`,
+      label: `缺口：${gaps.map((g) => g.reason).join('; ')}`,
     });
     current = gaps.map((g) => ({ tool: g.tool, args: g.args || {} }));
   }
 
-  timeline.push({ phase: 'synthesize', label: 'Cruzar evidências e responder' });
+  timeline.push({ phase: 'synthesize', label: '交叉核对证据并回答' });
 
   const meta = {
     plannedVia,
@@ -2088,9 +2088,9 @@ export async function reason(question, { context = null, aiOverride = null, fetc
   const baseOut = synthesize(q, traces, ctx, interp, meta);
   const { out, aiEngine } = await synthesizeWithLlm(q, baseOut, traces, ctx, aiConfig, meta, fetchImpl);
   if (aiEngine.usedLlm) {
-    timeline.push({ phase: 'llm', label: `Síntese com ${aiEngine.providerName} (${aiEngine.model}) sobre evidências` });
+    timeline.push({ phase: 'llm', label: `基于证据，使用 ${aiEngine.providerName}（${aiEngine.model}）综合` });
   } else if (aiEngine.fallbackReason) {
-    timeline.push({ phase: 'llm', label: `Fallback local: ${aiEngine.fallbackReason}` });
+    timeline.push({ phase: 'llm', label: `降级到本地：${aiEngine.fallbackReason}` });
   }
   const focus = buildInvestigationFocus(out, q, grounded.followUp ? ctx : null);
   if (interp.agentIds) Object.assign(focus,{evidenceKind:/oportun|sem retorno|perd/.test(l)?'unanswered':grounded.followUp?ctx?.investigationFocus?.evidenceKind:null,agentIds:interp.agentIds,window:interp.window || null,contactIds:[],contactId:null,focusName:null,filters:{}});

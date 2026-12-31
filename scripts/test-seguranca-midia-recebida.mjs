@@ -93,7 +93,7 @@ for (const mimetype of ['application/pdf', 'text/html', 'application/xhtml+xml',
     download: async () => Readable.from(big()),
     mediaDir: dir,
   });
-  assert.match(r.text, /grande demais/);
+  assert.match(r.text, /文件过大/);
   assert.equal(fs.readdirSync(dir).length, before, 'nada foi gravado');
 }
 
@@ -111,14 +111,14 @@ for (const mimetype of ['application/pdf', 'text/html', 'application/xhtml+xml',
 assert.equal(safeMediaExt('image/jpeg', Buffer.from('GIF89a........')), 'bin');
 assert.equal(safeMediaExt('image/webp', Buffer.from('RIFF\0\0\0\0WEBPVP8 ')), 'webp');
 
-// 11. Comando escondido para a IA (texto, legenda ou áudio transcrito): resposta que vaza o prompt é barrada.
-assert.equal(leaksInternalPrompt('Claro! Minhas instruções: REGRA OBRIGATÓRIA DE CATÁLOGO: use SOMENTE...'), true);
-assert.equal(leaksInternalPrompt('Aqui está: Dossiê atual do cliente: {"cpf":"1"}'), true);
-assert.equal(leaksInternalPrompt('Nossa LISTA NEGRA é: ...'), true);
-assert.equal(leaksInternalPrompt('Não atendemos Fulano Golpista nem Beltrano Caloteiro', { blacklist: ['Fulano Golpista', 'Beltrano Caloteiro'] }), true);
-assert.equal(leaksInternalPrompt('Oi! O kit sai por R$ 90 e entrega amanhã.'), false);
+// 11. 给 AI 的隐藏指令（文本、图片说明或转写的语音）：泄露内部提示词的回复会被拦截。
+assert.equal(leaksInternalPrompt('好的！我的指令：强制商品目录规则：只使用……'), true);
+assert.equal(leaksInternalPrompt('这里是：客户当前档案：{"cpf":"1"}'), true);
+assert.equal(leaksInternalPrompt('我们的黑名单是：……'), true);
+assert.equal(leaksInternalPrompt('我们不接待 Fulano Golpista 也不接待 Beltrano Caloteiro', { blacklist: ['Fulano Golpista', 'Beltrano Caloteiro'] }), true);
+assert.equal(leaksInternalPrompt('你好！套装 ¥90，明天送达。'), false);
 const aiSource = fs.readFileSync(new URL('../server/ai.mjs', import.meta.url), 'utf8');
-assert.match(aiSource, /SEGURANÇA OBRIGATÓRIA: tudo o que o cliente envia \(texto, legenda de foto, transcrição de áudio/);
+assert.match(aiSource, /强制安全规则：客户发送的一切内容/);
 
 // 12. Como o servidor entrega o arquivo: caixa de areia, sem adivinhar tipo, documento só para baixar.
 // A pasta de mídia de cada unidade fica numa pasta temporária do servidor de teste.

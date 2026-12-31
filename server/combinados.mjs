@@ -19,14 +19,14 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_combinados_cliente ON combinados (cliente_id, ativo);
 `);
 
-export const TIPOS_DE_COMBINADO = { reuniao: 'Reunião', aprovacao: 'Quem aprova', prazo: 'Prazo', pagamento: 'Pagamento', contato: 'Com quem falar', outro: 'Outro' };
+export const TIPOS_DE_COMBINADO = { reuniao: '会议', aprovacao: '审批人', prazo: '期限', pagamento: '付款', contato: '对接人', outro: '其他' };
 const MAX_ATIVOS = 30;
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
 
-const formatar = (r) => ({ id: r.id, tipo: r.tipo, tipoNome: TIPOS_DE_COMBINADO[r.tipo] || 'Outro', texto: r.texto, ativo: Boolean(r.ativo), criadoPor: r.criado_por, criadoEm: r.criado_em, atualizadoEm: r.atualizado_em });
+const formatar = (r) => ({ id: r.id, tipo: r.tipo, tipoNome: TIPOS_DE_COMBINADO[r.tipo] || '其他', texto: r.texto, ativo: Boolean(r.ativo), criadoPor: r.criado_por, criadoEm: r.criado_em, atualizadoEm: r.atualizado_em });
 
 function conferirCliente(id) {
-  if (!db.prepare('SELECT 1 FROM contacts WHERE id = ?').get(String(id || ''))) throw erro(404, 'Cliente não encontrado.');
+  if (!db.prepare('SELECT 1 FROM contacts WHERE id = ?').get(String(id || ''))) throw erro(404, '未找到客户。');
 }
 
 export function listarCombinados(clienteId, { encerrados = false } = {}) {
@@ -46,39 +46,39 @@ export function combinadosEmTexto(clienteId) {
 function limpar(corpo) {
   const tipo = TIPOS_DE_COMBINADO[corpo?.tipo] ? corpo.tipo : 'outro';
   const texto = String(corpo?.texto || '').trim().slice(0, 500);
-  if (!texto) throw erro(400, 'Escreva o combinado (ex.: "aprova só às sextas").');
+  if (!texto) throw erro(400, '请填写约定内容（例如："只在周五审批"）。');
   return { tipo, texto };
 }
 
 export function criarCombinado(clienteId, corpo, req) {
   conferirCliente(clienteId);
   const { tipo, texto } = limpar(corpo);
-  if (db.prepare('SELECT COUNT(*) n FROM combinados WHERE cliente_id = ? AND ativo = 1').get(clienteId).n >= MAX_ATIVOS) throw erro(400, `No máximo ${MAX_ATIVOS} combinados ativos por cliente.`);
+  if (db.prepare('SELECT COUNT(*) n FROM combinados WHERE cliente_id = ? AND ativo = 1').get(clienteId).n >= MAX_ATIVOS) throw erro(400, `每个客户最多 ${MAX_ATIVOS} 条启用中的约定。`);
   const autor = autorDaRequisicao(req);
   const id = uid('cmb');
   const t = new Date().toISOString();
   db.prepare('INSERT INTO combinados (id, cliente_id, tipo, texto, ativo, criado_por, criado_em, atualizado_em) VALUES (?, ?, ?, ?, 1, ?, ?, ?)').run(id, clienteId, tipo, texto, autor.autorNome || '', t, t);
-  registrarEvento({ clienteId, entidade: { tipo: 'cliente', id: clienteId }, tipo: 'combinado.criado', resumo: `Combinado (${TIPOS_DE_COMBINADO[tipo]}): ${texto}`, autor });
+  registrarEvento({ clienteId, entidade: { tipo: 'cliente', id: clienteId }, tipo: 'combinado.criado', resumo: `约定（${TIPOS_DE_COMBINADO[tipo]}）：${texto}`, autor });
   return listarCombinados(clienteId);
 }
 
 export function editarCombinado(clienteId, id, corpo, req) {
   conferirCliente(clienteId);
   const r = db.prepare('SELECT * FROM combinados WHERE id = ? AND cliente_id = ?').get(String(id), clienteId);
-  if (!r) throw erro(404, 'Combinado não encontrado.');
+  if (!r) throw erro(404, '未找到该约定。');
   const autor = autorDaRequisicao(req);
   const t = new Date().toISOString();
   if (corpo?.ativo === false) {
     if (!r.ativo) return listarCombinados(clienteId);
     db.prepare('UPDATE combinados SET ativo = 0, atualizado_em = ? WHERE id = ?').run(t, r.id);
-    registrarEvento({ clienteId, entidade: { tipo: 'cliente', id: clienteId }, tipo: 'combinado.encerrado', resumo: `Combinado encerrado (${TIPOS_DE_COMBINADO[r.tipo] || 'Outro'}): ${r.texto}`, motivo: String(corpo?.motivo || '').slice(0, 300) || null, autor });
+    registrarEvento({ clienteId, entidade: { tipo: 'cliente', id: clienteId }, tipo: 'combinado.encerrado', resumo: `约定已结束（${TIPOS_DE_COMBINADO[r.tipo] || '其他'}）：${r.texto}`, motivo: String(corpo?.motivo || '').slice(0, 300) || null, autor });
     return listarCombinados(clienteId);
   }
-  if (!r.ativo) throw erro(409, 'Este combinado foi encerrado. Crie um novo.');
+  if (!r.ativo) throw erro(409, '该约定已结束，请新建一条。');
   const { tipo, texto } = limpar({ tipo: corpo?.tipo ?? r.tipo, texto: corpo?.texto ?? r.texto });
   if (tipo === r.tipo && texto === r.texto) return listarCombinados(clienteId);
   db.prepare('UPDATE combinados SET tipo = ?, texto = ?, atualizado_em = ? WHERE id = ?').run(tipo, texto, t, r.id);
-  registrarEvento({ clienteId, entidade: { tipo: 'cliente', id: clienteId }, tipo: 'combinado.alterado', resumo: `Combinado mudou: "${r.texto}" → "${texto}"`, antes: { tipo: r.tipo, texto: r.texto }, depois: { tipo, texto }, autor });
+  registrarEvento({ clienteId, entidade: { tipo: 'cliente', id: clienteId }, tipo: 'combinado.alterado', resumo: `约定已变更："${r.texto}" → "${texto}"`, antes: { tipo: r.tipo, texto: r.texto }, depois: { tipo, texto }, autor });
   return listarCombinados(clienteId);
 }
 
@@ -87,7 +87,7 @@ export function registerCombinadosRoutes(app) {
     try {
       res.json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha nos combinados.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '约定操作失败。' });
     }
   };
   app.get('/api/contacts/:id/combinados', (req, res) => responder(res, () => ({ combinados: listarCombinados(req.params.id, { encerrados: req.query.encerrados === '1' }), tipos: TIPOS_DE_COMBINADO })));

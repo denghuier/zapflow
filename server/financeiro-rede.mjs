@@ -37,7 +37,7 @@ function financeiroDaUnidade(dias) {
 
 export function registerFinanceiroRedeRoutes(app) {
   app.get('/api/rede/financeiro', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     const dias = [7, 30, 90].includes(Number(req.query.dias)) ? Number(req.query.dias) : 30;
     const unidades = [];
     for (const id of unidadesPermitidas(req.authUser)) {
@@ -48,7 +48,7 @@ export function registerFinanceiroRedeRoutes(app) {
         unidades.push({ ...unidadeFormatada(u), ...naUnidade(id, () => financeiroDaUnidade(dias)) });
       } catch (err) {
         console.error(`[financeiro-rede] ${id}:`, err?.message || err);
-        unidades.push({ ...unidadeFormatada(u), erro: 'Não deu para ler o financeiro desta unidade agora.' });
+        unidades.push({ ...unidadeFormatada(u), erro: '暂时无法读取该门店的财务数据。' });
       }
     }
     // Rateio dos custos da empresa (R18). O critério "receita" precisa do recebido de todas as

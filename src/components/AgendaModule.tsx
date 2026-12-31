@@ -67,7 +67,7 @@ export function AgendaModule({
   const [formContactId, setFormContactId] = useState(initialContactId || data.contacts[0]?.id || '');
   const [formAgentId, setFormAgentId] = useState(data.agents[0]?.id || '');
   const [formDealId, setFormDealId] = useState('');
-  const [formTitle, setFormTitle] = useState('Reunião de alinhamento');
+  const [formTitle, setFormTitle] = useState('对齐会议');
   const [formDate, setFormDate] = useState(() => `${new Date().toISOString().slice(0, 10)}T14:00`);
   const [formDuration, setFormDuration] = useState('30');
   const [formAttendees, setFormAttendees] = useState('');
@@ -145,15 +145,15 @@ export function AgendaModule({
       const r = await fetch('/api/integrations/google-calendar/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Falha na sincronização com Google Calendar.');
+        toast(out.error || '与 Google 日历同步失败。');
       } else {
         await reloadBootstrap();
         await loadAvailability(selectedDay, Number(formDuration) || 30);
         emitZapFlowSync(['agenda', 'dashboard']);
-        toast(`Google Calendar sincronizado: +${out.created} novo(s), ${out.updated} atualizado(s), ${out.canceled} cancelado(s).`);
+        toast(`Google 日历已同步：新增 +${out.created}，更新 ${out.updated}，取消 ${out.canceled}。`);
       }
     } catch {
-      toast('Erro ao sincronizar Google Calendar.');
+      toast('同步 Google 日历出错。');
     } finally {
       setSyncing(false);
     }
@@ -162,7 +162,7 @@ export function AgendaModule({
   const handleCreateMeeting = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formContactId) {
-      toast('Selecione um cliente para agendar.');
+      toast('请选择一个客户进行预约。');
       return;
     }
     setSaving(true);
@@ -178,7 +178,7 @@ export function AgendaModule({
           contact_id: formContactId,
           agent_id: formAgentId || null,
           deal_id: formDealId || null,
-          title: formTitle.trim() || 'Reunião',
+          title: formTitle.trim() || '会议',
           scheduled_at: formDate,
           duration_minutes: Number(formDuration) || 30,
           attendees,
@@ -190,7 +190,7 @@ export function AgendaModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Não foi possível agendar a reunião.');
+        toast(out.error || '无法预约会议。');
         return;
       }
       setSelectedDay(formDate.slice(0, 10));
@@ -202,9 +202,9 @@ export function AgendaModule({
       if (out.googleSyncWarning) {
         toast(out.googleSyncWarning);
       } else if (out.meeting?.meet_url) {
-        toast('Reunião criada com link oficial do Google Meet.');
+        toast('会议已创建，并生成官方 Google Meet 链接。');
       } else {
-        toast('Reunião agendada na Agenda.');
+        toast('会议已添加到日程。');
       }
     } finally {
       setSaving(false);
@@ -227,7 +227,7 @@ export function AgendaModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Erro ao reagendar.');
+        toast(out.error || '重新预约出错。');
         return;
       }
       setSelectedMeeting(out.meeting);
@@ -237,7 +237,7 @@ export function AgendaModule({
       const hr = await fetch(`/api/meetings/${selectedMeeting.id}/history`);
       const ho = await hr.json();
       if (ho.ok) setMeetingHistory(ho.history || []);
-      toast(out.linkChanged ? 'Reagendada e novo link Google Meet atualizado.' : 'Reunião reagendada (link preservado).');
+      toast(out.linkChanged ? '已重新预约，并更新新的 Google Meet 链接。' : '会议已重新预约（保留原链接）。');
     } finally {
       setSaving(false);
     }
@@ -257,7 +257,7 @@ export function AgendaModule({
         setSelectedMeeting(out.meeting);
         await reloadBootstrap();
         emitZapFlowSync(['agenda', 'dashboard']);
-        toast('Reunião marcada como realizada.');
+        toast('会议已标记为已完成。');
       }
     } finally {
       setSaving(false);
@@ -275,13 +275,13 @@ export function AgendaModule({
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        toast(out.error || 'Erro ao cancelar reunião.');
+        toast(out.error || '取消会议出错。');
         return;
       }
       setSelectedMeeting(out.meeting);
       await reloadBootstrap();
       emitZapFlowSync(['agenda', 'dashboard']);
-      toast('Reunião cancelada e sincronizada.');
+      toast('会议已取消并同步。');
     } finally {
       setSaving(false);
     }
@@ -308,7 +308,7 @@ export function AgendaModule({
     const dt = new Date(year, month + 1, d);
     cells.push({ iso: dt.toISOString().slice(0, 10), day: d, inMonth: false });
   }
-  const monthLabel = calMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const monthLabel = calMonth.toLocaleDateString('zh-CN', { month: 'long', year: 'numeric' });
   const activeMeetings = useMemo(() => data.meetings.filter((m) => m.status !== 'canceled'), [data.meetings]);
   const dayMeetings = useMemo(
     () => data.meetings.filter((m) => m.scheduled_at.startsWith(selectedDay)),
@@ -323,7 +323,7 @@ export function AgendaModule({
     d.setDate(startOfWeek.getDate() + idx);
     return {
       iso: d.toISOString().slice(0, 10),
-      label: `${d.getDate()} · ${['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][idx]}`,
+      label: `${d.getDate()} · ${['周日', '周一', '周二', '周三', '周四', '周五', '周六'][idx]}`,
     };
   });
   const hours = ['08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18'];
@@ -335,23 +335,23 @@ export function AgendaModule({
         <div className="ag-status-left">
           <span className={`fin-status-dot tone-${gcal?.connected ? 'ok' : 'warn'}`}>
             {gcal?.connected
-              ? `Google Calendar conectado · ${gcal.email || ''} (${gcal.selectedCalendarSummary})`
-              : 'Agenda em modo local — conecte o Google Calendar em Conexões para gerar links oficiais do Google Meet'}
+              ? `Google 日历已连接 · ${gcal.email || ''} (${gcal.selectedCalendarSummary})`
+              : '日程处于本地模式——请在“连接”中连接 Google 日历，以生成官方 Google Meet 链接'}
           </span>
           {gcal?.lastSyncAt && (
             <span className="ag-sync-meta mono">
-              Última sync: {new Date(gcal.lastSyncAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              上次同步：{new Date(gcal.lastSyncAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
             </span>
           )}
         </div>
         <div className="ag-status-actions">
           {gcal?.connected && (
             <button type="button" className="btn" disabled={syncing} onClick={handleSyncGoogle}>
-              <RefreshCw size={13} /> {syncing ? 'Sincronizando...' : 'Sincronizar Google'}
+              <RefreshCw size={13} /> {syncing ? '同步中…' : '同步 Google'}
             </button>
           )}
           <button type="button" className="btn btn-quieto" onClick={openGoogleSettings}>
-            <Settings size={13} /> {gcal?.connected ? 'Gerenciar Google Calendar' : 'Conectar Google Calendar'}
+            <Settings size={13} /> {gcal?.connected ? '管理 Google 日历' : '连接 Google 日历'}
           </button>
         </div>
       </div>
@@ -365,7 +365,7 @@ export function AgendaModule({
                 {weekDays[0].label.split(' · ')[0]}–{weekDays[6].label.split(' · ')[0]} {monthLabel}
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--tinta-3)' }}>
-                Clique em um horário livre para agendar ou em um compromisso para reagendar, ver histórico e link Meet.
+                点击空闲时段即可预约，点击预约可重新预约、查看历史和 Meet 链接。
               </div>
             </div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -378,7 +378,7 @@ export function AgendaModule({
                   setSelectedDay(prev.toISOString().slice(0, 10));
                   setCalMonth(new Date(prev.getFullYear(), prev.getMonth(), 1));
                 }}
-                aria-label="Semana anterior"
+                aria-label="上一周"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -391,7 +391,7 @@ export function AgendaModule({
                   setSelectedDay(now.toISOString().slice(0, 10));
                 }}
               >
-                Hoje
+                今天
               </button>
               <button
                 className="btn"
@@ -402,7 +402,7 @@ export function AgendaModule({
                   setSelectedDay(next.toISOString().slice(0, 10));
                   setCalMonth(new Date(next.getFullYear(), next.getMonth(), 1));
                 }}
-                aria-label="Próxima semana"
+                aria-label="下一周"
               >
                 <ChevronRight size={16} />
               </button>
@@ -414,13 +414,13 @@ export function AgendaModule({
                   setDrawerMode('create');
                 }}
               >
-                <Plus size={15} /> Nova reunião
+                <Plus size={15} /> 新建会议
               </button>
             </div>
           </div>
 
           <div className="semana-grade">
-            <div className="semana-cab" style={{ cursor: 'default' }}>Hora</div>
+            <div className="semana-cab" style={{ cursor: 'default' }}>时间</div>
             {weekDays.map((wd) => (
               <button
                 key={wd.iso}
@@ -460,9 +460,9 @@ export function AgendaModule({
                           }}
                         >
                           <strong style={{ lineHeight: 1.2 }}>{m.title}</strong>
-                          <span style={{ fontSize: 11, opacity: 0.85 }}>{m.contact_name || 'Sem cliente'}</span>
+                          <span style={{ fontSize: 11, opacity: 0.85 }}>{m.contact_name || '无客户'}</span>
                           <span className="evento-pill-ok">
-                            <Video size={11} /> {m.meet_url ? 'Meet' : 'Agenda'} · {m.scheduled_at.slice(11, 16)}
+                            <Video size={11} /> {m.meet_url ? 'Meet' : '日程'} · {m.scheduled_at.slice(11, 16)}
                           </span>
                         </button>
                       ))}
@@ -480,17 +480,17 @@ export function AgendaModule({
             <div className="cal-topo">
               <div className="cal-mes">{monthLabel}</div>
               <div style={{ display: 'flex', gap: 6 }}>
-                <button className="cal-nav-btn" type="button" onClick={() => setCalMonth(new Date(year, month - 1, 1))} aria-label="Mês anterior">
+                <button className="cal-nav-btn" type="button" onClick={() => setCalMonth(new Date(year, month - 1, 1))} aria-label="上个月">
                   <ChevronLeft size={16} />
                 </button>
-                <button className="cal-nav-btn" type="button" onClick={() => setCalMonth(new Date(year, month + 1, 1))} aria-label="Próximo mês">
+                <button className="cal-nav-btn" type="button" onClick={() => setCalMonth(new Date(year, month + 1, 1))} aria-label="下个月">
                   <ChevronRight size={16} />
                 </button>
               </div>
             </div>
 
             <div className="cal-grade">
-              {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((w, i) => (
+              {['日', '一', '二', '三', '四', '五', '六'].map((w, i) => (
                 <div key={i} className="cal-semana">{w}</div>
               ))}
               {cells.map((c) => {
@@ -514,11 +514,11 @@ export function AgendaModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Horários disponíveis ({selectedDay.slice(8, 10)}/{selectedDay.slice(5, 7)})</h3>
+                <h3>可用时段 ({selectedDay.slice(8, 10)}/{selectedDay.slice(5, 7)})</h3>
                 <p>
                   {availLoading
-                    ? 'Verificando disponibilidade...'
-                    : `${availability.filter((s) => s.available).length} livre(s) · ${availability.filter((s) => !s.available).length} ocupado(s)`}
+                    ? '正在检查可用时间…'
+                    : `空闲 ${availability.filter((s) => s.available).length} · 已占用 ${availability.filter((s) => !s.available).length}`}
                 </p>
               </div>
             </div>
@@ -529,7 +529,7 @@ export function AgendaModule({
                   type="button"
                   disabled={!slot.available}
                   className={`ag-slot-btn mono ${slot.available ? 'is-free' : 'is-busy'}`}
-                  title={slot.available ? `Agendar às ${slot.time}` : `Ocupado: ${slot.conflictTitle || 'Compromisso'}`}
+                  title={slot.available ? `预约 ${slot.time}` : `已占用：${slot.conflictTitle || '预约'}`}
                   onClick={() => {
                     setFormDate(slot.start);
                     setDrawerMode('create');
@@ -545,12 +545,12 @@ export function AgendaModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Dia {selectedDay.slice(8, 10)}/{selectedDay.slice(5, 7)}</h3>
-                <p>{dayMeetings.length} compromisso(s)</p>
+                <h3>日期 {selectedDay.slice(8, 10)}/{selectedDay.slice(5, 7)}</h3>
+                <p>{dayMeetings.length} 个预约</p>
               </div>
             </div>
             {dayMeetings.length === 0 ? (
-              <div className="raia-vazia">Dia livre. Clique em um horário disponível para agendar.</div>
+              <div className="raia-vazia">这一天空闲。点击可用时段进行预约。</div>
             ) : (
               <div className="trk-flat-list">
                 {dayMeetings.map((m) => (
@@ -563,12 +563,12 @@ export function AgendaModule({
                     <div>
                       <strong>{m.title}</strong>
                       <span>
-                        {m.contact_name || 'Sem cliente'} · {m.scheduled_at.slice(11, 16)} ({m.duration_minutes || 30}m)
+                        {m.contact_name || '无客户'} · {m.scheduled_at.slice(11, 16)} ({m.duration_minutes || 30}m)
                         {m.agent_name ? ` · ${m.agent_name}` : ''}
                       </span>
                     </div>
                     <span className={`fin-status-dot tone-${m.status === 'canceled' ? 'alerta' : m.status === 'done' ? 'ok' : 'warn'}`}>
-                      {m.status === 'canceled' ? 'Cancelada' : m.status === 'done' ? 'Realizada' : m.meet_url ? 'Meet' : 'Agendada'}
+                      {m.status === 'canceled' ? '已取消' : m.status === 'done' ? '已完成' : m.meet_url ? 'Meet' : '已预约'}
                     </span>
                   </button>
                 ))}
@@ -580,41 +580,41 @@ export function AgendaModule({
 
       {/* DRAWER: CRIAR NOVA REUNIÃO */}
       {drawerMode === 'create' && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Agendar reunião" onClick={() => setDrawerMode('none')}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="预约会议" onClick={() => setDrawerMode('none')}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">AGENDA & GOOGLE MEET</span>
-                <h3>Agendar reunião</h3>
+                <span className="proposal-kicker">日程 & GOOGLE MEET</span>
+                <h3>预约会议</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawerMode('none')}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawerMode('none')}>
                 <X size={16} />
               </button>
             </div>
 
             <form className="proposal-fields" onSubmit={handleCreateMeeting}>
               <label>
-                Cliente
+                客户
                 <BuscaCliente required clientes={data.contacts} valor={formContactId} onChange={(id) => setFormContactId(id)} />
               </label>
 
               <label>
-                Assunto da reunião
-                <input required value={formTitle} onChange={(e) => setFormTitle(e.target.value)} placeholder="Ex.: Apresentação de proposta" />
+                会议主题
+                <input required value={formTitle} onChange={(e) => setFormTitle(e.target.value)} placeholder="例如：提案演示" />
               </label>
 
               <div className="sys-form-grid">
                 <label>
-                  Data e hora
+                  日期和时间
                   <input required type="datetime-local" className="mono" value={formDate} onChange={(e) => setFormDate(e.target.value)} />
                 </label>
                 <label>
-                  Duração
+                  时长
                   <select value={formDuration} onChange={(e) => setFormDuration(e.target.value)}>
                     <option value="15">15 min</option>
                     <option value="30">30 min</option>
                     <option value="45">45 min</option>
-                    <option value="60">1 hora</option>
+                    <option value="60">1 小时</option>
                     <option value="90">1h30</option>
                   </select>
                 </label>
@@ -622,18 +622,18 @@ export function AgendaModule({
 
               <div className="sys-form-grid">
                 <label>
-                  Agente responsável
+                  负责智能体
                   <select value={formAgentId} onChange={(e) => setFormAgentId(e.target.value)}>
-                    <option value="">Sem agente vinculado</option>
+                    <option value="">未关联智能体</option>
                     {data.agents.map((a) => (
                       <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                   </select>
                 </label>
                 <label>
-                  Pedido / Negociação (opcional)
+                  订单 / 商机（可选）
                   <select value={formDealId} onChange={(e) => setFormDealId(e.target.value)}>
-                    <option value="">Nenhum</option>
+                    <option value="">暂无</option>
                     {data.orders.map((o) => (
                       <option key={o.id} value={o.id}>{o.customer_name} · {o.item_name}</option>
                     ))}
@@ -642,36 +642,36 @@ export function AgendaModule({
               </div>
 
               <label>
-                Convidados (e-mails separados por vírgula)
-                <input value={formAttendees} onChange={(e) => setFormAttendees(e.target.value)} placeholder="cliente@empresa.com, socio@empresa.com" />
+                参会人（邮箱用逗号分隔）
+                <input value={formAttendees} onChange={(e) => setFormAttendees(e.target.value)} placeholder="client@example.com, partner@example.com" />
               </label>
 
               <label>
-                Observações / pauta
-                <textarea rows={2} value={formNotes} onChange={(e) => setFormNotes(e.target.value)} placeholder="Pontos principais da conversa..." />
+                备注 / 议程
+                <textarea rows={2} value={formNotes} onChange={(e) => setFormNotes(e.target.value)} placeholder="对话要点…" />
               </label>
 
               {gcal?.connected ? (
                 <label className="trk-check-row">
                   <input type="checkbox" checked={formCreateMeet} onChange={(e) => setFormCreateMeet(e.target.checked)} />
-                  Gerar link oficial do Google Meet automaticamente via Google Calendar
+                  通过 Google 日历自动生成官方 Google Meet 链接
                 </label>
               ) : (
                 <div className="ag-info-note">
-                  <span>Google Calendar não conectado — nenhum link fictício será inventado. Conecte em Conexões ou informe um link manual abaixo.</span>
-                  <input value={formManualMeet} onChange={(e) => setFormManualMeet(e.target.value)} placeholder="Link de vídeo opcional (https://meet.google.com/...)" />
+                  <span>Google 日历未连接——不会生成虚构链接。请在“连接”中连接，或在下方填写手动链接。</span>
+                  <input value={formManualMeet} onChange={(e) => setFormManualMeet(e.target.value)} placeholder="可选视频链接（https://meet.google.com/...）" />
                 </div>
               )}
 
               <label className="trk-check-row">
                 <input type="checkbox" checked={formSendConfirm} onChange={(e) => setFormSendConfirm(e.target.checked)} />
-                Enviar confirmação automática no WhatsApp ({data.whatsapp.status === 'connected' ? 'WhatsApp online' : 'WhatsApp desconectado'})
+                在 WhatsApp 自动发送确认（{data.whatsapp.status === 'connected' ? 'WhatsApp 在线' : 'WhatsApp 已断开'}）
               </label>
 
               <div className="proposal-drawer-actions">
-                <button type="button" className="btn" onClick={() => setDrawerMode('none')}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setDrawerMode('none')}>取消</button>
                 <button type="submit" className="btn btn-acao" disabled={saving}>
-                  <Calendar size={14} /> {saving ? 'Agendando...' : 'Confirmar agendamento'}
+                  <Calendar size={14} /> {saving ? '正在预约…' : '确认预约'}
                 </button>
               </div>
             </form>
@@ -681,16 +681,16 @@ export function AgendaModule({
 
       {/* DRAWER: DETALHES, REAGENDAMENTO, CANCELAMENTO E HISTÓRICO */}
       {drawerMode === 'detail' && selectedMeeting && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Detalhes da reunião" onClick={() => setDrawerMode('none')}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="会议详情" onClick={() => setDrawerMode('none')}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
                 <span className="proposal-kicker">
-                  {selectedMeeting.google_event_id ? 'SINCRONIZADO COM GOOGLE CALENDAR' : 'COMPROMISSO LOCAL'}
+                  {selectedMeeting.google_event_id ? '已与 GOOGLE 日历同步' : '本地预约'}
                 </span>
                 <h3>{selectedMeeting.title}</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setDrawerMode('none')}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setDrawerMode('none')}>
                 <X size={16} />
               </button>
             </div>
@@ -698,37 +698,37 @@ export function AgendaModule({
             <div className="proposal-fields">
               <ul className="trk-cov-list">
                 <li>
-                  <span><User size={12} /> Cliente</span>
+                  <span><User size={12} /> 客户</span>
                   <strong>{selectedMeeting.contact_name || '—'}</strong>
                 </li>
                 <li>
-                  <span><Clock size={12} /> Horário</span>
+                  <span><Clock size={12} /> 时间</span>
                   <strong className="mono">
-                    {selectedMeeting.scheduled_at.slice(8, 10)}/{selectedMeeting.scheduled_at.slice(5, 7)}/{selectedMeeting.scheduled_at.slice(0, 4)} às {selectedMeeting.scheduled_at.slice(11, 16)} ({selectedMeeting.duration_minutes || 30}m)
+                    {selectedMeeting.scheduled_at.slice(8, 10)}/{selectedMeeting.scheduled_at.slice(5, 7)}/{selectedMeeting.scheduled_at.slice(0, 4)} 于 {selectedMeeting.scheduled_at.slice(11, 16)} ({selectedMeeting.duration_minutes || 30}m)
                   </strong>
                 </li>
                 <li>
-                  <span>Status</span>
+                  <span>状态</span>
                   <strong className={`fin-status-dot tone-${selectedMeeting.status === 'canceled' ? 'alerta' : selectedMeeting.status === 'done' ? 'ok' : 'warn'}`}>
-                    {selectedMeeting.status === 'canceled' ? 'Cancelada' : selectedMeeting.status === 'done' ? 'Realizada' : 'Agendada'}
+                    {selectedMeeting.status === 'canceled' ? '已取消' : selectedMeeting.status === 'done' ? '已完成' : '已预约'}
                   </strong>
                 </li>
                 {selectedMeeting.agent_name && (
-                  <li><span>Agente</span><strong>{selectedMeeting.agent_name}</strong></li>
+                  <li><span>智能体</span><strong>{selectedMeeting.agent_name}</strong></li>
                 )}
                 <li>
                   <span><Video size={12} /> Google Meet</span>
                   {selectedMeeting.meet_url ? (
                     <a href={selectedMeeting.meet_url} target="_blank" rel="noreferrer" className="btn btn-quieto" style={{ minHeight: 28, padding: '2px 8px' }}>
-                      Abrir Meet <ExternalLink size={12} />
+                      打开 Meet <ExternalLink size={12} />
                     </a>
                   ) : (
-                    <strong style={{ color: 'var(--tinta-3)' }}>Indisponível (sem link gerado)</strong>
+                    <strong style={{ color: 'var(--tinta-3)' }}>不可用（未生成链接）</strong>
                   )}
                 </li>
                 {(selectedMeeting.attendees || []).length > 0 && (
                   <li>
-                    <span><Users size={12} /> Participantes</span>
+                    <span><Users size={12} /> 参会人</span>
                     <strong>{(selectedMeeting.attendees || []).map((a) => a.email).join(', ')}</strong>
                   </li>
                 )}
@@ -736,18 +736,18 @@ export function AgendaModule({
 
               {selectedMeeting.status === 'scheduled' && (
                 <>
-                  <h4 className="fin-subhead">Reagendar ou editar</h4>
+                  <h4 className="fin-subhead">重新预约或编辑</h4>
                   <label>
-                    Assunto
+                    主题
                     <input value={reschedTitle} onChange={(e) => setReschedTitle(e.target.value)} />
                   </label>
                   <div className="sys-form-grid">
                     <label>
-                      Nova data e hora
+                      新的日期和时间
                       <input type="datetime-local" className="mono" value={reschedDate} onChange={(e) => setReschedDate(e.target.value)} />
                     </label>
                     <label>
-                      Duração (min)
+                      时长（分钟）
                       <select value={reschedDuration} onChange={(e) => setReschedDuration(e.target.value)}>
                         <option value="15">15 min</option>
                         <option value="30">30 min</option>
@@ -758,37 +758,37 @@ export function AgendaModule({
                     </label>
                   </div>
                   <label>
-                    Observações
+                    备注
                     <textarea rows={2} value={reschedNotes} onChange={(e) => setReschedNotes(e.target.value)} />
                   </label>
 
                   <div className="proposal-drawer-actions">
                     <button type="button" className="btn btn-acao" disabled={saving} onClick={handleReschedule}>
-                      Salvar / Reagendar
+                      保存 / 重新预约
                     </button>
                     <button type="button" className="btn" disabled={saving} onClick={handleMarkDone}>
-                      <CheckCircle2 size={14} /> Concluir
+                      <CheckCircle2 size={14} /> 完成
                     </button>
                   </div>
 
-                  <h4 className="fin-subhead">Cancelar compromisso</h4>
+                  <h4 className="fin-subhead">取消预约</h4>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <input
                       className="input"
-                      placeholder="Motivo do cancelamento (opcional)"
+                      placeholder="取消原因（可选）"
                       value={cancelReason}
                       onChange={(e) => setCancelReason(e.target.value)}
                     />
                     <button type="button" className="btn" disabled={saving} onClick={handleCancel}>
-                      <XCircle size={14} /> Cancelar
+                      <XCircle size={14} /> 取消
                     </button>
                   </div>
                 </>
               )}
 
-              <h4 className="fin-subhead"><History size={12} /> Histórico de alterações</h4>
+              <h4 className="fin-subhead"><History size={12} /> 变更历史</h4>
               {meetingHistory.length === 0 ? (
-                <p className="cli-d-muted">Sem registros adicionais.</p>
+                <p className="cli-d-muted">暂无更多记录。</p>
               ) : (
                 <div className="trk-flat-list">
                   {meetingHistory.map((h) => (

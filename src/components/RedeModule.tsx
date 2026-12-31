@@ -41,7 +41,7 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
     const d = digitosDoCep(cep);
     if (d.length !== 8) return setCepAviso(null);
     if (doCep.current?.cep === d) return;
-    setCepAviso({ tipo: 'buscando', texto: 'Buscando o endereço…' });
+    setCepAviso({ tipo: 'buscando', texto: '正在查询地址…' });
     try {
       const e = await buscarCep(d);
       const antes = doCep.current;
@@ -54,32 +54,32 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
         cidade: e.cidade && podeTrocar(agora.cidade, antes?.cidade) ? e.cidade : agora.cidade,
         uf: e.uf && UFS.includes(e.uf) && podeTrocar(agora.uf, antes?.uf) ? e.uf : agora.uf,
       });
-      setCepAviso({ tipo: 'ok', texto: [e.cidade, e.uf].filter(Boolean).join(' / ') || 'CEP encontrado' });
+      setCepAviso({ tipo: 'ok', texto: [e.cidade, e.uf].filter(Boolean).join(' / ') || '已找到邮编' });
     } catch (err) {
-      setCepAviso({ tipo: 'erro', texto: err instanceof Error ? err.message : 'Não achei esse CEP.' });
+      setCepAviso({ tipo: 'erro', texto: err instanceof Error ? err.message : '未找到此邮编。' });
     }
   }
   return (
     <div className="rede-form-grade">
       <label className="rede-campo rede-campo-3">
-        <span>Nome da unidade</span>
-        <input className="input" value={v.nome} placeholder="Ex.: Savassi" onChange={(e) => set({ ...v, nome: e.target.value })} />
+        <span>门店名称</span>
+        <input className="input" value={v.nome} placeholder="例如：中心店" onChange={(e) => set({ ...v, nome: e.target.value })} />
       </label>
       <label className="rede-campo">
-        <span>CEP</span>
+        <span>邮编</span>
         <input className="input mono" inputMode="numeric" autoComplete="postal-code" value={v.cep} placeholder="00000-000" onChange={(e) => mudarCep(e.target.value)} />
         {cepAviso && <small className={`cli360-cep-status ${cepAviso.tipo}`} aria-live="polite">{cepAviso.texto}</small>}
       </label>
       <label className="rede-campo rede-campo-largo">
-        <span>Endereço</span>
-        <input className="input" value={v.endereco} placeholder="Rua, número, bairro" onChange={(e) => set({ ...v, endereco: e.target.value })} />
+        <span>地址</span>
+        <input className="input" value={v.endereco} placeholder="街道、门牌号、区" onChange={(e) => set({ ...v, endereco: e.target.value })} />
       </label>
       <label className="rede-campo rede-campo-2">
-        <span>Cidade</span>
+        <span>城市</span>
         <input className="input" value={v.cidade} onChange={(e) => set({ ...v, cidade: e.target.value })} />
       </label>
       <label className="rede-campo">
-        <span>UF</span>
+        <span>州</span>
         <select className="input" value={v.uf} onChange={(e) => set({ ...v, uf: e.target.value })}>
           <option value="">—</option>
           {UFS.map((u) => (
@@ -90,21 +90,21 @@ function CamposUnidade({ v, set, unidades, comCopia }: { v: FormUnidade; set: (v
         </select>
       </label>
       <label className="rede-campo">
-        <span>Raio (km)</span>
+        <span>半径（公里）</span>
         <input className="input mono" inputMode="decimal" value={v.raioKm} onChange={(e) => set({ ...v, raioKm: e.target.value })} />
       </label>
       {comCopia && unidades && (
         <label className="rede-campo rede-campo-largo">
-          <span>Começar com a configuração de</span>
+          <span>初始配置来源</span>
           <select className="input" value={v.copiarDe} onChange={(e) => set({ ...v, copiarDe: e.target.value })}>
-            <option value="">Nada (unidade em branco)</option>
+            <option value="">无（空白门店）</option>
             {unidades.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.nome}
               </option>
             ))}
           </select>
-          <small>Copia perfil da empresa, etapas do funil, agentes, fluxos e modelos de documento. Senhas, tokens e conexões não são copiados.</small>
+          <small>复制企业资料、销售漏斗阶段、智能体、流程和文档模板。不会复制密码、令牌和连接配置。</small>
         </label>
       )}
     </div>
@@ -135,7 +135,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
 
   const todasUnidades = useMemo(() => rede.empresas.flatMap((e) => e.unidades), [rede.empresas]);
   const nomeDoAlvo = (a: Pessoa['acessos'][number]) =>
-    a.tipo === 'empresa' ? `${rede.empresas.find((e) => e.id === a.alvoId)?.nome || '?'} · todas as unidades` : todasUnidades.find((u) => u.id === a.alvoId)?.nome || '?';
+    a.tipo === 'empresa' ? `${rede.empresas.find((e) => e.id === a.alvoId)?.nome || '?'} · 全部门店` : todasUnidades.find((u) => u.id === a.alvoId)?.nome || '?';
 
   async function recarregarPessoas() {
     const r = await fetch(`/api/rede/pessoas${soDaUnidade ? '?escopo=unidade' : ''}`);
@@ -164,7 +164,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
     }
   }
 
-  if (!rede.carregado || !eu.carregado) return <div className="pg-vazio">Carregando…</div>;
+  if (!rede.carregado || !eu.carregado) return <div className="pg-vazio">加载中…</div>;
   // Gestor só oferece as unidades que gerencia; o dono oferece todas.
   // Dentro da unidade, a pessoa nova entra nesta unidade; o resto é na Central.
   const empresasParaAcesso = (
@@ -176,7 +176,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
   const avisoErro = erro && (
     <div className="pg-erro" role="alert">
       <span>{erro}</span>
-      <button type="button" onClick={() => setErro('')} aria-label="Fechar aviso">
+      <button type="button" onClick={() => setErro('')} aria-label="关闭提示">
         <X size={14} />
       </button>
     </div>
@@ -193,7 +193,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
     const cobertas = new Set<string>();
     for (const p of pessoas.filter((x) => x.ativo && !x.dono))
       for (const a of p.acessos) {
-        const nomeC = cargoPorId(a.cargoId)?.nome || 'Sem cargo';
+        const nomeC = cargoPorId(a.cargoId)?.nome || '无职位';
         porCargo.set(nomeC, (porCargo.get(nomeC) || 0) + 1);
         if (a.tipo === 'empresa') rede.empresas.find((e) => e.id === a.alvoId)?.unidades.forEach((u) => cobertas.add(u.id));
         else cobertas.add(a.alvoId);
@@ -203,25 +203,25 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
     return (
       <div className="pg-corpo">
         <KpiGrade min={190}>
-          <Kpi icon={UsersRound} destaque rotulo="Pessoas ativas" valor={ativas} sub={`${pessoas.length - ativas} desativada(s) · ${donos} dono(s)`} />
-          <Kpi icon={Building2} rotulo="Unidades com equipe" valor={`${cobertas.size}/${todasUnidades.filter((u) => u.status === 'ativa').length}`} meta={todasUnidades.length ? cobertas.size / Math.max(1, todasUnidades.filter((u) => u.status === 'ativa').length) : null} sub="têm pelo menos uma pessoa" />
-          <Kpi icon={BriefcaseBusiness} rotulo="Cargos em uso" valor={porCargo.size} sub={`${cargos.length} cargo(s) criados`} />
-          <Kpi icon={UserX} tom={semAcesso ? 'alerta' : 'ok'} rotulo="Sem acesso" valor={semAcesso} sub={semAcesso ? 'ativas, mas sem unidade' : 'todo mundo tem onde entrar'} />
+          <Kpi icon={UsersRound} destaque rotulo="启用人员" valor={ativas} sub={`${pessoas.length - ativas} 位已停用 · ${donos} 位所有者`} />
+          <Kpi icon={Building2} rotulo="已配置团队的门店" valor={`${cobertas.size}/${todasUnidades.filter((u) => u.status === 'ativa').length}`} meta={todasUnidades.length ? cobertas.size / Math.max(1, todasUnidades.filter((u) => u.status === 'ativa').length) : null} sub="至少有一人" />
+          <Kpi icon={BriefcaseBusiness} rotulo="使用中的职位" valor={porCargo.size} sub={`已创建 ${cargos.length} 个职位`} />
+          <Kpi icon={UserX} tom={semAcesso ? 'alerta' : 'ok'} rotulo="无权限" valor={semAcesso} sub={semAcesso ? '已启用但无所属门店' : '所有人都有可进入的门店'} />
         </KpiGrade>
         {porCargo.size > 0 && (
-          <Painel icon={BriefcaseBusiness} titulo="Equipe por cargo" sub="Quantos acessos cada cargo tem na rede">
+          <Painel icon={BriefcaseBusiness} titulo="各职位人员" sub="每个职位在连锁网络的权限数量">
             <Distribuicao partes={[...porCargo.entries()].sort((a, b) => b[1] - a[1]).map(([rotulo, valor], i) => ({ rotulo, valor, tom: (['escuro', 'info', 'roxo', 'ok', 'sol', 'rosa', 'alerta'] as const)[i % 7] }))} />
           </Painel>
         )}
         <div className="pg-barra">
           <label className="pg-busca">
             <Search size={14} aria-hidden />
-            <input type="search" placeholder={`Buscar entre ${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}`} value={busca} onChange={(e) => setBusca(e.target.value)} />
+            <input type="search" placeholder={`在 ${pessoas.length} 位人员中搜索`} value={busca} onChange={(e) => setBusca(e.target.value)} />
           </label>
-          <span className="pg-conta">{ativas} {ativas === 1 ? 'ativa' : 'ativas'}</span>
+          <span className="pg-conta">{ativas} 位启用</span>
           {!novaPessoa && (
             <button className="pg-btn is-primario" type="button" onClick={() => setNovaPessoa({ nome: '', email: '', senha: '', acessos: [] })}>
-              <UserPlus size={15} /> Nova pessoa
+              <UserPlus size={15} /> 新建人员
             </button>
           )}
         </div>
@@ -232,46 +232,46 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
             className="pg-form"
             onSubmit={async (e) => {
               e.preventDefault();
-              const ok = await agir(() => chamarRede('/api/rede/pessoas', 'POST', novaPessoa), 'Pessoa criada. Passe o e-mail e a senha provisória para ela.');
+              const ok = await agir(() => chamarRede('/api/rede/pessoas', 'POST', novaPessoa), '人员已创建。请将邮箱和临时密码交给对方。');
               if (ok) {
                 setNovaPessoa(null);
                 recarregarPessoas();
               }
             }}
           >
-            <h3>Nova pessoa</h3>
+            <h3>新建人员</h3>
             <div className="rede-form-grade">
               <label className="rede-campo">
-                <span>Nome</span>
+                <span>名称</span>
                 <input className="input" autoFocus value={novaPessoa.nome} onChange={(e) => setNovaPessoa({ ...novaPessoa, nome: e.target.value })} />
               </label>
               <label className="rede-campo rede-campo-2">
-                <span>E-mail de login</span>
+                <span>登录邮箱</span>
                 <input className="input" type="email" value={novaPessoa.email} onChange={(e) => setNovaPessoa({ ...novaPessoa, email: e.target.value })} />
               </label>
               <label className="rede-campo">
-                <span>Senha provisória</span>
-                <input className="input mono" value={novaPessoa.senha} placeholder="8+ caracteres, letra e número" onChange={(e) => setNovaPessoa({ ...novaPessoa, senha: e.target.value })} />
+                <span>临时密码</span>
+                <input className="input mono" value={novaPessoa.senha} placeholder="至少 8 位，包含字母和数字" onChange={(e) => setNovaPessoa({ ...novaPessoa, senha: e.target.value })} />
               </label>
             </div>
             <EscolhaDeAcessos empresas={empresasParaAcesso} cargos={cargos} podeEmpresa={rede.dono} valor={novaPessoa.acessos} mudar={(acessos) => setNovaPessoa({ ...novaPessoa, acessos })} />
             <div className="pg-form-acoes">
               <button className="pg-btn" type="button" onClick={() => setNovaPessoa(null)}>
-                Cancelar
+                取消
               </button>
               <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                Criar pessoa
+                创建人员
               </button>
             </div>
           </form>
         )}
 
-        <div className="pg-tabela" role="table" aria-label="Pessoas">
+        <div className="pg-tabela" role="table" aria-label="人员">
           <div className="pg-linha is-cabeca" role="row">
-            <span role="columnheader">Pessoa</span>
-            <span role="columnheader">Onde trabalha</span>
-            <span role="columnheader">Situação</span>
-            <span role="columnheader" className="pg-sr">Ações</span>
+            <span role="columnheader">人员</span>
+            <span role="columnheader">所属门店</span>
+            <span role="columnheader">状态</span>
+            <span role="columnheader" className="pg-sr">操作</span>
           </div>
           {lista.map((p) =>
             desligarDe === p.id ? (
@@ -291,21 +291,21 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                 className="pg-linha-edicao"
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  const ok = await agir(() => chamarRede(`/api/rede/pessoas/${p.id}/acessos`, 'PUT', { acessos: acessosDe.acessos }), `Acessos de ${p.nome} salvos.`);
+                  const ok = await agir(() => chamarRede(`/api/rede/pessoas/${p.id}/acessos`, 'PUT', { acessos: acessosDe.acessos }), `${p.nome} 的权限已保存。`);
                   if (ok) {
                     setAcessosDe(null);
                     recarregarPessoas();
                   }
                 }}
               >
-                <strong>Acessos de {p.nome}</strong>
+                <strong>{p.nome} 的权限</strong>
                 <EscolhaDeAcessos empresas={empresasParaAcesso} cargos={cargos} podeEmpresa={rede.dono} valor={acessosDe.acessos} mudar={(acessos) => setAcessosDe({ id: p.id, acessos })} />
                 <div className="pg-form-acoes">
                   <button className="pg-btn" type="button" onClick={() => setAcessosDe(null)}>
-                    Cancelar
+                    取消
                   </button>
                   <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                    Salvar acessos
+                    保存权限
                   </button>
                 </div>
               </form>
@@ -320,41 +320,41 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                 </span>
                 <span role="cell" className="pg-acessos">
                   {p.dono ? (
-                    <span className="pg-mudo">Toda a rede</span>
+                    <span className="pg-mudo">整个连锁网络</span>
                   ) : p.acessos.length ? (
                     p.acessos.map((a) => {
                       const c = cargoPorId(a.cargoId);
                       return (
                         <span key={`${a.tipo}:${a.alvoId}`} className="pg-acesso">
                           {c && <IconeCargo icone={c.icone} cor={c.cor} tamanho={18} />}
-                          <b>{c?.nome || 'Sem cargo'}</b> <span>{nomeDoAlvo(a)}</span>
+                          <b>{c?.nome || '无职位'}</b> <span>{nomeDoAlvo(a)}</span>
                         </span>
                       );
                     })
                   ) : (
-                    <span className="pg-mudo">Sem acesso a nenhuma unidade</span>
+                    <span className="pg-mudo">无权访问任何门店</span>
                   )}
                 </span>
                 <span role="cell">
-                  <span className={`pg-status ${p.dono ? 'is-dono' : p.ativo ? 'is-ok' : ''}`}>{p.dono ? 'Dono' : p.ativo ? 'Ativa' : 'Desativada'}</span>
+                  <span className={`pg-status ${p.dono ? 'is-dono' : p.ativo ? 'is-ok' : ''}`}>{p.dono ? '所有者' : p.ativo ? '已启用' : '已停用'}</span>
                 </span>
                 <span role="cell" className="pg-acoes">
                   {!p.dono && p.editavel && (
                     <>
                       {p.ativo && p.acessos.length > 0 && (
-                        <button className="pg-icone" type="button" title="Ver como esta pessoa (só leitura)" aria-label={`Ver como ${p.nome}`} disabled={ocupado} onClick={() => iniciarVerComo(p.id).catch((e) => setErro((e as Error).message))}>
+                        <button className="pg-icone" type="button" title="以该用户身份查看（只读）" aria-label={`以 ${p.nome} 身份查看`} disabled={ocupado} onClick={() => iniciarVerComo(p.id).catch((e) => setErro((e as Error).message))}>
                           <Eye size={15} />
                         </button>
                       )}
                       <button className="pg-btn is-quieto" type="button" onClick={() => setAcessosDe({ id: p.id, acessos: p.acessos })}>
-                        Acessos
+                        权限
                       </button>
                       {p.ativo ? (
-                        <button className="pg-icone" type="button" title="Desligar (passa o que está com ela e tira o acesso)" aria-label={`Desligar ${p.nome}`} disabled={ocupado} onClick={() => setDesligarDe(p.id)}>
+                        <button className="pg-icone" type="button" title="停用（转移其名下事项并回收权限）" aria-label={`停用 ${p.nome}`} disabled={ocupado} onClick={() => setDesligarDe(p.id)}>
                           <UserX size={15} />
                         </button>
                       ) : (
-                        <button className="pg-icone" type="button" title="Reativar" aria-label={`Reativar ${p.nome}`} disabled={ocupado} onClick={async () => (await agir(() => chamarRede(`/api/rede/pessoas/${p.id}/reativar`, 'POST'), `${p.nome} foi reativada.`)) && recarregarPessoas()}>
+                        <button className="pg-icone" type="button" title="重新启用" aria-label={`重新启用 ${p.nome}`} disabled={ocupado} onClick={async () => (await agir(() => chamarRede(`/api/rede/pessoas/${p.id}/reativar`, 'POST'), `已重新启用 ${p.nome}。`)) && recarregarPessoas()}>
                           <UserCheck size={15} />
                         </button>
                       )}
@@ -364,7 +364,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
               </div>
             )
           )}
-          {!lista.length && <div className="pg-vazio">Ninguém com esse nome.</div>}
+          {!lista.length && <div className="pg-vazio">没有匹配该名称的人员。</div>}
         </div>
       </div>
     );
@@ -376,11 +376,11 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
     <div className="pg-corpo">
       <div className="pg-barra">
         <span className="pg-conta">
-          {rede.empresas.length} {rede.empresas.length === 1 ? 'empresa' : 'empresas'} · {unidadesAtivas} {unidadesAtivas === 1 ? 'unidade ativa' : 'unidades ativas'}
+          {rede.empresas.length} 个企业 · {unidadesAtivas} 个启用门店
         </span>
         {!novaEmpresa && (
-          <button className="pg-btn is-primario" type="button" data-guia="nova-empresa" onClick={() => setNovaEmpresa({ nome: '', segmento: '', cor: CORES[0], unidade: { ...unidadeVazia, nome: 'Matriz' } })}>
-            <Plus size={15} /> Nova empresa
+          <button className="pg-btn is-primario" type="button" data-guia="nova-empresa" onClick={() => setNovaEmpresa({ nome: '', segmento: '', cor: CORES[0], unidade: { ...unidadeVazia, nome: '总部' } })}>
+            <Plus size={15} /> 新建企业
           </button>
         )}
       </div>
@@ -393,34 +393,34 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
             e.preventDefault();
             const ok = await agir(
               () => chamarRede('/api/rede/empresas', 'POST', { nome: novaEmpresa.nome, segmento: novaEmpresa.segmento, cor: novaEmpresa.cor, unidade: corpoUnidade(novaEmpresa.unidade) }),
-              'Empresa criada.'
+              '企业已创建。'
             );
             if (ok) setNovaEmpresa(null);
           }}
         >
-          <h3>Nova empresa</h3>
+          <h3>新建企业</h3>
           <div className="rede-form-grade">
             <label className="rede-campo">
-              <span>Nome da empresa</span>
+              <span>企业名称</span>
               <input className="input" autoFocus value={novaEmpresa.nome} onChange={(e) => setNovaEmpresa({ ...novaEmpresa, nome: e.target.value })} />
             </label>
             <label className="rede-campo">
-              <span>Segmento</span>
-              <input className="input" value={novaEmpresa.segmento} placeholder="Ex.: Odontologia" onChange={(e) => setNovaEmpresa({ ...novaEmpresa, segmento: e.target.value })} />
+              <span>行业</span>
+              <input className="input" value={novaEmpresa.segmento} placeholder="例如：牙科" onChange={(e) => setNovaEmpresa({ ...novaEmpresa, segmento: e.target.value })} />
             </label>
             <div className="rede-campo rede-campo-largo">
-              <span>Cor no mapa</span>
+              <span>地图颜色</span>
               <Cores valor={novaEmpresa.cor} mudar={(cor) => setNovaEmpresa({ ...novaEmpresa, cor })} />
             </div>
           </div>
-          <h4>Primeira unidade</h4>
+          <h4>首个门店</h4>
           <CamposUnidade v={novaEmpresa.unidade} set={(u) => setNovaEmpresa({ ...novaEmpresa, unidade: u })} />
           <div className="pg-form-acoes">
             <button className="pg-btn" type="button" onClick={() => setNovaEmpresa(null)}>
-              Cancelar
+              取消
             </button>
             <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-              Criar empresa
+              创建企业
             </button>
           </div>
         </form>
@@ -433,30 +433,30 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
               className="pg-form is-embutido"
               onSubmit={async (e) => {
                 e.preventDefault();
-                const ok = await agir(() => chamarRede(`/api/rede/empresas/${emp.id}`, 'PATCH', editandoEmpresa), 'Empresa atualizada.');
+                const ok = await agir(() => chamarRede(`/api/rede/empresas/${emp.id}`, 'PATCH', editandoEmpresa), '企业已更新。');
                 if (ok) setEditandoEmpresa(null);
               }}
             >
               <div className="rede-form-grade">
                 <label className="rede-campo">
-                  <span>Nome</span>
+                  <span>名称</span>
                   <input className="input" value={editandoEmpresa.nome} onChange={(e) => setEditandoEmpresa({ ...editandoEmpresa, nome: e.target.value })} />
                 </label>
                 <label className="rede-campo">
-                  <span>Segmento</span>
+                  <span>行业</span>
                   <input className="input" value={editandoEmpresa.segmento} onChange={(e) => setEditandoEmpresa({ ...editandoEmpresa, segmento: e.target.value })} />
                 </label>
                 <div className="rede-campo rede-campo-largo">
-                  <span>Cor no mapa</span>
+                  <span>地图颜色</span>
                   <Cores valor={editandoEmpresa.cor} mudar={(cor) => setEditandoEmpresa({ ...editandoEmpresa, cor })} />
                 </div>
               </div>
               <div className="pg-form-acoes">
                 <button className="pg-btn" type="button" onClick={() => setEditandoEmpresa(null)}>
-                  Cancelar
+                  取消
                 </button>
                 <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                  Salvar
+                  保存
                 </button>
               </div>
             </form>
@@ -467,11 +467,11 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                 <h2>{emp.nome}</h2>
                 <small>
                   {emp.segmento ? `${emp.segmento} · ` : ''}
-                  {emp.unidades.length} {emp.unidades.length === 1 ? 'unidade' : 'unidades'}
+                  {emp.unidades.length} 个门店
                 </small>
               </div>
               <button className="pg-btn is-quieto" type="button" onClick={() => setEditandoEmpresa({ id: emp.id, nome: emp.nome, segmento: emp.segmento, cor: emp.cor })}>
-                <Pencil size={14} /> Editar
+                <Pencil size={14} /> 编辑
               </button>
               <button
                 className="pg-btn"
@@ -482,17 +482,17 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                   setFormUnidade({ ...unidadeVazia, copiarDe: rede.unidadeAtual?.id || '' });
                 }}
               >
-                <Plus size={14} /> Unidade
+                <Plus size={14} /> 门店
               </button>
             </header>
           )}
 
-          <div className="pg-tabela is-unidades" role="table" aria-label={`Unidades de ${emp.nome}`}>
+          <div className="pg-tabela is-unidades" role="table" aria-label={`${emp.nome} 的门店`}>
             <div className="pg-linha is-cabeca" role="row">
-              <span role="columnheader">Unidade</span>
-              <span role="columnheader">Endereço</span>
-              <span role="columnheader">Raio</span>
-              <span role="columnheader" className="pg-sr">Ações</span>
+              <span role="columnheader">门店</span>
+              <span role="columnheader">地址</span>
+              <span role="columnheader">半径</span>
+              <span role="columnheader" className="pg-sr">操作</span>
             </div>
             {emp.unidades.map((u) =>
               editando?.id === u.id ? (
@@ -501,17 +501,17 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                   className="pg-linha-edicao"
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    const ok = await agir(() => chamarRede(`/api/rede/unidades/${u.id}`, 'PATCH', corpoUnidade(editando.v)), 'Unidade atualizada.');
+                    const ok = await agir(() => chamarRede(`/api/rede/unidades/${u.id}`, 'PATCH', corpoUnidade(editando.v)), '门店已更新。');
                     if (ok) setEditando(null);
                   }}
                 >
                   <CamposUnidade v={editando.v} set={(v) => setEditando({ id: u.id, v })} />
                   <div className="pg-form-acoes">
                     <button className="pg-btn" type="button" onClick={() => setEditando(null)}>
-                      Cancelar
+                      取消
                     </button>
                     <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                      Salvar
+                      保存
                     </button>
                   </div>
                 </form>
@@ -519,40 +519,40 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
                 <div key={u.id} className={`pg-linha ${u.status === 'arquivada' ? 'is-apagada' : ''}`} role="row">
                   <span role="cell" className="pg-unidade">
                     <strong>{u.nome}</strong>
-                    {u.principal && <span className="pg-etiqueta" title="O banco de sempre do ZapFlow. O WhatsApp por QR fica nesta unidade.">principal</span>}
-                    {u.id === rede.unidadeAtual?.id && <span className="pg-etiqueta is-verde">aberta agora</span>}
-                    {u.status === 'arquivada' && <span className="pg-etiqueta">arquivada</span>}
+                    {u.principal && <span className="pg-etiqueta" title="ZapFlow 的原始数据库。扫码连接的 WhatsApp 固定在此门店。">默认</span>}
+                    {u.id === rede.unidadeAtual?.id && <span className="pg-etiqueta is-verde">当前已打开</span>}
+                    {u.status === 'arquivada' && <span className="pg-etiqueta">已归档</span>}
                   </span>
                   <span role="cell" className="pg-mudo">
-                    {[u.endereco, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ') || 'Sem endereço'}
+                    {[u.endereco, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ') || '无地址'}
                     {u.cep && <span className="mono"> · {u.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2')}</span>}
                   </span>
-                  <span role="cell" className="pg-mudo num">{u.raioKm ? `${u.raioKm.toLocaleString('pt-BR')} km` : '—'}</span>
+                  <span role="cell" className="pg-mudo num">{u.raioKm ? `${u.raioKm.toLocaleString('zh-CN')} km` : '—'}</span>
                   <span role="cell" className="pg-acoes">
                     {u.status === 'ativa' && u.id !== rede.unidadeAtual?.id && (
                       <button className="pg-btn is-quieto" type="button" disabled={ocupado} onClick={() => abrirUnidade(u.id).catch((e) => setErro(e.message))}>
-                        <LogIn size={14} /> Entrar
+                        <LogIn size={14} /> 进入
                       </button>
                     )}
                     <button
                       className="pg-icone"
                       type="button"
-                      aria-label={`Editar ${u.nome}`}
-                      title="Editar"
+                      aria-label={`编辑 ${u.nome}`}
+                      title="编辑"
                       onClick={() => setEditando({ id: u.id, v: { nome: u.nome, cep: u.cep, endereco: u.endereco, cidade: u.cidade, uf: u.uf, raioKm: String(u.raioKm), copiarDe: '' } })}
                     >
                       <Pencil size={15} />
                     </button>
-                    <a className="pg-icone" href={`/api/rede/unidades/${u.id}/exportar`} aria-label={`Baixar os dados de ${u.nome}`} title="Baixar o banco desta unidade (backup / LGPD)">
+                    <a className="pg-icone" href={`/api/rede/unidades/${u.id}/exportar`} aria-label={`下载 ${u.nome} 的数据`} title="下载此门店数据库（备份 / 《个人信息保护法》）">
                       <Download size={15} />
                     </a>
                     {!u.principal &&
                       (u.status === 'ativa' ? (
-                        <button className="pg-icone" type="button" aria-label={`Arquivar ${u.nome}`} title="Arquivar: ninguém entra mais, e nada é apagado" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/rede/unidades/${u.id}/arquivar`, 'POST'), `${u.nome} arquivada.`)}>
+                        <button className="pg-icone" type="button" aria-label={`归档 ${u.nome}`} title="归档：成员将无法再进入，且不会删除任何数据" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/rede/unidades/${u.id}/arquivar`, 'POST'), `${u.nome} 已归档。`)}>
                           <Archive size={15} />
                         </button>
                       ) : (
-                        <button className="pg-icone" type="button" aria-label={`Reativar ${u.nome}`} title="Reativar" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/rede/unidades/${u.id}/reativar`, 'POST'), `${u.nome} reativada.`)}>
+                        <button className="pg-icone" type="button" aria-label={`重新启用 ${u.nome}`} title="重新启用" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/rede/unidades/${u.id}/reativar`, 'POST'), `${u.nome} 已重新启用。`)}>
                           <ArchiveRestore size={15} />
                         </button>
                       ))}
@@ -568,20 +568,20 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
               onSubmit={async (e) => {
                 e.preventDefault();
                 const ativasAntes = emp.unidades.filter((u) => u.status === 'ativa');
-                const ok = await agir(() => chamarRede('/api/rede/unidades', 'POST', { empresaId: emp.id, ...corpoUnidade(formUnidade), copiarDe: formUnidade.copiarDe || undefined }), 'Unidade criada.');
+                const ok = await agir(() => chamarRede('/api/rede/unidades', 'POST', { empresaId: emp.id, ...corpoUnidade(formUnidade), copiarDe: formUnidade.copiarDe || undefined }), '门店已创建。');
                 if (ok) setNovaUnidadeEm('');
                 // 2ª unidade: o assistente mostra o que vira padrão da empresa (R2).
                 if (ok && ativasAntes.length === 1) setAssistente({ empresaId: emp.id, empresaNome: emp.nome, origemId: formUnidade.copiarDe || ativasAntes[0].id });
               }}
             >
-              <h3>Nova unidade em {emp.nome}</h3>
+              <h3>在 {emp.nome} 中新建门店</h3>
               <CamposUnidade v={formUnidade} set={setFormUnidade} unidades={todasUnidades.filter((u) => u.status === 'ativa')} comCopia />
               <div className="pg-form-acoes">
                 <button className="pg-btn" type="button" onClick={() => setNovaUnidadeEm('')}>
-                  Cancelar
+                  取消
                 </button>
                 <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-                  Criar unidade
+                  创建门店
                 </button>
               </div>
             </form>
@@ -603,7 +603,7 @@ export function RedeModule({ onToast, secao, soDaUnidade = false }: Props) {
 
 function Cores({ valor, mudar }: { valor: string; mudar: (c: string) => void }) {
   return (
-    <div className="rede-cores" role="radiogroup" aria-label="Cor">
+    <div className="rede-cores" role="radiogroup" aria-label="颜色">
       {CORES.map((c) => (
         <button key={c} type="button" role="radio" aria-checked={valor === c} aria-label={c} className={`rede-cor ${valor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => mudar(c)} />
       ))}
@@ -635,12 +635,12 @@ function EscolhaDeAcessos({
     const a = achar(tipo, id);
     if (!a) return null;
     return (
-      <select className="input rede-cargo-select" aria-label={`Cargo em ${nome}`} value={a.cargoId || ''} onChange={(e) => trocarCargo(tipo, id, e.target.value)}>
-        {!a.cargoId && <option value="">Escolha o cargo</option>}
+      <select className="input rede-cargo-select" aria-label={`${nome} 的职位`} value={a.cargoId || ''} onChange={(e) => trocarCargo(tipo, id, e.target.value)}>
+        {!a.cargoId && <option value="">选择职位</option>}
         {cargosDe(tipo, id).map((c) => (
           <option key={c.id} value={c.id}>
             {c.nome}
-            {c.empresaId ? ' · desta empresa' : ''}
+            {c.empresaId ? ' · 本企业专属' : ''}
           </option>
         ))}
       </select>
@@ -648,7 +648,7 @@ function EscolhaDeAcessos({
   };
   return (
     <fieldset className="rede-acessos">
-      <legend>Onde trabalha e com qual cargo</legend>
+      <legend>工作范围与职位</legend>
       {empresas.map((e) => (
         <div key={e.id} className="rede-acessos-empresa">
           {podeEmpresa ? (
@@ -656,7 +656,7 @@ function EscolhaDeAcessos({
               <label className="rede-check">
                 <input type="checkbox" checked={Boolean(achar('empresa', e.id))} onChange={() => alternar('empresa', e.id)} />
                 <span>
-                  <strong>{e.nome}</strong> · todas as unidades, inclusive as que forem criadas depois
+                  <strong>{e.nome}</strong> · 所有门店，包括之后新建的门店
                 </span>
               </label>
               {escolhaDeCargo('empresa', e.id, e.nome)}

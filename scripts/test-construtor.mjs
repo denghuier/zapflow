@@ -12,7 +12,7 @@ const ok = async (p, init) => {
   assert.ok(r.status < 300, `${init?.method || 'GET'} ${p} → ${r.status} ${r.text}`);
   return r.json;
 };
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 const soma = (d, n) => {
   const x = new Date(`${d}T12:00:00Z`);
   x.setUTCDate(x.getUTCDate() + n);
@@ -102,7 +102,7 @@ try {
   assert.equal(c2.stage, reg[2], 'mudou no funil');
   assert.ok(JSON.parse(c2.dossier_json).checklist.some((t) => t.text === 'Ligar para Joana sobre o layout'), 'atividade com variáveis');
   const msgs = await ok(`/api/contacts/${cli.id}/messages`);
-  assert.ok(msgs.some((m) => m.agent_name === 'Regra: Briefing pronto' && /Oi Joana! O briefing do PR-\d+ · Site ficou pronto\./.test(m.body)));
+  assert.ok(msgs.some((m) => m.agent_name === '规则：Briefing pronto' && /Oi Joana! O briefing do PR-\d+ · Site ficou pronto\./.test(m.body)));
   const av = await ok('/api/avisos');
   assert.ok(av.avisos.some((a) => a.tipo === 'regra' && /Joana Prado terminou Briefing em PR-/.test(a.texto)));
   assert.ok((await ok(`/api/contacts/${cli.id}/linha-do-tempo?limite=200`)).itens.some((x) => x.tipo === 'regra.executada'));
@@ -134,7 +134,7 @@ try {
   await ok(`/api/processos/${pPausa.id}/etapas/${pPausa.etapas[0].id}/acao`, { method: 'POST', body: { acao: 'concluir' } });
   await drenar();
   const ult = (await ok(`/api/construtor/regras/${r1.id}/execucoes`)).execucoes[0];
-  assert.match(ult.resultado.find((x) => x.acao === 'mensagem').detalhe, /atendente assumiu/);
+  assert.match(ult.resultado.find((x) => x.acao === 'mensagem').detalhe, /人工客服已接管/);
   // Desligar a regra.
   await ok(`/api/construtor/regras/${r1.id}`, { method: 'PUT', body: { ...r1, ativa: false } });
   const pDesl = await ok('/api/processos', { method: 'POST', body: { cliente_id: cli.id, modelo_id: site.id, inicio: hoje } });

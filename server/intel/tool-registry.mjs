@@ -91,7 +91,7 @@ export const TOOL_DEFS = [
   {
     id: 'search_contacts',
     name: 'search_contacts',
-    description: 'Busca leads/clientes no CRM por nome, telefone, e-mail, campanha ou nota.',
+    description: '按姓名、电话、邮箱、活动或备注在 CRM 中搜索线索/客户。',
     category: 'crm',
     module: 'crm',
     params: { q: 'string', limit: 'number?' },
@@ -105,7 +105,7 @@ export const TOOL_DEFS = [
   {
     id: 'get_client_context',
     name: 'get_client_context',
-    description: 'Ficha completa de um contato: mensagens, pedidos, propostas, origem UTM, agentes.',
+    description: '联系人的完整档案：消息、订单、提案、UTM 来源、智能体。',
     category: 'crm',
     module: 'crm',
     params: { contactId: 'string', name: 'string?' },
@@ -122,7 +122,7 @@ export const TOOL_DEFS = [
   {
     id: 'ops_snapshot',
     name: 'ops_snapshot',
-    description: 'Visão geral do funil: contagens por estágio, pedidos, leads parados, campanhas.',
+    description: '销售漏斗概览：各阶段数量、订单、停滞线索、活动。',
     category: 'crm',
     module: 'crm',
     params: {},
@@ -136,7 +136,7 @@ export const TOOL_DEFS = [
   {
     id: 'stale_leads',
     name: 'stale_leads',
-    description: 'Leads sem resposta/movimento há N dias.',
+    description: 'N 天内无回复/无进展的线索。',
     category: 'crm',
     module: 'crm',
     params: { days: 'number?', limit: 'number?' },
@@ -150,7 +150,7 @@ export const TOOL_DEFS = [
   {
     id: 'campaign_stats',
     name: 'campaign_stats',
-    description: 'Estatísticas por campanha/origem (leads, fechados, receita de pedidos).',
+    description: '按活动/来源统计（线索、成交数、订单收入）。',
     category: 'crm',
     module: 'crm',
     params: { limit: 'number?' },
@@ -164,7 +164,7 @@ export const TOOL_DEFS = [
   {
     id: 'top_buyers',
     name: 'top_buyers',
-    description: 'Quem mais comprou (pedidos ou deals fechados).',
+    description: '购买最多的客户（订单或已成交商机）。',
     category: 'crm',
     module: 'crm',
     params: { limit: 'number?' },
@@ -178,7 +178,7 @@ export const TOOL_DEFS = [
   {
     id: 'search_messages',
     name: 'search_messages',
-    description: 'Busca trechos de conversas do WhatsApp/Inbox por texto.',
+    description: '按文本搜索 WhatsApp/收件箱中的对话片段。',
     category: 'crm',
     module: 'crm',
     params: { q: 'string', limit: 'number?' },
@@ -193,7 +193,7 @@ export const TOOL_DEFS = [
     id: 'crm_origin_funnel',
     name: 'crm_origin_funnel',
     description:
-      'Cruza origem (Instagram/UTM), agente, estágio e se comprou — investigação 360 de aquisição.',
+      '交叉分析来源（Instagram/UTM）、智能体、阶段及是否购买——获客 360 度调查。',
     category: 'crm360',
     module: 'crm',
     params: {
@@ -224,7 +224,7 @@ export const TOOL_DEFS = [
   {
     id: 'proposals_no_reply',
     name: 'proposals_no_reply',
-    description: 'Propostas enviadas sem resposta posterior do cliente.',
+    description: '已发送但客户后续未回复的提案。',
     category: 'crm360',
     module: 'crm',
     params: { days: 'number?', limit: 'number?' },
@@ -238,7 +238,7 @@ export const TOOL_DEFS = [
   {
     id: 'objection_stats',
     name: 'objection_stats',
-    description: 'Frequência de objeções nas mensagens reais do cliente (preço, depois, concorrente).',
+    description: '客户真实消息中异议出现的频率（价格、以后再说、竞争对手）。',
     category: 'crm360',
     module: 'crm',
     params: { limitMsgs: 'number?' },
@@ -252,7 +252,7 @@ export const TOOL_DEFS = [
   {
     id: 'response_vs_conversion',
     name: 'response_vs_conversion',
-    description: 'Compara tempo médio de 1ª resposta do agente entre fechados e abertos (amostra real).',
+    description: '对比已成交与未成交线索中智能体的平均首次回复时间（真实样本）。',
     category: 'crm360',
     module: 'crm',
     params: { sample: 'number?' },
@@ -266,7 +266,7 @@ export const TOOL_DEFS = [
   {
     id: 'open_opportunities',
     name: 'open_opportunities',
-    description: 'Oportunidades abertas com valor, leads parados e propostas sem resposta.',
+    description: '未关闭商机，包含金额、停滞线索和无回复提案。',
     category: 'crm360',
     module: 'crm',
     params: { limit: 'number?' },
@@ -280,7 +280,7 @@ export const TOOL_DEFS = [
   {
     id: 'operation_diagnosis',
     name: 'operation_diagnosis',
-    description: 'Análise completa da operação: funil, campanhas, objeções, stale, resposta×conversão.',
+    description: '业务全面分析：漏斗、活动、异议、停滞、回复×转化。',
     category: 'crm360',
     module: 'crm',
     params: {},
@@ -294,7 +294,7 @@ export const TOOL_DEFS = [
   {
     id: 'list_meetings',
     name: 'list_meetings',
-    description: 'Agenda/compromissos CRM (tabela meetings). Não usa feriados nem clima.',
+    description: 'CRM 日程/预约（meetings 表）。不使用节假日和天气。',
     category: 'crm360',
     module: 'crm',
     params: { contactId: 'string?', contactName: 'string?', limit: 'number?' },
@@ -311,7 +311,7 @@ export const TOOL_DEFS = [
   {
     id: 'check_calendar_availability',
     name: 'check_calendar_availability',
-    description: 'Consulta disponibilidade de horários na Agenda e no Google Calendar conectado (respeitando permissões de agentes).',
+    description: '查询日程和已连接 Google Calendar 中的可用时段（遵守智能体权限）。',
     category: 'crm360',
     module: 'agenda',
     params: { date: 'string', durationMinutes: 'number?' },
@@ -329,7 +329,7 @@ export const TOOL_DEFS = [
   {
     id: 'schedule_meeting',
     name: 'schedule_meeting',
-    description: 'Agenda reunião com cliente na Agenda + Google Calendar/Meet dentro das permissões configuradas para agentes.',
+    description: '在日程 + Google Calendar/Meet 中为客户安排会议，受智能体配置的权限限制。',
     category: 'crm360',
     module: 'agenda',
     params: { contactId: 'string', title: 'string', scheduledAt: 'string', durationMinutes: 'number?', notes: 'string?', attendees: 'array?' },
@@ -354,7 +354,7 @@ export const TOOL_DEFS = [
   {
     id: 'reschedule_meeting',
     name: 'reschedule_meeting',
-    description: 'Reagenda reunião existente preservando o link Google Meet (se permitido para agentes).',
+    description: '改期已有会议并保留 Google Meet 链接（若智能体被允许）。',
     category: 'crm360',
     module: 'agenda',
     params: { meetingId: 'string', scheduledAt: 'string', durationMinutes: 'number?' },
@@ -372,7 +372,7 @@ export const TOOL_DEFS = [
   {
     id: 'cancel_meeting',
     name: 'cancel_meeting',
-    description: 'Cancela reunião existente na Agenda e no Google Calendar (se permitido para agentes).',
+    description: '取消日程和 Google Calendar 中的已有会议（若智能体被允许）。',
     category: 'crm360',
     module: 'agenda',
     params: { meetingId: 'string', reason: 'string?' },
@@ -390,7 +390,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_search',
     name: 'catalog_search',
-    description: 'Busca produtos, serviços, insumos, variações, preços e disponibilidade real no Catálogo.',
+    description: '在商品目录中搜索商品、服务、耗材、规格、价格和实际可用性。',
     category: 'catalog',
     module: 'catalog',
     params: { q: 'string?', type: 'string?', category: 'string?' },
@@ -404,7 +404,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_check_availability',
     name: 'catalog_check_availability',
-    description: 'Verifica estoque disponível ou capacidade de produção real para atender um produto/quantidade.',
+    description: '检查可满足某商品/数量的可用库存或实际生产能力。',
     category: 'catalog',
     module: 'catalog',
     params: { productId: 'string?', query: 'string?', quantity: 'number?' },
@@ -418,7 +418,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_top_sellers',
     name: 'catalog_top_sellers',
-    description: 'Produtos mais vendidos e custo real dos pedidos no período (hoje ou últimos N dias).',
+    description: '期间（今天或最近 N 天）最畅销商品和订单实际成本。',
     category: 'catalog',
     module: 'catalog',
     params: { days: 'number?' },
@@ -432,7 +432,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_margin_analysis',
     name: 'catalog_margin_analysis',
-    description: 'Ranking de maior margem e produtos de alto volume com baixa rentabilidade.',
+    description: '最高利润率排行及高销量低盈利商品。',
     category: 'catalog',
     module: 'catalog',
     params: { days: 'number?' },
@@ -446,7 +446,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_restock_forecast',
     name: 'catalog_restock_forecast',
-    description: 'Sugestão inteligente de compras e insumos com risco de ruptura (não inventa previsão sem histórico).',
+    description: '针对有断货风险的商品和耗材的智能采购建议（无历史数据时不臆造预测）。',
     category: 'catalog',
     module: 'catalog',
     params: { lookbackDays: 'number?' },
@@ -460,7 +460,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_production_capacity',
     name: 'catalog_production_capacity',
-    description: 'Calcula quantas unidades de produtos compostos/kits podem ser produzidas com o estoque atual de insumos.',
+    description: '计算按当前耗材库存可生产多少件组合商品/套餐。',
     category: 'catalog',
     module: 'catalog',
     params: { productId: 'string?' },
@@ -474,7 +474,7 @@ export const TOOL_DEFS = [
   {
     id: 'catalog_supplier_comparison',
     name: 'catalog_supplier_comparison',
-    description: 'Compara fornecedores cadastrados por preço de compra, prazo de entrega e quantidade mínima.',
+    description: '按采购价、交货期和最小起订量对比已登记的供应商。',
     category: 'catalog',
     module: 'catalog',
     params: { productId: 'string?' },
@@ -488,7 +488,7 @@ export const TOOL_DEFS = [
   {
     id: 'tracking_stats',
     name: 'tracking_stats',
-    description: 'Cliques e UTMs da tabela tracking_clicks (rastreamento).',
+    description: 'tracking_clicks 表（追踪）中的点击和 UTM。',
     category: 'crm360',
     module: 'crm',
     params: { contactId: 'string?', limit: 'number?' },
@@ -505,7 +505,7 @@ export const TOOL_DEFS = [
   {
     id: 'resolve_entity',
     name: 'resolve_entity',
-    description: 'Desambigua se um nome é agente de atendimento ou contato/lead.',
+    description: '判断一个名称是接待智能体还是联系人/线索。',
     category: 'crm360',
     module: 'crm',
     params: { name: 'string' },
@@ -519,7 +519,7 @@ export const TOOL_DEFS = [
   {
     id: 'agent_contact_messages',
     name: 'agent_contact_messages',
-    description: 'Mensagens filtradas por agente (ex.: Lia) e/ou contato (ex.: Mariana).',
+    description: '按智能体（如 Lia）和/或联系人（如 Mariana）筛选的消息。',
     category: 'crm360',
     module: 'crm',
     params: { agent: 'string?', contactName: 'string?', contactId: 'string?', limit: 'number?' },
@@ -541,7 +541,7 @@ export const TOOL_DEFS = [
   {
     id: 'agent_performance',
     name: 'agent_performance',
-    description: 'Desempenho de um agente: contatos tocados, estágios, receita de pedidos ligada.',
+    description: '智能体表现：触达的联系人、阶段、关联订单收入。',
     category: 'crm360',
     module: 'crm',
     params: { agent: 'string', limit: 'number?' },
@@ -559,7 +559,7 @@ export const TOOL_DEFS = [
   {
     id: 'compare_periods',
     name: 'compare_periods',
-    description: 'Compara contatos/pedidos/msgs entre dois períodos relativos (ex.: 7d vs 7d anteriores).',
+    description: '对比两个相对周期内的联系人/订单/消息（例如：近 7 天 vs 前 7 天）。',
     category: 'crm360',
     module: 'crm',
     params: { question: 'string?' },
@@ -573,7 +573,7 @@ export const TOOL_DEFS = [
   {
     id: 'campaign_agent_orders',
     name: 'campaign_agent_orders',
-    description: 'Cruza campanhas, desempenho de agente e pedidos reais.',
+    description: '交叉分析活动、智能体表现和真实订单。',
     category: 'crm360',
     module: 'crm',
     params: { agent: 'string?', limit: 'number?' },
@@ -590,7 +590,7 @@ export const TOOL_DEFS = [
   {
     id: 'purchase_intent_scan',
     name: 'purchase_intent_scan',
-    description: 'Varre mensagens do cliente por intenção de compra/objeção, independente do stage.',
+    description: '扫描客户消息中的购买意向/异议，不受阶段限制。',
     category: 'ops',
     module: 'crm',
     params: { limit: 'number?' },
@@ -604,7 +604,7 @@ export const TOOL_DEFS = [
   {
     id: 'contact_journey',
     name: 'contact_journey',
-    description: 'Jornada 360° cronológica de um contato (aquisição, msgs, propostas, pedidos, agenda).',
+    description: '联系人的 360° 时间线旅程（获客、消息、提案、订单、日程）。',
     category: 'ops',
     module: 'crm',
     params: { contactId: 'string?', name: 'string?' },
@@ -621,7 +621,7 @@ export const TOOL_DEFS = [
   {
     id: 'agent_intel',
     name: 'agent_intel',
-    description: 'Audita um agente: prompt vs msgs, repetições, objeções pós-resposta, resultado comercial.',
+    description: '审计智能体：提示词 vs 消息、重复内容、回复后异议、商业结果。',
     category: 'ops',
     module: 'crm',
     params: { agent: 'string', limit: 'number?' },
@@ -639,7 +639,7 @@ export const TOOL_DEFS = [
   {
     id: 'compare_agents',
     name: 'compare_agents',
-    description: 'Compara dois agentes (msgs, contatos, receita, padrões) sem afirmar causalidade.',
+    description: '对比两个智能体（消息、联系人、收入、模式），不推断因果关系。',
     category: 'ops',
     module: 'crm',
     params: { agentA: 'string', agentB: 'string' },
@@ -657,7 +657,7 @@ export const TOOL_DEFS = [
   {
     id: 'recovery_opportunities',
     name: 'recovery_opportunities',
-    description: 'Lista oportunidades de recuperação com evidência e ações que exigem confirmação.',
+    description: '列出有证据的挽回机会及需要确认的操作。',
     category: 'ops',
     module: 'crm',
     params: { days: 'number?', limit: 'number?' },
@@ -675,7 +675,7 @@ export const TOOL_DEFS = [
     id: 'investigate_operation',
     name: 'investigate_operation',
     description:
-      'Investigação autônoma da operação comercial: diagnóstico + recomendações prescritivas com evidência.',
+      '商业运营自主调查：诊断 + 有证据的处方性建议。',
     category: 'ops',
     module: 'crm',
     params: { question: 'string?' },
@@ -690,7 +690,7 @@ export const TOOL_DEFS = [
     id: 'hybrid_retrieve',
     name: 'hybrid_retrieve',
     description:
-      'Busca híbrida: FTS5 + embeddings locais (hash) + embeddings neurais se BYOK; dedupe por fonte.',
+      '混合检索：FTS5 + 本地嵌入（hash）+ BYOK 时的神经网络嵌入；按来源去重。',
     category: 'search',
     module: 'search',
     params: { q: 'string', limit: 'number?' },
@@ -704,7 +704,7 @@ export const TOOL_DEFS = [
   {
     id: 'list_learnings',
     name: 'list_learnings',
-    description: 'Lista ou recall de aprendizados permanentes da Consulta.',
+    description: '列出或召回 Consulta 的永久学习记忆。',
     category: 'memory',
     module: 'memory',
     params: { q: 'string?', limit: 'number?' },
@@ -718,7 +718,7 @@ export const TOOL_DEFS = [
   {
     id: 'conversation_learnings',
     name: 'conversation_learnings',
-    description: 'O que aprendemos com conversas: recall de memória + objeções observadas.',
+    description: '从对话中学到的内容：记忆召回 + 观察到的异议。',
     category: 'memory',
     module: 'memory',
     params: { q: 'string?', limit: 'number?' },
@@ -732,7 +732,7 @@ export const TOOL_DEFS = [
   {
     id: 'graph_neighbors',
     name: 'graph_neighbors',
-    description: 'Nós e arestas do knowledge graph (mapa de inteligência).',
+    description: '知识图谱的节点和边（智能地图）。',
     category: 'graph',
     module: 'graph',
     params: { q: 'string?', limit: 'number?' },
@@ -746,7 +746,7 @@ export const TOOL_DEFS = [
   {
     id: 'list_public_apis',
     name: 'list_public_apis',
-    description: 'Descobre APIs do catálogo público (116) por categoria ou texto.',
+    description: '按分类或文本发现公共目录中的 API（116 个）。',
     category: 'apis',
     module: 'apis',
     params: { q: 'string?', category: 'string?', limit: 'number?' },
@@ -763,7 +763,7 @@ export const TOOL_DEFS = [
   {
     id: 'call_public_api',
     name: 'call_public_api',
-    description: 'Executa uma API do catálogo pelo id (CNPJ, CEP, domínio, DataJud, etc.).',
+    description: '按 id 调用目录中的 API（统一社会信用代码、邮编、域名、DataJud 等）。',
     category: 'apis',
     module: 'apis',
     params: { id: 'string', input: 'string?' },
@@ -782,7 +782,7 @@ export const TOOL_DEFS = [
     id: 'propose_crm_action',
     name: 'propose_crm_action',
     description:
-      'Propõe ação CRM sensível (create_lead, pipeline, link_customer) — exige confirmação do usuário.',
+      '提议敏感 CRM 操作（create_lead、pipeline、link_customer）——需要用户确认。',
     category: 'action',
     module: 'action',
     params: { action: 'string', payload: 'object' },
@@ -801,7 +801,7 @@ export const TOOL_DEFS = [
   {
     id: 'save_learning',
     name: 'save_learning',
-    description: 'Salva aprendizado permanente com evidência e confiança.',
+    description: '保存带证据和置信度的永久学习记忆。',
     category: 'memory',
     module: 'memory',
     params: { title: 'string', body: 'string', confidence: 'number?', contactId: 'string?' },
@@ -826,7 +826,7 @@ export const TOOL_DEFS = [
   {
     id: 'search_campaigns',
     name: 'search_campaigns',
-    description: 'Busca campanhas de mídia paga e atribuição (investimento, leads, vendas, ROAS, CPA).',
+    description: '搜索付费媒体活动和归因（投入、线索、销售、ROAS、CPA）。',
     category: 'tracking',
     module: 'tracking',
     params: { q: 'string?', provider: 'string?', model: 'string?', windowDays: 'number?' },
@@ -840,7 +840,7 @@ export const TOOL_DEFS = [
   {
     id: 'get_campaign_context',
     name: 'get_campaign_context',
-    description: 'Dossiê completo de uma campanha: financeiro, dimensões (anúncios/palavras-chave), funil, vazamentos e contatos.',
+    description: '活动的完整档案：财务、维度（广告/关键词）、漏斗、流失点和联系人。',
     category: 'tracking',
     module: 'tracking',
     params: { campaignId: 'string?', name: 'string?', model: 'string?' },
@@ -854,7 +854,7 @@ export const TOOL_DEFS = [
   {
     id: 'campaign_funnel',
     name: 'campaign_funnel',
-    description: 'Funil investigável completo (plataforma vs CRM).',
+    description: '完整可调查漏斗（平台 vs CRM）。',
     category: 'tracking',
     module: 'tracking',
     params: { campaignId: 'string?', model: 'string?', windowDays: 'number?' },
@@ -868,7 +868,7 @@ export const TOOL_DEFS = [
   {
     id: 'revenue_leakage',
     name: 'revenue_leakage',
-    description: 'Detecta vazamentos de receita após aquisição paga (leads sem resposta, resposta lenta, propostas paradas, gasto sem venda).',
+    description: '检测付费获客后的收入流失（线索无回复、回复缓慢、提案停滞、有花费无销售）。',
     category: 'tracking',
     module: 'tracking',
     params: { campaignId: 'string?', responseSlaMinutes: 'number?' },
@@ -882,7 +882,7 @@ export const TOOL_DEFS = [
   {
     id: 'keyword_to_sale',
     name: 'keyword_to_sale',
-    description: 'Cruza palavras-chave, termos de pesquisa e anúncios importados com investimento, cliques e vendas.',
+    description: '交叉分析关键词、搜索词和导入的广告与投入、点击和销售。',
     category: 'tracking',
     module: 'tracking',
     params: { campaignId: 'string?', dimType: 'string?' },
@@ -896,7 +896,7 @@ export const TOOL_DEFS = [
   {
     id: 'attribution_model_compare',
     name: 'attribution_model_compare',
-    description: 'Compara primeira origem, última paga, última não-direta, linear e decaimento temporal.',
+    description: '对比首次来源、最后付费、最后非直接、线性及时间衰减归因。',
     category: 'tracking',
     module: 'tracking',
     params: { windowDays: 'number?' },
@@ -910,7 +910,7 @@ export const TOOL_DEFS = [
   {
     id: 'campaign_cohort_analysis',
     name: 'campaign_cohort_analysis',
-    description: 'Analisa coortes de clientes por mês de aquisição (conversão, recorrência e LTV observado).',
+    description: '按获客月份分析客户群组（转化、复购和实际 LTV）。',
     category: 'tracking',
     module: 'tracking',
     params: {},
@@ -924,7 +924,7 @@ export const TOOL_DEFS = [
   {
     id: 'conversion_discrepancies',
     name: 'conversion_discrepancies',
-    description: 'Compara conversões reportadas nas plataformas com leads e vendas reais no CRM.',
+    description: '对比平台报告的转化与 CRM 中的真实线索和销售。',
     category: 'tracking',
     module: 'tracking',
     params: { model: 'string?', windowDays: 'number?' },
@@ -938,7 +938,7 @@ export const TOOL_DEFS = [
   {
     id: 'imported_report_search',
     name: 'imported_report_search',
-    description: 'Lista e investiga relatórios publicitários importados (CSV, XLSX, PDF).',
+    description: '列出并调查导入的广告报告（CSV、XLSX、PDF）。',
     category: 'tracking',
     module: 'tracking',
     params: { platform: 'string?' },
@@ -952,7 +952,7 @@ export const TOOL_DEFS = [
   {
     id: 'tracking_health',
     name: 'tracking_health',
-    description: 'Diagnostica saúde do rastreamento: sites, eventos SDK, cobertura de origem e reconciliação.',
+    description: '诊断追踪健康状况：站点、SDK 事件、来源覆盖和对账。',
     category: 'tracking',
     module: 'tracking',
     params: {},
@@ -966,7 +966,7 @@ export const TOOL_DEFS = [
   {
     id: 'budget_simulation',
     name: 'budget_simulation',
-    description: 'Simula redistribuição de orçamento baseada em ROAS histórico com hipóteses e limitações.',
+    description: '基于历史 ROAS 模拟预算再分配，附带假设与局限。',
     category: 'tracking',
     module: 'tracking',
     params: { totalBudget: 'number?', model: 'string?' },
@@ -979,26 +979,26 @@ export const TOOL_DEFS = [
   },
   // === FINANCEIRO 3.0 & AI COST CONTROL ===
   ...[
-    ['financial_snapshot', 'Resumo financeiro consolidado: receitas, despesas, saldo, caixa, DRE gerencial e IA.', { days: 'number?' }],
-    ['cashflow_analysis', 'Fluxo de caixa realizado versus previsto, saldos por conta e obrigações futuras.', { days: 'number?' }],
-    ['financial_period_compare', 'Compara receita recebida, despesas e custo de IA entre período atual e anterior.', { days: 'number?' }],
-    ['accounts_receivable', 'Contas a receber em aberto, vencidas e valores negociados vs faturados.', {}],
-    ['accounts_payable', 'Contas a pagar em aberto, vencidas, fornecedores e despesas recorrentes.', {}],
-    ['expense_breakdown', 'Quebra de despesas por categoria, custos fixos/variáveis/diretos, IA e mídia.', { days: 'number?' }],
-    ['contract_financial_status', 'Contratos ativos, vencendo em 30 dias, vencidos, valor recorrente e parcelas.', {}],
-    ['project_profitability', 'Rentabilidade por projeto/centro de custo cruzando receita, despesas diretas, IA e rateio.', { days: 'number?' }],
-    ['campaign_profitability', 'Rentabilidade real por campanha (mídia + IA + receita), separando ROAS de margem.', { days: 'number?' }],
-    ['agent_profitability', 'Rentabilidade e custo de IA por agente cruzado com atendimentos, qualificados e vendas associadas.', { days: 'number?' }],
-    ['ai_usage_summary', 'Consumo total de IA: custo, tokens de entrada/saída/cache, chamadas, estimado vs faturado.', { days: 'number?' }],
-    ['ai_cost_by_model', 'Ranking de consumo e custo de IA por modelo e provedor.', { days: 'number?' }],
-    ['ai_cost_by_provider', 'Consumo e custo de IA agrupado por provedor (OpenAI, Anthropic, Gemini, Ollama).', { days: 'number?' }],
-    ['ai_cost_by_agent', 'Consumo de tokens e custo de IA por agente de atendimento.', { days: 'number?' }],
-    ['ai_context_breakdown', 'Decomposição estimada de contexto por origem (sistema, agente, histórico, CRM, ferramentas).', { days: 'number?' }],
-    ['consultation_cost_analysis', 'Análise de custos da própria Consulta (chamadas, rodadas, modelos, tokens e investigações mais caras).', { days: 'number?' }],
-    ['ai_cost_anomalies', 'Detecta desperdícios e anomalias de IA: contexto grande, retries, modelo caro em tarefa simples, picos.', { days: 'number?' }],
-    ['budget_status', 'Status de orçamentos e limites configurados (50%, 80%, 100%, projeção e bloqueios).', {}],
-    ['cost_optimization', 'Recomendações determinísticas para reduzir custos em IA, campanhas, projetos e caixa.', { days: 'number?' }],
-    ['financial_forecast', 'Previsão conservadora de caixa baseada em contas cadastradas e ritmo real de IA.', { horizonDays: 'number?' }],
+    ['financial_snapshot', '财务汇总：收入、支出、余额、现金、管理损益表（DRE）和 AI。', { days: 'number?' }],
+    ['cashflow_analysis', '实际 vs 预测现金流、各账户余额和未来应付款项。', { days: 'number?' }],
+    ['financial_period_compare', '对比本期与上期的已收收入、支出和 AI 成本。', { days: 'number?' }],
+    ['accounts_receivable', '未结应收、逾期应收及协商金额 vs 开票金额。', {}],
+    ['accounts_payable', '未结应付、逾期应付、供应商和经常性支出。', {}],
+    ['expense_breakdown', '按类别、固定/变动/直接成本、AI 和媒体的支出明细。', { days: 'number?' }],
+    ['contract_financial_status', '启用合同、30 天内到期、已逾期、经常性金额和分期。', {}],
+    ['project_profitability', '按项目/成本中心交叉收入、直接支出、AI 和分摊的盈利能力。', { days: 'number?' }],
+    ['campaign_profitability', '按活动的真实盈利能力（媒体 + AI + 收入），区分 ROAS 与利润率。', { days: 'number?' }],
+    ['agent_profitability', '按智能体交叉接待量、合格线索和关联销售的盈利能力与 AI 成本。', { days: 'number?' }],
+    ['ai_usage_summary', 'AI 总用量：成本、输入/输出/缓存 token、调用次数、估算 vs 计费。', { days: 'number?' }],
+    ['ai_cost_by_model', '按模型和提供商的 AI 用量与成本排行。', { days: 'number?' }],
+    ['ai_cost_by_provider', '按提供商分组的 AI 用量与成本（OpenAI、Anthropic、Gemini、Ollama）。', { days: 'number?' }],
+    ['ai_cost_by_agent', '按接待智能体的 token 用量和 AI 成本。', { days: 'number?' }],
+    ['ai_context_breakdown', '按来源估算的上下文构成（系统、智能体、历史、CRM、工具）。', { days: 'number?' }],
+    ['consultation_cost_analysis', '咨询自身的成本分析（调用、轮次、模型、token 和最贵的调查）。', { days: 'number?' }],
+    ['ai_cost_anomalies', '检测 AI 浪费和异常：上下文过大、重试、简单任务用昂贵模型、峰值。', { days: 'number?' }],
+    ['budget_status', '预算和已配置限额状态（50%、80%、100%、预测和拦截）。', {}],
+    ['cost_optimization', '降低 AI、活动、项目和现金成本的可确定建议。', { days: 'number?' }],
+    ['financial_forecast', '基于已登记账目和实际 AI 用量的保守现金预测。', { horizonDays: 'number?' }],
   ].map(([name, description, params]) => ({
     id: name,
     name,
@@ -1072,9 +1072,9 @@ async function executeToolBody(name, args, { allowSensitive }) {
         const hits = findContactsByQuery(String(args.name), 1);
         id = hits[0]?.id;
       }
-      if (!id) return { ok: false, error: 'Informe contactId ou name.' };
+      if (!id) return { ok: false, error: '请提供 contactId 或 name。' };
       const ctx = buildClientContext(id);
-      if (!ctx) return { ok: false, error: 'Contato não encontrado.' };
+      if (!ctx) return { ok: false, error: '未找到联系人。' };
       return { ok: true, data: { dossierText: formatClientDossier(ctx), client: ctx } };
     }
     case 'ops_snapshot':
@@ -1093,7 +1093,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
       return { ok: true, data: { buyers: topBuyers(Number(args.limit) || 12) } };
     case 'search_messages': {
       const q = String(args.q || '').trim();
-      if (q.length < 2) return { ok: false, error: 'q curto.' };
+      if (q.length < 2) return { ok: false, error: 'q 过短。' };
       const like = `%${q}%`;
       const rows = db
         .prepare(
@@ -1275,7 +1275,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
       if (!windows) {
         return {
           ok: false,
-          error: 'Não entendi o período. Ex.: últimos 7 dias vs anteriores, este mês vs passado.',
+          error: '无法识别周期。例如：近 7 天 vs 前 7 天、本月 vs 上月。',
         };
       }
       const data = comparePeriods({
@@ -1300,7 +1300,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
         const hits = findContactsByQuery(String(args.name), 1);
         id = hits[0]?.id;
       }
-      if (!id) return { ok: false, error: 'Informe contactId ou name.' };
+      if (!id) return { ok: false, error: '请提供 contactId 或 name。' };
       const journey = buildContactJourney(id);
       return { ok: Boolean(journey.ok), data: journey, error: journey.error };
     }
@@ -1311,7 +1311,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
     case 'compare_agents': {
       const names = [...new Set(args.agents || [args.agentA,args.agentB])].filter(Boolean);
       const data = await compareAgentsIntel(names,{window:args.window,priorWindow:args.priorWindow});
-      return {ok:data.ok,data,error:data.ok ? undefined : 'Nenhum agente identificado.'};
+      return {ok:data.ok,data,error:data.ok ? undefined : '未识别到任何智能体。'};
     }
     case 'recovery_opportunities':
       return {
@@ -1358,7 +1358,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
         },
       };
     case 'call_public_api': {
-      if (!args.id) return { ok: false, error: 'id da API obrigatório.' };
+      if (!args.id) return { ok: false, error: '缺少 API id。' };
       const hit = await hitCatalog(String(args.id), args.input ?? '');
       return {
         ok: Boolean(hit.ok),
@@ -1383,7 +1383,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
               needsConfirmation: true,
               action: args.action,
               payload: args.payload || {},
-              message: 'Confirme no UI antes de aplicar.',
+              message: '请先在界面中确认后再执行。',
             },
           };
         }
@@ -1422,7 +1422,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
       const camp = args.campaignId
         ? all.find((c) => c.id === args.campaignId)
         : all.find((c) => c.name.toLowerCase().includes(String(args.name || '').toLowerCase()));
-      if (!camp) return { ok: false, error: 'Campanha não encontrada.' };
+      if (!camp) return { ok: false, error: '未找到活动。' };
       const dimensions = db.prepare('SELECT * FROM campaign_dimensions WHERE campaign_id = ? ORDER BY spend DESC LIMIT 20').all(camp.id);
       const funnel = buildInvestigableFunnel({ ...options, campaignId: camp.id });
       const leakages = detectRevenueLeakage({ campaignId: camp.id });
@@ -1561,7 +1561,7 @@ async function executeToolBody(name, args, { allowSensitive }) {
     case 'financial_forecast':
       return { ok: true, data: getFinancialForecast({ horizonDays: Number(args.horizonDays) || 30 }) };
     default:
-      return { ok: false, error: `Tool desconhecida: ${name}` };
+      return { ok: false, error: `未知工具：${name}` };
   }
 }
 
@@ -1580,12 +1580,12 @@ export async function runTool(name, args = {}, { allowSensitive = false } = {}) 
   });
 
   if (def?.sensitive && !allowSensitive && name !== 'propose_crm_action') {
-    return pack(false, null, 'Tool sensível bloqueada sem aprovação.');
+    return pack(false, null, '敏感工具未经批准已阻止。');
   }
   // Ferramenta que grava só roda com aprovação explícita de quem pediu (nunca do plano do modelo).
   // (propose_crm_action só prepara a proposta: quem confirma é a pessoa, em /api/consult/action.)
   if ((def?.permissions || []).some((p) => p !== 'read') && !allowSensitive && name !== 'propose_crm_action') {
-    return pack(false, null, 'Ação que grava precisa da confirmação de quem pediu.');
+    return pack(false, null, '写入操作需要请求人的确认。');
   }
 
   try {

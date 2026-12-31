@@ -27,7 +27,7 @@ redeDb.exec(`
 `);
 
 export const GRUPOS_HERDAVEIS = ['ia', 'voz', 'transcricao', 'checkout', 'email', 'midia', 'apis_externas'];
-const NOMES = { ia: 'IA', voz: 'Voz', transcricao: 'Transcrição', checkout: 'Checkout e Pix', email: 'E-mail', agenda: 'Agenda e Meet', midia: 'Mídia paga e analytics', apis_externas: 'APIs e dados públicos' };
+const NOMES = { ia: 'AI', voz: '语音', transcricao: '语音转写', checkout: '结账与收款码', email: '电子邮件', agenda: '日程与 Meet', midia: '付费媒体与分析', apis_externas: 'API 与公共数据' };
 // Configurações "nativas" que acompanham o grupo.
 const NATIVA = { ai_config: 'ia', voice_config: 'voz', pix_config: 'checkout' };
 const CAMPOS_DA_IA = ['provider', 'model', 'apiKey', 'baseUrl'];
@@ -101,9 +101,9 @@ export function modoDoGrupo(grupo) {
 }
 
 export function definirModo(grupo, modo) {
-  if (!GRUPOS_HERDAVEIS.includes(grupo)) throw Object.assign(new Error('Este grupo é sempre da unidade.'), { status: 400 });
-  if (modo !== 'herdar' && modo !== 'propria') throw Object.assign(new Error('Modo inválido.'), { status: 400 });
-  if (modo === 'propria' && travado(empresaAtual(), grupo)) throw Object.assign(new Error('A empresa travou esta conexão: todas as unidades usam o padrão dela.'), { status: 403, code: 'TRAVADO_PELA_EMPRESA' });
+  if (!GRUPOS_HERDAVEIS.includes(grupo)) throw Object.assign(new Error('该分组始终归属门店。'), { status: 400 });
+  if (modo !== 'herdar' && modo !== 'propria') throw Object.assign(new Error('模式无效。'), { status: 400 });
+  if (modo === 'propria' && travado(empresaAtual(), grupo)) throw Object.assign(new Error('企业已锁定此连接：所有门店都必须使用企业默认配置。'), { status: 403, code: 'TRAVADO_PELA_EMPRESA' });
   const modos = getSettingDaUnidade(CHAVE_MODO, {}) || {};
   setSettingDaUnidade(CHAVE_MODO, { ...modos, [grupo]: modo });
 }
@@ -199,8 +199,8 @@ export function podeEditarPadroes(user, empresaId) {
 }
 
 export function travar(empresaId, grupo, valor) {
-  if (!GRUPOS_HERDAVEIS.includes(grupo)) throw Object.assign(new Error('Este grupo é sempre da unidade.'), { status: 400 });
-  if (valor && !temPadrao(empresaId, grupo)) throw Object.assign(new Error('Configure o padrão da empresa antes de travar.'), { status: 400 });
+  if (!GRUPOS_HERDAVEIS.includes(grupo)) throw Object.assign(new Error('该分组始终归属门店。'), { status: 400 });
+  if (valor && !temPadrao(empresaId, grupo)) throw Object.assign(new Error('请先配置企业默认值再锁定。'), { status: 400 });
   const t = lerPadrao(empresaId, CHAVE_TRAVAS) || {};
   gravarPadrao(empresaId, CHAVE_TRAVAS, { ...t, [grupo]: Boolean(valor) });
 }
@@ -209,12 +209,12 @@ export function travar(empresaId, grupo, valor) {
 export function nivelEmpresaMiddleware(req, res, next) {
   if (req.query?.nivel !== 'empresa' || !/^\/api\/system\/connections(\/|$)/i.test(req.path)) return next();
   const empresaId = String(req.query.empresa || '');
-  if (!redeDb.prepare('SELECT 1 FROM rede_empresas WHERE id = ?').get(empresaId)) return res.status(404).json({ ok: false, error: 'Empresa não encontrada.' });
+  if (!redeDb.prepare('SELECT 1 FROM rede_empresas WHERE id = ?').get(empresaId)) return res.status(404).json({ ok: false, error: '未找到企业。' });
   if (req.authType !== 'session' || !podeEditarPadroes(req.verComoPor ? null : req.authUser, empresaId)) {
-    return res.status(403).json({ ok: false, error: 'Só o dono ou quem cuida da empresa inteira mexe nos padrões dela.', code: 'SEM_PERMISSAO' });
+    return res.status(403).json({ ok: false, error: '仅所有者或负责整个企业的人员可修改企业默认配置。', code: 'SEM_PERMISSAO' });
   }
   const p = req.params?.group || req.path.split('/')[4];
-  if (p && !GRUPOS_HERDAVEIS.includes(p)) return res.status(400).json({ ok: false, error: 'Este grupo é sempre da unidade (WhatsApp, MCP e Agenda).' });
+  if (p && !GRUPOS_HERDAVEIS.includes(p)) return res.status(400).json({ ok: false, error: '该分组始终归属门店（WhatsApp、MCP 与日程）。' });
   if (req.contextoUnidade) req.contextoUnidade.nivelEmpresa = empresaId;
   return next();
 }
@@ -264,7 +264,7 @@ export function visaoDaUnidade(user = null) {
  * e ela passa a herdar (uma fonte só). Só grupos que a origem tem configurados.
  */
 export function subirParaPadrao(empresaId, unidadeId, grupos) {
-  if (empresaDe(unidadeId) !== empresaId) throw Object.assign(new Error('A unidade não é desta empresa.'), { status: 400 });
+  if (empresaDe(unidadeId) !== empresaId) throw Object.assign(new Error('该门店不属于此企业。'), { status: 400 });
   const escolhidos = (Array.isArray(grupos) ? grupos : []).filter((g) => GRUPOS_HERDAVEIS.includes(g));
   const feitos = [];
   naUnidade(unidadeId, () => {
@@ -298,7 +298,7 @@ export function registerPadroesRoutes(app) {
     }
   };
   const so = (req) => {
-    if (req.authType !== 'session' || !req.authUser) throw Object.assign(new Error('Só para quem está logado.'), { status: 403 });
+    if (req.authType !== 'session' || !req.authUser) throw Object.assign(new Error('仅限已登录用户。'), { status: 403 });
   };
 
   // Como esta unidade está: por grupo, herdando ou com a própria.
@@ -321,7 +321,7 @@ export function registerPadroesRoutes(app) {
   app.put('/api/padroes/unidade/modo', (req, res) =>
     responder(res, () => {
       so(req);
-      if (!ehDono(req.authUser) && !pode(req.permissoes, 'configuracoes', 'editar')) throw Object.assign(new Error('Seu cargo não muda as conexões da unidade.'), { status: 403 });
+      if (!ehDono(req.authUser) && !pode(req.permissoes, 'configuracoes', 'editar')) throw Object.assign(new Error('您的职位无权修改门店连接。'), { status: 403 });
       definirModo(String(req.body?.grupo || ''), String(req.body?.modo || ''));
       return visaoDaUnidade(req.authUser);
     })
@@ -331,7 +331,7 @@ export function registerPadroesRoutes(app) {
   app.get('/api/padroes/empresa/:id', (req, res) =>
     responder(res, () => {
       so(req);
-      if (!podeEditarPadroes(req.authUser, req.params.id)) throw Object.assign(new Error('Só o dono ou quem cuida da empresa inteira vê os padrões dela.'), { status: 403 });
+      if (!podeEditarPadroes(req.authUser, req.params.id)) throw Object.assign(new Error('仅所有者或负责整个企业的人员可查看其默认配置。'), { status: 403 });
       return visaoDaEmpresa(req.params.id);
     })
   );
@@ -340,7 +340,7 @@ export function registerPadroesRoutes(app) {
   app.put('/api/padroes/empresa/:id/trava', (req, res) =>
     responder(res, () => {
       so(req);
-      if (!podeEditarPadroes(req.authUser, req.params.id)) throw Object.assign(new Error('Só o dono ou quem cuida da empresa inteira mexe nos padrões dela.'), { status: 403 });
+      if (!podeEditarPadroes(req.authUser, req.params.id)) throw Object.assign(new Error('仅所有者或负责整个企业的人员可修改企业默认配置。'), { status: 403 });
       travar(req.params.id, String(req.body?.grupo || ''), Boolean(req.body?.travado));
       return visaoDaEmpresa(req.params.id);
     })
@@ -350,7 +350,7 @@ export function registerPadroesRoutes(app) {
   app.post('/api/padroes/empresa/:id/subir', (req, res) =>
     responder(res, () => {
       so(req);
-      if (!podeEditarPadroes(req.authUser, req.params.id)) throw Object.assign(new Error('Só o dono ou quem cuida da empresa inteira mexe nos padrões dela.'), { status: 403 });
+      if (!podeEditarPadroes(req.authUser, req.params.id)) throw Object.assign(new Error('仅所有者或负责整个企业的人员可修改企业默认配置。'), { status: 403 });
       const r = subirParaPadrao(req.params.id, String(req.body?.unidadeId || ''), req.body?.grupos);
       return { ...r, ...visaoDaEmpresa(req.params.id) };
     })

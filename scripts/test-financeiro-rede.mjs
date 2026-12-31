@@ -16,7 +16,7 @@ try {
   const antesA = await linha(api, A);
 
   // Dias no fuso da operação (São Paulo), como o servidor conta: em UTC, depois das 21h "ontem" já seria hoje.
-  const dia = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const dia = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
   const ontem = dia(Date.now() - 86400_000);
   const daqui = dia(Date.now() + 5 * 86400_000);
   const lanca = async (u, corpo) => {

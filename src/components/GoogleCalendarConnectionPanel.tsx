@@ -36,10 +36,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
     loadStatus();
     const params = new URLSearchParams(window.location.search);
     if (params.get('gcal') === 'connected') {
-      onToast('Conta Google Calendar conectada com sucesso!');
+      onToast('Google Calendar 账号连接成功！');
       refreshBootstrap();
     } else if (params.get('gcal') === 'error') {
-      onToast(`Erro na conexão Google: ${params.get('reason') || 'autorização cancelada'}`);
+      onToast(`Google 连接错误：${params.get('reason') || '已取消授权'}`);
     }
   }, [loadStatus, onToast, refreshBootstrap]);
 
@@ -60,13 +60,13 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       });
       const out = await r.json();
       if (!r.ok || !out.ok) {
-        onToast(out.error || 'Erro ao salvar configuração Google Calendar.');
+        onToast(out.error || '保存 Google Calendar 配置失败。');
       } else {
         setStatus(out);
         setClientSecret('');
         await refreshBootstrap();
         emitZapFlowSync(['agenda', 'connections']);
-        onToast('Configuração do Google Calendar salva.');
+        onToast('Google Calendar 配置已保存。');
       }
     } finally {
       setSaving(false);
@@ -78,12 +78,12 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       const r = await fetch('/api/integrations/google-calendar/auth-url');
       const out = await r.json();
       if (!r.ok || !out.ok || !out.url) {
-        onToast(out.error || 'Informe Client ID e Client Secret antes de conectar.');
+        onToast(out.error || '请先填写 Client ID 和 Client Secret。');
         return;
       }
       window.open(out.url, '_self');
     } catch {
-      onToast('Não foi possível iniciar o fluxo OAuth2 do Google.');
+      onToast('无法启动 Google OAuth2 授权流程。');
     }
   };
 
@@ -94,10 +94,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       const r = await fetch('/api/integrations/google-calendar/test', { method: 'POST' });
       const out = await r.json();
       if (out.ok) {
-        setTestResult({ ok: true, msg: `Conectado a "${out.calendarSummary}" (${out.timeZone}) · ${out.ms}ms` });
-        onToast('Integração Google Calendar validada!');
+        setTestResult({ ok: true, msg: `已连接到“${out.calendarSummary}” (${out.timeZone}) · ${out.ms}ms` });
+        onToast('Google Calendar 集成验证通过！');
       } else {
-        setTestResult({ ok: false, msg: out.error || 'Falha ao testar integração.' });
+        setTestResult({ ok: false, msg: out.error || '集成测试失败。' });
       }
     } finally {
       setTesting(false);
@@ -116,9 +116,9 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       if (out.ok) {
         await Promise.all([loadStatus(), refreshBootstrap()]);
         emitZapFlowSync(['agenda']);
-        onToast(`Sincronizado: +${out.created} novo(s), ${out.updated} atualizado(s), ${out.canceled} cancelado(s).`);
+        onToast(`同步完成：新增 ${out.created}，更新 ${out.updated}，取消 ${out.canceled}。`);
       } else {
-        onToast(out.error || 'Falha ao sincronizar Google Calendar.');
+        onToast(out.error || '同步 Google Calendar 失败。');
       }
     } finally {
       setSyncing(false);
@@ -133,7 +133,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       setTestResult(null);
       await refreshBootstrap();
       emitZapFlowSync(['agenda', 'connections']);
-      onToast('Conta Google Calendar desconectada. Você pode reconectar quando quiser.');
+      onToast('Google Calendar 账号已断开连接。您可以随时重新连接。');
     }
   };
 
@@ -148,7 +148,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       setStatus(out);
       await refreshBootstrap();
       emitZapFlowSync(['agenda']);
-      onToast(`Calendário ativo alterado para ${out.selectedCalendarSummary}.`);
+      onToast(`当前日历已切换为 ${out.selectedCalendarSummary}。`);
     }
   };
 
@@ -156,33 +156,33 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
     <div className="sys-native-box" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="sys-native-row">
         <div>
-          <strong>Status do Google Calendar & Google Meet</strong>
+          <strong>Google Calendar 与 Google Meet 状态</strong>
           <p>
             {status?.connected
-              ? `Conectado como ${status.email || 'conta Google'} · Calendário ativo: ${status.selectedCalendarSummary}`
+              ? `已连接为 ${status.email || 'Google 账号'} · 当前日历：${status.selectedCalendarSummary}`
               : status?.configured
-                ? 'Credenciais OAuth salvas — clique em "Conectar conta Google" para autorizar acesso ao calendário.'
-                : 'Informe o Client ID e Client Secret do Google Cloud Console (Google Calendar API ativada).'}
+                ? 'OAuth 凭据已保存 — 点击“连接 Google 账号”授权访问日历。'
+                : '请在 Google Cloud Console 中填写 Client ID 和 Client Secret（需启用 Google Calendar API）。'}
           </p>
         </div>
         <div className="sys-detail-actions">
           {!status?.connected ? (
             <button type="button" className="btn btn-acao" disabled={!status?.configured} onClick={startOAuth}>
-              <ExternalLink size={14} /> Conectar conta Google
+              <ExternalLink size={14} /> 连接 Google 账号
             </button>
           ) : (
             <>
               <button type="button" className="btn" disabled={testing} onClick={testConnection}>
-                <CheckCircle2 size={14} /> {testing ? 'Testando...' : 'Testar integração'}
+                <CheckCircle2 size={14} /> {testing ? '测试中...' : '测试集成'}
               </button>
               <button type="button" className="btn" disabled={syncing} onClick={syncNow}>
-                <RefreshCw size={14} /> {syncing ? 'Sincronizando...' : 'Sincronizar'}
+                <RefreshCw size={14} /> {syncing ? '同步中...' : '同步'}
               </button>
               <button type="button" className="btn" onClick={startOAuth}>
-                <Calendar size={14} /> Reconectar
+                <Calendar size={14} /> 重新连接
               </button>
               <button type="button" className="btn btn-perigo" onClick={disconnect}>
-                <Unlink size={14} /> Desconectar
+                <Unlink size={14} /> 断开连接
               </button>
             </>
           )}
@@ -199,7 +199,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       {status?.connected && (
         <div className="sys-form-grid">
           <div className="ag-field">
-            <label className="rotulo">Calendário sincronizado</label>
+            <label className="rotulo">同步日历</label>
             <select
               className="select"
               value={status.selectedCalendarId}
@@ -207,10 +207,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
             >
               {(status.calendars?.length
                 ? status.calendars
-                : [{ id: 'primary', summary: 'Calendário principal' }]
+                : [{ id: 'primary', summary: '主日历' }]
               ).map((cal) => (
                 <option key={cal.id} value={cal.id}>
-                  {cal.summary} {cal.primary ? '(Principal)' : ''}
+                  {cal.summary} {cal.primary ? '（主要）' : ''}
                 </option>
               ))}
             </select>
@@ -224,13 +224,13 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 const out = await r.json();
                 if (out.ok) {
                   await loadStatus();
-                  onToast(`${out.calendars.length} calendário(s) carregado(s).`);
+                  onToast(`已加载 ${out.calendars.length} 个日历。`);
                 } else {
-                  onToast(out.error || 'Falha ao listar calendários.');
+                  onToast(out.error || '获取日历列表失败。');
                 }
               }}
             >
-              <RefreshCw size={13} /> Atualizar calendários
+              <RefreshCw size={13} /> 刷新日历
             </button>
           </div>
         </div>
@@ -248,13 +248,13 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
           />
         </div>
         <div className="ag-field">
-          <label className="rotulo">OAuth Client Secret {status?.hasClientSecret ? '(salvo e cifrado)' : ''}</label>
+          <label className="rotulo">OAuth Client Secret {status?.hasClientSecret ? '（已保存并加密）' : ''}</label>
           <input
             className="input"
             type="password"
             value={clientSecret}
             onChange={(e) => setClientSecret(e.target.value)}
-            placeholder={status?.hasClientSecret ? '•••••••• (deixe vazio para manter)' : 'GOCSPX-...'}
+            placeholder={status?.hasClientSecret ? '••••••••（留空保持不变）' : 'GOCSPX-...'}
           />
         </div>
       </div>
@@ -267,10 +267,10 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
           className="btn btn-quieto"
           onClick={async () => {
             const ok = await copyToClipboard(redirectUri || status?.redirectUri || '');
-            onToast(ok ? 'Redirect URI copiada' : 'Não foi possível copiar');
+            onToast(ok ? 'Redirect URI 已复制' : '无法复制');
           }}
         >
-          <Copy size={13} /> Copiar
+          <Copy size={13} /> 复制
         </button>
       </div>
 
@@ -278,14 +278,14 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
       {auto && (
         <div className="ag-auto-grid">
           <div className="ag-auto-col">
-            <h4 className="fin-subhead">Automação da Agenda & WhatsApp</h4>
+            <h4 className="fin-subhead">日程与 WhatsApp 自动化</h4>
             <label className="trk-check-row">
               <input
                 type="checkbox"
                 checked={auto.autoCreateMeet}
                 onChange={(e) => saveConfig({ autoCreateMeet: e.target.checked })}
               />
-              Criar link Google Meet automaticamente
+              自动创建 Google Meet 链接
             </label>
             <label className="trk-check-row">
               <input
@@ -293,7 +293,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendConfirmation}
                 onChange={(e) => saveConfig({ autoSendConfirmation: e.target.checked })}
               />
-              Enviar confirmação automática no WhatsApp
+              在 WhatsApp 中自动发送确认
             </label>
             <label className="trk-check-row">
               <input
@@ -301,7 +301,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendReschedule}
                 onChange={(e) => saveConfig({ autoSendReschedule: e.target.checked })}
               />
-              Comunicar reagendamento e novo link
+              通知改期并发送新链接
             </label>
             <label className="trk-check-row">
               <input
@@ -309,19 +309,19 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.autoSendCancel}
                 onChange={(e) => saveConfig({ autoSendCancel: e.target.checked })}
               />
-              Comunicar cancelamento ao cliente
+              通知客户取消
             </label>
           </div>
 
           <div className="ag-auto-col">
-            <h4 className="fin-subhead">Permissões de Agentes & Horário Comercial</h4>
+            <h4 className="fin-subhead">智能体权限与营业时间</h4>
             <label className="trk-check-row">
               <input
                 type="checkbox"
                 checked={auto.allowAgentsReadAvailability}
                 onChange={(e) => saveConfig({ allowAgentsReadAvailability: e.target.checked })}
               />
-              Agentes podem consultar disponibilidade
+              智能体可查询可用时间
             </label>
             <label className="trk-check-row">
               <input
@@ -329,7 +329,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.allowAgentsSchedule}
                 onChange={(e) => saveConfig({ allowAgentsSchedule: e.target.checked })}
               />
-              Agentes podem criar agendamentos
+              智能体可创建预约
             </label>
             <label className="trk-check-row">
               <input
@@ -337,11 +337,11 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 checked={auto.allowAgentsReschedule}
                 onChange={(e) => saveConfig({ allowAgentsReschedule: e.target.checked })}
               />
-              Agentes podem reagendar reuniões
+              智能体可改期会议
             </label>
             <div className="sys-form-grid" style={{ marginTop: 6 }}>
               <div className="ag-field">
-                <label className="rotulo">Início expediente</label>
+                <label className="rotulo">开始营业</label>
                 <input
                   type="time"
                   className="input mono"
@@ -350,7 +350,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
                 />
               </div>
               <div className="ag-field">
-                <label className="rotulo">Fim expediente</label>
+                <label className="rotulo">结束营业</label>
                 <input
                   type="time"
                   className="input mono"
@@ -365,7 +365,7 @@ export function GoogleCalendarConnectionPanel({ initialStatus, refreshBootstrap,
 
       <div className="sys-detail-actions">
         <button type="button" className="btn btn-acao" disabled={saving} onClick={() => saveConfig()}>
-          {saving ? 'Salvando...' : 'Salvar credenciais OAuth'}
+          {saving ? '保存中...' : '保存 OAuth 凭据'}
         </button>
       </div>
     </div>

@@ -27,7 +27,7 @@ export type PontoMapa = {
   status: StatusPonto;
   titulo: string;
   linhas: string[];
-  /** R$ (venda, se fechou; valor da negociação, se não). */
+  /** ¥ (venda, se fechou; valor da negociação, se não). */
   valor?: number;
   /** Unidade dona do cliente (a seta vai até ela). */
   unidadeId?: string;
@@ -94,7 +94,7 @@ type DadosMapa = {
 type OpcoesMapa = { calor: boolean; raios: boolean; tema: TemaMapa; selId: string | null; destId: string | null };
 
 const semMovimento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const brl = (v: number) => v.toLocaleString('zh-CN', { style: 'currency', currency: 'CNY', maximumFractionDigits: 0 });
 
 /** Polígono de um círculo no chão (km). */
 function circulo(lng: number, lat: number, raioKm: number, lados = 64, giro = 0): GeoJSON.Polygon {
@@ -383,7 +383,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
     return {
       pontos: fc(espalhados.map((p) => ({ type: 'Feature', properties: { id: p.id, cliente: p.status === 'cliente' ? 1 : 0 }, geometry: { type: 'Point', coordinates: [p.x, p.y] } }))),
       raios: fc(unidades.filter((u) => u.raioKm > 0).map((u) => ({ type: 'Feature', properties: { cor: u.cor }, geometry: circulo(u.lng, u.lat, u.raioKm) }))),
-      raiosRotulo: fc(unidades.filter((u) => u.raioKm > 0).map((u) => ({ type: 'Feature', properties: { cor: u.cor, rotulo: `${u.raioKm.toLocaleString('pt-BR')} km de atendimento` }, geometry: { type: 'Point', coordinates: [u.lng, u.lat + u.raioKm / 111.32] } }))),
+      raiosRotulo: fc(unidades.filter((u) => u.raioKm > 0).map((u) => ({ type: 'Feature', properties: { cor: u.cor, rotulo: `服务半径 ${u.raioKm.toLocaleString('zh-CN')} 公里` }, geometry: { type: 'Point', coordinates: [u.lng, u.lat + u.raioKm / 111.32] } }))),
       unidades: fc(unidades.map((u) => ({ type: 'Feature', properties: { id: u.id, rotulo: u.nome, cor: u.cor, atual: !!u.atual }, geometry: { type: 'Point', coordinates: [u.lng, u.lat] } }))),
       predios: fc(unidades.map((u) => ({ type: 'Feature' as const, properties: { id: u.id, cor: u.cor, altura: 90 }, geometry: circulo(u.lng, u.lat, 0.045, 8, Math.PI / 8) }))),
     };
@@ -437,7 +437,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
         });
         map.on('error', (e) => console.warn('[mapa]', e?.error?.message ?? e));
         timer = setTimeout(() => {
-          if (!cancelado && !map.loaded()) setErroMapa('O mapa não carregou. Recarregue a página ou confira a internet.');
+          if (!cancelado && !map.loaded()) setErroMapa('地图未能加载。请刷新页面或检查网络连接。');
         }, 12_000);
         map.on('click', LYR_PT, (e) => {
           const id = e.features?.[0]?.properties?.id as string | undefined;
@@ -465,7 +465,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
         mapRef.current = map;
         if (import.meta.env.DEV) (window as unknown as { __mapaZapflow?: unknown }).__mapaZapflow = map;
       } catch (e) {
-        setErroMapa('Não foi possível carregar o mapa.');
+        setErroMapa('无法加载地图。');
         console.error(e);
       }
     })();
@@ -543,9 +543,9 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
       if (onda) fluxo.pulsar({ lng: p.lng, lat: p.lat, cor, duracao: 2.4, raioPx: 0, raioKm: kmNaTela(map, p.lat, 46) });
       if (virouCliente) {
         if (u && onda) fluxo.pulsar({ lng: u.lng, lat: u.lat, cor, duracao: 2.2, raioPx: 0, raioKm: kmNaTela(map, u.lat, 40), atraso: 1.2 });
-        novos.push({ id: `v${p.id}${Date.now()}`, tipo: 'venda', texto: `Venda${p.valor ? ` de ${brl(p.valor)}` : ''}${p.local ? ` · ${p.local}` : ''}`, quando: Date.now() });
+        novos.push({ id: `v${p.id}${Date.now()}`, tipo: 'venda', texto: `成交${p.valor ? ` ${brl(p.valor)}` : ''}${p.local ? ` · ${p.local}` : ''}`, quando: Date.now() });
       } else {
-        novos.push({ id: `c${p.id}${Date.now()}`, tipo: 'contato', texto: `Contato novo${p.local ? ` · ${p.local}` : ''}`, quando: Date.now() });
+        novos.push({ id: `c${p.id}${Date.now()}`, tipo: 'contato', texto: `新联系人${p.local ? ` · ${p.local}` : ''}`, quando: Date.now() });
       }
     }
     if (novos.length) setEventos((e) => [...novos.slice(-3).reverse(), ...e].slice(0, 3));
@@ -655,19 +655,19 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
 
   const haQuando = (t: number) => {
     const s = Math.round((Date.now() - t) / 1000);
-    return s < 45 ? 'agora' : s < 3600 ? `há ${Math.round(s / 60)} min` : `há ${Math.round(s / 3600)} h`;
+    return s < 45 ? '刚刚' : s < 3600 ? `${Math.round(s / 60)} 分钟前` : `${Math.round(s / 3600)} 小时前`;
   };
 
   return (
     <div className={`mapa-vivo ${preencher ? 'is-preencher' : ''}`}>
       <div ref={palcoRef} className={`mapa-palco ${tema === 'noturno' ? 'noturno' : ''}`} style={preencher ? undefined : { height: `clamp(460px, 66vh, ${Math.max(alturaMin, 620)}px)` }}>
-        <div ref={containerRef} className="mapa-vivo-canvas" role="region" aria-label="Mapa com clientes e unidades" />
+        <div ref={containerRef} className="mapa-vivo-canvas" role="region" aria-label="客户与门店地图" />
         <img ref={fotoRef} alt="" aria-hidden="true" className="mapa-foto" />
-        {!pronto && <div className="mapa-vivo-aviso">{erroMapa ?? 'Carregando o mapa…'}</div>}
-        {pronto && !pontos.length && !unidades.length && <div className="mapa-dica">Nenhum cliente com local ainda. Cadastre CEP ou cidade para eles aparecerem aqui.</div>}
+        {!pronto && <div className="mapa-vivo-aviso">{erroMapa ?? '加载地图中…'}</div>}
+        {pronto && !pontos.length && !unidades.length && <div className="mapa-dica">暂无带位置的客户。为客户登记邮编或城市后即可显示在此处。</div>}
 
         {eventos.length > 0 && (
-          <ol className="mapa-ao-vivo" aria-live="polite" aria-label="Acontecendo agora">
+          <ol className="mapa-ao-vivo" aria-live="polite" aria-label="正在发生">
             {eventos.map((e) => (
               <li key={e.id} className={e.tipo}>
                 <i aria-hidden="true" />
@@ -681,8 +681,8 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
         {sel && (
           <div className="mapa-cartao" role="dialog" aria-label={sel.titulo}>
             <div className="mapa-cartao-topo">
-              <span className={`mapa-cartao-selo ${sel.status}`}>{sel.status === 'cliente' ? 'Cliente' : 'Em negociação'}</span>
-              <button type="button" aria-label="Fechar" onClick={() => setSelId(null)}>
+              <span className={`mapa-cartao-selo ${sel.status}`}>{sel.status === 'cliente' ? '客户' : '商机中'}</span>
+              <button type="button" aria-label="关闭" onClick={() => setSelId(null)}>
                 <X size={15} />
               </button>
             </div>
@@ -692,7 +692,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
             ))}
             {onAbrirPonto && (
               <button type="button" className="mapa-cartao-ficha" onClick={() => onAbrirPonto(sel)}>
-                Abrir ficha do cliente <ArrowUpRight size={15} aria-hidden="true" />
+                打开客户档案 <ArrowUpRight size={15} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -700,7 +700,7 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
 
         {entrando && (
           <div className="mapa-entrando" role="status">
-            <span>Entrando na operação</span>
+            <span>正在进入运营</span>
             <strong>{entrando}</strong>
           </div>
         )}
@@ -709,43 +709,43 @@ export function MapaVivo({ pontos, unidades, onEntrarUnidade, onClicarUnidade, f
 
         <div className="mapa-legenda" aria-hidden="true">
           <span>
-            <i className="mapa-legenda-ponto" style={{ background: COR_NEGOCIANDO }} /> negociando
+            <i className="mapa-legenda-ponto" style={{ background: COR_NEGOCIANDO }} /> 商机中
           </span>
           <span>
-            <i className="mapa-legenda-ponto" style={{ background: COR_CLIENTE }} /> cliente
+            <i className="mapa-legenda-ponto" style={{ background: COR_CLIENTE }} /> 客户
           </span>
           {arcos.length > 0 && (
             <span>
-              <i className="mapa-legenda-fluxo" /> vindo para a empresa
+              <i className="mapa-legenda-fluxo" /> 流向企业
             </span>
           )}
         </div>
 
-        <div className="mapa-controles" role="toolbar" aria-label="Controles do mapa">
+        <div className="mapa-controles" role="toolbar" aria-label="地图控制">
           <div className="mapa-controles-grupo">
-            <button type="button" onClick={() => darZoom(1)} aria-label="Aproximar" title="Aproximar">
+            <button type="button" onClick={() => darZoom(1)} aria-label="放大" title="放大">
               <Plus size={16} />
             </button>
-            <button type="button" onClick={() => darZoom(-1)} aria-label="Afastar" title="Afastar">
+            <button type="button" onClick={() => darZoom(-1)} aria-label="缩小" title="缩小">
               <Minus size={16} />
             </button>
           </div>
           <div className="mapa-controles-grupo">
-            <button type="button" onClick={() => enquadrar(650)} aria-label="Ver todos" title="Ver todos">
+            <button type="button" onClick={() => enquadrar(650)} aria-label="查看全部" title="查看全部">
               <Crosshair size={16} />
             </button>
-            <button type="button" aria-pressed={inclinado} onClick={() => setInclinado((v) => !v)} aria-label="Inclinar o mapa" title={inclinado ? 'Olhar de cima' : 'Inclinar'}>
+            <button type="button" aria-pressed={inclinado} onClick={() => setInclinado((v) => !v)} aria-label="倾斜地图" title={inclinado ? '俯视' : '倾斜'}>
               <Mountain size={16} />
             </button>
-            <button type="button" aria-pressed={calor} onClick={() => setCalor((v) => !v)} aria-label="Mapa de calor" title="Mapa de calor">
+            <button type="button" aria-pressed={calor} onClick={() => setCalor((v) => !v)} aria-label="热力图" title="热力图">
               <Flame size={16} />
             </button>
             {temRaio && (
-              <button type="button" aria-pressed={raios} onClick={() => setRaios((v) => !v)} aria-label="Raio de atendimento" title="Raio de atendimento">
+              <button type="button" aria-pressed={raios} onClick={() => setRaios((v) => !v)} aria-label="服务半径" title="服务半径">
                 <CircleDashed size={16} />
               </button>
             )}
-            <button type="button" onClick={() => setTema(tema === 'noturno' ? 'claro' : 'noturno')} aria-label={tema === 'noturno' ? 'Mapa claro' : 'Mapa escuro'} title={tema === 'noturno' ? 'Mapa claro' : 'Mapa escuro'}>
+            <button type="button" onClick={() => setTema(tema === 'noturno' ? 'claro' : 'noturno')} aria-label={tema === 'noturno' ? '浅色地图' : '深色地图'} title={tema === 'noturno' ? '浅色地图' : '深色地图'}>
               {tema === 'noturno' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
           </div>

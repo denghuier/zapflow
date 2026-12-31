@@ -72,7 +72,7 @@ try {
   assert.equal(normal.checks.hasWhatsApp, true);
   const [hostil, msHostil] = await medir('/hostil');
   assert.ok(msHostil < LIMITE_MS, `página hostil de 500 KB: ${msHostil.toFixed(0)} ms`);
-  assert.equal(hostil.title, '(Sem título)');
+  assert.equal(hostil.title, '(无标题)');
   const [grande, msGrande] = await medir('/grande');
   assert.ok(msGrande < LIMITE_MS, `página de 4 MB: ${msGrande.toFixed(0)} ms`);
   assert.equal(grande.ok, false, 'página acima de 512 KB nem é lida inteira');

@@ -15,12 +15,12 @@ const ICONE: Record<string, React.ReactNode> = {
   outro: <Handshake size={14} />,
 };
 const EXEMPLO: Record<string, string> = {
-  reuniao: 'Reunião quinzenal às terças, 10h',
-  aprovacao: 'Aprova só às sextas, com a Ana e o Bruno',
-  prazo: 'Entregas sempre com 2 dias de folga',
-  pagamento: 'Paga todo dia 15, por boleto',
-  contato: 'Falar com a Ana (financeiro), não com o dono',
-  outro: 'Não ligar antes das 9h',
+  reuniao: '每周二上午10点开双周会',
+  aprovacao: '只在周五审批，需经张明和王强同意',
+  prazo: '交付总是预留2天缓冲',
+  pagamento: '每月15日通过账单付款',
+  contato: '联系张明（财务），不要联系老板',
+  outro: '上午9点前不要打电话',
 };
 
 export function Combinados({ clienteId }: { clienteId: string }) {
@@ -48,16 +48,16 @@ export function Combinados({ clienteId }: { clienteId: string }) {
       setR(await chamar<Resp>(url, { method, body }));
       return true;
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');
+      setErro(e instanceof Error ? e.message : '保存失败。');
       return false;
     }
   };
 
   return (
-    <section className="cab-bloco cmb" aria-label="Combinados com o cliente">
+    <section className="cab-bloco cmb" aria-label="与客户的约定">
       <div className="cab-cabeca">
-        <h3><Handshake size={15} /> Combinados com o cliente</h3>
-        {!form && <button type="button" className="btn rdt-mini" onClick={() => setForm({ tipo: 'reuniao', texto: '' })}><Plus size={13} /> Combinado</button>}
+        <h3><Handshake size={15} /> 与客户的约定</h3>
+        {!form && <button type="button" className="btn rdt-mini" onClick={() => setForm({ tipo: 'reuniao', texto: '' })}><Plus size={13} /> 新增约定</button>}
       </div>
       {erro && <p className="proposal-error" role="alert">{erro}</p>}
       {form && (
@@ -71,12 +71,12 @@ export function Combinados({ clienteId }: { clienteId: string }) {
             if (ok) setForm(null);
           }}
         >
-          <select className="input" aria-label="Tipo" value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })}>
+          <select className="input" aria-label="类型" value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })}>
             {Object.entries(r.tipos).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <input className="input" autoFocus required maxLength={500} aria-label="Combinado" placeholder={`Ex.: ${EXEMPLO[form.tipo] || ''}`} value={form.texto} onChange={(e) => setForm({ ...form, texto: e.target.value })} />
-          <button type="submit" className="btn btn-acao rdt-mini"><Check size={13} /> {form.id ? 'Salvar' : 'Combinar'}</button>
-          <button type="button" className="btn btn-quieto rdt-mini" onClick={() => setForm(null)}>Cancelar</button>
+          <input className="input" autoFocus required maxLength={500} aria-label="约定" placeholder={`例如：${EXEMPLO[form.tipo] || ''}`} value={form.texto} onChange={(e) => setForm({ ...form, texto: e.target.value })} />
+          <button type="submit" className="btn btn-acao rdt-mini"><Check size={13} /> {form.id ? '保存' : '添加约定'}</button>
+          <button type="button" className="btn btn-quieto rdt-mini" onClick={() => setForm(null)}>取消</button>
         </form>
       )}
       {r.combinados.length ? (
@@ -86,14 +86,14 @@ export function Combinados({ clienteId }: { clienteId: string }) {
               <span className="cmb-tipo">{ICONE[c.tipo] || ICONE.outro} {c.tipoNome}</span>
               <span className="cmb-texto">{c.texto}</span>
               <span className="cmb-acoes">
-                <button type="button" className="btn btn-quieto rdt-mini" aria-label={`Editar: ${c.texto}`} onClick={() => setForm({ id: c.id, tipo: c.tipo, texto: c.texto })}><Pencil size={13} /></button>
-                <button type="button" className="btn btn-quieto rdt-mini" aria-label={`Encerrar: ${c.texto}`} title="Encerrar (fica no histórico)" onClick={() => enviar(`/api/contacts/${clienteId}/combinados/${c.id}`, 'PUT', { ativo: false })}><X size={13} /></button>
+                <button type="button" className="btn btn-quieto rdt-mini" aria-label={`编辑：${c.texto}`} onClick={() => setForm({ id: c.id, tipo: c.tipo, texto: c.texto })}><Pencil size={13} /></button>
+                <button type="button" className="btn btn-quieto rdt-mini" aria-label={`结束：${c.texto}`} title="结束（保留在历史记录中）" onClick={() => enviar(`/api/contacts/${clienteId}/combinados/${c.id}`, 'PUT', { ativo: false })}><X size={13} /></button>
               </span>
             </li>
           ))}
         </ul>
       ) : (
-        !form && <p className="cab-vazio">Nada combinado ainda. Ex.: “aprova só às sextas”, “reunião quinzenal”, “falar com a Ana”. A equipe e a IA leem isto antes de agir.</p>
+        !form && <p className="cab-vazio">暂无约定。例如：“只在周五审批”、“双周会议”、“联系张明”。团队和 AI 在行动前会先阅读这些约定。</p>
       )}
     </section>
   );

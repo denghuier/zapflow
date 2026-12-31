@@ -17,7 +17,7 @@ export function ResumoDoProcesso({ processoId }: { processoId: string }) {
     try {
       setR(await chamar(`/api/processos/${processoId}/resumo-ia`, { method: 'POST' }));
     } catch (e) {
-      setErro(msg(e, 'Não foi possível resumir.'));
+      setErro(msg(e, '无法生成摘要。'));
     } finally {
       setOcupado(false);
     }
@@ -26,7 +26,7 @@ export function ResumoDoProcesso({ processoId }: { processoId: string }) {
     return (
       <div className="ia-resumo-botao">
         <button type="button" className="btn btn-quieto" disabled={ocupado} onClick={pedir}>
-          <Sparkles size={14} /> {ocupado ? 'Resumindo…' : 'Resumo e próximo passo'}
+          <Sparkles size={14} /> {ocupado ? '摘要生成中…' : '摘要与下一步'}
         </button>
         {erro && <span className="proposal-error" role="alert">{erro}</span>}
       </div>
@@ -34,8 +34,8 @@ export function ResumoDoProcesso({ processoId }: { processoId: string }) {
   return (
     <div className="ia-resumo" role="status">
       <div className="ia-resumo-cabeca">
-        <strong><Sparkles size={14} /> Resumo {r.fonte === 'ia' ? 'da IA' : 'automático'}</strong>
-        <button type="button" className="btn pp-icone" aria-label="Fechar resumo" onClick={() => setR(null)}><X size={14} /></button>
+        <strong><Sparkles size={14} /> {r.fonte === 'ia' ? 'AI 摘要' : '自动摘要'}</strong>
+        <button type="button" className="btn pp-icone" aria-label="关闭摘要" onClick={() => setR(null)}><X size={14} /></button>
       </div>
       {r.resumo.split('\n').map((l, i) => <p key={i}>{l}</p>)}
       {r.aviso && <small>{r.aviso}</small>}
@@ -66,7 +66,7 @@ export function MontarComIA({ onCriou, onFechar }: { onCriou: () => unknown; onF
     try {
       setSug((await chamar<{ modelos: Sugestao[] }>('/api/construtor/ia-modelos', { method: 'POST', body: { descricao: desc } })).modelos);
     } catch (e) {
-      setErro(msg(e, 'A IA não conseguiu montar.'));
+      setErro(msg(e, 'AI 未能生成方案。'));
     } finally {
       setOcupado(false);
     }
@@ -81,23 +81,23 @@ export function MontarComIA({ onCriou, onFechar }: { onCriou: () => unknown; onF
       setCriados((c) => ({ ...c, [i]: novo.id }));
       await onCriou();
     } catch (e) {
-      setErro(msg(e, 'Não foi possível criar o modelo.'));
+      setErro(msg(e, '无法创建模板。'));
     } finally {
       setOcupado(false);
     }
   };
 
   return (
-    <section className="cab-bloco ia-montar" aria-label="Montar modelos com IA">
+    <section className="cab-bloco ia-montar" aria-label="用 AI 生成模板">
       <div className="cab-cabeca">
-        <h3><Wand2 size={16} /> Montar modelos com IA</h3>
-        <button type="button" className="btn pp-icone" aria-label="Fechar" onClick={onFechar}><X size={14} /></button>
+        <h3><Wand2 size={16} /> 用 AI 生成模板</h3>
+        <button type="button" className="btn pp-icone" aria-label="关闭" onClick={onFechar}><X size={14} /></button>
       </div>
-      <p className="ng-nota">Conte o que a empresa vende e como o trabalho anda, do fechamento à entrega. A IA sugere; você revisa e cria só o que quiser. Depois dá para editar tudo.</p>
-      <textarea className="input" rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={2000} placeholder="Ex.: Somos uma marcenaria. Fazemos móveis planejados: visita para medir, projeto 3D com até 2 ajustes, aprovação, produção de 15 dias e montagem. Damos 1 ano de garantia." />
+      <p className="ng-nota">请描述企业的销售内容以及从成交到交付的工作流程。AI 会给出建议，您审核后只创建需要的模板，之后所有内容都可以编辑。</p>
+      <textarea className="input" rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={2000} placeholder="例如：我们是一家定制家具厂，主营定制家具：上门测量 → 3D 设计（最多 2 次修改）→ 确认 → 15 天生产 → 上门安装，并提供 1 年质保。" />
       <div className="pv-form-botoes">
         <button type="button" className="btn btn-acao" disabled={ocupado || desc.trim().length < 15} onClick={pedir}>
-          <Sparkles size={14} /> {ocupado && !sug ? 'Montando…' : sug ? 'Montar de novo' : 'Montar'}
+          <Sparkles size={14} /> {ocupado && !sug ? '生成中…' : sug ? '重新生成' : '生成'}
         </button>
       </div>
       {erro && <p className="proposal-error" role="alert">{erro}</p>}
@@ -111,20 +111,20 @@ export function MontarComIA({ onCriou, onFechar }: { onCriou: () => unknown; onF
                   {m.descricao && <small> · {m.descricao}</small>}
                 </div>
                 {criados[i] ? (
-                  <span className="pc-saude ok"><Check size={12} /> criado</span>
+                  <span className="pc-saude ok"><Check size={12} /> 已创建</span>
                 ) : (
-                  <button type="button" className="btn btn-acao" disabled={ocupado} onClick={() => criar(i)}>Criar este modelo</button>
+                  <button type="button" className="btn btn-acao" disabled={ocupado} onClick={() => criar(i)}>创建此模板</button>
                 )}
               </div>
               <ol className="ia-etapas">
                 {m.etapas.map((e, k) => (
                   <li key={k}>
-                    <strong>{e.nome}</strong> · {e.duracao_dias} dia(s){m.dias_uteis ? ' úteis' : ''}
-                    {e.entregaveis.length > 0 && <small> · entrega: {e.entregaveis.map((x) => x.nome).join(', ')}</small>}
+                    <strong>{e.nome}</strong> · {e.duracao_dias} 天{m.dias_uteis ? '（工作日）' : ''}
+                    {e.entregaveis.length > 0 && <small> · 交付物：{e.entregaveis.map((x) => x.nome).join('、')}</small>}
                   </li>
                 ))}
               </ol>
-              {m.pos_venda.length > 0 && <p className="ng-nota">Pós-venda: {m.pos_venda.map((p) => `${p.titulo} (${p.dias} dias)`).join(' · ')}</p>}
+              {m.pos_venda.length > 0 && <p className="ng-nota">售后：{m.pos_venda.map((p) => `${p.titulo}（${p.dias} 天）`).join(' · ')}</p>}
             </article>
           ))}
         </div>

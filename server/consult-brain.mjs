@@ -30,21 +30,21 @@ export function buildInsight(out = {}) {
     if (e.situation) bits.push(e.situation);
     if (e.city || e.uf) bits.push([e.city, e.uf].filter(Boolean).join('/'));
     if (c.porte) bits.push(c.porte);
-    if (!(e.phones || []).length) bits.push('sem telefone público');
-    else bits.push('tem telefone');
-    if ((e.sites || []).length) bits.push(`site ${e.sites[0]}`);
-    if (matches.length) bits.push(`já na base (${matches[0].name})`);
-    else bits.push('fora da base');
+    if (!(e.phones || []).length) bits.push('无公开电话');
+    else bits.push('有电话');
+    if ((e.sites || []).length) bits.push(`网站 ${e.sites[0]}`);
+    if (matches.length) bits.push(`已在库中（${matches[0].name}）`);
+    else bits.push('不在库中');
   } else if (e.kind === 'domain') {
-    bits.push(e.name || 'domínio');
-    if ((e.emails || []).length) bits.push('e-mail no registro');
-    if (matches.length) bits.push('já na base');
-    else bits.push('fora da base');
+    bits.push(e.name || '域名');
+    if ((e.emails || []).length) bits.push('注册信息中有邮箱');
+    if (matches.length) bits.push('已在库中');
+    else bits.push('不在库中');
   } else if (e.kind === 'process') {
     if (e.tribunal) bits.push(e.tribunal);
     if (e.classe) bits.push(e.classe);
-    if (matches.length) bits.push(`ligado a ${matches[0].name}`);
-    else bits.push('sem vínculo na base');
+    if (matches.length) bits.push(`关联到 ${matches[0].name}`);
+    else bits.push('库中无关联');
   }
 
   return bits.filter(Boolean).slice(0, 5).join(' · ');
@@ -58,23 +58,23 @@ export function buildFollowUps(out = {}) {
   const asks = [];
 
   if (e.kind === 'company') {
-    if ((c.socios || []).length) asks.push('Quem são os sócios?');
-    if ((e.phones || []).length || (e.emails || []).length) asks.push('Me passa os contatos');
-    else if ((e.sites || []).length) asks.push(`Consulta o domínio ${e.sites[0]}`);
-    if (e.address || e.cep) asks.push('Onde fica?');
-    if (matches.length) asks.push('Já está na base?');
-    else asks.push('Vira lead');
+    if ((c.socios || []).length) asks.push('股东有哪些？');
+    if ((e.phones || []).length || (e.emails || []).length) asks.push('给我联系方式');
+    else if ((e.sites || []).length) asks.push(`查询域名 ${e.sites[0]}`);
+    if (e.address || e.cep) asks.push('在哪里？');
+    if (matches.length) asks.push('已在库中吗？');
+    else asks.push('转为线索');
     if ((e.sites || []).length && !asks.some((a) => /domínio/i.test(a))) {
-      asks.push(`Olha o site ${e.sites[0]}`);
+      asks.push(`看看网站 ${e.sites[0]}`);
     }
-    if (c.capital) asks.push('Qual o capital social?');
+    if (c.capital) asks.push('注册资本是多少？');
   } else if (e.kind === 'domain') {
-    asks.push('Tem e-mail no registro?');
-    asks.push(matches.length ? 'Já está na base?' : 'Vira lead');
-    if (e.name) asks.push(`DNS de ${e.name}`);
+    asks.push('注册信息里有邮箱吗？');
+    asks.push(matches.length ? '已在库中吗？' : '转为线索');
+    if (e.name) asks.push(`${e.name} 的 DNS`);
   } else if (e.kind === 'process') {
-    asks.push(matches.length ? 'Quem é o cliente vinculado?' : 'Já está na base?');
-    asks.push('Qual o tribunal?');
+    asks.push(matches.length ? '关联的客户是谁？' : '已在库中吗？');
+    asks.push('哪个法院？');
   }
 
   // unique, max 3
@@ -108,7 +108,7 @@ export function parseOpsCommand(question, context = {}) {
   if (!l || !context?.entities) return null;
   const entities = context.entities;
   const actions = context.actions || [];
-  const name = entities.fantasy || entities.name || 'isso';
+  const name = entities.fantasy || entities.name || '这个';
 
   // salvar conhecimento aprendido na Consulta
   if (
@@ -126,7 +126,7 @@ export function parseOpsCommand(question, context = {}) {
     )
   ) {
     const action = pickAction(actions, 'create_lead');
-    if (action) return { type: 'crm', action, confirm: `Lead de ${name} criado.` };
+    if (action) return { type: 'crm', action, confirm: `已创建 ${name} 的线索。` };
   }
 
   // esteira / pipeline
@@ -134,7 +134,7 @@ export function parseOpsCommand(question, context = {}) {
     /\b(esteira|pipeline|qualifica(r|do)?|coloca(r)?\s+na\s+esteira|manda\s+pro\s+funil|pro\s+funil)\b/.test(l)
   ) {
     const action = pickAction(actions, 'pipeline');
-    if (action) return { type: 'crm', action, confirm: `${name} na esteira.` };
+    if (action) return { type: 'crm', action, confirm: `${name} 已推进漏斗。` };
   }
 
   // vincular
@@ -148,16 +148,16 @@ export function parseOpsCommand(question, context = {}) {
           ...action,
           payload: { ...action.payload, contactId: matches[0].id },
         },
-        confirm: `Vínculo com ${matches[0].name}.`,
+        confirm: `已关联 ${matches[0].name}。`,
       };
     }
     if (!matches.length) {
       return {
         type: 'say',
-        title: 'Vínculo',
+        title: '关联',
         answer: lines(
-          `${name} ainda não bateu com ninguém na base.`,
-          'Cria o lead ou busca o cliente em Clientes.'
+          `${name} 与库中任何记录都不匹配。`,
+          '创建线索，或在“客户”中搜索该客户。'
         ),
       };
     }
@@ -169,7 +169,7 @@ export function parseOpsCommand(question, context = {}) {
       return {
         type: 'copy',
         value: entities.emails[0],
-        title: 'E-mail',
+        title: '邮箱',
         answer: entities.emails[0],
       };
     }
@@ -178,7 +178,7 @@ export function parseOpsCommand(question, context = {}) {
         type: 'copy',
         value: entities.phones[0],
         wa: `https://wa.me/55${String(entities.phones[0]).replace(/^55/, '')}`,
-        title: 'Telefone',
+        title: '电话',
         answer: entities.phones[0],
       };
     }
@@ -186,19 +186,19 @@ export function parseOpsCommand(question, context = {}) {
       const site = entities.sites[0].startsWith('http')
         ? entities.sites[0]
         : `https://${entities.sites[0]}`;
-      return { type: 'copy', value: site, title: 'Site', answer: site };
+      return { type: 'copy', value: site, title: '网站', answer: site };
     }
     if (/\b(cnpj|documento)\b/.test(l) && entities.cnpj) {
-      return { type: 'copy', value: entities.cnpj, title: 'CNPJ', answer: entities.cnpj };
+      return { type: 'copy', value: entities.cnpj, title: '统一社会信用代码', answer: entities.cnpj };
     }
     if (/\b(endereco|endereço)\b/.test(l) && entities.address) {
-      return { type: 'copy', value: entities.address, title: 'Endereço', answer: entities.address };
+      return { type: 'copy', value: entities.address, title: '地址', answer: entities.address };
     }
     if (/\b(processo)\b/.test(l) && entities.processNumber) {
       return {
         type: 'copy',
         value: entities.processDisplay || entities.processNumber,
-        title: 'Processo',
+        title: '案件',
         answer: entities.processDisplay || entities.processNumber,
       };
     }
@@ -212,10 +212,10 @@ export function parseOpsCommand(question, context = {}) {
   ) {
     return {
       type: 'open_ficha',
-      title: `Ficha · ${name}`,
+      title: `档案 · ${name}`,
       answer: lines(
-        `Ficha de **${name}** aberta no board.`,
-        'Lead, esteira, copiar site — ou pergunta o que falta.'
+        `已在看板中打开 **${name}** 的档案。`,
+        '线索、推进漏斗、复制网站——或者问我缺少什么。'
       ),
     };
   }
@@ -228,7 +228,7 @@ export function parseOpsCommand(question, context = {}) {
       value: phone,
       wa: `https://wa.me/55${String(phone).replace(/^55/, '')}`,
       title: 'WhatsApp',
-      answer: lines(`WhatsApp: ${phone}`, 'Abre pelo botão do board ou cola no app.'),
+      answer: lines(`WhatsApp：${phone}`, '通过看板按钮打开，或粘贴到应用中。'),
     };
   }
 
@@ -259,7 +259,7 @@ export function runOpsCommand(cmd) {
   if (cmd.type === 'say') {
     return {
       ok: true,
-      title: cmd.title || 'Consulta',
+      title: cmd.title || '咨询',
       answer: cmd.answer,
       intent: 'ops_command',
       suggestions: [],
@@ -268,7 +268,7 @@ export function runOpsCommand(cmd) {
   if (cmd.type === 'copy') {
     return {
       ok: true,
-      title: cmd.title || 'Copiado',
+      title: cmd.title || '已复制',
       answer: cmd.answer,
       intent: 'ops_command',
       copyValue: cmd.value,
@@ -278,7 +278,7 @@ export function runOpsCommand(cmd) {
   }
   if (cmd.type === 'crm' && cmd.action) {
     return {
-      ok:true,title:'Confirmar ação',answer:'Revise a alteração antes de aplicar no CRM.',
+      ok:true,title:'确认操作',answer:'应用改动到 CRM 前请先确认。',
       intent:'ops_command',pendingAction:{needsConfirmation:true,action:cmd.action.id,payload:cmd.action.payload || {},message:cmd.action.label},suggestions:[]
     };
   }
@@ -295,7 +295,7 @@ export function answerBrainFollowup(question, context = {}) {
   }
 
   const l = fold(question);
-  const name = entities.fantasy || entities.name || 'esta operação';
+  const name = entities.fantasy || entities.name || '本次操作';
 
   const pack = (title, answer, extra = {}) => ({
     ok: true,
@@ -307,27 +307,27 @@ export function answerBrainFollowup(question, context = {}) {
     matches,
     actions: context.actions || [],
     followUps: buildFollowUps({ entities, data: context.data, matches }),
-    sources: [{ name: 'Contexto da operação aberta', note: 'ok' }],
+    sources: [{ name: '当前打开的操作上下文', note: 'ok' }],
     ...extra,
   });
 
   // “me dá tudo / completo / de novo”
   if (/\b(tudo|completo|de novo|repete|resumo|me fala|conta\s+(mais|td|tudo)|o que (e|é)|status)\b/.test(l)) {
     return pack(
-      `Resumo · ${name}`,
+      `摘要 · ${name}`,
       lines(
         name,
-        entities.cnpj ? `CNPJ ${entities.cnpj}` : null,
-        entities.situation ? `Situação: ${entities.situation}` : null,
-        company.porte ? `Porte: ${company.porte}` : null,
-        company.abertura ? `Abertura: ${company.abertura}` : null,
-        company.capital ? `Capital: ${company.capital}` : null,
-        entities.cnae ? `CNAE: ${entities.cnae}` : null,
+        entities.cnpj ? `统一社会信用代码 ${entities.cnpj}` : null,
+        entities.situation ? `状态：${entities.situation}` : null,
+        company.porte ? `规模：${company.porte}` : null,
+        company.abertura ? `成立日期：${company.abertura}` : null,
+        company.capital ? `注册资本：${company.capital}` : null,
+        entities.cnae ? `CNAE：${entities.cnae}` : null,
         entities.address || [entities.city, entities.uf].filter(Boolean).join(' / ') || null,
-        (entities.phones || [])[0] ? `Tel: ${entities.phones[0]}` : null,
-        (entities.emails || [])[0] ? `E-mail: ${entities.emails[0]}` : null,
-        (entities.sites || [])[0] ? `Site: ${entities.sites[0]}` : null,
-        matches.length ? `Na base: ${matches.map((m) => m.name).join(', ')}` : 'Fora da base',
+        (entities.phones || [])[0] ? `电话：${entities.phones[0]}` : null,
+        (entities.emails || [])[0] ? `邮箱：${entities.emails[0]}` : null,
+        (entities.sites || [])[0] ? `网站：${entities.sites[0]}` : null,
+        matches.length ? `在库中：${matches.map((m) => m.name).join(', ')}` : '不在库中',
         buildInsight({ entities, data: context.data, matches })
       )
     );
@@ -335,24 +335,24 @@ export function answerBrainFollowup(question, context = {}) {
 
   if (/\b(capital|patrimonio|patrimônio)\b/.test(l)) {
     return pack(
-      `Capital · ${name}`,
-      company.capital ? `Capital social: ${company.capital}` : 'Capital social não veio nas fontes.'
+      `注册资本 · ${name}`,
+      company.capital ? `注册资本：${company.capital}` : '数据源中没有注册资本。'
     );
   }
 
   if (/\b(situacao|situação|ativa|baixada|inapta|suspensa)\b/.test(l)) {
     return pack(
-      `Situação · ${name}`,
+      `状态 · ${name}`,
       entities.situation
-        ? `${name} está ${entities.situation}.`
-        : 'Situação cadastral não veio nas fontes.'
+        ? `${name} 的状态为 ${entities.situation}。`
+        : '数据源中没有登记状态。'
     );
   }
 
   if (/\b(idade|quando abriu|abertura|fundada|fundacao|fundação)\b/.test(l)) {
     return pack(
-      `Abertura · ${name}`,
-      company.abertura ? `Abertura: ${company.abertura}` : 'Data de abertura não veio.'
+      `成立日期 · ${name}`,
+      company.abertura ? `成立日期：${company.abertura}` : '没有成立日期数据。'
     );
   }
 
@@ -360,39 +360,39 @@ export function answerBrainFollowup(question, context = {}) {
     const notes = [];
     if (entities.situation) {
       const sit = fold(entities.situation);
-      if (/ativa|ativa regular|isenta/.test(sit)) notes.push(`Situação pública: ${entities.situation}.`);
-      else notes.push(`Atenção: situação ${entities.situation}.`);
+      if (/ativa|ativa regular|isenta/.test(sit)) notes.push(`公开状态：${entities.situation}。`);
+      else notes.push(`注意：状态为 ${entities.situation}。`);
     }
-    if (company.porte) notes.push(`Porte: ${company.porte}.`);
-    if (company.abertura) notes.push(`Aberta em ${company.abertura}.`);
-    if (!(ePhones(entities).length)) notes.push('Sem telefone público nas fontes.');
-    notes.push('Isso é leitura de dado público, não due diligence.');
-    return pack(`Leitura · ${name}`, lines(...notes));
+    if (company.porte) notes.push(`规模：${company.porte}。`);
+    if (company.abertura) notes.push(`成立于 ${company.abertura}。`);
+    if (!(ePhones(entities).length)) notes.push('数据源中没有公开电话。');
+    notes.push('这只是对公开数据的解读，并非尽职调查。');
+    return pack(`解读 · ${name}`, lines(...notes));
   }
 
   if (/\b(secundari|outras atividades|cnaes?\s+secund)\b/.test(l)) {
     const list = company.secundarias || [];
-    if (!list.length) return pack(`CNAEs · ${name}`, 'Sem CNAEs secundários nas fontes.');
+    if (!list.length) return pack(`CNAE · ${name}`, '数据源中没有次要 CNAE。');
     return pack(
-      `CNAEs · ${name}`,
+      `CNAE · ${name}`,
       lines(...list.slice(0, 8).map((s) => `· ${s}`))
     );
   }
 
   if (/\b(natureza|juridica|jurídica)\b/.test(l)) {
     return pack(
-      `Natureza · ${name}`,
-      company.natureza || 'Natureza jurídica não veio.'
+      `性质 · ${name}`,
+      company.natureza || '没有法律性质数据。'
     );
   }
 
   if (/\b(tribunal|classe|orgao|órgão)\b/.test(l) && entities.kind === 'process') {
     return pack(
-      `Processo · ${name}`,
+      `案件 · ${name}`,
       lines(
         entities.processDisplay || entities.processNumber,
-        entities.tribunal ? `Tribunal: ${entities.tribunal}` : null,
-        entities.classe ? `Classe: ${entities.classe}` : null
+        entities.tribunal ? `法院：${entities.tribunal}` : null,
+        entities.classe ? `类别：${entities.classe}` : null
       )
     );
   }
@@ -400,15 +400,15 @@ export function answerBrainFollowup(question, context = {}) {
   if (/\b(proximo|próximo|e agora|o que (eu )?fa[cç]o|sugere|sugest)\b/.test(l)) {
     const insight = buildInsight({ entities, data: context.data, matches });
     const moves = [];
-    if (!matches.length) moves.push('Criar lead ou colocar na esteira');
-    else moves.push(`Vincular a ${matches[0].name}`);
-    if ((entities.phones || [])[0]) moves.push('Abrir WhatsApp do contato público');
-    if ((entities.sites || [])[0]) moves.push(`Consultar o domínio ${entities.sites[0]}`);
+    if (!matches.length) moves.push('创建线索或推进漏斗');
+    else moves.push(`关联到 ${matches[0].name}`);
+    if ((entities.phones || [])[0]) moves.push('打开公开联系人的 WhatsApp');
+    if ((entities.sites || [])[0]) moves.push(`查询域名 ${entities.sites[0]}`);
     if (!(entities.phones || []).length && (entities.sites || []).length) {
-      moves.push('Buscar contato no site');
+      moves.push('在网站上查找联系方式');
     }
     return pack(
-      `Próximo · ${name}`,
+      `下一步 · ${name}`,
       lines(insight, '', ...moves.map((m, i) => `${i + 1}. ${m}`))
     );
   }
@@ -419,16 +419,16 @@ export function answerBrainFollowup(question, context = {}) {
     const url = site.startsWith('http') ? site : `https://${site}`;
     return {
       ok: true,
-      title: `Site · ${name}`,
-      answer: lines(`Site de **${name}**: \`${site}\``, url),
+      title: `网站 · ${name}`,
+      answer: lines(`**${name}** 的网站：\`${site}\``, url),
       intent: 'site_answer',
       entities,
       data: context.data,
       matches,
       actions: context.actions || [],
       copyValue: url,
-      followUps: ['Copia o site', 'Consulta o site', 'Vira lead'],
-      sources: [{ name: 'Foco aberto', note: 'site' }],
+      followUps: ['复制网站', '查询网站', '转为线索'],
+      sources: [{ name: '当前焦点', note: 'site' }],
     };
   }
 
@@ -442,8 +442,8 @@ export function answerBrainFollowup(question, context = {}) {
       ok: true,
       title: name,
       answer: lines(
-        `Ainda em **${name}**.`,
-        'Manda uma pergunta de verdade: site, sócios, lead, esteira…'
+        `仍在 **${name}**。`,
+        '提个正经问题吧：网站、股东、线索、漏斗……'
       ),
       intent: 'chat_react',
       entities,
@@ -459,11 +459,11 @@ export function answerBrainFollowup(question, context = {}) {
   if (/^(ela|ele|dessa|desse|da empresa|do site|disso)\??$/.test(l)) {
     return {
       ok: true,
-      title: `Sobre · ${name}`,
+      title: `关于 · ${name}`,
       answer: lines(
-        `Ainda em **${name}**.`,
+        `仍在 **${name}**。`,
         buildInsight({ entities, data: context.data, matches }),
-        'Pode pedir site, sócios, contato, lead ou esteira.'
+        '可以问网站、股东、联系方式、线索或漏斗。'
       ),
       intent: 'chat_react',
       entities,

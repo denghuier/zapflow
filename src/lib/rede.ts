@@ -50,7 +50,7 @@ function publicar(novo: EstadoRede) {
 
 export async function carregarRede(): Promise<EstadoRede> {
   const r = await fetch('/api/rede');
-  if (!r.ok) throw new Error('Não foi possível carregar a rede.');
+  if (!r.ok) throw new Error('无法加载连锁网络。');
   const j = await r.json();
   // Esta aba fica nesta unidade, mesmo que outra aba troque (ver lib/unidade-da-aba).
   guardarUnidadeDaAba(j.unidadeAtual?.id);
@@ -78,7 +78,7 @@ export async function abrirUnidade(unidadeId: string, aba?: string) {
   });
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));
-    throw new Error(j.error || 'Não foi possível abrir a unidade.');
+    throw new Error(j.error || '无法打开门店。');
   }
   guardarUnidadeDaAba(unidadeId);
   // Abrir uma unidade é entrar no ambiente dela (e não na Central nem na escolha).
@@ -100,7 +100,7 @@ const CHAVE_VOLTA_VER_COMO = 'zf-ver-como-volta';
 export async function iniciarVerComo(userId: string) {
   const r = await fetch('/api/rede/ver-como', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível ver como essa pessoa.');
+  if (!r.ok) throw new Error(j.error || '无法以该用户身份查看。');
   try {
     sessionStorage.setItem(CHAVE_VOLTA_VER_COMO, JSON.stringify({ entrada: entradaDaSessao(), url: window.location.href }));
   } catch {}
@@ -190,7 +190,7 @@ export async function chamarRede<T = any>(caminho: string, metodo: 'POST' | 'PAT
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível salvar.');
+  if (!r.ok) throw new Error(j.error || '无法保存。');
   return j as T;
 }
 
@@ -206,7 +206,7 @@ export type Permissoes = {
   alcance?: Record<string, Alcance>;
   /** Nível na hierarquia (1 é o topo). Só mexe em quem está abaixo. */
   nivel?: number;
-  /** Vê valores em R$? */
+  /** Vê valores em ¥? */
   verValores?: boolean;
 };
 export type CatalogoPermissoes = {
@@ -248,7 +248,7 @@ const ouvintesEu = new Set<() => void>();
 
 export async function carregarEu(): Promise<EstadoEu> {
   const r = await fetch('/api/rede/eu');
-  if (!r.ok) throw new Error('Não foi possível carregar suas permissões.');
+  if (!r.ok) throw new Error('无法加载您的权限。');
   const j = await r.json();
   eu = { carregado: true, dono: j.dono, pessoa: j.pessoa, permissoes: j.permissoes, alcance: j.alcance || {}, verComo: j.verComo || null, gerenciaEquipe: j.gerenciaEquipe, verAuditoria: j.verAuditoria, unidadesGeridas: j.unidadesGeridas || [], catalogo: j.catalogo };
   definirValoresOcultos(!eu.dono && eu.permissoes?.verValores === false);
@@ -278,7 +278,7 @@ export function temEspecialNoCargo(e: EstadoEu, id: string): boolean {
   return (e.permissoes.especiais || []).includes(id);
 }
 
-/** Vê valores em R$? (dono sempre; enquanto não carregou, não esconde: o servidor já zera.) */
+/** Vê valores em ¥? (dono sempre; enquanto não carregou, não esconde: o servidor já zera.) */
 export function veValores(e: EstadoEu): boolean {
   if (!e.carregado || e.dono) return true;
   return e.permissoes.verValores !== false;

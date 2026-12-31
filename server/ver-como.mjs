@@ -21,20 +21,20 @@ function pessoa(id) {
 
 /** Quem está olhando pode ver como `alvo`? Devolve o motivo quando não pode. */
 export function podeVerComo(real, alvo) {
-  if (!alvo || !alvo.ativo) return 'Pessoa não encontrada ou desativada.';
-  if (alvo.id === real.id) return 'Você já está vendo como você.';
-  if (alvo.dono) return 'Não dá para ver como o dono.';
+  if (!alvo || !alvo.ativo) return '未找到该人员或该人员已停用。';
+  if (alvo.id === real.id) return '您当前已经在以本人身份查看。';
+  if (alvo.dono) return '无法以所有者身份查看。';
   if (ehDono(real)) return null;
   const unidadesDela = unidadesPermitidas(alvo);
-  if (!unidadesDela.length) return 'Essa pessoa ainda não tem acesso a nenhuma unidade.';
+  if (!unidadesDela.length) return '该人员尚未拥有任何门店的访问权限。';
   for (const u of unidadesDela) {
     const minhas = permissoesNaUnidade(real.id, u);
-    if (!temEspecial(minhas, 'gerenciar_equipe')) return 'Você só vê como quem trabalha nas unidades que você gerencia.';
+    if (!temEspecial(minhas, 'gerenciar_equipe')) return '您只能以您所管理门店中的工作人员身份查看。';
     const dela = permissoesNaUnidade(alvo.id, u);
-    if (!abaixoNaHierarquia(dela, minhas)) return 'Você só vê como quem está abaixo de você na hierarquia.';
+    if (!abaixoNaHierarquia(dela, minhas)) return '您只能查看层级低于您的人员视角。';
     // "Ver como" não dá poder: a pessoa vista não pode enxergar o que o seu cargo não enxerga
-    // (financeiro, alcance maior, valores em R$). Os cards do painel não contam.
-    if (!contida({ ...dela, cards: [] }, minhas)) return 'Essa pessoa vê coisas que o seu cargo não vê nesta unidade.';
+    // (financeiro, alcance maior, valores em ¥). Os cards do painel não contam.
+    if (!contida({ ...dela, cards: [] }, minhas)) return '该人员能查看您当前职位在本门店看不到的内容。';
   }
   return null;
 }
@@ -80,7 +80,7 @@ export function verComoMiddleware(req, res, next) {
   // Trocar a unidade aberta é navegação, não gravação de dado (e roda como a pessoa vista).
   const navegacao = req.method === 'POST' && caminho === '/api/rede/unidade-atual';
   if (!navegacao && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
-    return res.status(403).json({ error: `Você está vendo como ${alvo.name}: só leitura. Saia do modo para mudar algo.`, code: 'VER_COMO_SO_LEITURA' });
+    return res.status(403).json({ error: `您正在以 ${alvo.name} 身份查看：只读模式。请退出该模式后再进行修改。`, code: 'VER_COMO_SO_LEITURA' });
   }
   req.verComoPor = real;
   req.authUser = { id: alvo.id, name: alvo.name, email: alvo.email, role: alvo.role, sessionId: real.sessionId };
@@ -92,13 +92,13 @@ export function verComoMiddleware(req, res, next) {
 
 export function registerVerComoRoutes(app) {
   app.get('/api/rede/ver-como', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅限已登录用户。' });
     const alvo = pessoa(sessoes.get(req.authUser.sessionId));
     res.json({ ok: true, verComo: alvo ? { id: alvo.id, nome: alvo.name, email: alvo.email } : null });
   });
 
   app.post('/api/rede/ver-como', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser?.sessionId) return res.status(403).json({ error: 'Só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser?.sessionId) return res.status(403).json({ error: '仅限已登录用户。' });
     const alvo = pessoa(req.body?.userId);
     const motivo = podeVerComo(req.authUser, alvo);
     if (motivo) return res.status(403).json({ error: motivo, code: 'VER_COMO_NEGADO' });
@@ -108,7 +108,7 @@ export function registerVerComoRoutes(app) {
   });
 
   app.delete('/api/rede/ver-como', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser?.sessionId) return res.status(403).json({ error: 'Só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser?.sessionId) return res.status(403).json({ error: '仅限已登录用户。' });
     const alvo = pessoa(sessoes.get(req.authUser.sessionId));
     sessoes.delete(req.authUser.sessionId);
     if (alvo) auditar(req, req.authUser, alvo, 'ver_como_fim');

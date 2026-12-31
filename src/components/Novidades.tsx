@@ -31,45 +31,45 @@ const NOVIDADES: Novidade[] = [
   {
     id: 'mesa',
     pose: 'acena',
-    fala: 'Seu dia começa aqui!',
-    titulo: 'Minha mesa',
-    texto: 'Cada pessoa abre o sistema no que é dela: quem espera resposta, a agenda, o que travou e como estão as vendas.',
+    fala: '你的一天从这里开始！',
+    titulo: '我的工作台',
+    texto: '每个人打开系统就能看到与自己相关的内容：谁在等待回复、日程、阻塞事项以及销售情况。',
     foto: '/novidades/mesa.jpg',
     marca: [17.6, 28.6],
-    rotulo: 'Minha mesa',
+    rotulo: '我的工作台',
     lado: 'direita',
   },
   {
     id: 'central',
     pose: 'aponta',
-    fala: 'Tem mais de uma empresa?',
-    titulo: 'Central para várias empresas',
-    texto: 'Todas as unidades num lugar só: placar, fila, mapa e equipe. Um clique e você entra em qualquer uma.',
+    fala: '有多个企业吗？',
+    titulo: '多企业中心',
+    texto: '所有门店集中一处：看板、队列、地图和团队。一键即可进入任意门店。',
     foto: '/novidades/central.jpg',
     marca: [63.6, 31],
-    rotulo: 'Entrar na unidade',
+    rotulo: '进入门店',
     lado: 'esquerda',
   },
   {
     id: 'processos',
     pose: 'pensa',
-    fala: 'Ninguém mais se perde.',
-    titulo: 'O cliente no centro',
-    texto: 'A proposta aceita vira contrato, e o contrato vira processo com etapas, prazos e travas. Tudo na ficha do cliente.',
+    fala: '再也不会迷失。',
+    titulo: '以客户为中心',
+    texto: '已接受的提案变为合同，合同变为包含阶段、期限和校验的流程。全部都在客户档案中。',
     foto: '/novidades/processos.jpg',
     marca: [17.6, 61.2],
-    rotulo: 'Processos',
+    rotulo: '流程',
     lado: 'direita',
   },
   {
     id: 'construtor',
     pose: 'feliz',
-    fala: 'E fica do seu jeito!',
-    titulo: 'Do jeito da sua empresa',
-    texto: 'Automações que agem sozinhas, campos próprios e o calendário da empresa. Você monta, o ZapFlow segue.',
+    fala: '还能按你的方式定制！',
+    titulo: '贴合你的企业',
+    texto: '自动执行的自动化、自定义字段和企业日历。你来搭建，ZapFlow 执行。',
     foto: '/novidades/construtor.jpg',
     marca: [69, 13.6],
-    rotulo: 'Construtor',
+    rotulo: '构建器',
     lado: 'baixo',
   },
 ];
@@ -179,10 +179,10 @@ export function Novidades() {
             <span className="nv-marca">
               <Mascote pose="normal" tamanho={26} seguirMouse={false} />
               <b>ZapFlow</b>
-              <span>Novidades de dezembro</span>
+              <span>十二月新功能</span>
             </span>
             <button type="button" className="nv-pular" onClick={() => fechar(false)}>
-              Pular
+              跳过
             </button>
           </header>
 
@@ -214,11 +214,11 @@ export function Novidades() {
             <div className="nv-pe-lado">
               {i > 0 && (
                 <button type="button" className="nv-btn nv-btn-ghost" onClick={() => ir(i - 1)}>
-                  <ArrowLeft size={16} /> Voltar
+                  <ArrowLeft size={16} /> 返回
                 </button>
               )}
             </div>
-            <div className="nv-passos" role="tablist" aria-label="Novidades">
+            <div className="nv-passos" role="tablist" aria-label="新功能">
               {NOVIDADES.map((x, k) => (
                 <button
                   key={x.id}
@@ -233,12 +233,12 @@ export function Novidades() {
                 </button>
               ))}
               <span className="nv-conta">
-                {i + 1} de {NOVIDADES.length}
+                {i + 1} / {NOVIDADES.length}
               </span>
             </div>
             <div className="nv-pe-lado nv-pe-dir">
               <button type="button" className="nv-btn nv-btn-acao" onClick={avancar}>
-                {ultima ? 'Começar' : 'Próximo'} {ultima ? <Check size={16} /> : <ArrowRight size={16} />}
+                {ultima ? '开始使用' : '下一步'} {ultima ? <Check size={16} /> : <ArrowRight size={16} />}
               </button>
             </div>
           </footer>
@@ -282,7 +282,7 @@ function Janela({ n, i }: { n: Novidade; i: number }) {
             <img
               key={x.id}
               src={x.foto}
-              alt={k === i ? `Tela: ${x.titulo}` : ''}
+              alt={k === i ? `屏幕：${x.titulo}` : ''}
               aria-hidden={k !== i}
               className={k === i ? 'is-atual' : ''}
               style={{ transformOrigin: `${x.marca[0]}% ${x.marca[1]}%` }}
@@ -304,10 +304,10 @@ function Janela({ n, i }: { n: Novidade; i: number }) {
 }
 
 const CHIP: Record<Pecas, { icone: ReactNode; texto: string }> = {
-  mesa: { icone: <MessageCircle size={13} />, texto: '1 nova conversa' },
-  central: { icone: <Building2 size={13} />, texto: '3 unidades' },
-  processos: { icone: <ListChecks size={13} />, texto: '7 no prazo' },
-  construtor: { icone: <Workflow size={13} />, texto: 'Sem código' },
+  mesa: { icone: <MessageCircle size={13} />, texto: '1 个新对话' },
+  central: { icone: <Building2 size={13} />, texto: '3 个门店' },
+  processos: { icone: <ListChecks size={13} />, texto: '7 个按时' },
+  construtor: { icone: <Workflow size={13} />, texto: '无代码' },
 };
 
 /** Peças de interface que flutuam em volta da janela, no estilo do próprio ZapFlow. */
@@ -315,47 +315,47 @@ function PecasDe({ id }: { id: Pecas }) {
   const esquerda: Record<Pecas, ReactNode> = {
     mesa: (
       <div className="nv-peca nv-peca-clara">
-        <span className="nv-avatar">CE</span>
+        <span className="nv-avatar">ZM</span>
         <span className="nv-peca-txt">
-          <b>Carlos Eduardo</b>
-          <small>esperando resposta</small>
+          <b>张明</b>
+          <small>等待回复</small>
         </span>
-        <span className="nv-pilula nv-pilula-alerta">8 dias</span>
+        <span className="nv-pilula nv-pilula-alerta">8 天</span>
       </div>
     ),
     central: (
       <div className="nv-peca nv-peca-clara nv-peca-lista">
         <span>
-          <i className="nv-bolinha verde" /> Unidade principal <small>1 esperando</small>
+          <i className="nv-bolinha verde" /> 总店 <small>1 个等待中</small>
         </span>
         <span>
-          <i className="nv-bolinha ambar" /> Filial Centro <small>em dia</small>
+          <i className="nv-bolinha ambar" /> 中心分店 <small>正常</small>
         </span>
         <span>
-          <i className="nv-bolinha verde" /> Filial Norte <small>em dia</small>
+          <i className="nv-bolinha verde" /> 北部分店 <small>正常</small>
         </span>
       </div>
     ),
     processos: (
       <div className="nv-peca nv-peca-clara nv-peca-fluxo">
         <span className="feito">
-          <Check size={12} /> Proposta aceita
+          <Check size={12} /> 提案已接受
         </span>
         <span className="feito">
-          <Check size={12} /> Contrato
+          <Check size={12} /> 合同
         </span>
         <span className="agora">
-          <i /> Processo
+          <i /> 流程
         </span>
       </div>
     ),
     construtor: (
       <div className="nv-peca nv-peca-clara nv-peca-regra">
         <span>
-          <small>Quando</small> o cliente aceita a proposta
+          <small>当</small>客户接受提案时
         </span>
         <span>
-          <small>Então</small> abre o processo
+          <small>则</small>打开流程
         </span>
         <span className="nv-chave" />
       </div>
@@ -364,8 +364,8 @@ function PecasDe({ id }: { id: Pecas }) {
   const direita: Record<Pecas, ReactNode> = {
     mesa: (
       <div className="nv-peca nv-peca-escura">
-        <small>Caixa do mês</small>
-        <b>R$ 96 mil</b>
+        <small>本月现金</small>
+        <b>¥ 9.6 万</b>
         <svg viewBox="0 0 140 40" className="nv-linha">
           <path d="M2 34 C 22 30, 30 22, 46 24 S 74 12, 90 16 S 118 6, 136 4" />
           <circle cx="136" cy="4" r="3.5" />
@@ -374,7 +374,7 @@ function PecasDe({ id }: { id: Pecas }) {
     ),
     central: (
       <div className="nv-peca nv-peca-escura">
-        <small>Meta do mês</small>
+        <small>月度目标</small>
         <b>118%</b>
         <span className="nv-barras">
           <i style={{ height: '40%' }} />
@@ -387,8 +387,8 @@ function PecasDe({ id }: { id: Pecas }) {
     ),
     processos: (
       <div className="nv-peca nv-peca-escura">
-        <small>Projeto de site</small>
-        <b>Etapa 3 de 5</b>
+        <small>网站项目</small>
+        <b>第 3 步 / 共 5 步</b>
         <span className="nv-etapas">
           <i className="on" />
           <i className="on" />
@@ -402,8 +402,8 @@ function PecasDe({ id }: { id: Pecas }) {
       <div className="nv-peca nv-peca-escura nv-peca-raio">
         <Zap size={16} />
         <span>
-          <small>Automação</small>
-          <b>Ligada</b>
+          <small>自动化</small>
+          <b>已开启</b>
         </span>
       </div>
     ),

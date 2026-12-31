@@ -37,7 +37,7 @@ function numeroOuNulo(v) {
 
 function exigirDono(req, res) {
   if (req.authType === 'session' && ehDono(req.authUser)) return true;
-  res.status(403).json({ error: 'Só o dono da rede pode fazer isso.', code: 'SO_DONO' });
+  res.status(403).json({ error: '只有连锁网络所有者可以执行此操作。', code: 'SO_DONO' });
   return false;
 }
 
@@ -185,7 +185,7 @@ function arvoreDaRede(user) {
 
 export function registerRedeRoutes(app) {
   app.get('/api/rede', (req, res) => {
-    if (req.authType !== 'session') return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session') return res.status(403).json({ error: '仅登录用户可用。' });
     const unidade = obterUnidade(req.unidadeId);
     res.json({
       ok: true,
@@ -199,7 +199,7 @@ export function registerRedeRoutes(app) {
   app.post('/api/rede/unidade-atual', (req, res) => {
     const unidadeId = texto(req.body?.unidadeId, 80);
     if (!unidadesPermitidas(req.authUser).includes(unidadeId)) {
-      return res.status(403).json({ error: 'Você não tem acesso a esta unidade.', code: 'UNIDADE_SEM_ACESSO' });
+      return res.status(403).json({ error: '您无权访问此门店。', code: 'UNIDADE_SEM_ACESSO' });
     }
     cookieUnidade(req, res, unidadeId);
     res.json({ ok: true, unidade: formatarUnidade(obterUnidade(unidadeId)) });
@@ -209,7 +209,7 @@ export function registerRedeRoutes(app) {
   app.post('/api/rede/empresas', (req, res) => {
     if (!exigirDono(req, res)) return;
     const nome = texto(req.body?.nome);
-    if (nome.length < 2) return res.status(400).json({ error: 'Dê um nome para a empresa.' });
+    if (nome.length < 2) return res.status(400).json({ error: '请为企业填写名称。' });
     const cor = COR.test(String(req.body?.cor || '')) ? req.body.cor : '#22c55e';
     const t = agora();
     const empresaId = uid('emp');
@@ -221,7 +221,7 @@ export function registerRedeRoutes(app) {
     try {
       unidade = criarUnidade({
         empresaId,
-        nome: texto(req.body?.unidade?.nome) || 'Matriz',
+        nome: texto(req.body?.unidade?.nome) || '总店',
         endereco: dadosDeEndereco(req.body?.unidade || {}),
         copiarDe: null,
       });
@@ -235,9 +235,9 @@ export function registerRedeRoutes(app) {
   app.patch('/api/rede/empresas/:id', (req, res) => {
     if (!exigirDono(req, res)) return;
     const e = redeDb.prepare('SELECT * FROM rede_empresas WHERE id = ?').get(req.params.id);
-    if (!e) return res.status(404).json({ error: 'Empresa não encontrada.' });
+    if (!e) return res.status(404).json({ error: '未找到该企业。' });
     const nome = req.body?.nome !== undefined ? texto(req.body.nome) : e.nome;
-    if (nome.length < 2) return res.status(400).json({ error: 'Dê um nome para a empresa.' });
+    if (nome.length < 2) return res.status(400).json({ error: '请为企业填写名称。' });
     const cor = req.body?.cor !== undefined && COR.test(String(req.body.cor)) ? req.body.cor : e.cor;
     const segmento = req.body?.segmento !== undefined ? texto(req.body.segmento) : e.segmento;
     const icone = req.body?.icone !== undefined ? texto(req.body.icone, 40) || e.icone : e.icone;
@@ -249,13 +249,13 @@ export function registerRedeRoutes(app) {
   app.post('/api/rede/unidades', (req, res) => {
     if (!exigirDono(req, res)) return;
     const empresa = redeDb.prepare("SELECT * FROM rede_empresas WHERE id = ? AND status = 'ativa'").get(texto(req.body?.empresaId, 80));
-    if (!empresa) return res.status(404).json({ error: 'Empresa não encontrada.' });
+    if (!empresa) return res.status(404).json({ error: '未找到该企业。' });
     const nome = texto(req.body?.nome);
-    if (nome.length < 2) return res.status(400).json({ error: 'Dê um nome para a unidade.' });
+    if (nome.length < 2) return res.status(400).json({ error: '请为门店填写名称。' });
     const copiarDe = texto(req.body?.copiarDe, 80);
     if (copiarDe) {
       const origem = obterUnidade(copiarDe);
-      if (!origem || origem.status !== 'ativa') return res.status(404).json({ error: 'A unidade para copiar a configuração não existe.' });
+      if (!origem || origem.status !== 'ativa') return res.status(404).json({ error: '用于复制配置的门店不存在。' });
     }
     const unidade = criarUnidade({ empresaId: empresa.id, nome, endereco: dadosDeEndereco(req.body || {}), copiarDe: copiarDe || null });
     // A unidade nova já nasce com o catálogo da empresa (se houver).
@@ -266,15 +266,15 @@ export function registerRedeRoutes(app) {
   app.patch('/api/rede/unidades/:id', (req, res) => {
     if (!exigirDono(req, res)) return;
     const u = obterUnidade(req.params.id);
-    if (!u) return res.status(404).json({ error: 'Unidade não encontrada.' });
+    if (!u) return res.status(404).json({ error: '未找到该门店。' });
     const nome = req.body?.nome !== undefined ? texto(req.body.nome) : u.nome;
-    if (nome.length < 2) return res.status(400).json({ error: 'Dê um nome para a unidade.' });
+    if (nome.length < 2) return res.status(400).json({ error: '请为门店填写名称。' });
     const atual = { cep: u.cep, endereco: u.endereco, cidade: u.cidade, uf: u.uf, lat: u.lat, lng: u.lng, raioKm: u.raio_km };
     const end = { ...atual, ...Object.fromEntries(Object.entries(dadosDeEndereco({ ...atual, ...req.body })).filter(([k]) => req.body?.[k] !== undefined)) };
     let gestor = u.gestor_user_id;
     if (req.body?.gestorUserId !== undefined) {
       gestor = texto(req.body.gestorUserId, 80) || null;
-      if (gestor && !redeDb.prepare('SELECT 1 FROM auth_users WHERE id = ?').get(gestor)) return res.status(404).json({ error: 'Pessoa não encontrada.' });
+      if (gestor && !redeDb.prepare('SELECT 1 FROM auth_users WHERE id = ?').get(gestor)) return res.status(404).json({ error: '未找到该人员。' });
     }
     redeDb
       .prepare('UPDATE rede_unidades SET nome = ?, cep = ?, endereco = ?, cidade = ?, uf = ?, lat = ?, lng = ?, raio_km = ?, gestor_user_id = ?, atualizado_em = ? WHERE id = ?')
@@ -287,28 +287,28 @@ export function registerRedeRoutes(app) {
   const podeAjustarUnidade = (req, u) =>
     req.authType === 'session' && Boolean(req.authUser) && Boolean(u) && (ehDono(req.authUser) || (unidadesPermitidas(req.authUser).includes(u.id) && temEspecial(permissoesNaUnidade(req.authUser.id, u.id), 'gerenciar_equipe')));
   const ajustesDaUnidade = (req, u) => ({
-    // A meta em R$ só para quem cuida da unidade (o cargo pode não ver valores).
+    // A meta em ¥ só para quem cuida da unidade (o cargo pode não ver valores).
     unidade: { ...formatarUnidade(u), metaMes: podeAjustarUnidade(req, u) ? Number(u.meta_mes) || 0 : null },
     empresa: redeDb.prepare('SELECT nome FROM rede_empresas WHERE id = ?').get(u.empresa_id)?.nome || '',
     podeEditar: podeAjustarUnidade(req, u) && !req.verComoPor,
     podeRenomear: req.authType === 'session' && ehDono(req.authUser) && !req.verComoPor,
   });
   app.get('/api/rede/unidade-atual/ajustes', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     const u = unidadeAberta(req);
-    if (!u) return res.status(404).json({ error: 'Unidade não encontrada.' });
+    if (!u) return res.status(404).json({ error: '未找到该门店。' });
     res.json({ ok: true, ...ajustesDaUnidade(req, u) });
   });
   app.patch('/api/rede/unidade-atual/ajustes', (req, res) => {
     const u = unidadeAberta(req);
-    if (!u) return res.status(404).json({ error: 'Unidade não encontrada.' });
-    if (!podeAjustarUnidade(req, u)) return res.status(403).json({ error: 'Só o dono ou o gestor desta unidade muda os ajustes dela.', code: 'SEM_PERMISSAO' });
+    if (!u) return res.status(404).json({ error: '未找到该门店。' });
+    if (!podeAjustarUnidade(req, u)) return res.status(403).json({ error: '只有所有者或本门店管理者可以修改门店设置。', code: 'SEM_PERMISSAO' });
     const b = req.body || {};
     let nome = u.nome;
     if (b.nome !== undefined && texto(b.nome) !== u.nome) {
-      if (!ehDono(req.authUser)) return res.status(403).json({ error: 'Só o dono muda o nome da unidade.' });
+      if (!ehDono(req.authUser)) return res.status(403).json({ error: '只有所有者可以修改门店名称。' });
       nome = texto(b.nome);
-      if (nome.length < 2) return res.status(400).json({ error: 'Dê um nome para a unidade.' });
+      if (nome.length < 2) return res.status(400).json({ error: '请为门店填写名称。' });
     }
     const atual = { cep: u.cep, endereco: u.endereco, cidade: u.cidade, uf: u.uf, lat: u.lat, lng: u.lng, raioKm: u.raio_km };
     const mudouLugar = ['cep', 'endereco', 'cidade', 'uf'].some((k) => b[k] !== undefined && String(b[k] ?? '') !== String(atual[k] ?? ''));
@@ -321,7 +321,7 @@ export function registerRedeRoutes(app) {
     let meta = u.meta_mes;
     if (b.metaMes !== undefined) {
       const v = Number(b.metaMes);
-      if (!Number.isFinite(v) || v < 0 || v > 1e10) return res.status(400).json({ error: 'Meta inválida.' });
+      if (!Number.isFinite(v) || v < 0 || v > 1e10) return res.status(400).json({ error: '目标无效。' });
       meta = v || null;
     }
     redeDb
@@ -333,8 +333,8 @@ export function registerRedeRoutes(app) {
   app.post('/api/rede/unidades/:id/arquivar', async (req, res) => {
     if (!exigirDono(req, res)) return;
     const u = obterUnidade(req.params.id);
-    if (!u) return res.status(404).json({ error: 'Unidade não encontrada.' });
-    if (u.principal) return res.status(400).json({ error: 'A unidade principal não pode ser arquivada.' });
+    if (!u) return res.status(404).json({ error: '未找到该门店。' });
+    if (u.principal) return res.status(400).json({ error: '主门店不能归档。' });
     // Arquivar não apaga nada: o banco fica guardado e a unidade pode voltar.
     redeDb.prepare("UPDATE rede_unidades SET status = 'arquivada', atualizado_em = ? WHERE id = ?").run(agora(), u.id);
     // Os números da unidade saem do ar (a sessão fica guardada para quando ela voltar).
@@ -346,7 +346,7 @@ export function registerRedeRoutes(app) {
   app.post('/api/rede/unidades/:id/reativar', (req, res) => {
     if (!exigirDono(req, res)) return;
     const u = obterUnidade(req.params.id);
-    if (!u) return res.status(404).json({ error: 'Unidade não encontrada.' });
+    if (!u) return res.status(404).json({ error: '未找到该门店。' });
     redeDb.prepare("UPDATE rede_unidades SET status = 'ativa', atualizado_em = ? WHERE id = ?").run(agora(), u.id);
     if (process.env.NODE_ENV !== 'test') retomarNumerosDaUnidade(u.id);
     catalogoParaUnidadeNova(u.id);
@@ -357,7 +357,7 @@ export function registerRedeRoutes(app) {
   app.get('/api/rede/unidades/:id/exportar', (req, res) => {
     if (!exigirDono(req, res)) return;
     const u = obterUnidade(req.params.id);
-    if (!u) return res.status(404).json({ error: 'Unidade não encontrada.' });
+    if (!u) return res.status(404).json({ error: '未找到该门店。' });
     const destino = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'zapflow-unidade-')), `${u.id}.sqlite`);
     const conn = bancoDaUnidade(u.id);
     conn.exec(`VACUUM INTO '${destino.replace(/'/g, "''")}'`);

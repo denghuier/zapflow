@@ -16,7 +16,7 @@ const ok = async (p, init, c = api) => {
   assert.ok(r.status < 300, `${init?.method || 'GET'} ${p} → ${r.status} ${r.text}`);
   return r.json;
 };
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 try {
   const A = (await api('/api/rede')).json.unidadeAtual.id;
   await ok('/api/settings/auto-reply', { method: 'POST', body: { enabled: false } });

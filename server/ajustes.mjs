@@ -10,34 +10,34 @@ import { redeDb, ehDono } from './rede.mjs';
 import { permissoesNaUnidade, pode } from './permissoes.mjs';
 
 export const AJUSTES = {
-  'proposta.validade_dias': { tipo: 'numero', padrao: 15, min: 1, max: 365, grupo: 'Vendas', nome: 'Validade da proposta', unidade: 'dias' },
-  'contrato.dia_vencimento': { tipo: 'numero', padrao: 10, min: 1, max: 28, grupo: 'Vendas', nome: 'Dia de vencimento padrão das parcelas', unidade: 'dia do mês' },
-  'processo.risco_dias': { tipo: 'numero', padrao: 2, min: 0, max: 60, grupo: 'Processos', nome: 'Folga mínima antes do prometido; com menos, o processo fica "em risco"', unidade: 'dias' },
-  'aviso.atraso': { tipo: 'sim_nao', padrao: true, grupo: 'Avisos', nome: 'Avisar quando uma etapa passa da data prevista' },
-  'aviso.risco': { tipo: 'sim_nao', padrao: true, grupo: 'Avisos', nome: 'Avisar quando um processo fica "em risco"' },
-  'aviso.trava_dias': { tipo: 'numero', padrao: 2, min: 0, max: 60, grupo: 'Avisos', nome: 'Avisar quando uma etapa fica travada por', unidade: 'dias (0 = na hora)' },
-  'transferencia.encaminhar_mensagens': { tipo: 'sim_nao', padrao: true, grupo: 'Unidades', nome: 'Mensagem nova de cliente transferido vai para a conversa da unidade de destino' },
-  'catalogo.preco_proprio': { tipo: 'sim_nao', padrao: false, grupo: 'Catálogo', nome: 'A unidade pode ter preço próprio nos itens do catálogo da empresa' },
-  'transferencia.permitida': { tipo: 'sim_nao', padrao: true, grupo: 'Unidades', nome: 'A unidade pode transferir clientes para outra unidade da empresa' },
-  'transferencia.copiar_conversa': { tipo: 'sim_nao', padrao: true, grupo: 'Unidades', nome: 'Na transferência, levar o histórico da conversa junto' },
-  'validacao.limite_rodadas': { tipo: 'numero', padrao: 2, min: 0, max: 20, grupo: 'Cliente no loop', nome: 'Rodadas de ajuste incluídas por entrega (quando o contrato não diz)', unidade: 'rodadas' },
-  'validacao.concluir_etapa': { tipo: 'sim_nao', padrao: true, grupo: 'Cliente no loop', nome: 'Cliente aprovou tudo da etapa: concluir a etapa sozinho' },
-  'avaliacao.nota_entrega': { tipo: 'sim_nao', padrao: true, grupo: 'Cliente no loop', nome: 'Pedir uma nota (0 a 10) quando o cliente aprova uma entrega' },
-  'avaliacao.nps': { tipo: 'sim_nao', padrao: true, grupo: 'Cliente no loop', nome: 'Pedir o NPS quando um processo termina' },
-  'carteira.inativo_dias': { tipo: 'numero', padrao: 180, min: 7, max: 3650, grupo: 'Carteira', nome: 'Sem comprar há mais de (e sem processo ou contrato ativo): cliente inativo', unidade: 'dias' },
-  'carteira.risco_parcela_dias': { tipo: 'numero', padrao: 7, min: 0, max: 180, grupo: 'Carteira', nome: 'Parcela vencida há mais de: cliente em risco', unidade: 'dias' },
-  'carteira.nota_risco': { tipo: 'numero', padrao: 6, min: 0, max: 10, grupo: 'Carteira', nome: 'Nota até (nos últimos 90 dias): cliente em risco', unidade: 'de 0 a 10' },
-  'carteira.recompra_tolerancia': { tipo: 'numero', padrao: 7, min: 0, max: 365, grupo: 'Carteira', nome: 'Folga depois da data esperada de recompra antes de virar "em risco"', unidade: 'dias' },
-  'carteira.renovacao_dias': { tipo: 'numero', padrao: 30, min: 1, max: 180, grupo: 'Carteira', nome: 'Abrir a renovação do contrato antes do fim', unidade: 'dias' },
-  'comissao.pct_padrao': { tipo: 'numero', padrao: 0, min: 0, max: 100, grupo: 'Comissão', nome: 'Comissão padrão do vendedor sobre o que o cliente paga (0 = só quem tem percentual próprio)', unidade: '%' },
-  'aviso.whatsapp': { tipo: 'sim_nao', padrao: true, grupo: 'Avisos', nome: 'Mandar os avisos também no WhatsApp de quem pediu (cada pessoa liga para si no sino)' },
-  'aviso.whatsapp_por_hora': { tipo: 'numero', padrao: 10, min: 0, max: 100, grupo: 'Avisos', nome: 'No máximo tantos avisos por hora no WhatsApp de cada pessoa (0 = sem limite)', unidade: 'avisos' },
-  'pacote.avisar_restantes': { tipo: 'numero', padrao: 1, min: 0, max: 20, grupo: 'Carteira', nome: 'Avisar o vendedor quando o pacote do cliente tiver tantas sessões sobrando (0 = só quando acabar)', unidade: 'sessões' },
-  'horas.jornada_minutos': { tipo: 'numero', padrao: 480, min: 0, max: 1440, grupo: 'Horas', nome: 'Jornada padrão nos dias úteis (quem não tem jornada própria)', unidade: 'minutos (480 = 8h)' },
-  'horas.adicional_pct': { tipo: 'numero', padrao: 50, min: 0, max: 300, grupo: 'Horas', nome: 'Adicional da hora extra', unidade: '%' },
-  'horas.adicional_domingo_pct': { tipo: 'numero', padrao: 100, min: 0, max: 300, grupo: 'Horas', nome: 'Adicional da hora em domingo e feriado', unidade: '%' },
-  'horas.aviso_extra_semana_horas': { tipo: 'numero', padrao: 10, min: 0, max: 80, grupo: 'Horas', nome: 'Avisar quando alguém passa de tantas horas extras na semana (0 = não avisar)', unidade: 'horas' },
-  'status.semanal': { tipo: 'sim_nao', padrao: false, grupo: 'Cliente no loop', nome: 'Mandar o status dos processos ao cliente toda segunda (automático)' },
+  'proposta.validade_dias': { tipo: 'numero', padrao: 15, min: 1, max: 365, grupo: '销售', nome: '提案有效期', unidade: '天' },
+  'contrato.dia_vencimento': { tipo: 'numero', padrao: 10, min: 1, max: 28, grupo: '销售', nome: '分期款默认到期日', unidade: '每月几号' },
+  'processo.risco_dias': { tipo: 'numero', padrao: 2, min: 0, max: 60, grupo: '流程', nome: '距承诺日期前的最小余量；低于该值流程将变为“有风险”', unidade: '天' },
+  'aviso.atraso': { tipo: 'sim_nao', padrao: true, grupo: '通知', nome: '当阶段超过预计日期时通知' },
+  'aviso.risco': { tipo: 'sim_nao', padrao: true, grupo: '通知', nome: '当流程变为“有风险”时通知' },
+  'aviso.trava_dias': { tipo: 'numero', padrao: 2, min: 0, max: 60, grupo: '通知', nome: '当阶段被阻塞满此时长后通知', unidade: '天（0 = 立即）' },
+  'transferencia.encaminhar_mensagens': { tipo: 'sim_nao', padrao: true, grupo: '门店', nome: '已转移客户的新消息将发送到目标门店的对话中' },
+  'catalogo.preco_proprio': { tipo: 'sim_nao', padrao: false, grupo: '商品目录', nome: '门店可为企业商品目录中的项目设置自己的价格' },
+  'transferencia.permitida': { tipo: 'sim_nao', padrao: true, grupo: '门店', nome: '门店可将客户转给同企业的其他门店' },
+  'transferencia.copiar_conversa': { tipo: 'sim_nao', padrao: true, grupo: '门店', nome: '转移时一并带上对话历史' },
+  'validacao.limite_rodadas': { tipo: 'numero', padrao: 2, min: 0, max: 20, grupo: '客户反馈闭环', nome: '每次交付包含的修改轮数（合同未约定时）', unidade: '轮' },
+  'validacao.concluir_etapa': { tipo: 'sim_nao', padrao: true, grupo: '客户反馈闭环', nome: '客户已批准该阶段全部内容：自动完成该阶段' },
+  'avaliacao.nota_entrega': { tipo: 'sim_nao', padrao: true, grupo: '客户反馈闭环', nome: '客户批准交付时请求评分（0 到 10）' },
+  'avaliacao.nps': { tipo: 'sim_nao', padrao: true, grupo: '客户反馈闭环', nome: '流程结束时请求 NPS 评分' },
+  'carteira.inativo_dias': { tipo: 'numero', padrao: 180, min: 7, max: 3650, grupo: '客户池', nome: '超过此天数未购买（且无进行中的流程或合同）：客户为不活跃', unidade: '天' },
+  'carteira.risco_parcela_dias': { tipo: 'numero', padrao: 7, min: 0, max: 180, grupo: '客户池', nome: '分期款逾期超过此天数：客户有风险', unidade: '天' },
+  'carteira.nota_risco': { tipo: 'numero', padrao: 6, min: 0, max: 10, grupo: '客户池', nome: '评分低于等于此值（近 90 天内）：客户有风险', unidade: '0 到 10' },
+  'carteira.recompra_tolerancia': { tipo: 'numero', padrao: 7, min: 0, max: 365, grupo: '客户池', nome: '预计复购日期后的宽限天数，逾期后变为“有风险”', unidade: '天' },
+  'carteira.renovacao_dias': { tipo: 'numero', padrao: 30, min: 1, max: 180, grupo: '客户池', nome: '合同结束前提前开启续约', unidade: '天' },
+  'comissao.pct_padrao': { tipo: 'numero', padrao: 0, min: 0, max: 100, grupo: '提成', nome: '销售员默认提成比例（按客户实付金额，0 = 仅使用个人设置的比例）', unidade: '%' },
+  'aviso.whatsapp': { tipo: 'sim_nao', padrao: true, grupo: '通知', nome: '同时把通知发送到已开启者的 WhatsApp（每个人在铃铛中自行开启）' },
+  'aviso.whatsapp_por_hora': { tipo: 'numero', padrao: 10, min: 0, max: 100, grupo: '通知', nome: '每人每小时 WhatsApp 通知上限（0 = 不限制）', unidade: '条' },
+  'pacote.avisar_restantes': { tipo: 'numero', padrao: 1, min: 0, max: 20, grupo: '客户池', nome: '客户套餐剩余次数为此值时通知销售员（0 = 仅用完时通知）', unidade: '次' },
+  'horas.jornada_minutos': { tipo: 'numero', padrao: 480, min: 0, max: 1440, grupo: '工时', nome: '工作日标准工时（未单独设置工时者适用）', unidade: '分钟（480 = 8 小时）' },
+  'horas.adicional_pct': { tipo: 'numero', padrao: 50, min: 0, max: 300, grupo: '工时', nome: '加班额外补贴比例', unidade: '%' },
+  'horas.adicional_domingo_pct': { tipo: 'numero', padrao: 100, min: 0, max: 300, grupo: '工时', nome: '周日及节假日的工时额外补贴比例', unidade: '%' },
+  'horas.aviso_extra_semana_horas': { tipo: 'numero', padrao: 10, min: 0, max: 80, grupo: '工时', nome: '当某人每周加班超过此时长时通知（0 = 不通知）', unidade: '小时' },
+  'status.semanal': { tipo: 'sim_nao', padrao: false, grupo: '客户反馈闭环', nome: '每周一向客户发送流程状态（自动）' },
 };
 
 redeDb.exec(`
@@ -56,7 +56,7 @@ const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status
 
 function definicao(chave) {
   const def = AJUSTES[chave];
-  if (!def) throw erro(400, `Ajuste desconhecido: ${chave}`);
+  if (!def) throw erro(400, `未知设置项：${chave}`);
   return def;
 }
 
@@ -76,11 +76,11 @@ function normalizar(def, v) {
 function validar(def, v) {
   if (def.tipo === 'sim_nao') {
     const b = normalizar(def, v);
-    if (b === undefined) throw erro(400, `${def.nome}: use sim ou não.`);
+    if (b === undefined) throw erro(400, `${def.nome}：请选择“是”或“否”。`);
     return b;
   }
   const n = Number(v);
-  if (!Number.isFinite(n) || n < def.min || n > def.max) throw erro(400, `${def.nome}: use um valor entre ${def.min} e ${def.max}.`);
+  if (!Number.isFinite(n) || n < def.min || n > def.max) throw erro(400, `${def.nome}：请输入 ${def.min} 到 ${def.max} 之间的值。`);
   return Math.round(n);
 }
 
@@ -167,7 +167,7 @@ export function salvarAjustes(patch = {}) {
   const atual = { ...(getSetting('ajustes_v2', {}) || {}) };
   for (const [k, v] of Object.entries(patch)) {
     const def = definicao(k);
-    if (empresa[k]?.travado) throw erro(409, `“${def.nome}” foi definido pela empresa e está travado.`);
+    if (empresa[k]?.travado) throw erro(409, `“${def.nome}” 已由企业设置并已锁定。`);
     if (v === null) delete atual[k];
     else atual[k] = validar(def, v);
   }
@@ -178,7 +178,7 @@ export function salvarAjustes(patch = {}) {
 
 /** A empresa define padrão e trava: { chave: { valor, travado } }. valor null tira o padrão da empresa. */
 export function salvarAjustesDaEmpresa(empresaId, patch = {}, autorNome = '') {
-  if (!empresaId) throw erro(404, 'Empresa não encontrada.');
+  if (!empresaId) throw erro(404, '未找到企业。');
   const t = new Date().toISOString();
   const up = redeDb.prepare(
     `INSERT INTO rede_ajustes (empresa_id, chave, valor, travado, atualizado_em, atualizado_por) VALUES (?, ?, ?, ?, ?, ?)
@@ -189,7 +189,7 @@ export function salvarAjustesDaEmpresa(empresaId, patch = {}, autorNome = '') {
     const def = definicao(k);
     const valor = corpo?.valor === null || corpo?.valor === undefined || corpo?.valor === '' ? null : validar(def, corpo.valor);
     const travado = Boolean(corpo?.travado);
-    if (travado && valor === null) throw erro(400, `${def.nome}: para travar, defina o valor da empresa.`);
+    if (travado && valor === null) throw erro(400, `${def.nome}：要锁定，请先设置企业的值。`);
     if (valor === null && !travado) apaga.run(empresaId, k);
     else up.run(empresaId, k, JSON.stringify(valor), travado ? 1 : 0, t, String(autorNome || '').slice(0, 120));
   }
@@ -251,7 +251,7 @@ export function registerAjustesRoutes(app) {
     try {
       res.json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha nos ajustes.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '设置操作失败。' });
     }
   };
   const empresaPode = (req) => req.authType !== 'session' || podeDefinirPelaEmpresa(req.authUser, req.unidadeId || unidadeAtualId());
@@ -261,10 +261,10 @@ export function registerAjustesRoutes(app) {
   app.patch('/api/ajustes', (req, res) => responder(res, () => ({ ajustes: salvarAjustes(req.body || {}), podeEmpresa: empresaPode(req), empresaNaCentral: naCentral(req) })));
   app.patch('/api/ajustes/empresa', (req, res) =>
     responder(res, () => {
-      if (!empresaPode(req)) throw erro(403, 'Só o dono ou o gestor da empresa define o padrão da empresa.');
+      if (!empresaPode(req)) throw erro(403, '仅所有者或企业管理者可设置企业默认值。');
       const empresaId = empresaDaUnidade(req.unidadeId || unidadeAtualId());
       // Empresa com várias unidades: o padrão dela mora na Central, não dentro de uma unidade.
-      if (naCentral(req)) throw erro(409, 'Esta empresa tem mais de uma unidade: o padrão dela se define na Central › Regras.');
+      if (naCentral(req)) throw erro(409, '该企业拥有多家门店：其默认值请在 总部 › 规则 中设置。');
       return { ajustes: salvarAjustesDaEmpresa(empresaId, req.body || {}, req.authUser?.name || ''), podeEmpresa: true, empresaNaCentral: false };
     })
   );
@@ -278,20 +278,20 @@ export function registerAjustesRoutes(app) {
       .map((e) => ({ ...e, unidades: redeDb.prepare("SELECT COUNT(*) n FROM rede_unidades WHERE empresa_id = ? AND status = 'ativa'").get(e.id).n }));
   app.get('/api/rede/regras', (req, res) =>
     responder(res, () => {
-      if (req.authType !== 'session' || !req.authUser) throw erro(403, 'Entre com seu login.');
+      if (req.authType !== 'session' || !req.authUser) throw erro(403, '请先登录。');
       return { empresas: empresasQuePode(req.authUser) };
     })
   );
   app.get('/api/rede/regras/:empresa', (req, res) =>
     responder(res, () => {
-      if (req.authType !== 'session' || !podeDefinirEmpresa(req.authUser, req.params.empresa)) throw erro(403, 'Só o dono ou o gestor da empresa vê as regras dela.');
+      if (req.authType !== 'session' || !podeDefinirEmpresa(req.authUser, req.params.empresa)) throw erro(403, '仅所有者或企业管理者可查看其规则。');
       return { ajustes: listarDaEmpresa(req.params.empresa) };
     })
   );
   app.patch('/api/rede/regras/:empresa', (req, res) =>
     responder(res, () => {
-      if (req.authType !== 'session' || !podeDefinirEmpresa(req.authUser, req.params.empresa)) throw erro(403, 'Só o dono ou o gestor da empresa define as regras dela.');
-      if (!redeDb.prepare("SELECT 1 FROM rede_empresas WHERE id = ? AND status = 'ativa'").get(req.params.empresa)) throw erro(404, 'Empresa não encontrada.');
+      if (req.authType !== 'session' || !podeDefinirEmpresa(req.authUser, req.params.empresa)) throw erro(403, '仅所有者或企业管理者可设置其规则。');
+      if (!redeDb.prepare("SELECT 1 FROM rede_empresas WHERE id = ? AND status = 'ativa'").get(req.params.empresa)) throw erro(404, '未找到企业。');
       salvarAjustesDaEmpresa(req.params.empresa, req.body || {}, req.authUser?.name || '');
       return { ajustes: listarDaEmpresa(req.params.empresa) };
     })

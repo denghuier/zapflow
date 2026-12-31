@@ -220,7 +220,7 @@ const PROVIDER_MONOGRAM: Record<string, string> = {
   mcp_local: 'MCP',
 };
 
-const DAYS_PT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const DAYS_PT = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -229,9 +229,9 @@ function initials(name: string) {
 }
 
 function formatDateShort(iso: string | null) {
-  if (!iso) return 'nunca usada';
+  if (!iso) return '从未使用';
   try {
-    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return new Date(iso).toLocaleDateString('zh-CN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   } catch {
     return iso;
   }
@@ -285,7 +285,7 @@ export function ConnectionsHub({
 
   // System config state
   const [sysConfig, setSysConfig] = useState<SystemConfig | null>(null);
-  const [dbInfo, setDbInfo] = useState<{ engine: string; path: string }>({ engine: 'SQLite local', path: 'data/crm.sqlite' });
+  const [dbInfo, setDbInfo] = useState<{ engine: string; path: string }>({ engine: '本地 SQLite', path: 'data/crm.sqlite' });
   const [openConfigSection, setOpenConfigSection] = useState<string | null>(null);
   const [cfgDraft, setCfgDraft] = useState<Partial<SystemConfig>>({});
   const [newOpDrawer, setNewOpDrawer] = useState(false);
@@ -422,7 +422,7 @@ export function ConnectionsHub({
   }, [activeGroup, activeProvider, resumo]);
 
   const copyText = async (text: string, label: string) => {
-    onToast((await copyToClipboard(text)) ? `${label} copiado` : 'Não foi possível copiar');
+    onToast((await copyToClipboard(text)) ? `${label} 已复制` : '无法复制');
   };
 
   // --- Connection Actions ---
@@ -437,18 +437,18 @@ export function ConnectionsHub({
         body: JSON.stringify({ fields: fieldValues, activate: true }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao salvar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '保存失败。');
       setResumo(out.resumo || {});
       setConfigOpen(false);
       await refreshBootstrap();
       onPadraoSalvo?.();
-      onToast(nivelEmpresa ? `${activeProvider.nome} agora é o padrão da empresa` : `${activeProvider.nome} salvo e ativado`);
+      onToast(nivelEmpresa ? `${activeProvider.nome} 已设为企业的默认配置` : `${activeProvider.nome} 已保存并启用`);
       // Auto-test right after saving
       const tr = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}/test${nivelQ}`, { method: 'POST' });
       const tout = await tr.json();
       setTestResult({ ok: Boolean(tout.ok), text: tout.ok ? tout.message : tout.error });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar conexão.');
+      setError(err instanceof Error ? err.message : '保存连接失败。');
     } finally {
       setBusy(false);
     }
@@ -460,13 +460,13 @@ export function ConnectionsHub({
     try {
       const r = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}/activate${nivelQ}`, { method: 'POST' });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao ativar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '启用失败。');
       setResumo(out.resumo || {});
       await refreshBootstrap();
       onPadraoSalvo?.();
-      onToast(nivelEmpresa ? `${activeProvider.nome} agora é o padrão da empresa` : `${activeProvider.nome} agora está em uso`);
+      onToast(nivelEmpresa ? `${activeProvider.nome} 已设为企业的默认配置` : `${activeProvider.nome} 现已启用`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao ativar.');
+      setError(err instanceof Error ? err.message : '启用失败。');
     } finally {
       setBusy(false);
     }
@@ -480,7 +480,7 @@ export function ConnectionsHub({
       const out = await r.json();
       setTestResult({ ok: Boolean(out.ok), text: out.ok ? out.message : out.error });
     } catch {
-      setTestResult({ ok: false, text: 'Erro de rede ao testar.' });
+      setTestResult({ ok: false, text: '测试时发生网络错误。' });
     } finally {
       setBusy(false);
     }
@@ -496,15 +496,15 @@ export function ConnectionsHub({
     try {
       const r = await fetch(`/api/system/connections/${activeGroup.id}/${activeProvider.id}${nivelQ}`, { method: 'DELETE' });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao apagar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '删除失败。');
       setResumo(out.resumo || {});
       setConfirmRemoveProvider(false);
       setConfigOpen(false);
       await refreshBootstrap();
       onPadraoSalvo?.();
-      onToast(`Chaves de ${activeProvider.nome} removidas`);
+      onToast(`${activeProvider.nome} 的密钥已删除`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao remover.');
+      setError(err instanceof Error ? err.message : '移除失败。');
     } finally {
       setBusy(false);
     }
@@ -522,12 +522,12 @@ export function ConnectionsHub({
         body: JSON.stringify({ name: newKeyName.trim() }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível criar a chave.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '无法创建密钥。');
       setCreatedKeyOnce(out.key);
       setNewKeyName('');
       await loadKeys();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao criar chave.');
+      setError(err instanceof Error ? err.message : '创建密钥失败。');
     } finally {
       setBusy(false);
     }
@@ -543,7 +543,7 @@ export function ConnectionsHub({
       await fetch(`/api/system/keys/${id}/revoke`, { method: 'POST' });
       setConfirmRevokeId(null);
       await loadKeys();
-      onToast('Chave revogada');
+      onToast('密钥已撤销');
     } finally {
       setBusy(false);
     }
@@ -561,15 +561,15 @@ export function ConnectionsHub({
         body: JSON.stringify(cfgDraft),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível salvar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '无法保存。');
       setSysConfig(out.config);
       setCfgDraft(out.config);
       setOpenConfigSection(null);
       await refreshBootstrap();
       emitZapFlowSync(['system']);
-      onToast('Configurações salvas');
+      onToast('设置已保存');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar.');
+      setError(err instanceof Error ? err.message : '保存失败。');
     } finally {
       setBusy(false);
     }
@@ -578,11 +578,11 @@ export function ConnectionsHub({
   const handleAvatarFile = async (file: File) => {
     setError('');
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setError('Formato inválido. Use PNG, JPEG ou WebP.');
+      setError('格式无效。请使用 PNG、JPEG 或 WebP。');
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError('Imagem muito grande. O limite máximo é 2 MB.');
+      setError('图片过大，最大限制为 2 MB。');
       return;
     }
     setAvatarBusy(true);
@@ -590,7 +590,7 @@ export function ConnectionsHub({
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Falha ao ler arquivo de imagem.'));
+        reader.onerror = () => reject(new Error('读取图片文件失败。'));
         reader.readAsDataURL(file);
       });
       const r = await fetch('/api/system/profile/avatar', {
@@ -599,14 +599,14 @@ export function ConnectionsHub({
         body: JSON.stringify({ dataUrl }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível atualizar a foto.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '无法更新照片。');
       setSysConfig(out.config);
       setCfgDraft(out.config);
       await refreshBootstrap();
       emitZapFlowSync(['system']);
-      onToast('Foto de perfil atualizada');
+      onToast('头像已更新');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao enviar foto.');
+      setError(err instanceof Error ? err.message : '上传照片失败。');
     } finally {
       setAvatarBusy(false);
     }
@@ -618,14 +618,14 @@ export function ConnectionsHub({
     try {
       const r = await fetch('/api/system/profile/avatar', { method: 'DELETE' });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível remover a foto.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '无法移除照片。');
       setSysConfig(out.config);
       setCfgDraft(out.config);
       await refreshBootstrap();
       emitZapFlowSync(['system']);
-      onToast('Foto de perfil removida');
+      onToast('头像已移除');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao remover foto.');
+      setError(err instanceof Error ? err.message : '移除照片失败。');
     } finally {
       setAvatarBusy(false);
     }
@@ -642,13 +642,13 @@ export function ConnectionsHub({
         body: JSON.stringify(newOp),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não foi possível adicionar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '无法添加。');
       setSysConfig(out.config);
       setNewOp({ name: '', email: '', role: 'operador' });
       setNewOpDrawer(false);
-      onToast('Operador adicionado');
+      onToast('操作员已添加');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao adicionar.');
+      setError(err instanceof Error ? err.message : '添加失败。');
     } finally {
       setBusy(false);
     }
@@ -666,7 +666,7 @@ export function ConnectionsHub({
       if (out.ok) {
         setSysConfig(out.config);
         setConfirmRemoveOpId(null);
-        onToast('Operador removido');
+        onToast('操作员已移除');
       }
     } finally {
       setBusy(false);
@@ -687,7 +687,7 @@ export function ConnectionsHub({
       const out = await r.json();
       if (out.ok) {
         setGuardrails(out.guardrails);
-        onToast(nextVal ? 'Trava ligada' : 'Trava desligada');
+        onToast(nextVal ? '限制已开启' : '限制已关闭');
       }
     } finally {
       setBusy(false);
@@ -707,7 +707,7 @@ export function ConnectionsHub({
       if (out.ok) {
         setGuardrails(out.guardrails);
         setEditingGuardId(null);
-        onToast('Trava atualizada');
+        onToast('限制已更新');
       }
     } finally {
       setBusy(false);
@@ -734,20 +734,20 @@ export function ConnectionsHub({
     try {
       const r = await fetch('/api/padroes/unidade/modo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grupo: activeGroup.id, modo }) });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Não deu para mudar.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '无法切换。');
       setHeranca(out);
       await loadConnections();
       await refreshBootstrap();
-      onToast(modo === 'herdar' ? `${activeGroup.nome}: esta unidade volta para o padrão da empresa` : `${activeGroup.nome}: esta unidade passa a usar a própria`);
+      onToast(modo === 'herdar' ? `${activeGroup.nome}：此门店将恢复使用企业默认配置` : `${activeGroup.nome}：此门店将使用独立配置`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não deu para mudar.');
+      setError(err instanceof Error ? err.message : '无法切换。');
     } finally {
       setBusy(false);
     }
   };
   const linkCentral = heranca?.podeEmpresa && heranca.naCentral && (
     <button type="button" className="btn rdt-mini" onClick={abrirConexoesNaCentral}>
-      Padrão na Central
+      在中心设置默认
     </button>
   );
   const faixaHeranca =
@@ -757,26 +757,26 @@ export function ConnectionsHub({
         <span className="sys-heranca-txt">
           {herdando ? (
             <>
-              Esta unidade usa o padrão da empresa{heranca?.empresaNome ? ` ${heranca.empresaNome}` : ''}: <strong>{nomeDoProvedor(activeGroup.id, infoGrupo.padrao)}</strong>.
-              {infoGrupo.travado ? ' A empresa travou: todas as unidades usam este.' : ' Quem muda o padrão é a empresa.'}
+              此门店使用企业默认配置{heranca?.empresaNome ? ` ${heranca.empresaNome}` : ''}：<strong>{nomeDoProvedor(activeGroup.id, infoGrupo.padrao)}</strong>。
+              {infoGrupo.travado ? ' 企业已锁定：所有门店均使用此配置。' : ' 默认配置由企业统一修改。'}
             </>
           ) : infoGrupo.padrao ? (
             <>
-              Esta unidade usa a própria. O padrão da empresa é <strong>{nomeDoProvedor(activeGroup.id, infoGrupo.padrao)}</strong>.
+              此门店使用独立配置。企业默认配置为 <strong>{nomeDoProvedor(activeGroup.id, infoGrupo.padrao)}</strong>。
             </>
           ) : (
-            <>A empresa ainda não tem padrão para {activeGroup.nome}. O que você configurar aqui vale só para esta unidade.</>
+            <>企业尚未为 {activeGroup.nome} 设置默认配置。您在此配置的内容仅对此门店生效。</>
           )}
         </span>
         <span className="sys-heranca-acoes">
           {herdando && !infoGrupo.travado && (
             <button type="button" className="btn rdt-mini" disabled={busy} onClick={() => mudarModo('propria')}>
-              Usar uma própria
+              使用独立配置
             </button>
           )}
           {!herdando && infoGrupo.padrao && (
             <button type="button" className="btn rdt-mini" disabled={busy} onClick={() => mudarModo('herdar')}>
-              Voltar ao padrão
+              恢复默认配置
             </button>
           )}
           {linkCentral}
@@ -789,39 +789,39 @@ export function ConnectionsHub({
     <div className={`miolo sys-hub ${nivelEmpresa ? 'sys-hub-empresa' : ''}`}>
       {!nivelEmpresa && (
       <div className="toolbar-linha sys-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Módulos do sistema">
+        <div className="segmentado" role="tablist" aria-label="系统模块">
           <button type="button" role="tab" aria-selected={subTab === 'provedores'} className={subTab === 'provedores' ? 'active' : ''} onClick={() => onSubTabChange('provedores')}>
-            Conexões
+            连接
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'unidade'} className={subTab === 'unidade' ? 'active' : ''} onClick={() => onSubTabChange('unidade')}>
-            Esta unidade
+            此门店
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'chaves'} className={subTab === 'chaves' ? 'active' : ''} onClick={() => onSubTabChange('chaves')}>
-            API e chaves
+            API 与密钥
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'configuracoes'} className={subTab === 'configuracoes' ? 'active' : ''} onClick={() => onSubTabChange('configuracoes')}>
-            Conta e sistema
+            账号与系统
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'regras'} className={subTab === 'regras' ? 'active' : ''} onClick={() => onSubTabChange('regras')}>
-            Regras de trabalho
+            工作规则
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'construtor'} className={subTab === 'construtor' ? 'active' : ''} onClick={() => onSubTabChange('construtor')}>
-            Construtor
+            构建器
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'travas'} className={subTab === 'travas' ? 'active' : ''} onClick={() => onSubTabChange('travas')}>
-            Travas ({activeGuardCount})
+            限制（{activeGuardCount}）
           </button>
           <button type="button" role="tab" aria-selected={subTab === 'tema'} className={subTab === 'tema' ? 'active' : ''} onClick={() => onSubTabChange('tema')}>
-            Tema
+            主题
           </button>
         </div>
         <div className="sys-top-actions">
           <button type="button" className="btn" onClick={onOpenOnboarding}>
-            <Rocket size={15} /> Primeiros passos
+            <Rocket size={15} /> 快速开始
           </button>
           {subTab === 'chaves' && (
             <button type="button" className="btn btn-acao" onClick={() => { setCreatedKeyOnce(null); setNewKeyName(''); setNewKeyDrawer(true); setError(''); }}>
-              <Plus size={15} /> Nova chave
+              <Plus size={15} /> 新建密钥
             </button>
           )}
         </div>
@@ -839,13 +839,13 @@ export function ConnectionsHub({
               <div className="bento-head">
                 <div>
                   <div className="bento-title">WhatsApp</div>
-                  <div className="bento-sub">{resumo.whatsapp?.ativo ? `Ativo: ${resumo.whatsapp.ativo}` : 'Aguardando conexão'}</div>
+                  <div className="bento-sub">{resumo.whatsapp?.ativo ? `已启用：${resumo.whatsapp.ativo}` : '等待连接'}</div>
                 </div>
                 <span className="bento-arrow"><ArrowUpRight size={15} /></span>
               </div>
-              <div className="bento-big">{data.whatsapp.status === 'connected' ? 'Online' : 'Offline'}</div>
+              <div className="bento-big">{data.whatsapp.status === 'connected' ? '在线' : '离线'}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Canal principal</span>
+                <span className="bento-meta-k">主要渠道</span>
                 <div className={`bento-switch ${data.whatsapp.status === 'connected' || Boolean(resumo.whatsapp?.ativo) ? 'on' : ''}`}>
                   <span className="bento-switch-knob" />
                 </div>
@@ -855,23 +855,23 @@ export function ConnectionsHub({
             <article className="bento-card bento-dark-accent sys-bento-click" onClick={() => { setSelectedGroupId('voz'); setSelectedProviderId(resumo.voz?.ativo || 'builtin'); }}>
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Voz & Áudio</div>
-                  <div className="bento-sub">{resumo.voz?.ativo === 'builtin' || !resumo.voz?.ativo ? 'Neural PT-BR grátis' : resumo.voz.ativo}</div>
+                  <div className="bento-title">语音与音频</div>
+                  <div className="bento-sub">{resumo.voz?.ativo === 'builtin' || !resumo.voz?.ativo ? '免费中文神经语音' : resumo.voz.ativo}</div>
                 </div>
-                <span className="selo selo-ok">Pronto</span>
+                <span className="selo selo-ok">就绪</span>
               </div>
               <AudioWave color="var(--pastel-lilas)" />
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Transcrição</span>
-                <span className="bento-meta-v">{resumo.transcricao?.ativo || 'opcional'}</span>
+                <span className="bento-meta-k">转写</span>
+                <span className="bento-meta-v">{resumo.transcricao?.ativo || '可选'}</span>
               </div>
             </article>
 
             <article className="bento-card sys-bento-click" onClick={() => { setSelectedGroupId('ia'); setSelectedProviderId(resumo.ia?.ativo || 'anthropic'); }}>
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">IA (BYOK)</div>
-                  <div className="bento-sub">{data.aiConfig.model || '7 provedores'}</div>
+                  <div className="bento-title">AI (BYOK)</div>
+                  <div className="bento-sub">{data.aiConfig.model || '7 家服务商'}</div>
                 </div>
                 <span className="bento-arrow"><ArrowUpRight size={15} /></span>
               </div>
@@ -880,7 +880,7 @@ export function ConnectionsHub({
                 <RingGauge percent={resumo.ia?.ativo ? 100 : 0} label={resumo.ia?.ativo ? 'ON' : 'OFF'} color={resumo.ia?.ativo ? 'var(--ok)' : 'var(--alerta)'} />
               </div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Cifra local</span>
+                <span className="bento-meta-k">本地加密</span>
                 <span className="bento-meta-v">AES-256</span>
               </div>
             </article>
@@ -888,8 +888,8 @@ export function ConnectionsHub({
             <article className="bento-card bento-lime-accent sys-bento-click" onClick={onOpenOnboarding}>
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Prontidão</div>
-                  <div className="bento-sub">Assistente guiado</div>
+                  <div className="bento-title">准备度</div>
+                  <div className="bento-sub">引导式助手</div>
                 </div>
                 <span className="bento-arrow"><Rocket size={15} /></span>
               </div>
@@ -899,7 +899,7 @@ export function ConnectionsHub({
           </div>
           )}
 
-          <nav className="sys-group-grid" aria-label="Grupos de conexão">
+          <nav className="sys-group-grid" aria-label="连接分组">
             {groups.map((g) => {
               const sel = g.id === activeGroup.id;
               const activeId = resumo[g.id]?.ativo;
@@ -920,8 +920,8 @@ export function ConnectionsHub({
                     <strong>{g.nome}</strong>
                     <span className="sys-group-status">
                       <span className={`sys-dot ${activeId ? 'on' : 'off'}`} />
-                      {activeName && herdaDaEmpresa(g.id) && <span title="Padrão da empresa" aria-label="padrão da empresa" style={{ display: 'inline-flex' }}><Building2 size={11} /></span>}
-                      <span>{activeName || 'não ligado'}</span>
+                      {activeName && herdaDaEmpresa(g.id) && <span title="企业默认配置" aria-label="企业默认配置" style={{ display: 'inline-flex' }}><Building2 size={11} /></span>}
+                      <span>{activeName || '未启用'}</span>
                     </span>
                   </span>
                 </button>
@@ -953,11 +953,11 @@ export function ConnectionsHub({
                     <span className="sys-provider-top">
                       <span className="sys-brand-tile">{PROVIDER_MONOGRAM[p.id] || p.id.slice(0, 2).toUpperCase()}</span>
                       <span style={{ display: 'inline-flex', gap: 5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                        {p.oficial && <span className="selo selo-ok">Oficial</span>}
+                        {p.oficial && <span className="selo selo-ok">官方</span>}
                         {emUso ? (
-                          <span className="selo selo-ok"><Check size={12} /> em uso</span>
+                          <span className="selo selo-ok"><Check size={12} /> 使用中</span>
                         ) : temSalvo ? (
-                          <span className="selo">salvo</span>
+                          <span className="selo">已保存</span>
                         ) : null}
                       </span>
                     </span>
@@ -975,9 +975,9 @@ export function ConnectionsHub({
             <section className="sys-api-health-box">
               <div className="sys-api-health-head">
                 <div>
-                  <strong>Catálogo de APIs públicas ({apiHealth.total})</strong>
+                  <strong>公共 API 目录（{apiHealth.total}）</strong>
                   <small>
-                    {apiHealth.verified} verificadas com dados reais · {apiHealth.attentionCount} em atenção externa (instabilidade/rate limit de terceiros)
+                    {apiHealth.verified} 项已通过真实数据验证 · {apiHealth.attentionCount} 项需关注外部状态（第三方不稳定/限流）
                   </small>
                 </div>
                 <span className="selo selo-ok mono">
@@ -989,12 +989,12 @@ export function ConnectionsHub({
                   {apiHealth.attentionItems.map((it) => {
                     const statusPt =
                       it.healthStatus === 'rate_limited'
-                        ? 'limite externo'
+                        ? '外部限流'
                         : it.healthStatus === 'timeout'
-                          ? 'tempo limite'
+                          ? '超时'
                           : it.healthStatus === 'requires_auth'
-                            ? 'exige credencial'
-                            : 'instável externo';
+                            ? '需要凭证'
+                            : '外部不稳定';
                     return (
                     <li key={it.id}>
                       <strong>{it.name}</strong>
@@ -1015,29 +1015,29 @@ export function ConnectionsHub({
                 <div className="sys-detail-title-row">
                   <h3>{activeProvider.nome}</h3>
                   {isCurrentActive ? (
-                    <span className="selo selo-ok">ligado</span>
+                    <span className="selo selo-ok">已启用</span>
                   ) : savedCurrent ? (
-                    <span className="selo">salvo, não está em uso</span>
+                    <span className="selo">已保存，未启用</span>
                   ) : (
-                    <span className="selo selo-alerta">não configurado</span>
+                    <span className="selo selo-alerta">未配置</span>
                   )}
                 </div>
                 <p>{activeProvider.resumo}</p>
                 {activeProvider.ondePegar && (
                   <a href={activeProvider.ondePegar.link} target="_blank" rel="noreferrer" className="sys-ext-link">
-                    Onde pegar: {activeProvider.ondePegar.texto} <ExternalLink size={12} />
+                    获取方式：{activeProvider.ondePegar.texto} <ExternalLink size={12} />
                   </a>
                 )}
               </div>
               <div className="sys-detail-actions">
                 {savedCurrent && !isCurrentActive && (
                   <button type="button" className="btn btn-acao" disabled={busy} onClick={activateProvider}>
-                    Usar este
+                    使用此服务
                   </button>
                 )}
                 {(savedCurrent || activeProvider.nativo) && (
                   <button type="button" className="btn" disabled={busy} onClick={testProvider}>
-                    Testar
+                    测试
                   </button>
                 )}
               </div>
@@ -1055,22 +1055,22 @@ export function ConnectionsHub({
               <div className="sys-native-box">
                 <div className="sys-native-row">
                   <div>
-                    <strong>URL do webhook ({activeProvider.nome})</strong>
+                    <strong>Webhook URL（{activeProvider.nome}）</strong>
                     <p>
                       {activeProvider.id === 'meta'
-                        ? 'Cadastre esta URL no Meta for Developers (WhatsApp → Configuração → Webhook) usando o mesmo Verify Token abaixo.'
-                        : 'Cadastre esta URL como webhook de mensagens recebidas no seu gateway.'}{' '}
-                      Ela tem um token secreto: não publique.
+                        ? '请在 Meta for Developers 中注册此 URL（WhatsApp → 配置 → Webhook），并使用下方相同的 Verify Token。'
+                        : '请将此 URL 注册为您网关中接收消息的 Webhook。'}{' '}
+                      此地址包含密钥令牌：请勿公开。
                     </p>
-                    <p className="mono" style={{ marginTop: 4, wordBreak: 'break-all' }}>{webhookUrl || 'Carregando…'}</p>
+                    <p className="mono" style={{ marginTop: 4, wordBreak: 'break-all' }}>{webhookUrl || '加载中…'}</p>
                   </div>
                   <button
                     type="button"
                     className="btn"
                     disabled={!webhookUrl}
-                    onClick={() => copyText(webhookUrl, 'URL do webhook')}
+                    onClick={() => copyText(webhookUrl, 'Webhook URL')}
                   >
-                    <Copy size={14} /> Copiar Webhook
+                    <Copy size={14} /> 复制 Webhook
                   </button>
                 </div>
               </div>
@@ -1082,17 +1082,17 @@ export function ConnectionsHub({
                 <div className="onb-wa-warn" role="note">
                   <AlertTriangle size={18} />
                   <div>
-                    <strong>Baileys não é oficial.</strong>
+                    <strong>Baileys 并非官方方案。</strong>
                     <p>
-                      Imita o WhatsApp Web, sem aval da Meta. Disparo em massa ou muita automática para quem não te conhece pode
-                      <strong> bloquear o número</strong>. Para CRM em produção, use a <strong>Meta Cloud API (oficial)</strong>.
+                      它模拟 WhatsApp Web，未获 Meta 认可。大规模群发或向陌生联系人大量自动发送消息可能会
+                      <strong>导致号码被封禁</strong>。生产环境的 CRM 请使用 <strong>Meta Cloud API（官方）</strong>。
                     </p>
                   </div>
                 </div>
                 <div className="sys-native-row">
                   <div>
-                    <strong>Status do Baileys local</strong>
-                    <p>{data.whatsapp.connectedUser ? `Conectado como ${data.whatsapp.connectedUser.name}` : `Estado atual: ${data.whatsapp.status}`}</p>
+                    <strong>本地 Baileys 状态</strong>
+                    <p>{data.whatsapp.connectedUser ? `已连接为 ${data.whatsapp.connectedUser.name}` : `当前状态：${data.whatsapp.status}`}</p>
                   </div>
                   <div className="sys-detail-actions">
                     <button
@@ -1102,10 +1102,10 @@ export function ConnectionsHub({
                         await fetch('/api/whatsapp/connect', { method: 'POST' });
                         await refreshBootstrap();
                         await loadConnections();
-                        onToast('Gerando QR Code do WhatsApp…');
+                        onToast('正在生成 WhatsApp 二维码…');
                       }}
                     >
-                      <QrCode size={15} /> Gerar QR Code
+                      <QrCode size={15} /> 生成二维码
                     </button>
                     <button
                       type="button"
@@ -1118,17 +1118,17 @@ export function ConnectionsHub({
                         });
                         await refreshBootstrap();
                         await loadConnections();
-                        onToast('Sessão WhatsApp encerrada');
+                        onToast('WhatsApp 会话已关闭');
                       }}
                     >
-                      Desconectar
+                      断开连接
                     </button>
                   </div>
                 </div>
                 {data.whatsapp.qrDataUrl && (
                   <div className="sys-qr-wrap">
-                    <img src={data.whatsapp.qrDataUrl} alt="QR Code para parear o WhatsApp" width={200} height={200} />
-                    <span>Escaneie no WhatsApp em Aparelhos conectados</span>
+                    <img src={data.whatsapp.qrDataUrl} alt="用于配对 WhatsApp 的二维码" width={200} height={200} />
+                    <span>请在 WhatsApp 的“已连接的设备”中扫码</span>
                   </div>
                 )}
                 {data.whatsapp.lastError && <p className="proposal-error">{data.whatsapp.lastError}</p>}
@@ -1149,12 +1149,12 @@ export function ConnectionsHub({
               <div className="sys-native-box">
                 <div className="sys-native-row">
                   <div>
-                    <strong>Token MCP ({data.mcp.toolsCount} ferramentas expostas)</strong>
+                    <strong>MCP Token（已暴露 {data.mcp.toolsCount} 个工具）</strong>
                     <p className="mono">{data.mcp.token}</p>
                   </div>
                   <div className="sys-detail-actions">
-                    <button type="button" className="btn" onClick={() => copyText(data.mcp.token, 'Token MCP')}>
-                      <Copy size={14} /> Copiar token
+                    <button type="button" className="btn" onClick={() => copyText(data.mcp.token, 'MCP Token')}>
+                      <Copy size={14} /> 复制 Token
                     </button>
                     <button
                       type="button"
@@ -1162,10 +1162,10 @@ export function ConnectionsHub({
                       onClick={async () => {
                         await fetch('/api/mcp/rotate-token', { method: 'POST' });
                         await refreshBootstrap();
-                        onToast('Token MCP rotacionado');
+                        onToast('MCP Token 已轮换');
                       }}
                     >
-                      <RefreshCw size={14} /> Rotacionar
+                      <RefreshCw size={14} /> 轮换
                     </button>
                   </div>
                 </div>
@@ -1192,7 +1192,7 @@ export function ConnectionsHub({
                 <span>Webhook</span>
                 <code className="mono">{webhooks[activeProvider.id][0]}</code>
                 <button type="button" className="btn" onClick={() => copyText(webhooks[activeProvider.id][0], 'Webhook')}>
-                  <Copy size={13} /> Copiar
+                  <Copy size={13} /> 复制
                 </button>
               </div>
             )}
@@ -1205,16 +1205,16 @@ export function ConnectionsHub({
                 <span className="sys-expand-left">
                   <span className="sys-icon-chip sm"><Lock size={15} /></span>
                   <span>
-                    <strong>{savedCurrent ? 'Trocar as chaves' : `Configurar ${activeProvider.nome}`}</strong>
+                    <strong>{savedCurrent ? '更换密钥' : `配置 ${activeProvider.nome}`}</strong>
                     <small>
                       {savedCurrent
-                        ? `${activeProvider.campos.filter((c) => savedCurrent[c.id]?.preenchido).length} de ${activeProvider.campos.length} campos preenchidos · cifrados no banco`
-                        : `${activeProvider.campos.filter((c) => !c.opcional).length} campo(s) obrigatório(s)`}
+                        ? `已填写 ${activeProvider.campos.filter((c) => savedCurrent[c.id]?.preenchido).length} / ${activeProvider.campos.length} 个字段 · 已加密存储`
+                        : `${activeProvider.campos.filter((c) => !c.opcional).length} 个必填字段`}
                     </small>
                   </span>
                 </span>
                 <span className="sys-expand-right">
-                  <span>{configOpen ? 'Fechar' : savedCurrent ? 'Editar' : 'Configurar'}</span>
+                  <span>{configOpen ? '关闭' : savedCurrent ? '编辑' : '配置'}</span>
                   <ChevronRight size={16} className="sys-chev" />
                 </span>
               </button>
@@ -1237,7 +1237,7 @@ export function ConnectionsHub({
                           <label key={c.id} className="sys-field">
                             <span>
                               {c.rotulo}
-                              {c.opcional && <small> · opcional</small>}
+                              {c.opcional && <small> · 可选</small>}
                             </span>
                             <input
                               type={c.secreto ? 'password' : c.tipo === 'url' ? 'url' : 'text'}
@@ -1257,7 +1257,7 @@ export function ConnectionsHub({
                             {(c.dica || (c.secreto && savedCurrent?.[c.id]?.preenchido)) && (
                               <small>
                                 {c.secreto && savedCurrent?.[c.id]?.preenchido
-                                  ? `Guardado (${savedCurrent[c.id].mostra}). Deixe vazio para manter.`
+                                  ? `已保存（${savedCurrent[c.id].mostra}）。留空保持不变。`
                                   : c.dica}
                               </small>
                             )}
@@ -1267,11 +1267,11 @@ export function ConnectionsHub({
                     </div>
                     <div className="sys-form-foot">
                       <button type="submit" className="btn btn-acao" disabled={busy}>
-                        {busy ? 'Salvando…' : isCurrentActive ? 'Salvar e testar' : 'Salvar, ligar e testar'}
+                        {busy ? '保存中…' : isCurrentActive ? '保存并测试' : '保存、启用并测试'}
                       </button>
                       {savedCurrent && (
                         <button type="button" className={`btn ${confirmRemoveProvider ? 'btn-perigo' : ''}`} disabled={busy} onClick={removeProvider}>
-                          <Trash2 size={14} /> {confirmRemoveProvider ? 'Confirmar exclusão' : 'Apagar chaves'}
+                          <Trash2 size={14} /> {confirmRemoveProvider ? '确认删除' : '删除密钥'}
                         </button>
                       )}
                     </div>
@@ -1292,16 +1292,16 @@ export function ConnectionsHub({
             <article className="bento-card">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Chaves ativas</div>
-                  <div className="bento-sub">Autenticação Bearer</div>
+                  <div className="bento-title">已启用密钥</div>
+                  <div className="bento-sub">Bearer 认证</div>
                 </div>
-                <span className="bento-arrow" onClick={() => { setCreatedKeyOnce(null); setNewKeyName(''); setNewKeyDrawer(true); setError(''); }} title="Criar chave">
+                <span className="bento-arrow" onClick={() => { setCreatedKeyOnce(null); setNewKeyName(''); setNewKeyDrawer(true); setError(''); }} title="创建密钥">
                   <Plus size={15} />
                 </span>
               </div>
               <div className="bento-big">{activeKeysCount}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Total emitidas</span>
+                <span className="bento-meta-k">累计签发</span>
                 <span className="bento-meta-v">{keys.length}</span>
               </div>
             </article>
@@ -1309,10 +1309,10 @@ export function ConnectionsHub({
             <article className="bento-card">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Rotas da API v1</div>
-                  <div className="bento-sub">{apiAreas.length} módulos do CRM</div>
+                  <div className="bento-title">API v1 路由</div>
+                  <div className="bento-sub">{apiAreas.length} 个 CRM 模块</div>
                 </div>
-                <span className="selo selo-ok">Online</span>
+                <span className="selo selo-ok">在线</span>
               </div>
               <div className="bento-big">{apiRoutes.length}</div>
               <SegmentBlocks filled={5} total={5} color="var(--azul-eletrico)" />
@@ -1321,16 +1321,16 @@ export function ConnectionsHub({
             <article className="bento-card bento-dark-accent">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Especificação OpenAPI</div>
-                  <div className="bento-sub">Pronta para agentes e SDKs</div>
+                  <div className="bento-title">OpenAPI 规范</div>
+                  <div className="bento-sub">适用于智能体与 SDK</div>
                 </div>
-                <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="bento-arrow" title="Abrir OpenAPI JSON">
+                <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="bento-arrow" title="打开 OpenAPI JSON">
                   <ArrowUpRight size={15} />
                 </a>
               </div>
               <div className="bento-big">v3.1</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Endpoint mapa</span>
+                <span className="bento-meta-k">接口地图</span>
                 <span className="bento-meta-v">/api/v1</span>
               </div>
             </article>
@@ -1338,7 +1338,7 @@ export function ConnectionsHub({
 
           <div className="sys-keys-grid">
             <section className="sys-col">
-              <h3 className="sys-col-title">Chaves</h3>
+              <h3 className="sys-col-title">密钥</h3>
               {keys.length > 0 ? (
                 <ul className="sys-list">
                   {keys.map((k) => (
@@ -1350,22 +1350,22 @@ export function ConnectionsHub({
                       </div>
                       {k.active ? (
                         <button type="button" className={`btn ${confirmRevokeId === k.id ? 'btn-perigo' : ''}`} disabled={busy} onClick={() => revokeKey(k.id)}>
-                          {confirmRevokeId === k.id ? 'Confirmar' : 'Revogar'}
+                          {confirmRevokeId === k.id ? '确认' : '撤销'}
                         </button>
                       ) : (
-                        <span className="selo">revogada</span>
+                        <span className="selo">已撤销</span>
                       )}
                     </li>
                   ))}
                 </ul>
               ) : (
                 <div className="sys-empty-card">
-                  <strong>Nenhum agente conectado</strong>
-                  <p>Crie uma chave para Claude Code, Codex, n8n ou qualquer automação externa operar o ZapFlow.</p>
+                  <strong>暂无已连接的智能体</strong>
+                  <p>创建密钥后，Claude Code、Codex、n8n 或任何外部自动化工具即可操作 ZapFlow。</p>
                 </div>
               )}
 
-              <h3 className="sys-col-title spaced">O que a API alcança (clique para inspecionar)</h3>
+              <h3 className="sys-col-title spaced">API 可访问范围（点击查看）</h3>
               <ul className="sys-areas-grid">
                 {apiAreas.map((area) => {
                   const sel = selectedApiArea === area;
@@ -1377,7 +1377,7 @@ export function ConnectionsHub({
                         onClick={() => setSelectedApiArea(sel ? null : area)}
                       >
                         <strong>{area}</strong>
-                        <span className="mono">{apiRoutes.filter((r) => r.area === area).length} rotas</span>
+                        <span className="mono">{apiRoutes.filter((r) => r.area === area).length} 条路由</span>
                       </button>
                     </li>
                   );
@@ -1400,9 +1400,9 @@ export function ConnectionsHub({
               <div className="sys-terminal">
                 <div className="sys-terminal-head">
                   <span className="sys-terminal-dots" aria-hidden><i /><i /><i /></span>
-                  <span>para colar no seu agente</span>
-                  <button type="button" className="sys-terminal-copy" onClick={() => copyText(agentPrompt, 'Prompt do agente')}>
-                    <Copy size={12} /> Copiar
+                  <span>粘贴到您的智能体</span>
+                  <button type="button" className="sys-terminal-copy" onClick={() => copyText(agentPrompt, '智能体 Prompt')}>
+                    <Copy size={12} /> 复制
                   </button>
                 </div>
                 <pre className="mono">{agentPrompt}</pre>
@@ -1410,20 +1410,20 @@ export function ConnectionsHub({
 
               <div className="sys-terminal">
                 <div className="sys-terminal-head">
-                  <span>primeira chamada</span>
+                  <span>首次调用</span>
                   <button
                     type="button"
                     className="sys-terminal-copy"
-                    onClick={() => copyText(`curl ${apiBase}/api/v1 -H "Authorization: Bearer zf_..."`, 'Comando curl')}
+                    onClick={() => copyText(`curl ${apiBase}/api/v1 -H "Authorization: Bearer zf_..."`, 'curl 命令')}
                   >
-                    <Copy size={12} /> Copiar
+                    <Copy size={12} /> 复制
                   </button>
                 </div>
                 <pre className="mono">{`curl ${apiBase}/api/v1 \\\n  -H "Authorization: Bearer zf_..."`}</pre>
               </div>
 
               <p className="sys-doc-note">
-                Mapa completo da API em <a href="/api/v1" target="_blank" rel="noreferrer" className="mono">/api/v1</a> e especificação OpenAPI em{' '}
+                完整 API 地图见 <a href="/api/v1" target="_blank" rel="noreferrer" className="mono">/api/v1</a>，OpenAPI 规范见{' '}
                 <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="mono">/api/v1/openapi.json</a>.
               </p>
             </section>
@@ -1475,7 +1475,7 @@ export function ConnectionsHub({
                 disabled={avatarBusy}
                 onClick={() => avatarInputRef.current?.click()}
               >
-                <Camera size={14} /> {avatarBusy ? 'Enviando…' : sysConfig.operatorAvatar ? 'Alterar foto' : 'Adicionar foto'}
+                <Camera size={14} /> {avatarBusy ? '上传中…' : sysConfig.operatorAvatar ? '更换照片' : '添加照片'}
               </button>
               {sysConfig.operatorAvatar && (
                 <button
@@ -1484,26 +1484,26 @@ export function ConnectionsHub({
                   disabled={avatarBusy}
                   onClick={handleRemoveAvatar}
                 >
-                  <Trash2 size={14} /> Remover foto
+                  <Trash2 size={14} /> 移除照片
                 </button>
               )}
             </div>
           </section>
 
-          <h4 className="sys-label-caps">Você</h4>
+          <h4 className="sys-label-caps">您</h4>
           <section className={`sys-expand ${openConfigSection === 'profile' ? 'open' : ''}`}>
             <button type="button" className="sys-expand-head" onClick={() => setOpenConfigSection((v) => (v === 'profile' ? null : 'profile'))}>
               <span className="sys-expand-left">
                 <span className="sys-icon-chip sm"><User size={15} /></span>
                 <span>
-                  <strong>Perfil pessoal e profissional</strong>
+                  <strong>个人与职业资料</strong>
                   <small>
-                    {sysConfig.operatorName} · {sysConfig.operatorRole || 'Responsável'} · {sysConfig.operatorEmail}
+                    {sysConfig.operatorName} · {sysConfig.operatorRole || '负责人'} · {sysConfig.operatorEmail}
                   </small>
                 </span>
               </span>
               <span className="sys-expand-right">
-                <span>{openConfigSection === 'profile' ? 'Fechar' : 'Editar'}</span>
+                <span>{openConfigSection === 'profile' ? '关闭' : '编辑'}</span>
                 <ChevronRight size={16} className="sys-chev" />
               </span>
             </button>
@@ -1512,46 +1512,46 @@ export function ConnectionsHub({
                 <form onSubmit={saveConfig} className="sys-form">
                   <div className="sys-form-grid">
                     <label className="sys-field">
-                      <span>Nome</span>
+                      <span>名称</span>
                       <input value={cfgDraft.operatorName || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorName: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>E-mail de acesso</span>
+                      <span>登录邮箱</span>
                       <input type="email" value={cfgDraft.operatorEmail || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorEmail: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Cargo ou função</span>
-                      <input placeholder="Ex.: Fundador, Gestor Comercial" value={cfgDraft.operatorRole || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorRole: e.target.value }))} />
+                      <span>职位或职能</span>
+                      <input placeholder="例如：创始人、销售经理" value={cfgDraft.operatorRole || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorRole: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Telefone / WhatsApp</span>
-                      <input placeholder="Ex.: +55 11 99999-0000" value={cfgDraft.operatorPhone || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorPhone: e.target.value }))} />
+                      <span>电话 / WhatsApp</span>
+                      <input placeholder="例如：138 0000 0000" value={cfgDraft.operatorPhone || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorPhone: e.target.value }))} />
                     </label>
                   </div>
                   <label className="sys-field" style={{ marginTop: 10 }}>
-                    <span>Resumo profissional / assinatura curta</span>
-                    <input placeholder="Ex.: Operação comercial e atendimento consultivo" maxLength={240} value={cfgDraft.operatorBio || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorBio: e.target.value }))} />
+                    <span>职业简介 / 简短签名</span>
+                    <input placeholder="例如：销售运营与顾问式服务" maxLength={240} value={cfgDraft.operatorBio || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, operatorBio: e.target.value }))} />
                   </label>
                   <div className="sys-form-foot">
-                    <button type="submit" className="btn btn-acao" disabled={busy}>Salvar perfil</button>
+                    <button type="submit" className="btn btn-acao" disabled={busy}>保存资料</button>
                   </div>
                 </form>
               </div>
             )}
           </section>
 
-          <h4 className="sys-label-caps">Sistema</h4>
+          <h4 className="sys-label-caps">系统</h4>
           <section className={`sys-expand ${openConfigSection === 'system' ? 'open' : ''}`}>
             <button type="button" className="sys-expand-head" onClick={() => setOpenConfigSection((v) => (v === 'system' ? null : 'system'))}>
               <span className="sys-expand-left">
                 <span className="sys-icon-chip sm"><Sparkles size={15} /></span>
                 <span>
-                  <strong>Nome, endereço e propostas</strong>
-                  <small>{sysConfig.systemName} · {sysConfig.appUrl || 'endereço local automático'} · propostas válidas por {sysConfig.proposalValidityDays} dias</small>
+                  <strong>名称、地址与提案</strong>
+                  <small>{sysConfig.systemName} · {sysConfig.appUrl || '自动本地地址'} · 提案有效期为 {sysConfig.proposalValidityDays} 天</small>
                 </span>
               </span>
               <span className="sys-expand-right">
-                <span>{openConfigSection === 'system' ? 'Fechar' : 'Editar'}</span>
+                <span>{openConfigSection === 'system' ? '关闭' : '编辑'}</span>
                 <ChevronRight size={16} className="sys-chev" />
               </span>
             </button>
@@ -1560,24 +1560,24 @@ export function ConnectionsHub({
                 <form onSubmit={saveConfig} className="sys-form">
                   <div className="sys-form-grid">
                     <label className="sys-field">
-                      <span>Nome do sistema</span>
+                      <span>系统名称</span>
                       <input value={cfgDraft.systemName || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, systemName: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Endereço público (webhooks e links)</span>
-                      <input className="mono" placeholder="https://crm.seudominio.com" value={cfgDraft.appUrl || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, appUrl: e.target.value }))} />
+                      <span>公开地址（Webhook 与链接）</span>
+                      <input className="mono" placeholder="https://crm.example.com" value={cfgDraft.appUrl || ''} onChange={(e) => setCfgDraft((p) => ({ ...p, appUrl: e.target.value }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Validade padrão de propostas (dias)</span>
+                      <span>提案默认有效期（天）</span>
                       <input type="number" min={1} max={365} className="mono" value={cfgDraft.proposalValidityDays ?? 7} onChange={(e) => setCfgDraft((p) => ({ ...p, proposalValidityDays: Number(e.target.value) }))} />
                     </label>
                     <label className="sys-field">
-                      <span>Nicho padrão</span>
-                      <input value={cfgDraft.defaultNiche || 'geral'} onChange={(e) => setCfgDraft((p) => ({ ...p, defaultNiche: e.target.value }))} />
+                      <span>默认行业</span>
+                      <input value={cfgDraft.defaultNiche || '通用'} onChange={(e) => setCfgDraft((p) => ({ ...p, defaultNiche: e.target.value }))} />
                     </label>
                   </div>
                   <div className="sys-form-foot">
-                    <button type="submit" className="btn btn-acao" disabled={busy}>Salvar</button>
+                    <button type="submit" className="btn btn-acao" disabled={busy}>保存</button>
                   </div>
                 </form>
               </div>
@@ -1587,15 +1587,15 @@ export function ConnectionsHub({
           <div className="sys-info-row">
             <span className="sys-icon-chip sm"><Database size={15} /></span>
             <div>
-              <strong>Banco de dados</strong>
-              <p>{dbInfo.engine} em <code className="mono">{dbInfo.path}</code>.</p>
+              <strong>数据库</strong>
+              <p>{dbInfo.engine}，位于 <code className="mono">{dbInfo.path}</code>。</p>
             </div>
           </div>
 
           <div className="sys-team-head">
-            <h4 className="sys-label-caps">Quem entra no painel</h4>
+            <h4 className="sys-label-caps">可访问面板的人员</h4>
             <button type="button" className="btn" onClick={() => { setNewOpDrawer(true); setError(''); }}>
-              <Users size={14} /> Adicionar pessoa
+              <Users size={14} /> 添加人员
             </button>
           </div>
           <ul className="sys-team-list">
@@ -1613,10 +1613,10 @@ export function ConnectionsHub({
                   <small>{op.email}</small>
                 </span>
                 {op.id === 'op_owner' ? (
-                  <span className="selo">você</span>
+                  <span className="selo">您</span>
                 ) : (
                   <button type="button" className={`btn ${confirmRemoveOpId === op.id ? 'btn-perigo' : ''}`} onClick={() => removeOperator(op.id)}>
-                    {confirmRemoveOpId === op.id ? 'Confirmar' : 'Remover'}
+                    {confirmRemoveOpId === op.id ? '确认' : '移除'}
                   </button>
                 )}
               </li>
@@ -1648,16 +1648,16 @@ export function ConnectionsHub({
             <article className="bento-card bento-dark-accent">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Proteção ativa</div>
-                  <div className="bento-sub">{guardrails.pausa.ligado ? 'Robôs em pausa total' : 'Operação assistida'}</div>
+                  <div className="bento-title">保护已启用</div>
+                  <div className="bento-sub">{guardrails.pausa.ligado ? '机器人已完全暂停' : '辅助运营'}</div>
                 </div>
                 <span className={`selo ${guardrails.pausa.ligado ? 'selo-alerta' : 'selo-ok'}`}>
-                  {guardrails.pausa.ligado ? 'Pausado' : 'Ativo'}
+                  {guardrails.pausa.ligado ? '已暂停' : '已启用'}
                 </span>
               </div>
               <div className="bento-big">{activeGuardCount}/{Object.keys(guardrails).length}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Horário comercial</span>
+                <span className="bento-meta-k">工作时间</span>
                 <span className="bento-meta-v">{guardrails.horario.inicio}–{guardrails.horario.fim}</span>
               </div>
             </article>
@@ -1665,8 +1665,8 @@ export function ConnectionsHub({
             <article className="bento-card">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Envios hoje</div>
-                  <div className="bento-sub">Limite diário configurado</div>
+                  <div className="bento-title">今日发送</div>
+                  <div className="bento-sub">已配置每日上限</div>
                 </div>
                 <span className="mono">{guardMetrics.sentToday}/{guardrails.limiteDia.valor}</span>
               </div>
@@ -1677,8 +1677,8 @@ export function ConnectionsHub({
             <article className="bento-card">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Respostas IA hoje</div>
-                  <div className="bento-sub">Consumo automático</div>
+                  <div className="bento-title">今日 AI 回复</div>
+                  <div className="bento-sub">自动消耗</div>
                 </div>
                 <span className="mono">{guardMetrics.aiToday}/{guardrails.iaPorDia.valor}</span>
               </div>
@@ -1687,22 +1687,22 @@ export function ConnectionsHub({
             </article>
           </div>
 
-          <h3 className="sys-col-title">Envio</h3>
+          <h3 className="sys-col-title">发送</h3>
           <div className="sys-guard-grid">
             <GuardCard
               icon={<Shield size={16} />}
-              title="Pausar os robôs"
-              desc="Agentes e IA não enviam nada sozinhos. As respostas viram rascunho para aprovação."
+              title="暂停机器人"
+              desc="智能体和 AI 不会自动发送任何消息。回复会转为草稿待审批。"
               on={guardrails.pausa.ligado}
-              status={guardrails.pausa.ligado ? 'Pausado: nada sai sozinho.' : 'Rodando normalmente.'}
+              status={guardrails.pausa.ligado ? '已暂停：不会自动发送。' : '正常运行中。'}
               onToggle={() => toggleGuardrail('pausa')}
             />
             <GuardCard
               icon={<Target size={16} />}
-              title="Modo teste"
-              desc="Só envia mensagem para os números autorizados abaixo."
+              title="测试模式"
+              desc="仅向下方授权的号码发送消息。"
               on={guardrails.modoTeste.ligado}
-              status={guardrails.modoTeste.ligado ? `${guardrails.modoTeste.numeros.length} número(s) liberado(s).` : 'Desligado: envia para qualquer contato.'}
+              status={guardrails.modoTeste.ligado ? `已开放 ${guardrails.modoTeste.numeros.length} 个号码。` : '已关闭：可向任意联系人发送。'}
               onToggle={() => toggleGuardrail('modoTeste')}
               editing={editingGuardId === 'modoTeste'}
               onEdit={() => {
@@ -1711,7 +1711,7 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Números liberados (um por linha, com DDD)</span>
+                <span>授权号码（每行一个，含区号）</span>
                 <textarea rows={3} className="mono" value={String(guardDraft.numerosText ?? '')} onChange={(e) => setGuardDraft({ numerosText: e.target.value })} />
               </label>
               <button
@@ -1719,16 +1719,16 @@ export function ConnectionsHub({
                 className="btn btn-acao"
                 onClick={() => saveGuardrailPatch('modoTeste', { numeros: String(guardDraft.numerosText || '').split('\n').map((x) => x.trim()).filter(Boolean) })}
               >
-                Salvar
+                保存
               </button>
             </GuardCard>
 
             <GuardCard
               icon={<Clock size={16} />}
-              title="Limite por dia"
-              desc="Quantas mensagens automáticas podem sair no dia."
+              title="每日上限"
+              desc="每天最多可发送的自动消息数量。"
               on={guardrails.limiteDia.ligado}
-              status={`${guardMetrics.sentToday} de ${guardrails.limiteDia.valor} hoje.`}
+              status={`今日 ${guardMetrics.sentToday} / ${guardrails.limiteDia.valor}。`}
               onToggle={() => toggleGuardrail('limiteDia')}
               editing={editingGuardId === 'limiteDia'}
               onEdit={() => {
@@ -1737,18 +1737,18 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Mensagens por dia</span>
+                <span>每日消息数</span>
                 <input type="number" min={1} max={5000} className="mono" value={Number(guardDraft.valor ?? 120)} onChange={(e) => setGuardDraft({ valor: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('limiteDia', { valor: Number(guardDraft.valor) || 120 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('limiteDia', { valor: Number(guardDraft.valor) || 120 })}>保存</button>
             </GuardCard>
 
             <GuardCard
               icon={<Clock size={16} />}
-              title="Horário de envio"
-              desc="Fora deste horário nada sai sozinho (horário de Brasília)."
+              title="发送时间"
+              desc="此时间段外不会自动发送（北京时间）。"
               on={guardrails.horario.ligado}
-              status={guardrails.horario.ligado ? `${guardrails.horario.inicio} às ${guardrails.horario.fim} · ${guardrails.horario.dias.map((d) => DAYS_PT[d]).join(', ')}` : 'Desligado: envia a qualquer hora.'}
+              status={guardrails.horario.ligado ? `${guardrails.horario.inicio} 至 ${guardrails.horario.fim} · ${guardrails.horario.dias.map((d) => DAYS_PT[d]).join(', ')}` : '已关闭：任意时间均可发送。'}
               onToggle={() => toggleGuardrail('horario')}
               editing={editingGuardId === 'horario'}
               onEdit={() => {
@@ -1758,11 +1758,11 @@ export function ConnectionsHub({
             >
               <div className="sys-form-grid">
                 <label className="sys-field">
-                  <span>Das</span>
+                  <span>从</span>
                   <input type="time" className="mono" value={String(guardDraft.inicio ?? '08:00')} onChange={(e) => setGuardDraft((p) => ({ ...p, inicio: e.target.value }))} />
                 </label>
                 <label className="sys-field">
-                  <span>Até</span>
+                  <span>到</span>
                   <input type="time" className="mono" value={String(guardDraft.fim ?? '20:00')} onChange={(e) => setGuardDraft((p) => ({ ...p, fim: e.target.value }))} />
                 </label>
               </div>
@@ -1782,18 +1782,18 @@ export function ConnectionsHub({
                   );
                 })}
               </div>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('horario', { inicio: guardDraft.inicio, fim: guardDraft.fim, dias: guardDraft.dias })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('horario', { inicio: guardDraft.inicio, fim: guardDraft.fim, dias: guardDraft.dias })}>保存</button>
             </GuardCard>
           </div>
 
-          <h3 className="sys-col-title spaced">IA nas conversas & Dinheiro</h3>
+          <h3 className="sys-col-title spaced">对话中的 AI 与费用</h3>
           <div className="sys-guard-grid">
             <GuardCard
               icon={<Bot size={16} />}
-              title="Mensagens da IA por dia"
-              desc="Total de respostas automáticas da IA somando todas as conversas."
+              title="每日 AI 消息数"
+              desc="所有对话中 AI 自动回复的总数。"
               on={guardrails.iaPorDia.ligado}
-              status={`${guardMetrics.aiToday} de ${guardrails.iaPorDia.valor} hoje.`}
+              status={`今日 ${guardMetrics.aiToday} / ${guardrails.iaPorDia.valor}。`}
               onToggle={() => toggleGuardrail('iaPorDia')}
               editing={editingGuardId === 'iaPorDia'}
               onEdit={() => {
@@ -1802,18 +1802,18 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Total por dia</span>
+                <span>每日总量</span>
                 <input type="number" min={1} max={5000} className="mono" value={Number(guardDraft.valor ?? 300)} onChange={(e) => setGuardDraft({ valor: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaPorDia', { valor: Number(guardDraft.valor) || 300 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaPorDia', { valor: Number(guardDraft.valor) || 300 })}>保存</button>
             </GuardCard>
 
             <GuardCard
               icon={<Clock size={16} />}
-              title="Espera antes de responder"
-              desc="A IA aguarda um intervalo humano antes de disparar."
+              title="回复前等待"
+              desc="AI 在发送前会等待仿人工的间隔。"
               on={guardrails.iaAtraso.ligado}
-              status={`Entre ${guardrails.iaAtraso.minSeg} e ${guardrails.iaAtraso.maxSeg} s.`}
+              status={`介于 ${guardrails.iaAtraso.minSeg} 和 ${guardrails.iaAtraso.maxSeg} 秒之间。`}
               onToggle={() => toggleGuardrail('iaAtraso')}
               editing={editingGuardId === 'iaAtraso'}
               onEdit={() => {
@@ -1823,23 +1823,23 @@ export function ConnectionsHub({
             >
               <div className="sys-form-grid">
                 <label className="sys-field">
-                  <span>Mínimo (s)</span>
+                  <span>最小值（秒）</span>
                   <input type="number" min={1} className="mono" value={Number(guardDraft.minSeg ?? 6)} onChange={(e) => setGuardDraft((p) => ({ ...p, minSeg: Number(e.target.value) }))} />
                 </label>
                 <label className="sys-field">
-                  <span>Máximo (s)</span>
+                  <span>最大值（秒）</span>
                   <input type="number" min={1} className="mono" value={Number(guardDraft.maxSeg ?? 18)} onChange={(e) => setGuardDraft((p) => ({ ...p, maxSeg: Number(e.target.value) }))} />
                 </label>
               </div>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaAtraso', { minSeg: Number(guardDraft.minSeg) || 6, maxSeg: Number(guardDraft.maxSeg) || 18 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('iaAtraso', { minSeg: Number(guardDraft.minSeg) || 6, maxSeg: Number(guardDraft.maxSeg) || 18 })}>保存</button>
             </GuardCard>
 
             <GuardCard
               icon={<Wallet size={16} />}
-              title="Teto de gasto por dia"
-              desc="Ao bater o valor, IA e voz paga pausam até amanhã. Voz grátis segue ativa."
+              title="每日费用上限"
+              desc="达到金额后，AI 和付费语音将暂停至明天，免费语音继续可用。"
               on={guardrails.teto.ligado}
-              status={guardrails.teto.ligado ? `Teto em R$ ${guardrails.teto.valorReais.toFixed(2)}/dia.` : 'Desligado: sem teto diário.'}
+              status={guardrails.teto.ligado ? `上限为 ¥ ${guardrails.teto.valorReais.toFixed(2)}/天。` : '已关闭：无每日上限。'}
               onToggle={() => toggleGuardrail('teto')}
               editing={editingGuardId === 'teto'}
               onEdit={() => {
@@ -1848,10 +1848,10 @@ export function ConnectionsHub({
               }}
             >
               <label className="sys-field">
-                <span>Valor máximo por dia (R$)</span>
+                <span>每日最高金额（¥）</span>
                 <input type="number" min={1} step="1" className="mono" value={Number(guardDraft.valorReais ?? 25)} onChange={(e) => setGuardDraft({ valorReais: Number(e.target.value) })} />
               </label>
-              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('teto', { valorReais: Number(guardDraft.valorReais) || 25 })}>Salvar</button>
+              <button type="button" className="btn btn-acao" onClick={() => saveGuardrailPatch('teto', { valorReais: Number(guardDraft.valorReais) || 25 })}>保存</button>
             </GuardCard>
           </div>
         </div>
@@ -1866,33 +1866,33 @@ export function ConnectionsHub({
           <div className="proposal-drawer">
             <div className="proposal-drawer-head">
               <div>
-                <p className="proposal-kicker">API E CHAVES</p>
-                <h3>Nova chave de API</h3>
+                <p className="proposal-kicker">API 与密钥</p>
+                <h3>新建 API 密钥</h3>
               </div>
-              <button type="button" aria-label="Fechar" onClick={() => setNewKeyDrawer(false)}><X size={20} /></button>
+              <button type="button" aria-label="关闭" onClick={() => setNewKeyDrawer(false)}><X size={20} /></button>
             </div>
             {createdKeyOnce ? (
               <div className="sys-key-created">
-                <p>Copie agora — esta chave aparece <strong>uma única vez</strong>.</p>
+                <p>请立即复制 — 此密钥<strong>仅显示一次</strong>。</p>
                 <div className="sys-webhook-bar">
                   <code className="mono">{createdKeyOnce}</code>
-                  <button type="button" className="btn btn-acao" onClick={() => copyText(createdKeyOnce, 'Chave de API')}>
-                    <Copy size={14} /> Copiar
+                  <button type="button" className="btn btn-acao" onClick={() => copyText(createdKeyOnce, 'API 密钥')}>
+                    <Copy size={14} /> 复制
                   </button>
                 </div>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => { setCreatedKeyOnce(null); setNewKeyDrawer(false); }}>Concluir</button>
+                  <button type="button" className="btn" onClick={() => { setCreatedKeyOnce(null); setNewKeyDrawer(false); }}>完成</button>
                 </div>
               </div>
             ) : (
               <form onSubmit={createKey} className="proposal-fields">
                 <label>
-                  Nome do agente ou integração
-                  <input required maxLength={80} value={newKeyName} onChange={(e) => setNewKeyName(e.target.value)} placeholder="Ex.: Claude Code, n8n, OpenBot" />
+                  智能体或集成名称
+                  <input required maxLength={80} value={newKeyName} onChange={(e) => setNewKeyName(e.target.value)} placeholder="例如：Claude Code, n8n, OpenBot" />
                 </label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setNewKeyDrawer(false)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao" disabled={busy}>{busy ? 'Gerando…' : 'Criar chave'}</button>
+                  <button type="button" className="btn" onClick={() => setNewKeyDrawer(false)}>取消</button>
+                  <button type="submit" className="btn btn-acao" disabled={busy}>{busy ? '生成中…' : '创建密钥'}</button>
                 </div>
               </form>
             )}
@@ -1906,25 +1906,25 @@ export function ConnectionsHub({
           <form className="proposal-drawer" onSubmit={addOperator}>
             <div className="proposal-drawer-head">
               <div>
-                <p className="proposal-kicker">EQUIPE</p>
-                <h3>Adicionar pessoa</h3>
+                <p className="proposal-kicker">团队</p>
+                <h3>添加人员</h3>
               </div>
-              <button type="button" aria-label="Fechar" onClick={() => setNewOpDrawer(false)}><X size={20} /></button>
+              <button type="button" aria-label="关闭" onClick={() => setNewOpDrawer(false)}><X size={20} /></button>
             </div>
             <div className="proposal-fields">
-              <label>Nome<input required value={newOp.name} onChange={(e) => setNewOp((p) => ({ ...p, name: e.target.value }))} placeholder="Ex.: Ana Paula" /></label>
-              <label>E-mail<input required type="email" value={newOp.email} onChange={(e) => setNewOp((p) => ({ ...p, email: e.target.value }))} placeholder="ana@empresa.com" /></label>
-              <label>Papel
+              <label>名称<input required value={newOp.name} onChange={(e) => setNewOp((p) => ({ ...p, name: e.target.value }))} placeholder="例如：张明" /></label>
+              <label>邮箱<input required type="email" value={newOp.email} onChange={(e) => setNewOp((p) => ({ ...p, email: e.target.value }))} placeholder="zhangming@example.com" /></label>
+              <label>职位
                 <select value={newOp.role} onChange={(e) => setNewOp((p) => ({ ...p, role: e.target.value }))}>
-                  <option value="operador">Operador</option>
-                  <option value="comercial">Comercial</option>
-                  <option value="admin">Administrador</option>
+                  <option value="operador">操作员</option>
+                  <option value="comercial">销售</option>
+                  <option value="admin">管理员</option>
                 </select>
               </label>
             </div>
             <div className="proposal-drawer-actions">
-              <button type="button" className="btn" onClick={() => setNewOpDrawer(false)}>Cancelar</button>
-              <button type="submit" className="btn btn-acao" disabled={busy}>Adicionar</button>
+              <button type="button" className="btn" onClick={() => setNewOpDrawer(false)}>取消</button>
+              <button type="submit" className="btn btn-acao" disabled={busy}>添加</button>
             </div>
           </form>
         </div>
@@ -1966,7 +1966,7 @@ function GuardCard({
           type="button"
           role="switch"
           aria-checked={on}
-          aria-label={`${on ? 'Desligar' : 'Ligar'} ${title}`}
+          aria-label={`${on ? '关闭' : '开启'} ${title}`}
           className={`sys-switch ${on ? 'on' : ''}`}
           onClick={onToggle}
         >
@@ -1977,7 +1977,7 @@ function GuardCard({
         <p className="sys-guard-status">{status}</p>
         {onEdit && (
           <button type="button" className="sys-inline-btn" onClick={onEdit}>
-            {editing ? 'Fechar' : 'Ajustar'}
+            {editing ? '关闭' : '调整'}
           </button>
         )}
       </div>

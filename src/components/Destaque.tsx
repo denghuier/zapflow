@@ -156,7 +156,7 @@ export function DestaqueNaTela() {
             </button>
           )}
         </div>
-        <button type="button" className="dq-fechar" aria-label="Fechar a dica" onClick={fecharDestaque}>
+        <button type="button" className="dq-fechar" aria-label="关闭提示" onClick={fecharDestaque}>
           <X size={14} />
         </button>
       </div>

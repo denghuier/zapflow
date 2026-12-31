@@ -39,9 +39,9 @@ redeDb.exec(`
   CREATE INDEX IF NOT EXISTS idx_aud_unidade ON rede_auditoria(unidade_id, em);
 
   CREATE TRIGGER IF NOT EXISTS aud_sem_update BEFORE UPDATE ON rede_auditoria
-  BEGIN SELECT RAISE(ABORT, 'A auditoria é só de inclusão: registros não podem ser alterados.'); END;
+  BEGIN SELECT RAISE(ABORT, '审计日志仅可追加：记录不能修改。'); END;
   CREATE TRIGGER IF NOT EXISTS aud_sem_delete BEFORE DELETE ON rede_auditoria
-  BEGIN SELECT RAISE(ABORT, 'A auditoria é só de inclusão: registros não podem ser apagados.'); END;
+  BEGIN SELECT RAISE(ABORT, '审计日志仅可追加：记录不能删除。'); END;
 `);
 
 const CAMPOS = ['em', 'tipo', 'user_id', 'user_nome', 'unidade_id', 'modulo', 'acao', 'metodo', 'caminho', 'status', 'entidade', 'entidade_id', 'antes', 'depois', 'detalhe', 'ip', 'agente'];
@@ -122,17 +122,17 @@ export function verificarAuditoria() {
 
 // ─── Antes e depois das entidades principais ────────────────────────────────
 const ENTIDADES = [
-  [/^\/api\/contacts\/([^/]+)$/i, 'contacts', 'cliente'],
-  [/^\/api\/customers\/([^/]+)$/i, 'contacts', 'cliente'],
-  [/^\/api\/orders\/([^/]+)$/i, 'orders', 'pedido'],
-  [/^\/api\/proposals\/([^/]+)$/i, 'proposals', 'proposta'],
-  [/^\/api\/products\/([^/]+)$/i, 'products', 'produto'],
-  [/^\/api\/suppliers\/([^/]+)$/i, 'suppliers', 'fornecedor'],
-  [/^\/api\/meetings\/([^/]+)$/i, 'meetings', 'reunião'],
-  [/^\/api\/expenses\/([^/]+)$/i, 'expenses', 'despesa'],
-  [/^\/api\/agents\/([^/]+)$/i, 'agents', 'agente'],
-  [/^\/api\/workflows\/([^/]+)$/i, 'workflows', 'fluxo'],
-  [/^\/api\/finance\/v3\/entries\/([^/]+)$/i, 'fin_entries', 'lançamento'],
+  [/^\/api\/contacts\/([^/]+)$/i, 'contacts', '客户'],
+  [/^\/api\/customers\/([^/]+)$/i, 'contacts', '客户'],
+  [/^\/api\/orders\/([^/]+)$/i, 'orders', '订单'],
+  [/^\/api\/proposals\/([^/]+)$/i, 'proposals', '提案'],
+  [/^\/api\/products\/([^/]+)$/i, 'products', '商品'],
+  [/^\/api\/suppliers\/([^/]+)$/i, 'suppliers', '供应商'],
+  [/^\/api\/meetings\/([^/]+)$/i, 'meetings', '会议'],
+  [/^\/api\/expenses\/([^/]+)$/i, 'expenses', '支出'],
+  [/^\/api\/agents\/([^/]+)$/i, 'agents', '智能体'],
+  [/^\/api\/workflows\/([^/]+)$/i, 'workflows', '流程'],
+  [/^\/api\/finance\/v3\/entries\/([^/]+)$/i, 'fin_entries', '财务记录'],
 ];
 
 function lerEntidade(tabela, id) {
@@ -169,7 +169,7 @@ const fotoDaPessoa = (id) => {
   const p = linhaDaRede('SELECT name, email, ativo FROM auth_users WHERE id = ?', id);
   if (!p) return null;
   const acessos = redeDb.prepare('SELECT tipo, alvo_id, cargo_id FROM rede_acessos WHERE user_id = ? ORDER BY tipo, alvo_id').all(id);
-  return { nome: p.name, email: p.email, ativo: Boolean(p.ativo), acessos: acessos.map((a) => `${a.tipo}:${a.alvo_id} → ${a.cargo_id || 'sem cargo'}`) };
+  return { nome: p.name, email: p.email, ativo: Boolean(p.ativo), acessos: acessos.map((a) => `${a.tipo}:${a.alvo_id} → ${a.cargo_id || '无职位'}`) };
 };
 const fotoDeLinhas = (sql, id, valor) => {
   try {
@@ -199,14 +199,14 @@ const FOTOS = [
   [/^\/api\/rede\/empresas\/([^/]+)$/, 'empresa', (m) => [m[1], linhaDaRede('SELECT nome, segmento, cor, status FROM rede_empresas WHERE id = ?', m[1])]],
   [/^\/api\/rede\/unidades\/([^/]+)(\/arquivar|\/reativar)?$/, 'unidade', (m) => [m[1], fotoDaUnidadeNaRede(m[1])]],
   [/^\/api\/rede\/unidade-atual\/ajustes$/, 'unidade', (m, req) => [unidadeDaReq(req), fotoDaUnidadeNaRede(unidadeDaReq(req))]],
-  [/^\/api\/rede\/catalogo\/[^/]+\/([^/]+)$/, 'item do catálogo', (m) => [m[1], linhaDaRede('SELECT nome, categoria, tipo, preco, descricao, ativo FROM rede_catalogo WHERE id = ?', m[1])]],
+  [/^\/api\/rede\/catalogo\/[^/]+\/([^/]+)$/, '商品目录项', (m) => [m[1], linhaDaRede('SELECT nome, categoria, tipo, preco, descricao, ativo FROM rede_catalogo WHERE id = ?', m[1])]],
   [/^\/api\/rede\/rateios\/([^/]+)$/, 'rateio', (m) => [m[1], linhaDaRede('SELECT nome, valor_mensal_cents, criterio, unidades_json, percentuais_json, ativo FROM rede_rateios WHERE id = ?', m[1])]],
-  [/^\/api\/rede\/regras\/([^/]+)$/, 'regras da empresa', (m) => [m[1], fotoDasRegras(m[1])]],
-  [/^\/api\/ajustes\/empresa$/, 'regras da empresa', (m, req) => [empresaDaReq(req), fotoDasRegras(empresaDaReq(req))]],
-  [/^\/api\/padroes\/empresa\/([^/]+)\/(trava|subir)$/, 'padrão da empresa', (m) => [m[1], fotoDosPadroes(m[1])]],
+  [/^\/api\/rede\/regras\/([^/]+)$/, '企业规则', (m) => [m[1], fotoDasRegras(m[1])]],
+  [/^\/api\/ajustes\/empresa$/, '企业规则', (m, req) => [empresaDaReq(req), fotoDasRegras(empresaDaReq(req))]],
+  [/^\/api\/padroes\/empresa\/([^/]+)\/(trava|subir)$/, '企业默认设置', (m) => [m[1], fotoDosPadroes(m[1])]],
   // Conexões no nível da empresa (?nivel=empresa&empresa=…) gravam o padrão; sem isso, a unidade.
-  [/^\/api\/system\/connections(\/|$)/, 'conexões', (m, req) => (req.query?.nivel === 'empresa' ? [String(req.query.empresa || ''), fotoDosPadroes(String(req.query.empresa || ''))] : [unidadeDaReq(req), fotoDosAjustesDaUnidade()])],
-  [/^\/api\/(settings\/|ajustes$|padroes\/unidade\/modo$|integrations\/)/, 'configuração da unidade', (m, req) => [unidadeDaReq(req), fotoDosAjustesDaUnidade()]],
+  [/^\/api\/system\/connections(\/|$)/, '连接', (m, req) => (req.query?.nivel === 'empresa' ? [String(req.query.empresa || ''), fotoDosPadroes(String(req.query.empresa || ''))] : [unidadeDaReq(req), fotoDosAjustesDaUnidade()])],
+  [/^\/api\/(settings\/|ajustes$|padroes\/unidade\/modo$|integrations\/)/, '门店设置', (m, req) => [unidadeDaReq(req), fotoDosAjustesDaUnidade()]],
 ];
 
 /** Só o que mudou entre duas fotos (campos de data de atualização não contam). */
@@ -299,7 +299,7 @@ function registrar(req, res, tipo, ent = null) {
     tipo,
     // No "ver como", quem fez é quem está olhando (não a pessoa vista).
     userId: req.verComoPor?.id || req.authUser?.id || (req.authType === 'bearer' ? 'integracao' : null),
-    userNome: req.verComoPor ? `${req.verComoPor.name} (vendo como ${req.authUser?.name})` : req.authUser?.name || (req.authType === 'bearer' ? 'Integração (token)' : null),
+    userNome: req.verComoPor ? `${req.verComoPor.name} (以 ${req.authUser?.name} 身份查看)` : req.authUser?.name || (req.authType === 'bearer' ? '集成（令牌）' : null),
     unidadeId: req.unidadeId || req.contextoUnidade?.unidadeId || null,
     modulo: exigida?.modulo || null,
     acao: exigida?.especial || exigida?.acao || null,
@@ -313,13 +313,13 @@ function registrar(req, res, tipo, ent = null) {
     // Do chat interno fica só que a mensagem foi enviada; o texto é de quem conversou.
     detalhe:
       tipo === 'acesso_negado'
-        ? { motivo: req.negadoPor || 'sem acesso' }
+        ? { motivo: req.negadoPor || '无访问权限' }
         : /^\/api\/rede\/chat\//.test(req.path)
           ? req.method !== 'GET' && req.body?.texto !== undefined
-            ? { pedido: { texto: `[${String(req.body.texto).length} caracteres, não guardados]` } }
+            ? { pedido: { texto: `[${String(req.body.texto).length} 个字符，未保存]` } }
             : undefined
           : Buffer.isBuffer(req.body)
-            ? { pedido: `[arquivo de ${req.body.length} bytes, não guardado]` }
+            ? { pedido: `[文件 ${req.body.length} 字节，未保存]` }
           : req.method !== 'GET' && req.body && Object.keys(req.body).length
             ? { pedido: req.body, ...(req.contextoUnidade?.nivelEmpresa ? { padraoDaEmpresa: req.contextoUnidade.nivelEmpresa } : {}) }
             : undefined,

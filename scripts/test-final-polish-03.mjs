@@ -187,12 +187,12 @@ test('4. Seletor IA BYOK na Consulta + Reasoning Engine + Telemetria financeira 
   });
   const testFail = await testConsultAiConnection({ provider: 'openai', model: 'gpt-4o-mini', fetchImpl: failFetch });
   assert.equal(testFail.ok, false);
-  assert.match(testFail.error, /Chave de API inválida/i);
+  assert.match(testFail.error, /API 密钥无效/i);
 
   const fallbackRes = await reason('visão geral do funil', { fetchImpl: failFetch });
   assert.ok(fallbackRes?.answer);
   assert.equal(fallbackRes.aiEngine?.usedLlm, false);
-  assert.match(fallbackRes.aiEngine?.fallbackReason || '', /Chave de API inválida/i);
+  assert.match(fallbackRes.aiEngine?.fallbackReason || '', /API 密钥无效/i);
 
   // Volta para modo local e garante zero chamadas externas
   let calledExternal = false;
@@ -205,7 +205,7 @@ test('4. Seletor IA BYOK na Consulta + Reasoning Engine + Telemetria financeira 
   });
   assert.equal(calledExternal, false);
   assert.equal(localRes?.aiEngine?.mode, 'local');
-  assert.match(formatFriendlyAiError('ECONNREFUSED', 'ollama'), /Ollama local/i);
+  assert.match(formatFriendlyAiError('ECONNREFUSED', 'ollama'), /本地 Ollama/i);
 });
 
 test('5. Validação rigorosa de payload das APIs públicas (rejeita HTTP 200 enganoso)', () => {

@@ -12,16 +12,16 @@ async function googleRequest(cfg, method, body) {
     body: new URLSearchParams({client_id: cfg.clientId, client_secret: cfg.clientSecret,
       refresh_token: cfg.refreshToken, grant_type: 'refresh_token'}),
   });
-  if (!oauth.ok) throw new Error(`Google OAuth retornou HTTP ${oauth.status}.`);
+  if (!oauth.ok) throw new Error(`Google OAuth 返回 HTTP ${oauth.status}。`);
   const {access_token} = await oauth.json();
   const customer = String(cfg.customerId).replaceAll('-', '');
-  if (!/^\d{10}$/.test(customer)) throw new Error('Customer ID inválido.');
+  if (!/^\d{10}$/.test(customer)) throw new Error('Customer ID 无效。');
   const headers = {Authorization: `Bearer ${access_token}`, 'developer-token': cfg.developerToken, 'Content-Type': 'application/json'};
   if (cfg.loginCustomerId) headers['login-customer-id'] = String(cfg.loginCustomerId).replaceAll('-', '');
   const response = await fetch(`https://googleads.googleapis.com/v25/customers/${customer}${method.startsWith(':') ? '' : '/'}${method}`, {
     method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(60000),
   });
-  if (!response.ok) throw new Error(`Google Ads retornou HTTP ${response.status}. Confira a conta, o Developer Token e as permissões.`);
+  if (!response.ok) throw new Error(`Google Ads 返回 HTTP ${response.status}，请检查账号、Developer Token 及权限。`);
   return response.json();
 }
 
@@ -32,7 +32,7 @@ async function googleSearch(cfg, query) {
 async function readCampaigns(provider, cfg, start, end) {
   if (provider === 'google_ads') {
     const period = start || end ? `BETWEEN '${start}' AND '${end}'` : 'DURING LAST_30_DAYS';
-    if ((start || end) && (![start,end].every(d => /^\d{4}-\d{2}-\d{2}$/.test(d)) || start > end)) throw new Error('Período inválido.');
+    if ((start || end) && (![start,end].every(d => /^\d{4}-\d{2}-\d{2}$/.test(d)) || start > end)) throw new Error('时间范围无效。');
     const query = `SELECT customer.currency_code, campaign.id, campaign.name, campaign.status, segments.date,
       metrics.clicks, metrics.impressions, metrics.conversions, metrics.conversions_value, metrics.cost_micros
       FROM campaign WHERE segments.date ${period}`;
@@ -62,7 +62,7 @@ async function readCampaigns(provider, cfg, start, end) {
     const url = new URL(`https://graph.facebook.com/v23.0/act_${encodeURIComponent(account)}/campaigns`);
     url.search = new URLSearchParams({fields:'id,name,status,daily_budget',limit:'100', ...(cursor ? {after:cursor} : {})});
     const response = await fetch(url, {headers:{Authorization:`Bearer ${cfg.accessToken}`}, signal:AbortSignal.timeout(30000)});
-    if (!response.ok) throw new Error(`Meta Ads retornou HTTP ${response.status}.`);
+    if (!response.ok) throw new Error(`Meta Ads 返回 HTTP ${response.status}。`);
     const page = await response.json();
     rows.push(...page.data);
     cursor = page.paging?.next ? page.paging.cursors.after : '';
@@ -91,14 +91,14 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: `Faltam credenciais oficiais do Google Ads (${missing.join(', ')}). Requer OAuth + Developer Token aprovado.`,
-          pendingRequirements: ['OAuth 2.0 Client ID/Secret', 'Refresh Token', 'Google Ads Developer Token', 'Customer ID (sem hífens)'],
+          message: `缺少 Google Ads 官方凭据（${missing.join('、')}），需要 OAuth 及已审核的 Developer Token。`,
+          pendingRequirements: ['OAuth 2.0 Client ID/Secret', 'Refresh Token', 'Google Ads Developer Token', 'Customer ID（不含连字符）'],
         };
       }
       try {
         const [row] = await googleSearch(cfg, 'SELECT customer.id, customer.currency_code FROM customer LIMIT 1');
-        if (!row?.customer) throw new Error('Conta Google Ads indisponível.');
-        return { ok: true, status: 'connected', account: row.customer, message: 'Acesso à conta Google Ads confirmado.' };
+        if (!row?.customer) throw new Error('Google Ads 账号不可用。');
+        return { ok: true, status: 'connected', account: row.customer, message: 'Google Ads 账号访问已确认。' };
       } catch (error) {
         return {ok:false, status:'auth_failed', message:error.message};
       }
@@ -124,17 +124,17 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: `Informe Access Token e Ad Account ID (act_...) da Meta Marketing API.`,
+          message: `请填写 Meta Marketing API 的 Access Token 和 Ad Account ID（act_...）。`,
           pendingRequirements: ['System User Access Token (ads_read / ads_management)', 'Ad Account ID'],
         };
       }
       const actId = cfg.adAccountId.startsWith('act_') ? cfg.adAccountId : `act_${cfg.adAccountId}`;
       const res = await fetch(`https://graph.facebook.com/v23.0/${encodeURIComponent(actId)}?fields=id,name,currency,account_status`, {headers: {Authorization: `Bearer ${cfg.accessToken}`}, signal: AbortSignal.timeout(30000)});
       if (!res.ok) {
-        return { ok: false, status: 'auth_failed', message: `Meta Graph API retornou HTTP ${res.status}. Verifique token e permissões.` };
+        return { ok: false, status: 'auth_failed', message: `Meta Graph API 返回 HTTP ${res.status}，请检查令牌和权限。` };
       }
       const data = await res.json();
-      return { ok: true, status: 'connected', account: data, message: `Conta Meta "${data.name || actId}" conectada.` };
+      return { ok: true, status: 'connected', account: data, message: `Meta 账号“${data.name || actId}”已连接。` };
     },
   },
   tiktok_ads: {
@@ -157,11 +157,11 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: 'Informe Access Token e Advertiser ID do TikTok for Business.',
-          pendingRequirements: ['TikTok Marketing API App aprovado', 'Access Token', 'Advertiser ID'],
+          message: '请填写 TikTok for Business 的 Access Token 和 Advertiser ID。',
+          pendingRequirements: ['已审核的 TikTok Marketing API 应用', 'Access Token', 'Advertiser ID'],
         };
       }
-      return { ok: false, status: 'approval_required', message: 'TikTok Marketing API exige validação de app aprovado; use importação CSV/XLSX enquanto aguarda.' };
+      return { ok: false, status: 'approval_required', message: 'TikTok Marketing API 需要已审核应用；等待期间请使用 CSV/XLSX 导入。' };
     },
   },
   microsoft_ads: {
@@ -184,11 +184,11 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: 'Informe Developer Token, Refresh Token e Account ID do Microsoft Advertising.',
+          message: '请填写 Microsoft Advertising 的 Developer Token、Refresh Token 和 Account ID。',
           pendingRequirements: ['Microsoft Advertising Developer Token', 'OAuth Refresh Token', 'Account ID'],
         };
       }
-      return { ok: false, status: 'approval_required', message: 'Conexão Microsoft Advertising pronta para credenciais OAuth válidas; importação CSV/XLSX disponível.' };
+      return { ok: false, status: 'approval_required', message: 'Microsoft Advertising 连接已就绪，配置有效的 OAuth 凭据即可使用；支持 CSV/XLSX 导入。' };
     },
   },
   ga4: {
@@ -211,16 +211,16 @@ export const PAID_MEDIA_ADAPTERS = {
         return {
           ok: false,
           status: 'missing_credentials',
-          message: 'Informe Measurement ID (G-XXXX) e API Secret do Measurement Protocol do GA4.',
+          message: '请填写 GA4 Measurement Protocol 的 Measurement ID（G-XXXX）和 API Secret。',
           pendingRequirements: ['Measurement ID (G-...)', 'Measurement Protocol API Secret'],
         };
       }
-      return { ok: false, status: 'configured', message: 'Campos do GA4 preenchidos. Conexão externa não verificada.' };
+      return { ok: false, status: 'configured', message: 'GA4 字段已填写，外部连接尚未验证。' };
     },
   },
   webhooks_events: {
     id: 'webhooks_events',
-    name: 'Webhooks & API de Eventos',
+    name: 'Webhooks 与事件 API',
     capabilities: {
       importCampaigns: false,
       importAds: false,
@@ -234,9 +234,9 @@ export const PAID_MEDIA_ADAPTERS = {
     requiredFields: ['endpointUrl'],
     async testConnection(cfg) {
       if (!cfg.endpointUrl) {
-        return { ok: false, status: 'missing_credentials', message: 'Informe a URL HTTPS do webhook de destino.' };
+        return { ok: false, status: 'missing_credentials', message: '请填写目标 webhook 的 HTTPS 地址。' };
       }
-      return { ok: false, status: 'configured', message: 'Destino configurado. Entrega externa não verificada.' };
+      return { ok: false, status: 'configured', message: '目标已配置，外部投递尚未验证。' };
     },
   },
 };
@@ -264,7 +264,7 @@ export function listAdapterStatuses() {
 
 export async function runProviderTest(provider) {
   const adapter = PAID_MEDIA_ADAPTERS[provider];
-  if (!adapter) throw new Error(`Provedor desconhecido: ${provider}`);
+  if (!adapter) throw new Error(`未知服务商：${provider}`);
   const cfg = getDecryptedConnectionConfig('midia', provider) || {};
   const result = await adapter.testConnection(cfg);
   const now = new Date().toISOString();
@@ -299,7 +299,7 @@ export async function runProviderTest(provider) {
 
 export async function triggerProviderSync({ provider, mode = 'incremental', periodStart = '', periodEnd = '' }) {
   const adapter = PAID_MEDIA_ADAPTERS[provider];
-  if (!adapter) throw new Error(`Provedor desconhecido: ${provider}`);
+  if (!adapter) throw new Error(`未知服务商：${provider}`);
   const test = await runProviderTest(provider);
   const acc = db.prepare('SELECT * FROM ad_accounts WHERE id = ?').get(test.accountId);
   const runId = uid('sync');
@@ -316,7 +316,7 @@ export async function triggerProviderSync({ provider, mode = 'incremental', peri
 
   let syncedCampaigns;
   try {
-    if (!adapter.capabilities.importCampaigns) throw new Error('Sincronização indisponível para este provedor.');
+    if (!adapter.capabilities.importCampaigns) throw new Error('该服务商暂不支持同步。');
     const cfg = getDecryptedConnectionConfig('midia', provider);
     const rows = await readCampaigns(provider, cfg, periodStart, periodEnd);
     const ids = new Set();
@@ -329,7 +329,7 @@ export async function triggerProviderSync({ provider, mode = 'incremental', peri
         db.prepare(`INSERT INTO campaigns (id,account_id,provider,external_id,name,status,utm_source,utm_medium,utm_campaign,data_source,is_paid,created_at,updated_at,currency)
           VALUES (?,?,?,?,?,?,?,'cpc',?,'api_sync',1,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,
           status=excluded.status, updated_at=excluded.updated_at, currency=excluded.currency`).run(id, acc.id, provider, String(row.id),
-          row.name, status, provider === 'google_ads' ? 'google' : 'meta', row.name, now, now, row.currency || test.account?.currency || 'BRL');
+          row.name, status, provider === 'google_ads' ? 'google' : 'meta', row.name, now, now, row.currency || test.account?.currency || 'CNY');
         if (row.metrics) {
           const m = row.metrics;
           let dimId = null;
@@ -368,21 +368,21 @@ export async function triggerProviderSync({ provider, mode = 'incremental', peri
 
 export async function transmitConversion(id) {
   const row = db.prepare('SELECT * FROM conversion_queue WHERE id=?').get(id);
-  if (!row || row.provider !== 'google_ads' || !row.consent_granted || row.click_id_type !== 'gclid') throw new Error('Conversão inelegível.');
+  if (!row || row.provider !== 'google_ads' || !row.consent_granted || row.click_id_type !== 'gclid') throw new Error('该转化不符合条件。');
   if (row.status === 'sent') return {ok:true,status:'sent'};
   const cfg = getDecryptedConnectionConfig('midia','google_ads') || {};
   const customer = String(cfg.customerId || '').replaceAll('-','');
-  if (!/^\d{10}$/.test(customer) || !/^\d+$/.test(cfg.conversionActionId || '')) throw new Error('Configure a conta Google Ads e o ID da ação de conversão.');
+  if (!/^\d{10}$/.test(customer) || !/^\d+$/.test(cfg.conversionActionId || '')) throw new Error('请配置 Google Ads 账号和转化操作 ID。');
   const account = db.prepare('SELECT external_account_id FROM ad_accounts WHERE id=? AND provider=?').get(row.account_id,row.provider);
-  if (account?.external_account_id !== customer) throw new Error('A conta de destino precisa corresponder à conta vinculada.');
+  if (account?.external_account_id !== customer) throw new Error('目标账号必须与已关联的账号一致。');
   const claimed = db.prepare("UPDATE conversion_queue SET status='sending',attempts=attempts+1 WHERE id=? AND status IN ('pending','failed')").run(id);
-  if (!claimed.changes) throw new Error('Envio em andamento.');
+  if (!claimed.changes) throw new Error('正在发送中。');
   try {
     const conversion = {gclid:row.click_id_value,conversionAction:`customers/${customer}/conversionActions/${cfg.conversionActionId}`,
       conversionDateTime:new Date(row.event_time).toISOString().slice(0,19).replace('T',' ')+'+00:00',
       conversionValue:row.value,currencyCode:row.currency,orderId:row.dedup_id,consent:{adUserData:'GRANTED'}};
     const result = await googleRequest(cfg,':uploadClickConversions',{conversions:[conversion],partialFailure:true});
-    if (result.partialFailureError || !result.results?.[0]?.conversionAction) throw new Error('O Google não confirmou a conversão. Confira elegibilidade e ação configurada.');
+    if (result.partialFailureError || !result.results?.[0]?.conversionAction) throw new Error('Google 未确认该转化，请检查是否符合条件及已配置的操作。');
     db.prepare("UPDATE conversion_queue SET status='sent',last_error='',sent_at=? WHERE id=?").run(new Date().toISOString(),id);
     return {ok:true,status:'sent'};
   } catch (error) {

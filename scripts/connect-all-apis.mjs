@@ -1,6 +1,6 @@
 /**
- * Conecta TODAS as APIs do catálogo em custom_tools (1 linha por item do catálogo).
- * Unicidade por nome — URLs iguais (ex. ViaCEP CEP vs UF/rua) entram as duas.
+ * 将商品目录中的全部 API 连接到 custom_tools（目录中每一项一行）。
+ * 按名称去重——相同 URL（例如 ViaCEP 邮编与州/街道接口）会分别插入两条。
  */
 import { db, uid } from '../server/db.mjs';
 import { PUBLIC_API_CATALOG, enrichApiCatalog } from '../server/api-catalog.mjs';

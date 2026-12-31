@@ -43,20 +43,20 @@ export function getValidStages(board) {
     const stages = getSetting('commercial_stages', []);
     if (Array.isArray(stages) && stages.length > 0) return stages;
     return [
-      { id: 'novo', label: 'Novo' },
-      { id: 'qualificacao', label: 'Em análise' },
-      { id: 'proposta', label: 'Proposta' },
-      { id: 'reuniao', label: 'Reunião' },
-      { id: 'fechado', label: 'Fechado' },
+      { id: 'novo', label: '新建' },
+      { id: 'qualificacao', label: '分析中' },
+      { id: 'proposta', label: '提案' },
+      { id: 'reuniao', label: '会议' },
+      { id: 'fechado', label: '已成交' },
     ];
   }
   const stages = getSetting('operational_stages', []);
   if (Array.isArray(stages) && stages.length > 0) return stages;
   return [
-    { id: 'recebido', label: 'Recebido' },
-    { id: 'preparo', label: 'Em andamento' },
-    { id: 'entrega', label: 'Pronto / Envio' },
-    { id: 'concluido', label: 'Concluído' },
+    { id: 'recebido', label: '已接单' },
+    { id: 'preparo', label: '进行中' },
+    { id: 'entrega', label: '备货 / 发货' },
+    { id: 'concluido', label: '已完成' },
   ];
 }
 
@@ -164,12 +164,12 @@ export function moveKanbanCard({
   note = '',
 }) {
   if (!['commercial', 'operational'].includes(board)) {
-    const err = new Error('Quadro inválido. Use "commercial" ou "operational".');
+    const err = new Error('看板无效，请使用"commercial"或"operational"。');
     err.statusCode = 400;
     throw err;
   }
   if (!entityId || !toStage) {
-    const err = new Error('entityId e toStage são obrigatórios.');
+    const err = new Error('entityId 和 toStage 为必填项。');
     err.statusCode = 400;
     throw err;
   }
@@ -179,7 +179,7 @@ export function moveKanbanCard({
   const allowCancel = board === 'operational' && toStage === 'cancelado';
   const stageDef = validStages.find((s) => s.id === toStage);
   if (!stageDef && !allowCancel) {
-    const err = new Error(`Etapa "${toStage}" não existe no funil ${board === 'commercial' ? 'comercial' : 'operacional'}.`);
+    const err = new Error(`阶段"${toStage}"在${board === 'commercial' ? '销售' : '运营'}漏斗中不存在。`);
     err.statusCode = 400;
     throw err;
   }
@@ -189,7 +189,7 @@ export function moveKanbanCard({
   if (board === 'commercial') {
     const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(entityId);
     if (!cur) {
-      const err = new Error('Lead / cliente não encontrado.');
+      const err = new Error('未找到线索/客户。');
       err.statusCode = 404;
       throw err;
     }
@@ -245,10 +245,10 @@ export function moveKanbanCard({
       const autoNote =
         note ||
         (toStage === 'fechado' && financial.status !== 'paid'
-          ? 'Negociação fechada no funil — aguardando pedido/confirmação real de pagamento no Financeiro.'
+          ? '商机已在漏斗中关闭——等待财务模块中的订单/实际付款确认。'
           : stageChanged
-            ? `Movido para ${stageLabel}`
-            : `Reordenado em ${stageLabel}`);
+            ? `已移动到 ${stageLabel}`
+            : `已在 ${stageLabel} 中重新排序`);
 
       historyEntry = recordKanbanHistory({
         board: 'commercial',
@@ -272,7 +272,7 @@ export function moveKanbanCard({
       financial,
       paymentNotice:
         stageChanged && toStage === 'fechado' && financial.status !== 'paid'
-          ? 'Negociação marcada como fechada. O pagamento continua pendente até confirmação real no Financeiro.'
+          ? '商机已标记为关闭。在财务模块实际确认之前，付款仍为待处理。'
           : null,
       historyEntry,
     };
@@ -281,7 +281,7 @@ export function moveKanbanCard({
   // --- Board Operacional (orders) ---
   const cur = db.prepare('SELECT * FROM orders WHERE id = ?').get(entityId);
   if (!cur) {
-    const err = new Error('Pedido não encontrado.');
+    const err = new Error('未找到该订单。');
     err.statusCode = 404;
     throw err;
   }
@@ -334,9 +334,9 @@ export function moveKanbanCard({
           before: { status: finEntry.status },
           after: { status: 'canceled', orderId: entityId },
         });
-        financeSyncNote = 'Título financeiro em aberto cancelado automaticamente.';
+        financeSyncNote = '未结清的财务单据已自动取消。';
       } else if (finEntry && Number(finEntry.paid_cents || 0) > 0) {
-        financeSyncNote = 'Pedido cancelado — há valor já recebido no Financeiro que exige estorno manual.';
+        financeSyncNote = '订单已取消——财务模块中已有收款，需要手动退款。';
       }
       if (cur.stock_state && cur.stock_state !== 'none') {
         const sr = applyOrderStockLifecycle(cur, 'canceled', { actor, skipTransaction: true });
@@ -371,7 +371,7 @@ export function moveKanbanCard({
           before: { status: 'canceled' },
           after: { status: 'pending', orderId: entityId },
         });
-        financeSyncNote = 'Título financeiro reaberto como a receber.';
+        financeSyncNote = '财务单据已重新打开为应收。';
       }
       const reopened = db.prepare('SELECT * FROM orders WHERE id = ?').get(entityId);
       if (reopened && reopened.product_id) {
@@ -400,7 +400,7 @@ export function moveKanbanCard({
   const posChanged = fromPosition !== insertAt;
   let historyEntry = null;
   if (stageChanged || posChanged) {
-    const stageLabel = stageDef?.label || (toStage === 'cancelado' ? 'Cancelado' : toStage);
+    const stageLabel = stageDef?.label || (toStage === 'cancelado' ? '已取消' : toStage);
     historyEntry = recordKanbanHistory({
       board: 'operational',
       entityId,
@@ -414,10 +414,10 @@ export function moveKanbanCard({
         note ||
         financeSyncNote ||
         (toStage === 'concluido' && !isPaid
-          ? 'Pedido concluído operacionalmente — pagamento segue pendente até liquidação no Financeiro.'
+          ? '订单已在运营中完成——在财务模块结清之前，付款仍为待处理。'
           : stageChanged
-            ? `Pedido movido para ${stageLabel}`
-            : `Reordenado em ${stageLabel}`),
+            ? `订单已移动到 ${stageLabel}`
+            : `已在 ${stageLabel} 中重新排序`),
       meta: { totalAmount: Number(updated.total_amount || 0), stockRestored, financeStatus: finEntry?.status || 'none' },
     });
   }
@@ -430,7 +430,7 @@ export function moveKanbanCard({
     stockRestored,
     paymentNotice:
       stageChanged && toStage === 'concluido' && !isPaid
-        ? 'Pedido concluído na esteira. O recebimento permanece pendente até confirmação no Financeiro.'
+        ? '订单已在流程中完成。在财务模块确认之前，收款仍为待处理。'
         : financeSyncNote || null,
     historyEntry,
   };
@@ -438,12 +438,12 @@ export function moveKanbanCard({
 
 export function updateBoardStages({ kind, stages }) {
   if (!['commercial', 'operational'].includes(kind)) {
-    const err = new Error('Tipo de funil inválido.');
+    const err = new Error('漏斗类型无效。');
     err.statusCode = 400;
     throw err;
   }
   if (!Array.isArray(stages) || stages.length === 0) {
-    const err = new Error('Informe pelo menos uma etapa válida.');
+    const err = new Error('请至少提供一个有效阶段。');
     err.statusCode = 400;
     throw err;
   }
@@ -460,7 +460,7 @@ export function updateBoardStages({ kind, stages }) {
     clean.push({ id, label });
   }
   if (clean.length === 0) {
-    const err = new Error('Nenhuma etapa válida encontrada.');
+    const err = new Error('未找到有效阶段。');
     err.statusCode = 400;
     throw err;
   }
@@ -472,7 +472,7 @@ export function updateBoardStages({ kind, stages }) {
     const used = db.prepare("SELECT DISTINCT stage FROM contacts WHERE funil_id IS NULL OR funil_id = ''").all().map((r) => r.stage);
     const orphaned = used.filter((st) => st && !validIds.has(st));
     if (orphaned.length > 0) {
-      const err = new Error(`Não é possível remover a etapa "${orphaned[0]}" porque ainda existem leads nela. Mova-os primeiro.`);
+      const err = new Error(`无法删除阶段"${orphaned[0]}"，因为其中仍有线索，请先移动这些线索。`);
       err.statusCode = 409;
       throw err;
     }
@@ -481,7 +481,7 @@ export function updateBoardStages({ kind, stages }) {
     const used = db.prepare("SELECT DISTINCT op_stage FROM orders WHERE op_stage != 'cancelado'").all().map((r) => r.op_stage);
     const orphaned = used.filter((st) => st && !validIds.has(st));
     if (orphaned.length > 0) {
-      const err = new Error(`Não é possível remover a etapa "${orphaned[0]}" porque ainda existem pedidos nela. Mova-os primeiro.`);
+      const err = new Error(`无法删除阶段"${orphaned[0]}"，因为其中仍有订单，请先移动这些订单。`);
       err.statusCode = 409;
       throw err;
     }

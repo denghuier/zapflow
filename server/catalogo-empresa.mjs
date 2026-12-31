@@ -136,7 +136,7 @@ export function visaoDoCatalogo(empresaId) {
 
 function lerCorpo(b, atual = null) {
   const nome = String(b?.nome ?? atual?.nome ?? '').trim().slice(0, 120);
-  if (nome.length < 2) throw erro(400, 'Dê um nome ao item.');
+  if (nome.length < 2) throw erro(400, '请为商品填写名称。');
   const tipo = TIPOS.includes(b?.tipo) ? b.tipo : atual?.tipo || 'service';
   return {
     nome,
@@ -150,7 +150,7 @@ function lerCorpo(b, atual = null) {
 
 /** Sobe os produtos ativos de uma unidade para o catálogo e liga nas outras. */
 function trazerDaUnidade(empresaId, unidadeId) {
-  if (!unidadesDa(empresaId).some((u) => u.id === unidadeId)) throw erro(400, 'Escolha uma unidade ativa desta empresa.');
+  if (!unidadesDa(empresaId).some((u) => u.id === unidadeId)) throw erro(400, '请选择该企业下已启用的门店。');
   const existentes = new Map(itensDa(empresaId).map((i) => [chaveNome(i.nome), i]));
   const produtos = naUnidade(unidadeId, () => db.prepare('SELECT * FROM products WHERE active = 1 AND catalogo_id IS NULL ORDER BY name').all());
   let novos = 0;
@@ -184,14 +184,14 @@ export function guardaDoCatalogo(req, res, next) {
     return next();
   }
   if (!p?.catalogo_id) return next();
-  if (req.method === 'DELETE') return res.status(409).json({ ok: false, error: 'Este item é do catálogo da empresa. Quem cuida da empresa o desativa na Central › Catálogo.', code: 'ITEM_DA_EMPRESA' });
+  if (req.method === 'DELETE') return res.status(409).json({ ok: false, error: '此商品属于企业商品目录，请由企业管理员在 总部 › 商品目录 中停用。', code: 'ITEM_DA_EMPRESA' });
   const b = req.body || {};
   const mudou = (campo, atual) => b[campo] !== undefined && String(b[campo]).trim() !== String(atual ?? '').trim();
   if (mudou('name', p.name) || mudou('category', p.category) || mudou('description', p.description)) {
-    return res.status(409).json({ ok: false, error: 'Nome, categoria e descrição deste item são da empresa: mudam na Central › Catálogo.', code: 'ITEM_DA_EMPRESA' });
+    return res.status(409).json({ ok: false, error: '此商品的名称、分类和描述属于企业，请在 总部 › 商品目录 中修改。', code: 'ITEM_DA_EMPRESA' });
   }
   if (b.price !== undefined && Math.abs(Number(b.price) - Number(p.price)) > 0.004) {
-    if (!podePrecoProprio()) return res.status(403).json({ ok: false, error: 'A empresa não liberou preço próprio por unidade para os itens do catálogo dela.', code: 'PRECO_DA_EMPRESA' });
+    if (!podePrecoProprio()) return res.status(403).json({ ok: false, error: '企业尚未开放门店为商品目录中的商品自行定价。', code: 'PRECO_DA_EMPRESA' });
     // Depois que a rota gravar, marca o preço como da unidade.
     res.on('finish', () => {
       if (res.statusCode < 400) {
@@ -209,17 +209,17 @@ export function registerCatalogoEmpresaRoutes(app) {
     try {
       res.status(status).json({ ok: true, ...fn() });
     } catch (e) {
-      res.status(e.status || 500).json({ ok: false, error: e.message || 'Falha no catálogo.' });
+      res.status(e.status || 500).json({ ok: false, error: e.message || '商品目录操作失败。' });
     }
   };
   const exigir = (req, empresaId) => {
-    if (req.authType !== 'session' || !req.authUser) throw erro(403, 'Disponível só para quem está logado.');
-    if (!redeDb.prepare("SELECT 1 FROM rede_empresas WHERE id = ? AND status = 'ativa'").get(empresaId)) throw erro(404, 'Empresa não encontrada.');
-    if (!podeEditarPadroes(req.authUser, empresaId)) throw erro(403, 'Só o dono ou quem cuida da empresa inteira mexe no catálogo dela.');
+    if (req.authType !== 'session' || !req.authUser) throw erro(403, '仅登录用户可用。');
+    if (!redeDb.prepare("SELECT 1 FROM rede_empresas WHERE id = ? AND status = 'ativa'").get(empresaId)) throw erro(404, '未找到企业。');
+    if (!podeEditarPadroes(req.authUser, empresaId)) throw erro(403, '仅所有者或企业管理员可修改企业商品目录。');
   };
   const doItem = (req) => {
     const it = itemDoCatalogo(req.params.id);
-    if (!it || it.empresa_id !== req.params.empresa) throw erro(404, 'Item não encontrado.');
+    if (!it || it.empresa_id !== req.params.empresa) throw erro(404, '未找到商品。');
     return it;
   };
 
@@ -230,7 +230,7 @@ export function registerCatalogoEmpresaRoutes(app) {
       () => {
         exigir(req, req.params.empresa);
         const c = lerCorpo(req.body);
-        if (itensDa(req.params.empresa).some((i) => chaveNome(i.nome) === chaveNome(c.nome))) throw erro(409, 'Já existe um item com esse nome no catálogo da empresa.');
+        if (itensDa(req.params.empresa).some((i) => chaveNome(i.nome) === chaveNome(c.nome))) throw erro(409, '企业商品目录中已存在同名商品。');
         const id = uid('cat');
         const t = agora();
         redeDb
@@ -266,9 +266,9 @@ export function registerCatalogoEmpresaRoutes(app) {
   app.post('/api/catalog/v3/products/:id/preco-da-empresa', (req, res) =>
     responder(res, () => {
       const p = db.prepare('SELECT * FROM products WHERE id = ?').get(req.params.id);
-      if (!p?.catalogo_id) throw erro(404, 'Este item não é do catálogo da empresa.');
+      if (!p?.catalogo_id) throw erro(404, '此商品不属于企业商品目录。');
       const it = itemDoCatalogo(p.catalogo_id);
-      if (!it) throw erro(404, 'Item da empresa não encontrado.');
+      if (!it) throw erro(404, '未找到企业商品。');
       db.prepare('UPDATE products SET price = ?, preco_proprio = 0, updated_at = ? WHERE id = ?').run(it.preco, agora(), p.id);
       return { preco: it.preco };
     })

@@ -71,73 +71,73 @@ export const CONNECTION_GROUPS = [
   {
     id: 'whatsapp',
     nome: 'WhatsApp',
-    pergunta: 'Por onde o ZapFlow conversa no WhatsApp?',
+    pergunta: 'ZapFlow 通过哪种方式在 WhatsApp 上对话？',
     multiplo: true,
     provedores: [
       {
         id: 'meta',
-        nome: 'API Oficial da Meta (Cloud API)',
-        resumo: 'Conexão oficial do WhatsApp Business (Meta), com templates e webhook assinado.',
+        nome: 'Meta 官方 API（Cloud API）',
+        resumo: 'WhatsApp Business 官方连接（Meta），支持模板消息和签名 webhook。',
         oficial: true,
         recomendado: true,
-        badge: 'Oficial Meta',
-        ondePegar: { texto: 'Meta for Developers → WhatsApp → Configuração da API', link: 'https://developers.facebook.com/apps' },
+        badge: 'Meta 官方',
+        ondePegar: { texto: 'Meta for Developers → WhatsApp → API 配置', link: 'https://developers.facebook.com/apps' },
         campos: [
           { id: 'phoneNumberId', rotulo: 'Phone Number ID', exemplo: '123456789012345' },
           { id: 'wabaId', rotulo: 'WhatsApp Business Account ID (WABA)', opcional: true, exemplo: '987654321098765' },
-          { id: 'token', rotulo: 'Token de acesso permanente (System User)', secreto: true },
-          { id: 'verifyToken', rotulo: 'Verify Token do webhook', dica: 'Qualquer senha/texto; cadastre o mesmo no Webhook da Meta em /api/whatsapp/webhook.' },
-          { id: 'appSecret', rotulo: 'App Secret (validação HMAC)', secreto: true, opcional: true },
-          { id: 'template', rotulo: 'Template padrão para 1ª mensagem', opcional: true, exemplo: 'hello_world' },
+          { id: 'token', rotulo: '永久访问令牌（System User）', secreto: true },
+          { id: 'verifyToken', rotulo: 'Webhook 验证令牌', dica: '任意密码或文本；请在 Meta 的 Webhook（/api/whatsapp/webhook）中登记相同值。' },
+          { id: 'appSecret', rotulo: 'App Secret（HMAC 校验）', secreto: true, opcional: true },
+          { id: 'template', rotulo: '首条消息的默认模板', opcional: true, exemplo: 'hello_world' },
         ],
       },
       {
         id: 'baileys',
-        nome: 'Baileys (QR Code local)',
-        resumo: 'Conecta lendo o QR code com o celular, direto no servidor do ZapFlow. Sem mensalidade.',
+        nome: 'Baileys（本地二维码）',
+        resumo: '直接用手机扫码连接，运行在 ZapFlow 服务器上，无需月费。',
         nativo: true,
         campos: [],
       },
       {
         id: 'evolution',
         nome: 'Evolution API',
-        resumo: 'Gateway self-hosted ou contratado, baseado no WhatsApp Web.',
-        ondePegar: { texto: 'Documentação da Evolution API', link: 'https://doc.evolution-api.com' },
+        resumo: '基于 WhatsApp Web 的自托管或托管网关。',
+        ondePegar: { texto: 'Evolution API 文档', link: 'https://doc.evolution-api.com' },
         campos: [
-          { id: 'url', rotulo: 'URL da Evolution', tipo: 'url', exemplo: 'https://evolution.seudominio.com' },
+          { id: 'url', rotulo: 'Evolution URL', tipo: 'url', exemplo: 'https://evolution.seudominio.com' },
           { id: 'apiKey', rotulo: 'API key', secreto: true },
-          { id: 'instancia', rotulo: 'Nome da instância', exemplo: 'zapflow' },
+          { id: 'instancia', rotulo: '实例名称', exemplo: 'zapflow' },
         ],
       },
       {
         id: 'zapi',
         nome: 'Z-API',
-        resumo: 'Gateway por QR code em nuvem brasileira.',
-        ondePegar: { texto: 'Painel da Z-API → Instâncias', link: 'https://app.z-api.io' },
+        resumo: '基于云端网关的二维码连接。',
+        ondePegar: { texto: 'Z-API 控制台 → 实例', link: 'https://app.z-api.io' },
         campos: [
-          { id: 'instancia', rotulo: 'ID da instância' },
-          { id: 'token', rotulo: 'Token da instância', secreto: true },
-          { id: 'clientToken', rotulo: 'Client-Token (segurança)', secreto: true, opcional: true },
+          { id: 'instancia', rotulo: '实例 ID' },
+          { id: 'token', rotulo: '实例令牌', secreto: true },
+          { id: 'clientToken', rotulo: 'Client-Token（安全令牌）', secreto: true, opcional: true },
         ],
       },
       {
         id: 'uazapi',
         nome: 'UAZAPI',
-        resumo: 'API de WhatsApp por instância.',
-        ondePegar: { texto: 'Documentação UAZAPI', link: 'https://uazapi.dev' },
+        resumo: '按实例提供的 WhatsApp API。',
+        ondePegar: { texto: 'UAZAPI 文档', link: 'https://uazapi.dev' },
         campos: [
-          { id: 'url', rotulo: 'URL base da UAZAPI', tipo: 'url', exemplo: 'https://free.uazapi.com' },
-          { id: 'token', rotulo: 'Token da instância', secreto: true },
+          { id: 'url', rotulo: 'UAZAPI 基础 URL', tipo: 'url', exemplo: 'https://free.uazapi.com' },
+          { id: 'token', rotulo: '实例令牌', secreto: true },
         ],
       },
       {
         id: 'waha',
         nome: 'WAHA / WPPConnect',
-        resumo: 'Servidor HTTP (Docker/self-hosted) conectado via WhatsApp Web.',
-        ondePegar: { texto: 'Documentação WAHA', link: 'https://waha.devlike.pro' },
+        resumo: '通过 WhatsApp Web 连接的 HTTP 服务器（Docker / 自托管）。',
+        ondePegar: { texto: 'WAHA 文档', link: 'https://waha.devlike.pro' },
         campos: [
-          { id: 'url', rotulo: 'URL do servidor WAHA', tipo: 'url', exemplo: 'http://127.0.0.1:3000' },
-          { id: 'session', rotulo: 'Nome da sessão', exemplo: 'default' },
+          { id: 'url', rotulo: 'WAHA 服务器 URL', tipo: 'url', exemplo: 'http://127.0.0.1:3000' },
+          { id: 'session', rotulo: '会话名称', exemplo: 'default' },
           { id: 'apiKey', rotulo: 'X-Api-Key', secreto: true, opcional: true },
         ],
       },
@@ -145,253 +145,253 @@ export const CONNECTION_GROUPS = [
   },
   {
     id: 'ia',
-    nome: 'IA',
-    pergunta: 'Qual IA escreve respostas, propostas e análises?',
+    nome: 'AI',
+    pergunta: '由哪个 AI 编写回复、提案和分析？',
     multiplo: true,
     provedores: [
       {
         id: 'anthropic',
         nome: 'Claude (Anthropic)',
-        resumo: 'Escreve como gente, segue bem os prompts dos agentes e o funil comercial.',
-        ondePegar: { texto: 'Console da Anthropic → API keys', link: 'https://console.anthropic.com/settings/keys' },
+        resumo: '书写自然，能很好地遵循智能体提示词和销售漏斗规则。',
+        ondePegar: { texto: 'Anthropic Console → API keys', link: 'https://console.anthropic.com/settings/keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-ant-…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'claude-sonnet-5-5', sugestoes: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'] },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'sk-ant-…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'claude-sonnet-5-5', sugestoes: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'] },
         ],
       },
       {
         id: 'openai',
         nome: 'ChatGPT (OpenAI)',
-        resumo: 'Os modelos GPT pela API da OpenAI (usados no atendimento, propostas e Consulta).',
+        resumo: '通过 OpenAI API 使用的 GPT 模型（用于接待、提案与查询）。',
         ondePegar: { texto: 'OpenAI → API keys', link: 'https://platform.openai.com/api-keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'gpt-5-mini', sugestoes: ['gpt-5-mini', 'gpt-5', 'gpt-5-nano'] },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'sk-…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'gpt-5-mini', sugestoes: ['gpt-5-mini', 'gpt-5', 'gpt-5-nano'] },
         ],
       },
       {
         id: 'gemini',
         nome: 'Gemini (Google)',
-        resumo: 'Gemini pelo Google AI Studio. Tem cota grátis para começar.',
+        resumo: '通过 Google AI Studio 使用 Gemini，入门有免费额度。',
         ondePegar: { texto: 'Google AI Studio → Get API key', link: 'https://aistudio.google.com/apikey' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'AIza…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'gemini-flash-latest', sugestoes: ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest'] },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'AIza…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'gemini-flash-latest', sugestoes: ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest'] },
         ],
       },
       {
         id: 'grok',
         nome: 'Grok (xAI)',
-        resumo: 'Os modelos Grok pela API da xAI.',
+        resumo: '通过 xAI API 使用的 Grok 模型。',
         ondePegar: { texto: 'console.x.ai → API keys', link: 'https://console.x.ai' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'xai-…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'grok-4.3', sugestoes: ['grok-4.3', 'grok-4.7'] },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'xai-…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'grok-4.3', sugestoes: ['grok-4.3', 'grok-4.7'] },
         ],
       },
       {
         id: 'deepseek',
         nome: 'DeepSeek',
-        resumo: 'Barato e bom em português para triagem e respostas rápidas.',
+        resumo: '价格便宜，擅长中文的分诊和快速回复。',
         ondePegar: { texto: 'DeepSeek → API keys', link: 'https://platform.deepseek.com/api_keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'deepseek-chat', sugestoes: ['deepseek-chat', 'deepseek-reasoner'] },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'sk-…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'deepseek-chat', sugestoes: ['deepseek-chat', 'deepseek-reasoner'] },
         ],
       },
       {
         id: 'openrouter',
         nome: 'OpenRouter',
-        resumo: 'Uma chave só para Claude, GPT, Gemini, Llama e centenas de modelos.',
+        resumo: '一个密钥即可使用 Claude、GPT、Gemini、Llama 等数百个模型。',
         ondePegar: { texto: 'OpenRouter → Keys', link: 'https://openrouter.ai/settings/keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-or-…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'openai/gpt-5-mini', sugestoes: ['openai/gpt-5-mini', 'anthropic/claude-sonnet-5.5', 'google/gemini-flash-latest'] },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'sk-or-…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'openai/gpt-5-mini', sugestoes: ['openai/gpt-5-mini', 'anthropic/claude-sonnet-5.5', 'google/gemini-flash-latest'] },
         ],
       },
       {
         id: 'ollama',
-        nome: 'Ollama / Compatível OpenAI',
-        resumo: 'Qualquer endpoint /chat/completions local ou próprio (Ollama, LM Studio, Groq, Together).',
+        nome: 'Ollama / OpenAI 兼容',
+        resumo: '任意本地或自有 /chat/completions 端点（Ollama、LM Studio、Groq、Together）。',
         campos: [
-          { id: 'url', rotulo: 'Endereço base', tipo: 'url', exemplo: 'http://127.0.0.1:11434/v1', opcional: true },
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, opcional: true, dica: 'Ollama e LM Studio não pedem chave.' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'llama3.2' },
+          { id: 'url', rotulo: '基础地址', tipo: 'url', exemplo: 'http://127.0.0.1:11434/v1', opcional: true },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, opcional: true, dica: 'Ollama 和 LM Studio 无需密钥。' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'llama3.2' },
         ],
       },
     ],
   },
   {
     id: 'voz',
-    nome: 'Voz',
-    pergunta: 'Quem fala quando o ZapFlow manda áudio no WhatsApp?',
+    nome: '语音',
+    pergunta: 'ZapFlow 在 WhatsApp 上发送语音时由谁来朗读？',
     multiplo: true,
     provedores: [
       {
         id: 'builtin',
-        nome: 'Voz grátis PT-BR (embutida)',
-        resumo: 'Vozes neurais em português prontas de fábrica, sem chave e sem custo.',
+        nome: '免费中文语音（内置）',
+        resumo: '开箱即用的神经网络语音，无需密钥，免费使用。',
         campos: [
-          { id: 'voz', rotulo: 'Voz padrão', exemplo: 'pt-BR-FranciscaNeural', sugestoes: ['pt-BR-FranciscaNeural', 'pt-BR-AntonioNeural', 'pt-BR-ThalitaNeural'] },
+          { id: 'voz', rotulo: '默认语音', exemplo: 'zh-CN-XiaoxiaoNeural', sugestoes: ['zh-CN-XiaoxiaoNeural', 'zh-CN-YunxiNeural', 'zh-CN-XiaoyiNeural'] },
         ],
       },
       {
         id: 'elevenlabs',
         nome: 'ElevenLabs',
-        resumo: 'A voz mais natural em português. Use uma voz da biblioteca ou clone a sua.',
+        resumo: '最自然的语音，可使用语音库中的声音或克隆您自己的声音。',
         ondePegar: { texto: 'ElevenLabs → Developers → API Keys', link: 'https://elevenlabs.io/app/developers/api-keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk_…' },
-          { id: 'voz', rotulo: 'ID da voz', exemplo: 'JBFqnCBsd6RMkjVDRZzb' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'eleven_multilingual_v2', sugestoes: ['eleven_multilingual_v2', 'eleven_flash_v2_5'], opcional: true },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'sk_…' },
+          { id: 'voz', rotulo: '语音 ID', exemplo: 'JBFqnCBsd6RMkjVDRZzb' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'eleven_multilingual_v2', sugestoes: ['eleven_multilingual_v2', 'eleven_flash_v2_5'], opcional: true },
         ],
       },
       {
         id: 'openai',
         nome: 'OpenAI TTS',
-        resumo: 'Vozes prontas da OpenAI usando sua chave BYOK.',
+        resumo: '使用您的 BYOK 密钥调用 OpenAI 的预置语音。',
         ondePegar: { texto: 'OpenAI → API keys', link: 'https://platform.openai.com/api-keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, opcional: true, dica: 'Se vazio, usa a chave OpenAI configurada em IA.' },
-          { id: 'voz', rotulo: 'Voz', exemplo: 'coral', sugestoes: ['coral', 'nova', 'shimmer', 'alloy', 'onyx'] },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, opcional: true, dica: '留空则使用 AI 中配置的 OpenAI 密钥。' },
+          { id: 'voz', rotulo: '语音', exemplo: 'coral', sugestoes: ['coral', 'nova', 'shimmer', 'alloy', 'onyx'] },
         ],
       },
       {
         id: 'voicestudio',
-        nome: 'VoiceStudio Local',
-        resumo: 'Serviço local de voz clonada na porta 3900.',
+        nome: 'VoiceStudio 本地版',
+        resumo: '端口 3900 上的本地克隆语音服务。',
         campos: [
-          { id: 'url', rotulo: 'Endereço do serviço', tipo: 'url', exemplo: 'http://127.0.0.1:3900' },
+          { id: 'url', rotulo: '服务地址', tipo: 'url', exemplo: 'http://127.0.0.1:3900' },
         ],
       },
     ],
   },
   {
     id: 'transcricao',
-    nome: 'Transcrição',
-    pergunta: 'Quem transforma os áudios recebidos em texto?',
+    nome: '语音转写',
+    pergunta: '由谁把收到的语音转成文字？',
     multiplo: true,
     provedores: [
       {
         id: 'groq',
         nome: 'Groq (Whisper)',
-        resumo: 'Whisper large v3 turbo: transcreve áudio em menos de 1 segundo, quase de graça.',
+        resumo: 'Whisper large v3 turbo：不到 1 秒即可转写音频，几乎免费。',
         ondePegar: { texto: 'Groq Console → API Keys', link: 'https://console.groq.com/keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'gsk_…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'whisper-large-v3-turbo', sugestoes: ['whisper-large-v3-turbo', 'whisper-large-v3'], opcional: true },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'gsk_…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'whisper-large-v3-turbo', sugestoes: ['whisper-large-v3-turbo', 'whisper-large-v3'], opcional: true },
         ],
       },
       {
         id: 'elevenlabs',
         nome: 'ElevenLabs (Scribe)',
-        resumo: 'Scribe v2: alta precisão em português com sotaque e ruído de fundo.',
+        resumo: 'Scribe v2：对口音和背景噪音下的语音有高识别精度。',
         ondePegar: { texto: 'ElevenLabs → Developers → API Keys', link: 'https://elevenlabs.io/app/developers/api-keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk_…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'scribe_v2', sugestoes: ['scribe_v2', 'scribe_v1'], opcional: true },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'sk_…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'scribe_v2', sugestoes: ['scribe_v2', 'scribe_v1'], opcional: true },
         ],
       },
       {
         id: 'openai',
         nome: 'OpenAI Whisper',
-        resumo: 'Transcrição direto pela API da OpenAI.',
+        resumo: '直接通过 OpenAI API 转写。',
         ondePegar: { texto: 'OpenAI → API keys', link: 'https://platform.openai.com/api-keys' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true, exemplo: 'sk-…' },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'gpt-4o-mini-transcribe', sugestoes: ['gpt-4o-mini-transcribe', 'whisper-1'], opcional: true },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true, exemplo: 'sk-…' },
+          { id: 'modelo', rotulo: '模型', exemplo: 'gpt-4o-mini-transcribe', sugestoes: ['gpt-4o-mini-transcribe', 'whisper-1'], opcional: true },
         ],
       },
       {
         id: 'deepgram',
         nome: 'Deepgram',
-        resumo: 'Nova-3 rápido com crédito inicial gratuito.',
+        resumo: 'Nova-3 速度快，含免费初始额度。',
         ondePegar: { texto: 'Deepgram Console → API Keys', link: 'https://console.deepgram.com' },
         campos: [
-          { id: 'chave', rotulo: 'Chave de API', secreto: true },
-          { id: 'modelo', rotulo: 'Modelo', exemplo: 'nova-3', opcional: true },
+          { id: 'chave', rotulo: 'API 密钥', secreto: true },
+          { id: 'modelo', rotulo: '模型', exemplo: 'nova-3', opcional: true },
         ],
       },
     ],
   },
   {
     id: 'checkout',
-    nome: 'Checkout',
-    pergunta: 'Onde você recebe os pagamentos das propostas e pedidos?',
+    nome: '结账',
+    pergunta: '您在哪里收取提案和订单的款项？',
     multiplo: true,
     provedores: [
       {
         id: 'pix_manual',
-        nome: 'Pix direto (EMVCo)',
-        resumo: 'Sem intermediário: gera QR Code e copia-e-cola com sua chave Pix direto no CRM.',
+        nome: '直连收款码（EMVCo）',
+        resumo: '无中间商：使用您的收款密钥直接在 CRM 中生成二维码和复制粘贴码。',
         campos: [
-          { id: 'chave', rotulo: 'Chave Pix', exemplo: 'e-mail, celular, CPF/CNPJ ou aleatória' },
-          { id: 'nome', rotulo: 'Nome de quem recebe', exemplo: 'ZAPFLOW' },
-          { id: 'cidade', rotulo: 'Cidade', exemplo: 'SAO PAULO' },
+          { id: 'chave', rotulo: '收款码密钥', exemplo: '电子邮箱、手机号、身份证号/统一社会信用代码或随机码' },
+          { id: 'nome', rotulo: '收款人名称', exemplo: 'ZAPFLOW' },
+          { id: 'cidade', rotulo: '城市', exemplo: 'SAO PAULO' },
         ],
       },
       {
         id: 'mercadopago',
         nome: 'Mercado Pago',
-        resumo: 'Pix na hora e cartão em até 12x com confirmação automática por webhook.',
-        ondePegar: { texto: 'Suas integrações → Credenciais de produção', link: 'https://www.mercadopago.com.br/developers/panel/app' },
+        resumo: '即时收款码和最多 12 期刷卡，通过 webhook 自动确认。',
+        ondePegar: { texto: '您的集成 → 生产环境凭证', link: 'https://www.mercadopago.com.br/developers/panel/app' },
         campos: [
           { id: 'accessToken', rotulo: 'Access token', secreto: true, exemplo: 'APP_USR-…' },
-          { id: 'webhookSecret', rotulo: 'Assinatura secreta do webhook', secreto: true, opcional: true },
+          { id: 'webhookSecret', rotulo: 'Webhook 签名密钥', secreto: true, opcional: true },
         ],
       },
       {
         id: 'stripe',
         nome: 'Stripe',
-        resumo: 'Cartão internacional, Apple Pay e Google Pay pelo Stripe Checkout.',
+        resumo: '通过 Stripe Checkout 支持国际卡、Apple Pay 和 Google Pay。',
         ondePegar: { texto: 'Developers → API keys', link: 'https://dashboard.stripe.com/apikeys' },
         campos: [
           { id: 'secretKey', rotulo: 'Secret key', secreto: true, exemplo: 'sk_live_…' },
-          { id: 'webhookSecret', rotulo: 'Signing secret do webhook', secreto: true, opcional: true, exemplo: 'whsec_…' },
-          { id: 'moeda', rotulo: 'Moeda', exemplo: 'brl', opcional: true },
+          { id: 'webhookSecret', rotulo: 'Webhook signing secret', secreto: true, opcional: true, exemplo: 'whsec_…' },
+          { id: 'moeda', rotulo: '币种', exemplo: 'brl', opcional: true },
         ],
       },
       {
         id: 'asaas',
         nome: 'Asaas',
-        resumo: 'Pix, boleto e cartão com emissão de nota integrada.',
-        ondePegar: { texto: 'Integrações → Chave de API', link: 'https://www.asaas.com/customerApiAccessToken/index' },
+        resumo: '收款码、账单和刷卡，支持集成开票。',
+        ondePegar: { texto: '集成 → API 密钥', link: 'https://www.asaas.com/customerApiAccessToken/index' },
         campos: [
-          { id: 'apiKey', rotulo: 'Chave de API', secreto: true, exemplo: '$aact_…' },
-          { id: 'sandbox', rotulo: 'Usar sandbox (teste)', tipo: 'booleano', opcional: true },
-          { id: 'webhookToken', rotulo: 'Token do webhook', secreto: true, opcional: true },
+          { id: 'apiKey', rotulo: 'API 密钥', secreto: true, exemplo: '$aact_…' },
+          { id: 'sandbox', rotulo: '使用沙盒（测试）', tipo: 'booleano', opcional: true },
+          { id: 'webhookToken', rotulo: 'Webhook 令牌', secreto: true, opcional: true },
         ],
       },
     ],
   },
   {
     id: 'email',
-    nome: 'E-mail',
-    pergunta: 'Por onde saem avisos e cópias de propostas por e-mail?',
+    nome: '电子邮件',
+    pergunta: '通过什么方式发送通知和提案副本邮件？',
     multiplo: false,
     provedores: [
       {
         id: 'resend',
         nome: 'Resend',
-        resumo: 'Envia notificações, resumos do dia e cópias de propostas com entrega limpa.',
+        resumo: '发送通知、每日摘要和提案副本，送达率高。',
         ondePegar: { texto: 'Resend → API Keys', link: 'https://resend.com/api-keys' },
         campos: [
           { id: 'apiKey', rotulo: 'API key', secreto: true, exemplo: 're_…' },
-          { id: 'remetente', rotulo: 'Remetente', tipo: 'email', exemplo: 'ZapFlow <avisos@seudominio.com>' },
+          { id: 'remetente', rotulo: '发件人', tipo: 'email', exemplo: 'ZapFlow <avisos@seudominio.com>' },
         ],
       },
     ],
   },
   {
     id: 'agenda',
-    nome: 'Agenda & Meet',
-    pergunta: 'Qual calendário sincroniza reuniões e gera links oficiais do Google Meet?',
+    nome: '日程与 Meet',
+    pergunta: '哪个日历用于同步会议并生成官方 Google Meet 链接？',
     multiplo: false,
     provedores: [
       {
         id: 'google_calendar',
         nome: 'Google Calendar & Meet (OAuth2)',
-        resumo: 'Conexão oficial com sua conta Google: cria eventos, gera link real do Google Meet, checa disponibilidade e sincroniza nos dois sentidos.',
+        resumo: '与您的 Google 账号官方连接：创建日程、生成真实的 Google Meet 链接、检查可用时段并双向同步。',
         ondePegar: { texto: 'Google Cloud Console → APIs & Services → Credentials (OAuth 2.0)', link: 'https://console.cloud.google.com/apis/credentials' },
         nativo: true,
         campos: [],
@@ -400,14 +400,14 @@ export const CONNECTION_GROUPS = [
   },
   {
     id: 'mcp',
-    nome: 'MCP Local',
-    pergunta: 'Conecte Claude Code, Codex, Cursor ou OpenBot ao ZapFlow',
+    nome: '本地 MCP',
+    pergunta: '将 Claude Code、Codex、Cursor 或 OpenBot 连接到 ZapFlow',
     multiplo: false,
     provedores: [
       {
         id: 'mcp_local',
-        nome: 'Servidor MCP do ZapFlow',
-        resumo: 'Expõe contatos, funil, propostas, agenda, pedidos e Consulta direto para agentes externos.',
+        nome: 'ZapFlow MCP 服务器',
+        resumo: '将联系人、销售漏斗、提案、日程、订单和查询直接提供给外部智能体。',
         nativo: true,
         campos: [],
       },
@@ -415,18 +415,18 @@ export const CONNECTION_GROUPS = [
   },
   {
     id: 'midia',
-    nome: 'Mídia Paga & Analytics',
-    pergunta: 'De quais plataformas de anúncios você quer importar campanhas e devolver conversões?',
+    nome: '付费媒体与分析',
+    pergunta: '您想从哪些广告平台导入广告系列并回传转化？',
     multiplo: true,
     provedores: [
       {
         id: 'google_ads',
         nome: 'Google Ads',
-        resumo: 'Campanhas e desempenho diário via Google Ads. Conversões offline exigem ação configurada e conta elegível.',
+        resumo: '通过 Google Ads 读取广告系列和每日表现。线下回传转化需配置转化操作并满足账号条件。',
         ondePegar: { texto: 'Google Ads API Center (OAuth + Developer Token)', link: 'https://ads.google.com/aw/apicenter' },
         campos: [
-          { id: 'customerId', rotulo: 'Customer ID (sem hífens)', exemplo: '1234567890' },
-          { id: 'conversionActionId', rotulo: 'ID da ação de conversão offline', opcional: true },
+          { id: 'customerId', rotulo: 'Customer ID（不含连字符）', exemplo: '1234567890' },
+          { id: 'conversionActionId', rotulo: '线下转化操作 ID', opcional: true },
           { id: 'loginCustomerId', rotulo: 'MCC / Manager ID', opcional: true },
           { id: 'developerToken', rotulo: 'Developer Token', secreto: true },
           { id: 'clientId', rotulo: 'OAuth Client ID' },
@@ -437,8 +437,8 @@ export const CONNECTION_GROUPS = [
       {
         id: 'meta_ads',
         nome: 'Meta Ads (Facebook / Instagram)',
-        resumo: 'Leitura de campanhas da conta Meta. Importe o relatório para incluir custos.',
-        ondePegar: { texto: 'Meta Business Suite → Usuários do Sistema', link: 'https://business.facebook.com/settings/system-users' },
+        resumo: '读取 Meta 账号的广告系列。导入报表后可计入成本。',
+        ondePegar: { texto: 'Meta Business Suite → 系统用户', link: 'https://business.facebook.com/settings/system-users' },
         campos: [
           { id: 'adAccountId', rotulo: 'Ad Account ID (act_...)', exemplo: 'act_123456789' },
           { id: 'accessToken', rotulo: 'System User Access Token', secreto: true },
@@ -448,7 +448,7 @@ export const CONNECTION_GROUPS = [
       {
         id: 'tiktok_ads',
         nome: 'TikTok Ads',
-        resumo: 'Campanhas, anúncios e Events API do TikTok for Business.',
+        resumo: 'TikTok for Business 的广告系列、广告和 Events API。',
         ondePegar: { texto: 'TikTok for Business Developer Portal', link: 'https://business-api.tiktok.com/' },
         campos: [
           { id: 'advertiserId', rotulo: 'Advertiser ID' },
@@ -458,7 +458,7 @@ export const CONNECTION_GROUPS = [
       {
         id: 'microsoft_ads',
         nome: 'Microsoft Advertising (Bing)',
-        resumo: 'Campanhas, palavras-chave e conversões offline (msclkid).',
+        resumo: '广告系列、关键词和线下转化（msclkid）。',
         ondePegar: { texto: 'Microsoft Advertising Developer Portal', link: 'https://developers.ads.microsoft.com/' },
         campos: [
           { id: 'accountId', rotulo: 'Account ID' },
@@ -469,8 +469,8 @@ export const CONNECTION_GROUPS = [
       {
         id: 'ga4',
         nome: 'Google Analytics 4',
-        resumo: 'Envio server-side de eventos comerciais (Measurement Protocol).',
-        ondePegar: { texto: 'GA4 → Fluxos de dados → Measurement Protocol', link: 'https://analytics.google.com/' },
+        resumo: '服务端发送商业事件（Measurement Protocol）。',
+        ondePegar: { texto: 'GA4 → 数据流 → Measurement Protocol', link: 'https://analytics.google.com/' },
         campos: [
           { id: 'measurementId', rotulo: 'Measurement ID', exemplo: 'G-XXXXXXXXXX' },
           { id: 'apiSecret', rotulo: 'API Secret', secreto: true },
@@ -478,37 +478,37 @@ export const CONNECTION_GROUPS = [
       },
       {
         id: 'webhooks_events',
-        nome: 'Webhooks & API de Eventos',
-        resumo: 'Dispara eventos comerciais assinados para seu data warehouse, n8n ou Make.',
+        nome: 'Webhook 与事件 API',
+        resumo: '将签名的商业事件发送到您的数据仓库、n8n 或 Make。',
         campos: [
-          { id: 'endpointUrl', rotulo: 'URL HTTPS de destino', tipo: 'url', exemplo: 'https://hooks.seudominio.com/zapflow' },
-          { id: 'signingSecret', rotulo: 'Segredo HMAC (opcional)', secreto: true, opcional: true },
+          { id: 'endpointUrl', rotulo: '目标 HTTPS URL', tipo: 'url', exemplo: 'https://hooks.seudominio.com/zapflow' },
+          { id: 'signingSecret', rotulo: 'HMAC 密钥（可选）', secreto: true, opcional: true },
         ],
       },
     ],
   },
   {
     id: 'apis_externas',
-    nome: 'APIs & Dados Públicos',
-    pergunta: 'Credenciais opcionais para ampliar limites de APIs externas e webhooks',
+    nome: 'API 与公共数据',
+    pergunta: '用于提升外部 API 和 webhook 限额的可选凭证',
     multiplo: true,
     provedores: [
       {
         id: 'datajud_cnj',
-        nome: 'CNJ DataJud (Chave própria)',
-        resumo: 'Opcional: substitui a chave pública do CNJ (sujeita a HTTP 429) por sua credencial institucional.',
-        ondePegar: { texto: 'Portal CNJ DataJud → API Pública', link: 'https://datajud-wiki.cnj.jus.br/api-publica/acesso/' },
+        nome: 'CNJ DataJud（自有密钥）',
+        resumo: '可选：用您的机构凭证替换易触发 HTTP 429 的 CNJ 公共密钥。',
+        ondePegar: { texto: 'CNJ DataJud 门户 → 公共 API', link: 'https://datajud-wiki.cnj.jus.br/api-publica/acesso/' },
         campos: [
-          { id: 'apiKey', rotulo: 'APIKey DataJud', secreto: true, exemplo: 'cDZHYzl…' },
+          { id: 'apiKey', rotulo: 'DataJud APIKey', secreto: true, exemplo: 'cDZHYzl…' },
         ],
       },
       {
         id: 'webhook_padrao',
-        nome: 'Webhook de Automação (n8n / Make / ERP)',
-        resumo: 'URL padrão para disparos externos a partir da Consulta, Agentes e Fluxograma.',
+        nome: '自动化 Webhook（n8n / Make / ERP）',
+        resumo: '供查询、智能体和流程图发起外部调用时使用的默认 URL。',
         campos: [
-          { id: 'url', rotulo: 'URL do Webhook', tipo: 'url', exemplo: 'https://n8n.seudominio.com/webhook/zapflow' },
-          { id: 'token', rotulo: 'Bearer / Header Secret (opcional)', secreto: true, opcional: true },
+          { id: 'url', rotulo: 'Webhook URL', tipo: 'url', exemplo: 'https://n8n.seudominio.com/webhook/zapflow' },
+          { id: 'token', rotulo: 'Bearer / Header Secret（可选）', secreto: true, opcional: true },
         ],
       },
     ],
@@ -516,24 +516,24 @@ export const CONNECTION_GROUPS = [
 ];
 
 export const API_V1_ROUTES = [
-  { area: 'contatos', method: 'GET', path: '/api/v1/contacts', summary: 'Listar contatos e leads do CRM' },
-  { area: 'contatos', method: 'POST', path: '/api/v1/contacts', summary: 'Criar ou atualizar contato' },
-  { area: 'propostas', method: 'GET', path: '/api/v1/proposals', summary: 'Listar propostas comerciais' },
-  { area: 'propostas', method: 'POST', path: '/api/v1/proposals', summary: 'Criar rascunho de proposta' },
-  { area: 'propostas', method: 'PATCH', path: '/api/v1/proposals/:id', summary: 'Editar ou atualizar estado da proposta' },
-  { area: 'propostas', method: 'POST', path: '/api/v1/proposals/:id/send', summary: 'Disparar proposta pelo WhatsApp' },
-  { area: 'catalogo', method: 'GET', path: '/api/v1/products', summary: 'Listar produtos e serviços' },
-  { area: 'agenda', method: 'GET', path: '/api/v1/meetings', summary: 'Listar reuniões agendadas' },
-  { area: 'pedidos', method: 'GET', path: '/api/v1/orders', summary: 'Listar pedidos operacionais' },
-  { area: 'consulta', method: 'POST', path: '/api/v1/consult', summary: 'Rodar pergunta na Consulta inteligente' },
-  { area: 'agentes', method: 'GET', path: '/api/v1/agents', summary: 'Listar agentes configurados' },
-  { area: 'sistema', method: 'GET', path: '/api/v1', summary: 'Mapa vivo da API e capacidades' },
+  { area: '联系人', method: 'GET', path: '/api/v1/contacts', summary: '列出 CRM 中的联系人和线索' },
+  { area: '联系人', method: 'POST', path: '/api/v1/contacts', summary: '创建或更新联系人' },
+  { area: '提案', method: 'GET', path: '/api/v1/proposals', summary: '列出商业提案' },
+  { area: '提案', method: 'POST', path: '/api/v1/proposals', summary: '创建提案草稿' },
+  { area: '提案', method: 'PATCH', path: '/api/v1/proposals/:id', summary: '编辑提案或更新提案状态' },
+  { area: '提案', method: 'POST', path: '/api/v1/proposals/:id/send', summary: '通过 WhatsApp 发送提案' },
+  { area: '商品目录', method: 'GET', path: '/api/v1/products', summary: '列出商品和服务' },
+  { area: '日程', method: 'GET', path: '/api/v1/meetings', summary: '列出已安排的会议' },
+  { area: '订单', method: 'GET', path: '/api/v1/orders', summary: '列出运营订单' },
+  { area: '查询', method: 'POST', path: '/api/v1/consult', summary: '在智能查询中执行提问' },
+  { area: '智能体', method: 'GET', path: '/api/v1/agents', summary: '列出已配置的智能体' },
+  { area: '系统', method: 'GET', path: '/api/v1', summary: 'API 实时地图与能力说明' },
 ];
 
 const DEFAULT_SYSTEM_CONFIG = {
-  operatorName: 'Operador ZapFlow',
+  operatorName: 'ZapFlow 运营员',
   operatorEmail: 'operacao@zapflow.local',
-  operatorRole: 'Responsável pela operação',
+  operatorRole: '运营负责人',
   operatorPhone: '',
   operatorBio: '',
   operatorAvatar: '',
@@ -542,7 +542,7 @@ const DEFAULT_SYSTEM_CONFIG = {
   proposalValidityDays: 7,
   defaultNiche: 'geral',
   operators: [
-    { id: 'op_owner', name: 'Operador ZapFlow', email: 'operacao@zapflow.local', role: 'owner', createdAt: new Date().toISOString() },
+    { id: 'op_owner', name: 'ZapFlow 运营员', email: 'operacao@zapflow.local', role: 'owner', createdAt: new Date().toISOString() },
   ],
 };
 
@@ -573,19 +573,19 @@ export function saveProfileAvatarFromDataUrl(dataUrl) {
   const raw = String(dataUrl || '').trim();
   const match = raw.match(/^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
   if (!match) {
-    return { ok: false, status: 400, error: 'Formato inválido. Envie uma imagem PNG, JPEG ou WebP.' };
+    return { ok: false, status: 400, error: '格式无效。请上传 PNG、JPEG 或 WebP 图片。' };
   }
   const b64 = match[2].replace(/\s+/g, '');
   const buf = Buffer.from(b64, 'base64');
   if (!buf.length) {
-    return { ok: false, status: 400, error: 'Arquivo de imagem vazio.' };
+    return { ok: false, status: 400, error: '图片文件为空。' };
   }
   if (buf.length > MAX_AVATAR_BYTES) {
-    return { ok: false, status: 413, error: 'Imagem muito grande. O tamanho máximo permitido é 2 MB.' };
+    return { ok: false, status: 413, error: '图片过大。最大允许大小为 2 MB。' };
   }
   const detected = detectImageTypeFromMagic(buf);
   if (!detected) {
-    return { ok: false, status: 400, error: 'Conteúdo do arquivo não corresponde a uma imagem PNG, JPEG ou WebP válida.' };
+    return { ok: false, status: 400, error: '文件内容不是有效的 PNG、JPEG 或 WebP 图片。' };
   }
 
   fs.mkdirSync(AVATARS_DIR, { recursive: true });
@@ -733,7 +733,7 @@ function buildConnectionsSummary(deps, req) {
     if (g.id === 'whatsapp') {
       if (!ativo && waStatus?.status === 'connected') ativo = 'baileys';
       if (waStatus?.status === 'connected') {
-        provedores.baileys = { status: { preenchido: true, mostra: waStatus.connectedUser?.name || 'Conectado' } };
+        provedores.baileys = { status: { preenchido: true, mostra: waStatus.connectedUser?.name || '已连接' } };
       }
     }
     if (g.id === 'ia' && aiCfg?.provider && aiCfg?.apiKey) {
@@ -751,7 +751,7 @@ function buildConnectionsSummary(deps, req) {
       if (!ativo) ativo = eng;
       if (eng === 'builtin' && !provedores.builtin) {
         provedores.builtin = {
-          voz: { preenchido: true, mostra: voiceCfg?.defaultVoice || 'pt-BR-FranciscaNeural' },
+          voz: { preenchido: true, mostra: voiceCfg?.defaultVoice || 'zh-CN-XiaoxiaoNeural' },
         };
       } else if (eng === 'elevenlabs' && voiceCfg?.elevenLabsKey && !provedores.elevenlabs) {
         provedores.elevenlabs = {
@@ -811,7 +811,7 @@ function syncToNativeConfig(groupId, providerId, plainValues) {
       city: plainValues.cidade || prev.city || 'SAO PAULO',
     });
   } else if (groupId === 'voz') {
-    const prev = getSetting('voice_config', { engine: 'builtin', defaultVoice: 'pt-BR-FranciscaNeural' });
+    const prev = getSetting('voice_config', { engine: 'builtin', defaultVoice: 'zh-CN-XiaoxiaoNeural' });
     setSetting('voice_config', {
       ...prev,
       engine: providerId,
@@ -829,10 +829,10 @@ function hashApiKey(rawKey) {
 export function authenticateApiKey(req, res, next) {
   const header = String(req.headers.authorization || '');
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (!token) return res.status(401).json({ ok: false, error: 'Envie Authorization: Bearer <sua_chave>.' });
+  if (!token) return res.status(401).json({ ok: false, error: '请发送 Authorization: Bearer <您的密钥>。' });
   const hash = hashApiKey(token);
   const row = db.prepare('SELECT id, name, active FROM api_keys WHERE key_hash = ?').get(hash);
-  if (!row || !row.active) return res.status(401).json({ ok: false, error: 'Chave inválida ou revogada.' });
+  if (!row || !row.active) return res.status(401).json({ ok: false, error: '密钥无效或已被撤销。' });
   db.prepare('UPDATE api_keys SET last_used_at = ? WHERE id = ?').run(new Date().toISOString(), row.id);
   req.apiKeyActor = row.name;
   next();
@@ -848,7 +848,7 @@ export function registerSystemRoutes(app, deps) {
     const { group: groupId, provider: providerId } = req.params;
     const g = CONNECTION_GROUPS.find((x) => x.id === groupId);
     const p = g?.provedores.find((x) => x.id === providerId);
-    if (!g || !p) return res.status(404).json({ ok: false, error: 'Provedor não encontrado.' });
+    if (!g || !p) return res.status(404).json({ ok: false, error: '未找到服务商。' });
 
     const body = req.body || {};
     const fields = body.fields && typeof body.fields === 'object' ? body.fields : body;
@@ -885,8 +885,8 @@ export function registerSystemRoutes(app, deps) {
 
     const missing = p.campos.filter((c) => !c.opcional && c.tipo !== 'booleano' && !plainValues[c.id]);
     if (missing.length > 0 && p.campos.length > 0) {
-      const aviso = enderecoMudou && missing.some((m) => m.secreto) ? ' Você trocou o endereço: a chave salva não vai para o endereço novo.' : '';
-      return res.status(400).json({ ok: false, error: `Preencha: ${missing.map((m) => m.rotulo).join(', ')}.${aviso}` });
+      const aviso = enderecoMudou && missing.some((m) => m.secreto) ? ' 您更改了地址：已保存的密钥不会用于新地址。' : '';
+      return res.status(400).json({ ok: false, error: `请填写：${missing.map((m) => m.rotulo).join(', ')}。${aviso}` });
     }
 
     store.providers[groupId][providerId] = nextStored;
@@ -902,7 +902,7 @@ export function registerSystemRoutes(app, deps) {
     const { group: groupId, provider: providerId } = req.params;
     const g = CONNECTION_GROUPS.find((x) => x.id === groupId);
     const p = g?.provedores.find((x) => x.id === providerId);
-    if (!g || !p) return res.status(404).json({ ok: false, error: 'Provedor não encontrado.' });
+    if (!g || !p) return res.status(404).json({ ok: false, error: '未找到服务商。' });
 
     const store = readConnectionsStore();
     store.active[groupId] = providerId;
@@ -935,8 +935,8 @@ export function registerSystemRoutes(app, deps) {
       }
       if (groupId === 'whatsapp' && providerId === 'baileys') {
         const wa = deps.getWhatsAppStatus();
-        if (wa.status === 'connected') return res.json({ ok: true, message: `Conectado como ${wa.connectedUser?.name || 'WhatsApp'}.` });
-        return res.json({ ok: false, error: 'WhatsApp Baileys desconectado. Gere o QR Code para parear.' });
+        if (wa.status === 'connected') return res.json({ ok: true, message: `已连接为 ${wa.connectedUser?.name || 'WhatsApp'}。` });
+        return res.json({ ok: false, error: 'WhatsApp Baileys 已断开。请生成二维码进行配对。' });
       }
       if (groupId === 'ia') {
         const { testConsultAiConnection } = await import('./ai.mjs');
@@ -945,24 +945,24 @@ export function registerSystemRoutes(app, deps) {
       }
       if (groupId === 'voz') {
         const st = await deps.getVoiceStudioStatus();
-        return res.json({ ok: Boolean(st?.online), message: st?.online ? `Motor pronto (${st.voices?.length || 0} vozes disponíveis).` : 'Motor de voz indisponível.' });
+        return res.json({ ok: Boolean(st?.online), message: st?.online ? `引擎已就绪（可用语音 ${st.voices?.length || 0} 个）。` : '语音引擎不可用。' });
       }
       if (groupId === 'checkout' && providerId === 'pix_manual') {
         const pix = getSetting('pix_config', {});
-        if (!pix?.key) return res.json({ ok: false, error: 'Informe sua chave Pix antes de testar.' });
-        return res.json({ ok: true, message: `Pix direto válido para ${pix.merchantName || 'ZAPFLOW'} (${pix.key}).` });
+        if (!pix?.key) return res.json({ ok: false, error: '请先填写您的收款密钥再测试。' });
+        return res.json({ ok: true, message: `直连收款码有效：${pix.merchantName || 'ZAPFLOW'}（${pix.key}）。` });
       }
       if (groupId === 'mcp') {
-        return res.json({ ok: true, message: `Servidor MCP local ativo com ${deps.mcpToolsCount} ferramentas.` });
+        return res.json({ ok: true, message: `本地 MCP 服务器已启用，共 ${deps.mcpToolsCount} 个工具。` });
       }
       const store = readConnectionsStore();
       const saved = store.providers?.[groupId]?.[providerId];
       if (!saved || Object.keys(saved).length === 0) {
-        return res.json({ ok: false, error: 'Salve as credenciais antes de testar.' });
+        return res.json({ ok: false, error: '请先保存凭证再测试。' });
       }
-      return res.json({ ok: true, message: 'Credenciais salvas e cifradas (AES-256) prontas para uso.' });
+      return res.json({ ok: true, message: '凭证已保存并加密（AES-256），可供使用。' });
     } catch (err) {
-      return res.json({ ok: false, error: err instanceof Error ? err.message : 'Falha no teste de conexão.' });
+      return res.json({ ok: false, error: err instanceof Error ? err.message : '连接测试失败。' });
     }
   });
 
@@ -971,17 +971,17 @@ export function registerSystemRoutes(app, deps) {
     const keys = db.prepare('SELECT id, name, prefix, active, last_used_at, created_at FROM api_keys ORDER BY created_at DESC').all().map((k) => ({ ...k }));
     const base = getBaseUrl(req);
     const prompt = [
-      `Você opera o CRM ZapFlow em ${base}.`,
-      `1. Leia GET ${base}/api/v1 para descobrir todas as rotas disponíveis.`,
-      `2. Consulte contatos, propostas, agenda e pedidos antes de agir.`,
-      `3. Use sempre o header Authorization: Bearer <CHAVE>.`,
+      `您正在运营 ${base} 上的 ZapFlow CRM。`,
+      `1. 读取 GET ${base}/api/v1 以了解所有可用路由。`,
+      `2. 操作前先查询联系人、提案、日程和订单。`,
+      `3. 始终使用请求头 Authorization: Bearer <密钥>。`,
     ].join('\n');
     res.json({ ok: true, keys, base, routes: API_V1_ROUTES, prompt });
   });
 
   app.post('/api/system/keys', (req, res) => {
     const name = String(req.body?.name || '').trim().slice(0, 80);
-    if (!name) return res.status(400).json({ ok: false, error: 'Dê um nome para a chave (ex.: Claude Code, n8n).' });
+    if (!name) return res.status(400).json({ ok: false, error: '请为密钥命名（例如：Claude Code、n8n）。' });
     const rawKey = `zf_${crypto.randomBytes(24).toString('hex')}`;
     const prefix = rawKey.slice(0, 10);
     const id = uid('key');
@@ -997,7 +997,7 @@ export function registerSystemRoutes(app, deps) {
 
   app.post('/api/system/keys/:id/revoke', (req, res) => {
     const row = db.prepare('SELECT id FROM api_keys WHERE id = ?').get(req.params.id);
-    if (!row) return res.status(404).json({ ok: false, error: 'Chave não encontrada.' });
+    if (!row) return res.status(404).json({ ok: false, error: '未找到密钥。' });
     db.prepare('UPDATE api_keys SET active = 0 WHERE id = ?').run(row.id);
     res.json({ ok: true });
   });
@@ -1022,7 +1022,7 @@ export function registerSystemRoutes(app, deps) {
       paths[r.path][r.method.toLowerCase()] = {
         summary: r.summary,
         tags: [r.area],
-        responses: { '200': { description: 'Sucesso' } },
+        responses: { '200': { description: '成功' } },
       };
     }
     res.json({
@@ -1110,7 +1110,7 @@ export function registerSystemRoutes(app, deps) {
   app.get('/api/uploads/avatars/:filename', (req, res) => {
     const name = String(req.params.filename || '');
     if (!/^profile_[a-f0-9]+\.(png|jpg|webp)$/i.test(name)) {
-      return res.status(400).json({ ok: false, error: 'Nome de arquivo inválido.' });
+      return res.status(400).json({ ok: false, error: '文件名无效。' });
     }
     const fullPath = path.join(AVATARS_DIR, name);
     if (!fs.existsSync(fullPath)) return res.status(404).end();
@@ -1126,10 +1126,10 @@ export function registerSystemRoutes(app, deps) {
     const name = String(req.body?.name || '').trim().slice(0, 80);
     const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 120);
     const role = String(req.body?.role || 'operador').trim().slice(0, 30);
-    if (!name || !email) return res.status(400).json({ ok: false, error: 'Informe nome e e-mail.' });
+    if (!name || !email) return res.status(400).json({ ok: false, error: '请填写姓名和电子邮箱。' });
     const current = readSystemConfig();
     if (current.operators.some((o) => o.email.toLowerCase() === email)) {
-      return res.status(409).json({ ok: false, error: 'Este e-mail já está na equipe.' });
+      return res.status(409).json({ ok: false, error: '该电子邮箱已在团队中。' });
     }
     const next = {
       ...current,
@@ -1141,7 +1141,7 @@ export function registerSystemRoutes(app, deps) {
 
   app.delete('/api/system/operators/:id', (req, res) => {
     const current = readSystemConfig();
-    if (req.params.id === 'op_owner') return res.status(400).json({ ok: false, error: 'O titular não pode ser removido.' });
+    if (req.params.id === 'op_owner') return res.status(400).json({ ok: false, error: '无法移除所有者。' });
     const next = { ...current, operators: current.operators.filter((o) => o.id !== req.params.id) };
     setSetting('system_config', next);
     res.json({ ok: true, config: next });
@@ -1162,7 +1162,7 @@ export function registerSystemRoutes(app, deps) {
   app.patch('/api/system/guardrails/:id', (req, res) => {
     const id = req.params.id;
     const current = readGuardrails();
-    if (!current[id]) return res.status(404).json({ ok: false, error: 'Trava não encontrada.' });
+    if (!current[id]) return res.status(404).json({ ok: false, error: '未找到限制项。' });
     const patch = req.body || {};
     current[id] = { ...current[id], ...patch };
     setSetting('guardrails_config', current);

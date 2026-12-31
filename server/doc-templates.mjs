@@ -16,12 +16,12 @@ function runPythonDocEngine(payload) {
         try {
           const parsed = JSON.parse(stdout);
           if (parsed.ok) return resolve(parsed);
-          return reject(new Error(parsed.error || stderr || 'Erro no motor Python.'));
+          return reject(new Error(parsed.error || stderr || 'Python 引擎出错。'));
         } catch {
           // fall through
         }
       }
-      reject(new Error(stderr || err?.message || 'Falha ao executar doc_engine.py'));
+      reject(new Error(stderr || err?.message || '执行 doc_engine.py 失败'));
     });
     child.stdin.write(JSON.stringify(payload));
     child.stdin.end();
@@ -183,7 +183,7 @@ function parseImportedFile(filename, contentBase64) {
     const hdrXml = entries.get('word/header1.xml')?.toString('utf8') || entries.get('word/header2.xml')?.toString('utf8') || '';
     const ftrXml = entries.get('word/footer1.xml')?.toString('utf8') || entries.get('word/footer2.xml')?.toString('utf8') || '';
     const bodyHtml = wordXmlToHtml(docXml);
-    if (!bodyHtml.trim()) throw new Error('Não foi possível extrair texto deste arquivo .docx.');
+    if (!bodyHtml.trim()) throw new Error('无法从该 .docx 文件提取文本。');
     return {
       header_html: hdrXml ? wordXmlToHtml(hdrXml) : '',
       body_html: bodyHtml,
@@ -211,128 +211,128 @@ const DEFAULT_TEMPLATES = [
     id: 'tpl_proposta_padrao',
     doc_type: 'proposta',
     theme: 'executivo',
-    name: 'Proposta Comercial Oficial',
-    description: 'Layout executivo com capa tipográfica, diagnóstico do CRM, cronograma em 3 fases, investimento destacado e Pix.',
+    name: '正式商务提案',
+    description: '商务版式：排版封面、CRM 诊断、三阶段时间表、突出显示的投资金额与收款信息。',
     header_html: `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:6px;font-size:8.5pt;color:#475569;">
       <strong style="color:#0f172a;letter-spacing:-0.01em;">{{empresa.nome}}</strong>
-      <span>PROPOSTA COMERCIAL · {{proposta.codigo}} · {{proposta.data}}</span>
+      <span>商务提案 · {{proposta.codigo}} · {{proposta.data}}</span>
     </div>`,
     body_html: `<div class="a4-banner">
-      <div class="a4-banner-sub">PROPOSTA COMERCIAL · REF. {{proposta.codigo}}</div>
+      <div class="a4-banner-sub">商务提案 · 编号 {{proposta.codigo}}</div>
       <div class="a4-banner-title">{{proposta.titulo}}</div>
     </div>
     <div class="a4-meta-grid">
-      <div class="a4-meta-card"><span>Preparada para</span><strong>{{cliente.nome}}</strong></div>
-      <div class="a4-meta-card"><span>Validade da condição</span><strong>Até {{proposta.validade}}</strong></div>
-      <div class="a4-meta-card"><span>Investimento</span><strong>{{proposta.valor}}</strong></div>
+      <div class="a4-meta-card"><span>致</span><strong>{{cliente.nome}}</strong></div>
+      <div class="a4-meta-card"><span>条件有效期</span><strong>至 {{proposta.validade}}</strong></div>
+      <div class="a4-meta-card"><span>投资金额</span><strong>{{proposta.valor}}</strong></div>
     </div>
-    <h3>1. Diagnóstico e Objetivo</h3>
+    <h3>1. 诊断与目标</h3>
     <div class="a4-callout">
       <p style="margin:0;">{{cliente.dor}}</p>
     </div>
-    <p style="margin:0 0 10px;">Esta proposta apresenta o plano de execução desenhado sob medida para <strong>{{cliente.nome}}</strong> ({{cliente.telefone}}), com foco em previsibilidade operacional, ganho de velocidade no atendimento e retorno mensurável.</p>
-    <h3>2. Escopo e Entregáveis</h3>
+    <p style="margin:0 0 10px;">本提案针对 <strong>{{cliente.nome}}</strong>（{{cliente.telefone}}）量身定制执行方案，重点关注运营可预测性、提升接待效率以及可衡量的回报。</p>
+    <h3>2. 范围与交付物</h3>
     <div>{{ia.escopo}}</div>
-    <h3>3. Cronograma de Implantação</h3>
+    <h3>3. 实施时间表</h3>
     <ul style="margin:6px 0 12px 18px;padding:0;">
-      <li><strong>Semana 1 — Alinhamento e Setup:</strong> configuração do ambiente, fluxos prioritários e validação de metas com {{cliente.nome}}.</li>
-      <li><strong>Semana 2 — Operação Assistida:</strong> ativação em produção, ajustes finos de atendimento e acompanhamento direto no WhatsApp.</li>
-      <li><strong>Semana 3 em diante — Escala e Otimização:</strong> revisão de indicadores, relatórios executivos e melhorias contínuas.</li>
+      <li><strong>第 1 周 — 对齐与配置：</strong>配置环境、优先流程，并与 {{cliente.nome}} 确认目标。</li>
+      <li><strong>第 2 周 — 辅助运营：</strong>上线运行、细致调整接待流程，并在 WhatsApp 上直接跟进。</li>
+      <li><strong>第 3 周起 — 扩展与优化：</strong>复盘指标、管理层报告与持续改进。</li>
     </ul>
     <div class="a4-price-strip">
       <div>
-        <div style="font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;opacity:0.75;">INVESTIMENTO TOTAL · {{produto.nome}}</div>
-        <div style="font-size:9pt;opacity:0.88;margin-top:2px;">Pagamento via Pix: {{pix.chave}} · Condição válida até {{proposta.validade}}</div>
+        <div style="font-size:8pt;letter-spacing:0.08em;text-transform:uppercase;opacity:0.75;">总投入 · {{produto.nome}}</div>
+        <div style="font-size:9pt;opacity:0.88;margin-top:2px;">收款方式：{{pix.chave}} · 条件有效期至 {{proposta.validade}}</div>
       </div>
       <strong>{{proposta.valor}}</strong>
     </div>
-    <h3>4. Próximos Passos</h3>
-    <p style="margin:0;">Para iniciar imediatamente, basta responder <strong>“De acordo”</strong> no WhatsApp ou efetuar a confirmação via Pix. Nossa equipe inicia o onboarding no mesmo dia útil.</p>`,
+    <h3>4. 后续步骤</h3>
+    <p style="margin:0;">如需立即启动，只需在 WhatsApp 回复<strong>“同意”</strong>或通过收款码确认付款。我们的团队将在同一工作日内开始接入。</p>`,
     footer_html: `<div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;font-size:8pt;color:#64748b;">
       <span>{{empresa.nome}} · {{operador.nome}}</span>
-      <span>Confidencial · {{cliente.nome}} · {{proposta.valor}}</span>
+      <span>保密 · {{cliente.nome}} · {{proposta.valor}}</span>
     </div>`,
   },
   {
     id: 'tpl_contrato_padrao',
     doc_type: 'contrato',
     theme: 'juridico',
-    name: 'Contrato de Prestação de Serviços',
-    description: 'Instrumento jurídico formal em papel marfim com qualificação das partes, 6 cláusulas completas, LGPD, foro e assinatura dupla.',
+    name: '服务提供合同',
+    description: '正式法律文书，象牙色纸张，含双方信息、6 条完整条款、《个人信息保护法》、管辖法院与双方签署。',
     header_html: `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:6px;font-size:8.5pt;color:#475569;">
       <strong style="color:#1c1917;">{{empresa.nome}}</strong>
-      <span>INSTRUMENTO PARTICULAR DE CONTRATO · {{proposta.codigo}}</span>
+      <span>私人合同文书 · {{proposta.codigo}}</span>
     </div>`,
     body_html: `<div class="a4-banner">
-      <div class="a4-banner-sub">INSTRUMENTO PARTICULAR DE PRESTAÇÃO DE SERVIÇOS</div>
+      <div class="a4-banner-sub">服务提供私人合同文书</div>
       <div class="a4-banner-title">{{proposta.titulo}}</div>
     </div>
     <div class="a4-meta-grid">
-      <div class="a4-meta-card"><span>Contratante</span><strong>{{cliente.nome}}</strong></div>
-      <div class="a4-meta-card"><span>Contratada</span><strong>{{empresa.nome}}</strong></div>
-      <div class="a4-meta-card"><span>Valor Acordado</span><strong>{{proposta.valor}}</strong></div>
+      <div class="a4-meta-card"><span>委托方</span><strong>{{cliente.nome}}</strong></div>
+      <div class="a4-meta-card"><span>受托方</span><strong>{{empresa.nome}}</strong></div>
+      <div class="a4-meta-card"><span>约定金额</span><strong>{{proposta.valor}}</strong></div>
     </div>
     <div class="a4-callout">
-      <p style="margin:0 0 6px;"><strong>CONTRATADA:</strong> {{empresa.nome}}, neste ato representada por {{operador.nome}} ({{operador.email}}).</p>
-      <p style="margin:0;"><strong>CONTRATANTE:</strong> {{cliente.nome}}, contato oficial via WhatsApp {{cliente.telefone}}.</p>
+      <p style="margin:0 0 6px;"><strong>受托方：</strong>{{empresa.nome}}，由 {{operador.nome}}（{{operador.email}}）代表。</p>
+      <p style="margin:0;"><strong>委托方：</strong>{{cliente.nome}}，官方联系方式为 WhatsApp {{cliente.telefone}}。</p>
     </div>
-    <h3>Cláusula 1ª — Do Objeto</h3>
-    <p style="margin:0 0 8px;">O presente instrumento tem por objeto a prestação dos serviços descritos abaixo, referente a <strong>{{produto.nome}}</strong>:</p>
+    <h3>第一条 — 标的</h3>
+    <p style="margin:0 0 8px;">本合同标的为下述服务，相关商品为 <strong>{{produto.nome}}</strong>：</p>
     <div>{{ia.escopo}}</div>
-    <h3>Cláusula 2ª — Da Remuneração e Pagamento</h3>
-    <p style="margin:0 0 10px;">Pelos serviços contratados, a CONTRATANTE pagará à CONTRATADA o valor total de <strong>{{proposta.valor}}</strong>, mediante transferência Pix para a chave <strong>{{pix.chave}}</strong> ou condição formalizada entre as partes.</p>
-    <h3>Cláusula 3ª — Dos Prazos e Obrigações</h3>
-    <p style="margin:0 0 10px;">A CONTRATADA compromete-se a executar o escopo com diligência técnica e relatórios periódicos. A CONTRATANTE obriga-se a fornecer acessos, aprovações e informações necessárias em tempo hábil.</p>
-    <h3>Cláusula 4ª — Confidencialidade e LGPD</h3>
-    <p style="margin:0 0 10px;">As partes obrigam-se a manter sigilo absoluto sobre dados comerciais, credenciais e informações tratadas durante a vigência deste contrato, em estrita observância à Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
-    <h3>Cláusula 5ª — Vigência, Rescisão e Foro</h3>
-    <p style="margin:0 0 12px;">Este contrato entra em vigor na data de sua assinatura ({{proposta.data}}), podendo ser rescindido por qualquer das partes mediante aviso prévio escrito de 15 (quinze) dias. Fica eleito o foro da comarca da CONTRATADA para dirimir eventuais controvérsias.</p>
+    <h3>第二条 — 报酬与付款</h3>
+    <p style="margin:0 0 10px;">就上述服务，委托方应向受托方支付总额 <strong>{{proposta.valor}}</strong>，通过收款码转入 <strong>{{pix.chave}}</strong> 或按双方确认的条件支付。</p>
+    <h3>第三条 — 期限与义务</h3>
+    <p style="margin:0 0 10px;">受托方承诺以专业审慎的方式执行约定范围并定期提交报告。委托方有义务及时提供必要的访问权限、审批和信息。</p>
+    <h3>第四条 — 保密与《个人信息保护法》</h3>
+    <p style="margin:0 0 10px;">双方有义务在本合同有效期内对商业数据、凭证及处理的信息严格保密，并严格遵守《个人信息保护法》。</p>
+    <h3>第五条 — 有效期、解除与管辖</h3>
+    <p style="margin:0 0 12px;">本合同自签署之日（{{proposta.data}}）起生效，任何一方均可提前 15（十五）日书面通知解除。因本合同产生争议的，由受托方所在地法院管辖。</p>
     <div style="margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:32px;page-break-inside:avoid;">
       <div style="text-align:center;">
         <div style="border-top:1px solid #334155;padding-top:6px;font-size:9.5pt;font-weight:700;">{{empresa.nome}}</div>
-        <div style="font-size:8.5pt;color:#64748b;">CONTRATADA · {{operador.nome}}</div>
+        <div style="font-size:8.5pt;color:#64748b;">受托方 · {{operador.nome}}</div>
       </div>
       <div style="text-align:center;">
         <div style="border-top:1px solid #334155;padding-top:6px;font-size:9.5pt;font-weight:700;">{{cliente.nome}}</div>
-        <div style="font-size:8.5pt;color:#64748b;">CONTRATANTE · Data: ____/____/______</div>
+        <div style="font-size:8.5pt;color:#64748b;">委托方 · 日期：____/____/______</div>
       </div>
     </div>`,
     footer_html: `<div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;font-size:8pt;color:#64748b;">
-      <span>{{empresa.nome}} · Contrato de Prestação de Serviços</span>
-      <span>Ref.: {{proposta.codigo}} · Emitido em {{proposta.data}}</span>
+      <span>{{empresa.nome}} · 服务提供合同</span>
+      <span>编号：{{proposta.codigo}} · 签发于 {{proposta.data}}</span>
     </div>`,
   },
   {
     id: 'tpl_aviso_padrao',
     doc_type: 'aviso',
     theme: 'tech',
-    name: 'Aviso / Comunicado Oficial',
-    description: 'Comunicado moderno com cabeçalho em destaque, resumo do destinatário, quadro de orientação e assinatura do responsável.',
+    name: '通知 / 正式公告',
+    description: '现代风格公告：突出页眉、收件人摘要、指引栏和负责人签名。',
     header_html: `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:6px;font-size:8.5pt;color:#475569;">
       <strong style="color:#0f172a;">{{empresa.nome}}</strong>
-      <span>COMUNICADO OFICIAL · {{proposta.codigo}} · {{proposta.data}}</span>
+      <span>正式公告 · {{proposta.codigo}} · {{proposta.data}}</span>
     </div>`,
     body_html: `<div class="a4-banner">
-      <div class="a4-banner-sub">COMUNICADO OFICIAL · {{empresa.nome}}</div>
+      <div class="a4-banner-sub">正式公告 · {{empresa.nome}}</div>
       <div class="a4-banner-title">{{proposta.titulo}}</div>
     </div>
     <div class="a4-meta-grid">
-      <div class="a4-meta-card"><span>Destinatário</span><strong>{{cliente.nome}}</strong></div>
-      <div class="a4-meta-card"><span>Data de Emissão</span><strong>{{proposta.data}}</strong></div>
-      <div class="a4-meta-card"><span>Responsável</span><strong>{{operador.nome}}</strong></div>
+      <div class="a4-meta-card"><span>收件人</span><strong>{{cliente.nome}}</strong></div>
+      <div class="a4-meta-card"><span>签发日期</span><strong>{{proposta.data}}</strong></div>
+      <div class="a4-meta-card"><span>负责人</span><strong>{{operador.nome}}</strong></div>
     </div>
-    <p style="margin:0 0 12px;">Prezado(a) <strong>{{cliente.nome}}</strong>,</p>
-    <p style="margin:0 0 12px;">Encaminhamos este comunicado oficial para registrar e alinhar as informações abaixo referentes ao seu atendimento junto à <strong>{{empresa.nome}}</strong>:</p>
-    <h3>Informações e Orientações</h3>
+    <p style="margin:0 0 12px;">尊敬的 <strong>{{cliente.nome}}</strong>：</p>
+    <p style="margin:0 0 12px;">现发送本正式公告，以记录并对齐您与 <strong>{{empresa.nome}}</strong> 之间相关的以下接待信息：</p>
+    <h3>信息与指引</h3>
     <div class="a4-callout">
       <div>{{ia.escopo}}</div>
     </div>
-    <h3>Canal de Atendimento e Confirmação</h3>
-    <p style="margin:0 0 14px;">Em caso de dúvidas, necessidade de reagendamento ou confirmação imediata, nossa equipe permanece à disposição pelo WhatsApp cadastrado ({{cliente.telefone}}) ou pelo e-mail <strong>{{operador.email}}</strong>.</p>
-    <p style="margin:18px 0 0;">Atenciosamente,<br/><strong>{{operador.nome}}</strong><br/><span style="font-size:9pt;opacity:0.75;">{{empresa.nome}} · Operação e Relacionamento</span></p>`,
+    <h3>接待与确认渠道</h3>
+    <p style="margin:0 0 14px;">如有疑问、需要改期或立即确认，我们的团队可通过登记的手机号 WhatsApp（{{cliente.telefone}}）或邮箱 <strong>{{operador.email}}</strong> 为您服务。</p>
+    <p style="margin:18px 0 0;">此致敬礼，<br/><strong>{{operador.nome}}</strong><br/><span style="font-size:9pt;opacity:0.75;">{{empresa.nome}} · 运营与客户关系</span></p>`,
     footer_html: `<div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;padding-top:6px;font-size:8pt;color:#64748b;">
-      <span>{{empresa.nome}} · Comunicado Oficial</span>
-      <span>Destinatário: {{cliente.nome}} · {{proposta.data}}</span>
+      <span>{{empresa.nome}} · 正式公告</span>
+      <span>收件人：{{cliente.nome}} · {{proposta.data}}</span>
     </div>`,
   },
 ];
@@ -400,7 +400,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
     const docType = ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : 'proposta';
     const name = String(b.name || '').trim().slice(0, 120);
     const bodyHtml = String(b.body_html || '').trim();
-    if (!name || !bodyHtml) return res.status(400).json({ ok: false, error: 'Informe nome e conteúdo do modelo.' });
+    if (!name || !bodyHtml) return res.status(400).json({ ok: false, error: '请填写模板名称和内容。' });
     const id = uid('tpl');
     const now = new Date().toISOString();
     const isDefault = b.is_default ? 1 : 0;
@@ -430,7 +430,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
 
   app.patch('/api/doc-templates/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM document_templates WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Modelo não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: '未找到模板。' });
     const b = req.body || {};
     const docType = b.doc_type && ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : cur.doc_type;
     const name = b.name !== undefined ? String(b.name).trim().slice(0, 120) : cur.name;
@@ -451,7 +451,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
 
   app.post('/api/doc-templates/:id/set-default', (req, res) => {
     const cur = db.prepare('SELECT * FROM document_templates WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Modelo não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: '未找到模板。' });
     db.prepare('UPDATE document_templates SET is_default = 0 WHERE doc_type = ?').run(cur.doc_type);
     db.prepare('UPDATE document_templates SET is_default = 1, updated_at = ? WHERE id = ?').run(new Date().toISOString(), cur.id);
     res.json({ ok: true });
@@ -459,7 +459,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
 
   app.delete('/api/doc-templates/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM document_templates WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ ok: false, error: 'Modelo não encontrado.' });
+    if (!cur) return res.status(404).json({ ok: false, error: '未找到模板。' });
     db.prepare('DELETE FROM document_templates WHERE id = ?').run(cur.id);
     res.json({ ok: true });
   });
@@ -469,8 +469,8 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
       const b = req.body || {};
       const filename = String(b.filename || 'modelo.txt').trim();
       const docType = ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : 'proposta';
-      const name = String(b.name || filename.replace(/\.[^.]+$/, '')).trim().slice(0, 120) || 'Modelo importado';
-      if (!b.contentBase64) return res.status(400).json({ ok: false, error: 'Envie o arquivo para importar.' });
+      const name = String(b.name || filename.replace(/\.[^.]+$/, '')).trim().slice(0, 120) || '导入的模板';
+      if (!b.contentBase64) return res.status(400).json({ ok: false, error: '请上传要导入的文件。' });
 
       const parsed = filename.toLowerCase().endsWith('.docx')
         ? await runPythonDocEngine({ action: 'import_docx', content_base64: b.contentBase64 })
@@ -487,7 +487,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
         id,
         docType,
         name,
-        `Importado de ${filename}`,
+        `导入自 ${filename}`,
         parsed.header_html,
         parsed.body_html,
         parsed.footer_html,
@@ -500,7 +500,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
       const row = db.prepare('SELECT * FROM document_templates WHERE id = ?').get(id);
       res.status(201).json({ ok: true, template: { ...row, margins: JSON.parse(row.margins_json || '{}') }, engine: filename.toLowerCase().endsWith('.docx') ? 'python3' : 'node' });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao importar modelo.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : '导入模板失败。' });
     }
   });
 
@@ -510,7 +510,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
       const b = req.body || {};
       const docType = ['proposta', 'contrato', 'aviso'].includes(String(b.doc_type)) ? String(b.doc_type) : 'proposta';
       const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(String(b.contact_id || ''));
-      if (!contact) return res.status(400).json({ ok: false, error: 'Selecione um cliente do CRM.' });
+      if (!contact) return res.status(400).json({ ok: false, error: '请选择 CRM 中的客户。' });
 
       const id = uid('prop');
       const instructions = String(b.instructions || '').trim();
@@ -528,21 +528,21 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
           const orders = db.prepare('SELECT item_name, total_amount FROM orders WHERE contact_id = ? ORDER BY created_at DESC LIMIT 5').all(contact.id);
           const product = b.product_id ? db.prepare('SELECT * FROM products WHERE id = ?').get(String(b.product_id)) : null;
           const contextBlob = [
-            `Tipo: ${docType.toUpperCase()}`,
-            `Cliente: ${contact.name} | WhatsApp: ${contact.phone} | Etapa: ${contact.stage} | Nicho: ${contact.niche}`,
-            dossier.summary ? `Dossiê: ${dossier.summary}` : '',
-            dossier.pain ? `Dor: ${dossier.pain}` : '',
-            product ? `Produto: ${product.name} (R$ ${product.price}) — ${product.description || ''}` : '',
-            orders.length ? `Pedidos: ${orders.map((o) => `${o.item_name} (R$ ${o.total_amount})`).join('; ')}` : '',
-            recentMsgs.length ? `Mensagens:\n${recentMsgs.map((m) => `[${m.sender}] ${m.body}`).join('\n')}` : '',
-            instructions ? `Diretriz: ${instructions}` : '',
+            `类型：${docType.toUpperCase()}`,
+            `客户：${contact.name} | WhatsApp：${contact.phone} | 阶段：${contact.stage} | 行业：${contact.niche}`,
+            dossier.summary ? `档案：${dossier.summary}` : '',
+            dossier.pain ? `痛点：${dossier.pain}` : '',
+            product ? `商品：${product.name} (¥ ${product.price}) — ${product.description || ''}` : '',
+            orders.length ? `订单：${orders.map((o) => `${o.item_name} (¥ ${o.total_amount})`).join('; ')}` : '',
+            recentMsgs.length ? `消息：\n${recentMsgs.map((m) => `[${m.sender}] ${m.body}`).join('\n')}` : '',
+            instructions ? `要求：${instructions}` : '',
           ]
             .filter(Boolean)
             .join('\n');
 
           const aiOut = await callBYOK({
             system:
-              'Redija o miolo objetivo em português BR para o documento comercial usando SOMENTE os dados reais fornecidos. Use parágrafos curtos e bullets (•).',
+              '用简体中文撰写这份商业文档的正文，只使用提供的真实数据。用简短段落和项目符号（•）。',
             messages: [{ role: 'user', content: contextBlob }],
             maxTokens: 600,
             telemetry: {
@@ -604,7 +604,7 @@ export function registerDocTemplateRoutes(app, { callBYOK }) {
         usedAi: Boolean(aiScopeText),
       });
     } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Falha ao gerar documento via Python.' });
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : '通过 Python 生成文档失败。' });
     }
   });
 }

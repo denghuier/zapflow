@@ -103,7 +103,7 @@ try {
   const C = outra.unidade.id;
   const p = (await ok('/api/rede/pessoas', { method: 'POST', body: { nome: 'Pia', email: 'pia@consulta.local', senha: 'SenhaForte123', acessos: [{ tipo: 'unidade', alvoId: A, cargoId: cargos.find((c) => c.nome === 'Atendente').id }] } }));
   const pid = p.pessoa?.id || p.id;
-  const ontem = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const ontem = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
   const naC = { 'x-zapflow-unidade': C };
   const r1 = await api('/api/horas', { method: 'POST', headers: naC, body: { pessoa_id: pid, data: ontem, minutos: 60 } });
   assert.equal(r1.status, 403, `gestor da outra empresa não lança horas da Pia (${r1.text})`);
@@ -114,7 +114,7 @@ try {
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'lancar_horas', arguments: { pessoa_id: pid, data: ontem, minutos: 60 } } }),
   });
   const mj = await mcp.json();
-  assert.ok(mj.error && /não trabalha nesta unidade/.test(mj.error.message), `MCP da outra empresa: recusado (${JSON.stringify(mj).slice(0, 200)})`);
+  assert.ok(mj.error && /不属于此门店/.test(mj.error.message), `MCP da outra empresa: recusado (${JSON.stringify(mj).slice(0, 200)})`);
   assert.equal((await api('/api/horas', { method: 'POST', body: { pessoa_id: pid, data: ontem, minutos: 30 } })).status, 201, 'na unidade dela, passa');
 
   console.log('ok: Consulta respeita alcance e R$, planejador não grava, ações pedem permissão, horas só da unidade');

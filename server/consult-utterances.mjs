@@ -427,7 +427,7 @@ export const INTENT_SEEDS = [
       'timezone {tz}',
       'what time in {tz}',
     ],
-    slots: { tz: ['America/Sao_Paulo', 'America/New_York', 'Europe/Lisbon', 'UTC'] },
+    slots: { tz: ['Asia/Shanghai', 'America/New_York', 'Europe/Lisbon', 'UTC'] },
   },
   {
     id: 'pais',

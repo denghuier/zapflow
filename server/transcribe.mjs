@@ -39,7 +39,7 @@ export async function transcribeAudio(buffer, mimetype = 'audio/ogg', config = g
     body: form,
     signal: AbortSignal.timeout(30000),
   });
-  if (!res.ok) throw new Error(`Transcrição (${config.provider}) respondeu ${res.status}`);
+  if (!res.ok) throw new Error(`转写（${config.provider}）响应 ${res.status}`);
   const json = await res.json();
   return String(json.text || '').trim() || null;
 }

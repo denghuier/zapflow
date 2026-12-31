@@ -46,10 +46,10 @@ export function ehPedidoDaApi(url: string, origem: string): boolean {
   }
 }
 
-/** A unidade guardada deixou de valer (arquivada, ou outra pessoa entrou nesta aba). */
+/** 保存的门店已失效（被归档，或另一个人在此标签页登录了）。 */
 export function unidadeRecusada(status: number, corpo: { code?: string; error?: string } | null): boolean {
   if (status === 403 && corpo?.code === 'UNIDADE_SEM_ACESSO') return true;
-  return status === 404 && /Unidade não encontrada ou arquivada/.test(String(corpo?.error || ''));
+  return status === 404 && /未找到该门店或该门店已归档/.test(String(corpo?.error || ''));
 }
 
 /**

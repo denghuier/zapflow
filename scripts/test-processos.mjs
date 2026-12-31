@@ -113,7 +113,7 @@ try {
   assert.match(r.json.error, /Briefing aprovado/, 'não conclui com entregável obrigatório pendente');
   await ok(`/api/processos/${proc.id}/entregaveis/${ent.id}`, { method: 'POST', body: { entregue: true, evidencia: 'https://drive/briefing.pdf' } });
   r = await ok(`${url(briefing)}/acao`, { method: 'POST', body: { acao: 'concluir' } });
-  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
   assert.equal(r.etapas[0].data_realizada, hoje);
   assert.equal(data(r, 'Layout e paleta', 'data_inicio_prevista'), hoje, 'terminou cedo: a próxima pode começar já');
   assert.equal((await api(`/api/processos/${proc.id}/entregaveis/${ent.id}`, { method: 'POST', body: { entregue: false } })).status, 409, 'etapa concluída não reabre entregável');

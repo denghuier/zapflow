@@ -81,18 +81,18 @@ export function pacotesDoCliente(clienteId) {
 
 export function criarPacote({ cliente_id, nome, total, validade = null, contrato_id = null, contrato_item_id = null, product_id = null }, autor = {}) {
   const c = db.prepare('SELECT id, name FROM contacts WHERE id = ?').get(String(cliente_id || ''));
-  if (!c) throw erro(400, 'Cliente não encontrado.');
+  if (!c) throw erro(400, '未找到客户。');
   const n = Number(total);
-  if (!Number.isInteger(n) || n < 1 || n > 1000) throw erro(400, 'Número de sessões: de 1 a 1000.');
+  if (!Number.isInteger(n) || n < 1 || n > 1000) throw erro(400, '次数：1 到 1000。');
   const t = String(nome || '').trim().slice(0, 200);
-  if (!t) throw erro(400, 'Dê um nome ao pacote (ex.: "10 sessões de fisioterapia").');
-  if (validade && !dataValida(validade)) throw erro(400, 'Validade inválida.');
+  if (!t) throw erro(400, '请为套餐填写名称（例如：“10 次理疗”）。');
+  if (validade && !dataValida(validade)) throw erro(400, '有效期无效。');
   const id = uid('pac');
   const r = db
     .prepare('INSERT OR IGNORE INTO pacotes (id, cliente_id, contrato_id, contrato_item_id, product_id, nome, total, validade, criado_por, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(id, c.id, contrato_id, contrato_item_id, product_id, t, n, validade || null, autor.autorNome || '', new Date().toISOString());
   if (!r.changes) return null;
-  registrarEvento({ clienteId: c.id, entidade: { tipo: 'cliente', id: c.id }, tipo: 'pacote.criado', resumo: `Pacote: ${t} (${n} sessões${validade ? `, até ${dataBr(validade)}` : ''})`, autor });
+  registrarEvento({ clienteId: c.id, entidade: { tipo: 'cliente', id: c.id }, tipo: 'pacote.criado', resumo: `套餐：${t}（${n} 次${validade ? `，有效期至 ${dataBr(validade)}` : ''}）`, autor });
   return formatar(db.prepare('SELECT * FROM pacotes WHERE id = ?').get(id));
 }
 
@@ -102,49 +102,49 @@ function avisarSeAcabando(p, autor) {
   if (f.status === 'cancelado') return;
   const c = db.prepare('SELECT name, vendedor_id FROM contacts WHERE id = ?').get(p.cliente_id);
   if (f.restantes > 0 && f.restantes <= limite) {
-    criarAviso({ chave: `pacote:${p.id}:${f.restantes}`, tipo: 'pacote_acabando', titulo: `${f.restantes === 1 ? '1 sessão restante' : `${f.restantes} sessões restantes`}: ${c?.name || ''}`, texto: `${p.nome}: ${f.usadas} de ${f.total} usadas. Boa hora para oferecer o próximo pacote.`, clienteId: p.cliente_id, responsavelId: c?.vendedor_id || null });
+    criarAviso({ chave: `pacote:${p.id}:${f.restantes}`, tipo: 'pacote_acabando', titulo: `${f.restantes === 1 ? '剩余 1 次' : `剩余 ${f.restantes} 次`}：${c?.name || ''}`, texto: `${p.nome}：已使用 ${f.usadas}/${f.total} 次，适合推荐下一个套餐。`, clienteId: p.cliente_id, responsavelId: c?.vendedor_id || null });
     try {
-      agendarPosVenda({ clienteId: p.cliente_id, tipo: 'upsell', titulo: `Oferecer novo pacote: ${p.nome}`, data: localDate(), mensagem: `Oi! Falta ${f.restantes === 1 ? '1 sessão' : `${f.restantes} sessões`} do seu pacote "${p.nome}". Quer já garantir o próximo?`, origem: 'pacote', chave: `pacote-upsell:${p.id}` }, autor);
+      agendarPosVenda({ clienteId: p.cliente_id, tipo: 'upsell', titulo: `推荐新套餐：${p.nome}`, data: localDate(), mensagem: `您好！您的套餐“${p.nome}”只剩 ${f.restantes === 1 ? '1 次' : `${f.restantes} 次`}。现在要续购下一个套餐吗？`, origem: 'pacote', chave: `pacote-upsell:${p.id}` }, autor);
     } catch {}
   }
-  if (f.restantes === 0) criarAviso({ chave: `pacote:${p.id}:0`, tipo: 'pacote_esgotado', titulo: `Pacote acabou: ${c?.name || ''}`, texto: `${p.nome}: todas as ${f.total} sessões usadas.`, clienteId: p.cliente_id, responsavelId: c?.vendedor_id || null });
+  if (f.restantes === 0) criarAviso({ chave: `pacote:${p.id}:0`, tipo: 'pacote_esgotado', titulo: `套餐已用完：${c?.name || ''}`, texto: `${p.nome}：全部 ${f.total} 次已用完。`, clienteId: p.cliente_id, responsavelId: c?.vendedor_id || null });
 }
 
 export function usarSessao(pacoteId, { data = null, nota = '' } = {}, autor = {}) {
   const p = db.prepare('SELECT * FROM pacotes WHERE id = ?').get(String(pacoteId || ''));
-  if (!p) throw erro(404, 'Pacote não encontrado.');
-  if (p.status === 'cancelado') throw erro(409, 'Pacote cancelado.');
+  if (!p) throw erro(404, '未找到套餐。');
+  if (p.status === 'cancelado') throw erro(409, '套餐已取消。');
   const d = data || localDate();
-  if (!dataValida(d) || d > localDate()) throw erro(400, 'Data inválida (não vale data futura).');
-  if (usadas(p.id) >= p.total) throw erro(409, 'Todas as sessões deste pacote já foram usadas.');
-  if (p.validade && d > p.validade) throw erro(409, `O pacote venceu em ${dataBr(p.validade)}.`);
+  if (!dataValida(d) || d > localDate()) throw erro(400, '日期无效（不能是未来日期）。');
+  if (usadas(p.id) >= p.total) throw erro(409, '此套餐的所有次数均已用完。');
+  if (p.validade && d > p.validade) throw erro(409, `套餐已于 ${dataBr(p.validade)} 过期。`);
   db.prepare('INSERT INTO pacote_usos (id, pacote_id, data, nota, autor_nome, criado_em) VALUES (?, ?, ?, ?, ?, ?)').run(uid('uso'), p.id, d, String(nota || '').slice(0, 300), autor.autorNome || '', new Date().toISOString());
   const u = usadas(p.id);
-  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'cliente', id: p.cliente_id }, tipo: 'pacote.sessao', resumo: `Sessão ${u}/${p.total} de ${p.nome}${nota ? `: ${String(nota).slice(0, 100)}` : ''}`, autor });
+  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'cliente', id: p.cliente_id }, tipo: 'pacote.sessao', resumo: `第 ${u}/${p.total} 次服务 · ${p.nome}${nota ? `: ${String(nota).slice(0, 100)}` : ''}`, autor });
   avisarSeAcabando(p, autor);
   return formatar(p);
 }
 
 export function desfazerUso(usoId, { motivo = '' } = {}, autor = {}) {
   const u = db.prepare('SELECT * FROM pacote_usos WHERE id = ?').get(String(usoId || ''));
-  if (!u) throw erro(404, 'Sessão não encontrada.');
-  if (u.status !== 'ok') throw erro(409, 'Já desfeita.');
+  if (!u) throw erro(404, '未找到该次服务记录。');
+  if (u.status !== 'ok') throw erro(409, '已撤销。');
   const m = String(motivo || '').trim();
-  if (!m) throw erro(400, 'Diga o motivo (fica guardado).');
+  if (!m) throw erro(400, '请填写原因（将被记录）。');
   db.prepare("UPDATE pacote_usos SET status = 'desfeito', desfeito_motivo = ? WHERE id = ?").run(m.slice(0, 300), u.id);
   const p = db.prepare('SELECT * FROM pacotes WHERE id = ?').get(u.pacote_id);
-  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'cliente', id: p.cliente_id }, tipo: 'pacote.desfeito', resumo: `Sessão de ${dataBr(u.data)} desfeita (${p.nome})`, motivo: m, autor });
+  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'cliente', id: p.cliente_id }, tipo: 'pacote.desfeito', resumo: `已撤销 ${dataBr(u.data)} 的服务（${p.nome}）`, motivo: m, autor });
   return formatar(p);
 }
 
 export function cancelarPacote(pacoteId, { motivo = '' } = {}, autor = {}) {
   const p = db.prepare('SELECT * FROM pacotes WHERE id = ?').get(String(pacoteId || ''));
-  if (!p) throw erro(404, 'Pacote não encontrado.');
-  if (p.status === 'cancelado') throw erro(409, 'Já cancelado.');
+  if (!p) throw erro(404, '未找到套餐。');
+  if (p.status === 'cancelado') throw erro(409, '已取消。');
   const m = String(motivo || '').trim();
-  if (!m) throw erro(400, 'Diga o motivo (fica guardado).');
+  if (!m) throw erro(400, '请填写原因（将被记录）。');
   db.prepare("UPDATE pacotes SET status = 'cancelado' WHERE id = ?").run(p.id);
-  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'cliente', id: p.cliente_id }, tipo: 'pacote.cancelado', resumo: `Pacote cancelado: ${p.nome}`, motivo: m, autor });
+  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'cliente', id: p.cliente_id }, tipo: 'pacote.cancelado', resumo: `套餐已取消：${p.nome}`, motivo: m, autor });
   return formatar(db.prepare('SELECT * FROM pacotes WHERE id = ?').get(p.id));
 }
 
@@ -181,11 +181,11 @@ export function pacoteDoProduto(productId) {
 }
 
 export function salvarPacoteDoProduto(productId, { sessoes, validade_dias } = {}) {
-  if (!db.prepare('SELECT 1 FROM products WHERE id = ?').get(String(productId || ''))) throw erro(404, 'Item não encontrado.');
+  if (!db.prepare('SELECT 1 FROM products WHERE id = ?').get(String(productId || ''))) throw erro(404, '未找到商品。');
   const s = sessoes === null || sessoes === '' || sessoes === undefined || Number(sessoes) === 0 ? null : Number(sessoes);
-  if (s !== null && (!Number.isInteger(s) || s < 1 || s > 1000)) throw erro(400, 'Sessões: de 1 a 1000.');
+  if (s !== null && (!Number.isInteger(s) || s < 1 || s > 1000)) throw erro(400, '次数：1 到 1000。');
   const v = validade_dias === null || validade_dias === '' || validade_dias === undefined || Number(validade_dias) === 0 ? null : Number(validade_dias);
-  if (v !== null && (!Number.isInteger(v) || v < 1 || v > 3650)) throw erro(400, 'Validade: de 1 a 3650 dias.');
+  if (v !== null && (!Number.isInteger(v) || v < 1 || v > 3650)) throw erro(400, '有效期：1 到 3650 天。');
   db.prepare('UPDATE products SET pacote_sessoes = ?, pacote_validade_dias = ? WHERE id = ?').run(s, s ? v : null, productId);
   return pacoteDoProduto(productId);
 }
@@ -195,7 +195,7 @@ export function registerPacotesRoutes(app) {
     try {
       res.status(status).json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : 'Falha nos pacotes.' });
+      res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : '套餐操作失败。' });
       if (!e.statusCode) console.error('[pacotes]', e);
     }
   };

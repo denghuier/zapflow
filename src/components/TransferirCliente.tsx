@@ -37,10 +37,10 @@ export function TransferirCliente({ clienteId, onFechar, onFeito }: { clienteId:
         setOp(r);
         setDestino(r.maisPerto || r.unidades.find((u) => u.mesmaEmpresa)?.id || '');
       })
-      .catch((e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.'));
+      .catch((e) => setErro(e instanceof Error ? e.message : '加载失败。'));
   }, [clienteId]);
 
-  const de = (u: Opcoes['unidades'][number]) => [u.cidade && `${u.cidade}${u.uf ? `/${u.uf}` : ''}`, u.distanciaKm !== null && `≈ ${u.distanciaKm} km do cliente`, !u.mesmaEmpresa && `outra empresa: ${u.empresa}`].filter(Boolean).join(' · ');
+  const de = (u: Opcoes['unidades'][number]) => [u.cidade && `${u.cidade}${u.uf ? `/${u.uf}` : ''}`, u.distanciaKm !== null && `距客户约 ${u.distanciaKm} km`, !u.mesmaEmpresa && `其他企业：${u.empresa}`].filter(Boolean).join(' · ');
 
   return (
     <div className="pn-modal-fundo" role="presentation" onClick={() => !cena && onFechar()}>
@@ -65,18 +65,18 @@ export function TransferirCliente({ clienteId, onFechar, onFeito }: { clienteId:
             ]);
             setCena({ destino: r.destino.nome, chegou: true });
             await espera(semMovimento ? 400 : 850);
-            onFeito(r.juntou ? `A unidade ${r.destino.nome} já tinha este cliente: o histórico foi juntado lá.` : `Cliente transferido para ${r.destino.nome}.`);
+            onFeito(r.juntou ? `${r.destino.nome} 门店已有此客户：历史记录已合并到该门店。` : `客户已转移到 ${r.destino.nome}。`);
           } catch (err) {
             setCena(null);
-            setErro(err instanceof Error ? err.message : 'Não foi possível transferir.');
+            setErro(err instanceof Error ? err.message : '无法转移。');
           } finally {
             setOcupado(false);
           }
         }}
       >
         <div className="pn-modal-topo">
-          <h3 id="trf-titulo">Transferir para outra unidade</h3>
-          <button type="button" className="btn pn-icone" aria-label="Fechar" onClick={onFechar}><X size={16} /></button>
+          <h3 id="trf-titulo">转移到其他门店</h3>
+          <button type="button" className="btn pn-icone" aria-label="关闭" onClick={onFechar}><X size={16} /></button>
         </div>
         {cena && op ? (
           <div className={`trf-cena${cena.chegou ? ' chegou' : ''}`} role="status" aria-live="polite">
@@ -94,51 +94,51 @@ export function TransferirCliente({ clienteId, onFechar, onFeito }: { clienteId:
               <small>{op.origem.nome}</small>
               <small>{cena.destino}</small>
             </div>
-            <p className="trf-status">{cena.chegou ? `${op.cliente.nome} chegou em ${cena.destino}.` : `Levando dados, notas${op.copiaConversa ? ' e conversa' : ''}…`}</p>
+            <p className="trf-status">{cena.chegou ? `${op.cliente.nome} 已到达 ${cena.destino}。` : `正在传送数据、备注${op.copiaConversa ? '和对话' : ''}…`}</p>
           </div>
         ) : !op ? (
-          <p className="pn-modal-texto">{erro || 'Carregando…'}</p>
+          <p className="pn-modal-texto">{erro || '加载中…'}</p>
         ) : op.jaTransferido ? (
-          <p className="pn-modal-texto">Este cliente já foi transferido para <strong>{op.jaTransferido.unidade}</strong>. Motivo: {op.jaTransferido.motivo}</p>
+          <p className="pn-modal-texto">此客户已转移到 <strong>{op.jaTransferido.unidade}</strong>。原因：{op.jaTransferido.motivo}</p>
         ) : !op.permitido ? (
-          <p className="pn-modal-texto">Esta unidade não transfere clientes. Quem decide é o ajuste “transferência” em Configurações › Regras de trabalho.</p>
+          <p className="pn-modal-texto">本门店不允许转移客户。由 设置 › 工作规则 中的“转移”选项决定。</p>
         ) : !op.unidades.length ? (
-          <p className="pn-modal-texto">Não há outra unidade ativa para receber o cliente.</p>
+          <p className="pn-modal-texto">没有其他启用的门店可以接收该客户。</p>
         ) : (
           <>
             <p className="pn-modal-texto">
               <MapPin size={13} /> {op.cliente.nome}
-              {op.cliente.cidade ? ` está em ${op.cliente.cidade}${op.cliente.uf ? `/${op.cliente.uf}` : ''}` : op.cliente.uf ? ` está em ${op.cliente.uf}` : ': sem endereço, a distância não aparece'}
-              {op.origem.distanciaKm !== null ? `, ≈ ${op.origem.distanciaKm} km daqui (${op.origem.nome}).` : '.'}
+              {op.cliente.cidade ? ` 位于 ${op.cliente.cidade}${op.cliente.uf ? `/${op.cliente.uf}` : ''}` : op.cliente.uf ? ` 位于 ${op.cliente.uf}` : '：无地址，无法显示距离'}
+              {op.origem.distanciaKm !== null ? `，距此处约 ${op.origem.distanciaKm} km（${op.origem.nome}）。` : '。'}
             </p>
-            <div className="trf-lista" role="radiogroup" aria-label="Unidade de destino">
+            <div className="trf-lista" role="radiogroup" aria-label="目标门店">
               {op.unidades.map((u) => (
                 <label key={u.id} className={`trf-opcao${destino === u.id ? ' ativo' : ''}`}>
                   <input type="radio" name="destino" value={u.id} checked={destino === u.id} onChange={() => setDestino(u.id)} />
                   <span>
-                    <strong>{u.nome}{u.id === op.maisPerto && <em className="pp-flag ok">mais perto</em>}</strong>
-                    <small>{de(u) || 'sem endereço cadastrado'}</small>
+                    <strong>{u.nome}{u.id === op.maisPerto && <em className="pp-flag ok">最近</em>}</strong>
+                    <small>{de(u) || '未登记地址'}</small>
                   </span>
                 </label>
               ))}
             </div>
             <label className="pn-campo">
-              <span>Motivo</span>
-              <textarea className="input" rows={2} required value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: mora perto da outra unidade" />
+              <span>原因</span>
+              <textarea className="input" rows={2} required value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="例如：住在另一家门店附近" />
             </label>
             <p className="trf-nota">
-              Vão juntos: dados, notas internas{op.copiaConversa ? ' e a conversa' : ''}. Aqui o cliente fica marcado como transferido, com o histórico.
+              一并转移：数据、内部备注{op.copiaConversa ? '和对话' : ''}。此处的客户会被标记为已转移，并保留历史记录。
               {(op.pendencias.processosAbertos > 0 || op.pendencias.contratosAtivos > 0) && (
-                <> Os {op.pendencias.contratosAtivos} contrato(s) e {op.pendencias.processosAbertos} processo(s) abertos continuam nesta unidade.</>
+                <> 未结的 {op.pendencias.contratosAtivos} 份合同和 {op.pendencias.processosAbertos} 个流程仍留在本门店。</>
               )}
             </p>
           </>
         )}
         {erro && op && <p className="proposal-error" role="alert">{erro}</p>}
         <div className="pn-acoes" hidden={Boolean(cena)}>
-          <button type="button" className="btn" onClick={onFechar}>Voltar</button>
+          <button type="button" className="btn" onClick={onFechar}>返回</button>
           {op?.permitido && !op.jaTransferido && op.unidades.length > 0 && (
-            <button type="submit" className="btn btn-acao" disabled={ocupado || !destino || !motivo.trim()}><ArrowRightLeft size={14} /> Transferir</button>
+            <button type="submit" className="btn btn-acao" disabled={ocupado || !destino || !motivo.trim()}><ArrowRightLeft size={14} /> 转移</button>
           )}
         </div>
       </form>

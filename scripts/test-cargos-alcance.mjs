@@ -58,7 +58,7 @@ try {
 
   // ── Só os meus ──
   // (o servidor de teste já vem com um cliente de exemplo sem dono: fica de fora da comparação)
-  const nomes = async (c) => (await ok('/api/contacts', undefined, c)).map((x) => x.name).filter((n) => !/Exemplo/.test(n)).sort();
+  const nomes = async (c) => (await ok('/api/contacts', undefined, c)).map((x) => x.name).filter((n) => !/示例/.test(n)).sort();
   // Vendedor não atende a fila: lead sem dono fica com quem atende (atendente, recepção, gestor).
   assert.deepEqual(await nomes(vera), ['Cliente da Vera'], 'Vera vê só os dela');
   assert.equal((await vera(`/api/contacts/${doDavi.id}/carteira`)).status, 403, 'ficha do cliente do Davi: fora do alcance');

@@ -49,7 +49,7 @@ function avisarSemUnidade() {
   const onde = (new Error().stack || '').split('\n').slice(3, 6).map((l) => l.trim()).join(' | ');
   if (avisosSemUnidade.has(onde)) return;
   avisosSemUnidade.add(onde);
-  console.warn(`[unidade] acesso ao banco sem unidade definida: ${onde}`);
+  console.warn(`[unidade] 未指定门店时访问数据库：${onde}`);
 }
 
 // Versão da lista de clientes, por banco: sobe a cada gravação na tabela contacts. A tela de
@@ -248,7 +248,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS products (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
-    category TEXT NOT NULL DEFAULT 'Serviço',
+    category TEXT NOT NULL DEFAULT '服务',
     price REAL NOT NULL DEFAULT 0,
     stock INTEGER NOT NULL DEFAULT -1, -- -1 = ilimitado / serviço
     description TEXT NOT NULL DEFAULT '',
@@ -285,7 +285,7 @@ db.exec(`
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     phone TEXT NOT NULL,
-    category TEXT NOT NULL DEFAULT 'Insumos',
+    category TEXT NOT NULL DEFAULT '原料',
     notes TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
   );
@@ -306,7 +306,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS expenses (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
-    category TEXT NOT NULL DEFAULT 'Operacional',
+    category TEXT NOT NULL DEFAULT '运营',
     amount REAL NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
   );
@@ -339,7 +339,7 @@ db.exec(`
 
   CREATE TABLE IF NOT EXISTS consult_chats (
     id TEXT PRIMARY KEY,
-    title TEXT NOT NULL DEFAULT 'Nova consulta',
+    title TEXT NOT NULL DEFAULT '新查询',
     preview TEXT NOT NULL DEFAULT '',
     saved INTEGER NOT NULL DEFAULT 0,
     turns_json TEXT NOT NULL DEFAULT '[]',
@@ -394,7 +394,7 @@ export function setSetting(key, value) {
 // Data "YYYY-MM-DD" no fuso da operação. O servidor costuma rodar em UTC, e
 // toISOString().slice(0, 10) vira o dia seguinte a partir das 21h de Brasília.
 // O fuso é o configurado em Conexões → Agenda (o mesmo da agenda); padrão: São Paulo.
-export const OPERATION_TZ = 'America/Sao_Paulo';
+export const OPERATION_TZ = 'Asia/Shanghai';
 // O fuso fica guardado por 1 s por unidade: o financeiro chama localDate milhares de vezes por
 // requisição, e cada chamada lia a configuração do banco e criava um Intl novo.
 export function operationTimezone() {
@@ -525,27 +525,27 @@ export function seedDefaults() {
   }
   if (!getSetting('workspace_profile')) {
     setSetting('workspace_profile', {
-      businessName: 'Minha Empresa',
-      ownerName: 'Você',
+      businessName: '我的公司',
+      ownerName: '我',
       defaultMeetBase: 'https://meet.google.com/new',
-      tone: 'Consultivo, direto e humano em português do Brasil',
+      tone: '专业、直接、亲切的简体中文',
     });
   }
   if (!getSetting('commercial_stages')) {
     setSetting('commercial_stages', [
-      { id: 'novo', label: 'Novo' },
-      { id: 'qualificacao', label: 'Em análise' },
-      { id: 'proposta', label: 'Proposta' },
-      { id: 'reuniao', label: 'Reunião' },
-      { id: 'fechado', label: 'Fechado' },
+      { id: 'novo', label: '新线索' },
+      { id: 'qualificacao', label: '分析中' },
+      { id: 'proposta', label: '提案' },
+      { id: 'reuniao', label: '会议' },
+      { id: 'fechado', label: '已成交' },
     ]);
   }
   if (!getSetting('operational_stages')) {
     setSetting('operational_stages', [
-      { id: 'recebido', label: 'Recebido' },
-      { id: 'preparo', label: 'Em andamento' },
-      { id: 'entrega', label: 'Pronto / Envio' },
-      { id: 'concluido', label: 'Concluído' },
+      { id: 'recebido', label: '已接单' },
+      { id: 'preparo', label: '进行中' },
+      { id: 'entrega', label: '待发货' },
+      { id: 'concluido', label: '已完成' },
     ]);
   }
 
@@ -556,38 +556,38 @@ export function seedDefaults() {
     const defaultAgents = [
       {
         id: 'ag_sdr',
-        name: 'Clara · Triagem & SDR',
+        name: 'Clara · 分诊与 SDR',
         role: 'sdr',
         niche: 'geral',
         system_prompt:
-          'Você faz o primeiro atendimento no WhatsApp com empatia e objetividade. Descubra a dor real do cliente, urgência e orçamento com no máximo 1 pergunta por vez. Atualize o dossiê do cliente e indique o melhor produto do catálogo.',
+          '你在 WhatsApp 上进行首次接待，富有同理心且简明扼要。每次最多提 1 个问题，了解客户的真实痛点、紧急程度和预算。更新客户档案并推荐目录中最合适的商品。',
         tools: ['update_dossier', 'match_product', 'schedule_meet'],
       },
       {
         id: 'ag_closer',
-        name: 'Marcos · Oferta & Proposta',
+        name: 'Marcos · 报价与提案',
         role: 'closer',
         niche: 'geral',
         system_prompt:
-          'Você analisa o dossiê do cliente e o catálogo de produtos/estoque, monta uma proposta sob medida explicando como resolve a dor específica dele e conduz para fechamento ou reunião no Meet.',
+          '你分析客户档案和商品目录/库存，量身定制一份提案，说明如何解决其具体痛点，并推动成交或安排 Meet 会议。',
         tools: ['match_product', 'create_proposal', 'check_stock'],
       },
       {
         id: 'ag_followup',
-        name: 'Lia · Follow-up & Marketing',
+        name: 'Lia · 跟进与营销',
         role: 'followup',
         niche: 'geral',
         system_prompt:
-          'Você faz follow-up inteligente baseado no contexto real do dossiê (nunca mande "oi sumiu"). Traga um dado útil, prova social ou condição especial conectada à necessidade do cliente.',
+          '你基于档案中的真实上下文进行智能跟进（绝不说“你怎么不回了”）。带来与客户需求相关的有用信息、社会证明或特别优惠。',
         tools: ['read_dossier', 'send_campaign'],
       },
       {
         id: 'ag_adv',
-        name: 'Dr. IA · Triagem & DataJud',
+        name: 'Dr. AI · 分诊与 DataJud',
         role: 'niche',
         niche: 'advogado',
         system_prompt:
-          'Você acolhe clientes de escritório de advocacia, organiza os fatos para resumo da causa ao advogado (sem dar parecer definitivo nem prometer ganho de causa) e consulta movimentações no DataJud CNJ traduzindo o juridiquês em 2 linhas simples.',
+          '你接待律师事务所的客户，整理事实以便律师了解案情概要（不给出定论性意见，也不承诺胜诉），并查询 DataJud CNJ 的案件进展，用两行通俗的话解释法律术语。',
         tools: ['datajud_lookup', 'update_dossier'],
       },
     ];
@@ -603,28 +603,28 @@ export function seedDefaults() {
   const wfCount = db.prepare('SELECT COUNT(*) as c FROM workflows').get().c;
   if (wfCount === 0) {
     const nodes = [
-      { id: 'n1', type: 'default', position: { x: 40, y: 150 }, data: { label: 'Gatilho: Nova mensagem WhatsApp', kind: 'trigger', config: 'Qualquer mensagem recebida via Baileys' } },
-      { id: 'n2', type: 'default', position: { x: 310, y: 150 }, data: { label: 'Estudo do Cliente (Dossiê Vivo)', kind: 'dossier', config: 'Extrai dor, orçamento, nicho e intenção' } },
-      { id: 'n3', type: 'default', position: { x: 590, y: 40 }, data: { label: 'Agente Triagem & SDR', kind: 'agent', agentId: 'ag_sdr', config: 'Qualifica e faz match com catálogo' } },
-      { id: 'n4', type: 'default', position: { x: 590, y: 165 }, data: { label: 'Superpoder de Nicho (DataJud / Nutri / Site)', kind: 'pack', config: 'Executa consulta externa conforme o nicho' } },
-      { id: 'n5', type: 'default', position: { x: 590, y: 290 }, data: { label: 'Agente Oferta & Proposta', kind: 'agent', agentId: 'ag_closer', config: 'Gera proposta personalizada + checa estoque' } },
-      { id: 'n6', type: 'default', position: { x: 900, y: 100 }, data: { label: 'Agenda Google Meet', kind: 'meeting', config: 'Sugere horário e gera link da reunião' } },
-      { id: 'n7', type: 'default', position: { x: 900, y: 245 }, data: { label: 'Agente Follow-up (24h)', kind: 'followup', agentId: 'ag_followup', config: 'Retoma conversa com base no dossiê' } },
+      { id: 'n1', type: 'default', position: { x: 40, y: 150 }, data: { label: '触发器：新的 WhatsApp 消息', kind: 'trigger', config: '通过 Baileys 收到的任意消息' } },
+      { id: 'n2', type: 'default', position: { x: 310, y: 150 }, data: { label: '客户分析（动态档案）', kind: 'dossier', config: '提取痛点、预算、行业和意向' } },
+      { id: 'n3', type: 'default', position: { x: 590, y: 40 }, data: { label: '分诊与 SDR 智能体', kind: 'agent', agentId: 'ag_sdr', config: '分诊并与商品目录匹配' } },
+      { id: 'n4', type: 'default', position: { x: 590, y: 165 }, data: { label: '行业超能力（DataJud / 营养 / 网站）', kind: 'pack', config: '按行业执行外部查询' } },
+      { id: 'n5', type: 'default', position: { x: 590, y: 290 }, data: { label: '报价与提案智能体', kind: 'agent', agentId: 'ag_closer', config: '生成个性化提案并检查库存' } },
+      { id: 'n6', type: 'default', position: { x: 900, y: 100 }, data: { label: 'Google Meet 日程', kind: 'meeting', config: '建议时间并生成会议链接' } },
+      { id: 'n7', type: 'default', position: { x: 900, y: 245 }, data: { label: '跟进智能体（24 小时）', kind: 'followup', agentId: 'ag_followup', config: '基于档案重新发起对话' } },
     ];
     const edges = [
       { id: 'e1-2', source: 'n1', target: 'n2', animated: true },
-      { id: 'e2-3', source: 'n2', target: 'n3', label: 'Lead novo', animated: true },
-      { id: 'e2-4', source: 'n2', target: 'n4', label: 'Nº Processo / URL / Anamnese', animated: true },
-      { id: 'e2-5', source: 'n2', target: 'n5', label: 'Pediu preço / proposta', animated: true },
-      { id: 'e3-6', source: 'n3', target: 'n6', label: 'Qualificado' },
-      { id: 'e5-7', source: 'n5', target: 'n7', label: 'Sem resposta' },
+      { id: 'e2-3', source: 'n2', target: 'n3', label: '新线索', animated: true },
+      { id: 'e2-4', source: 'n2', target: 'n4', label: '案件编号 / URL / 问诊', animated: true },
+      { id: 'e2-5', source: 'n2', target: 'n5', label: '询问价格 / 提案', animated: true },
+      { id: 'e3-6', source: 'n3', target: 'n6', label: '符合条件' },
+      { id: 'e5-7', source: 'n5', target: 'n7', label: '无回复' },
     ];
     db.prepare(
       'INSERT INTO workflows (id, name, description, nodes_json, edges_json, active, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?)'
     ).run(
       'wf_main',
-      'Fluxo Principal · Atendimento ao Fechamento',
-      'Recebe no WhatsApp, estuda o cliente, aciona o pacote do nicho, envia proposta e agenda Meet.',
+      '主流程 · 从接待到成交',
+      '在 WhatsApp 上接收消息，分析客户，调用行业包，发送提案并预约 Meet。',
       JSON.stringify(nodes),
       JSON.stringify(edges),
       new Date().toISOString()
@@ -640,10 +640,10 @@ export function seedDefaults() {
   if (prodCount === 0) {
     const now = new Date().toISOString();
     const prods = [
-      ['prod_site', 'Landing Page de Alta Conversão', 'Agência / Sites', 1990, -1, 'Site sob medida, rápido e integrado ao WhatsApp.', 'Ideal para negócios que perdem clientes por não terem site profissional.'],
-      ['prod_nutri', 'Acompanhamento Nutricional Trimestral', 'Nutricionista', 750, -1, '3 consultas + plano alimentar personalizado + suporte no WhatsApp.', 'Perfeito para quem busca constância e resultado sustentável.'],
-      ['prod_adv', 'Consultoria & Ação Trabalhista / Cível', 'Advocacia', 2500, -1, 'Análise completa de documentos + acompanhamento transparente.', 'Atendimento humanizado com atualizações claras no WhatsApp.'],
-      ['prod_kit', 'Kit Automação Comercial (Estoque Exemplo)', 'Loja / Produto', 497, 18, 'Produto físico/digital de exemplo com controle de estoque vivo.', 'Pronta entrega com envio imediato.'],
+      ['prod_site', '高转化落地页', '代理 / 网站', 1990, -1, '量身定制、快速且集成 WhatsApp 的网站。', '适合因缺少专业网站而流失客户的商家。'],
+      ['prod_nutri', '季度营养管理套餐', '营养师', 750, -1, '3 次问诊 + 个性化饮食计划 + WhatsApp 支持。', '适合追求持续性和可持续效果的人。'],
+      ['prod_adv', '劳动 / 民事诉讼咨询', '法律', 2500, -1, '完整文件分析 + 透明进度跟进。', '人性化服务，通过 WhatsApp 清晰同步进展。'],
+      ['prod_kit', '商业自动化套装（示例库存）', '零售 / 商品', 497, 18, '带实时库存管理的示例实物/数字商品。', '现货，立即发货。'],
     ];
     const stmt = db.prepare(
       'INSERT INTO products (id, name, category, price, stock, description, pitch, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)'
@@ -661,18 +661,18 @@ export function seedDefaults() {
       'INSERT INTO contacts (id, name, phone, stage, niche, deal_value, dossier_json, recommended_product_id, last_message_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     ).run(
       c1,
-      'Mariana Costa (Exemplo)',
+      '张明（示例）',
       '5511999990001',
       'qualificacao',
       'agencia',
       1990,
       JSON.stringify({
-        summary: 'Dona de clínica estética quer refazer o site porque o atual não converte no celular.',
-        pain: 'Site lento no 4G e sem botão claro de WhatsApp',
-        budget: 'Até R$ 2.500',
-        urgency: 'Alta (quer lançar campanha na próxima semana)',
-        nextStep: 'Enviar proposta da Landing Page + agendar Meet de 15 min',
-        tags: ['quente', 'site', 'clínica'],
+        summary: '美容诊所老板想重做网站，因为现有网站在手机上转化不佳。',
+        pain: '4G 网络下网站很慢，且没有明显的 WhatsApp 按钮',
+        budget: '最高 ¥ 2.500',
+        urgency: '高（想在下周上线推广活动）',
+        nextStep: '发送落地页提案 + 预约 15 分钟 Meet 会议',
+        tags: ['高意向', '网站', '诊所'],
       }),
       'prod_site',
       now,
@@ -680,27 +680,27 @@ export function seedDefaults() {
     );
     db.prepare(
       'INSERT INTO messages (id, contact_id, sender, agent_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(uid('msg'), c1, 'client', null, 'Oi! Vi seu trabalho e preciso de um site novo pra minha clínica, o meu atual tá muito feio no celular.', now);
+    ).run(uid('msg'), c1, 'client', null, '你好！看到你们的作品，我的诊所需要一个新网站，现在的网站在手机上太难看了。', now);
     db.prepare(
       'INSERT INTO messages (id, contact_id, sender, agent_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(uid('msg'), c1, 'ai', 'Clara · Triagem & SDR', 'Oi Mariana! Perfeito — pra eu já te mandar a proposta certa, você quer focar em agendamento direto no WhatsApp e já tem um prazo ideal pra colocar no ar?', now);
+    ).run(uid('msg'), c1, 'ai', 'Clara · 分诊与 SDR', '你好，张明！没问题——为了给您发送最合适的方案，您希望重点实现直接在 WhatsApp 上预约，并且有理想的上线时间吗？', now);
 
     db.prepare(
       'INSERT INTO contacts (id, name, phone, stage, niche, deal_value, dossier_json, recommended_product_id, last_message_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     ).run(
       c2,
-      'Carlos Eduardo (Exemplo)',
+      '李强（示例）',
       '5521988880002',
       'proposta',
       'advogado',
       2500,
       JSON.stringify({
-        summary: 'Cliente quer saber andamento do processo trabalhista e entender se cabe recurso.',
-        pain: 'Falta de clareza sobre a última movimentação do processo',
-        budget: 'A confirmar',
-        urgency: 'Média',
-        nextStep: 'Consultar nº CNJ no DataJud e traduzir a última movimentação',
-        tags: ['advocacia', 'datajud'],
+        summary: '客户想了解劳动诉讼进展，并确认是否可以上诉。',
+        pain: '不清楚案件最新动态',
+        budget: '待确认',
+        urgency: '中',
+        nextStep: '在 DataJud 查询 CNJ 编号并解读最新进展',
+        tags: ['法律', 'datajud'],
       }),
       'prod_adv',
       now,
@@ -708,7 +708,7 @@ export function seedDefaults() {
     );
     db.prepare(
       'INSERT INTO messages (id, contact_id, sender, agent_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(uid('msg'), c2, 'client', null, 'Doutor, saiu alguma novidade no meu processo essa semana? Não entendi nada daquele termo conclusos.', now);
+    ).run(uid('msg'), c2, 'client', null, '律师，我这周案件有什么新进展吗？我不明白“conclusos”那个术语是什么意思。', now);
   }
 
   // Seed 1 example supplier, 1 operational order and 1 expense so user sees Caixa & Operação alive
@@ -717,10 +717,10 @@ export function seedDefaults() {
     const now = new Date().toISOString();
     db.prepare('INSERT INTO suppliers (id, name, phone, category, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
       'sup_demo1',
-      'Distribuidora Central (Exemplo)',
+      '中央经销商（示例）',
       '5511977770001',
-      'Insumos & Embalagens',
-      'Entrega no dia seguinte para pedidos até 22h.',
+      '原料与包装',
+      '当天 22:00 前的订单次日送达。',
       now
     );
     db.prepare("UPDATE products SET min_stock = 5, supplier_id = 'sup_demo1' WHERE id = 'prod_kit'").run();
@@ -731,7 +731,7 @@ export function seedDefaults() {
     const now = new Date().toISOString();
     db.prepare(
       'INSERT INTO orders (id, contact_id, customer_name, product_id, item_name, quantity, total_amount, op_stage, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run('ord_demo1', 'cnt_demo1', 'Mariana Costa (Exemplo)', 'prod_kit', 'Kit Automação Comercial (Estoque Exemplo)', 2, 994, 'preparo', 'Prioridade para entrega hoje', now);
+    ).run('ord_demo1', 'cnt_demo1', '张明（示例）', 'prod_kit', '商业自动化套装（示例库存）', 2, 994, 'preparo', '今天优先发货', now);
   }
 
   const expCount = db.prepare('SELECT COUNT(*) as c FROM expenses').get().c;
@@ -739,8 +739,8 @@ export function seedDefaults() {
     const now = new Date().toISOString();
     db.prepare('INSERT INTO expenses (id, title, category, amount, created_at) VALUES (?, ?, ?, ?, ?)').run(
       'exp_demo1',
-      '5 motoboys do turno (Exemplo)',
-      'Motoboy',
+      '本班次 5 名配送员（示例）',
+      '配送员',
       175,
       now
     );

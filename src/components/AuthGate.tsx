@@ -13,7 +13,7 @@ export interface AuthUser {
 interface AuthGateProps {
   initialized: boolean;
   onAuthenticated: (user: AuthUser, opts?: { firstSetup?: boolean }) => void;
-  /** Só mostra a tela (?preview=instalacao): não envia nada ao servidor. */
+  /** 仅展示页面（?preview=instalacao）：不向服务器发送任何请求。 */
   preview?: boolean;
 }
 
@@ -24,9 +24,9 @@ function getPasswordStrength(pwd: string): { score: number; label: string; tone:
   if (pwd.length >= 12) score += 1;
   if (/[A-Za-zÀ-ÿ]/.test(pwd) && /\d/.test(pwd)) score += 1;
   if (/[^A-Za-zÀ-ÿ0-9]/.test(pwd)) score += 1;
-  if (score <= 1) return { score: 1, label: 'Fraca', tone: 'weak' };
-  if (score <= 2) return { score: 2, label: 'Boa', tone: 'mid' };
-  return { score: 3, label: 'Forte', tone: 'strong' };
+  if (score <= 1) return { score: 1, label: '弱', tone: 'weak' };
+  if (score <= 2) return { score: 2, label: '中', tone: 'mid' };
+  return { score: 3, label: '强', tone: 'strong' };
 }
 
 export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated, preview = false }) => {
@@ -39,7 +39,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
 
-  // Step 2: Company Profile right during account creation!
+  // 第 2 步：创建账号时同步填写企业资料
   const [companyName, setCompanyName] = useState('');
   const [segment, setSegment] = useState('');
   const [whatWeDo, setWhatWeDo] = useState('');
@@ -64,10 +64,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
         body: JSON.stringify({ email, password }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `Erro HTTP ${res.status}`);
+      if (!res.ok) throw new Error(json.error || `请求失败（HTTP ${res.status}）`);
       onAuthenticated(json.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao entrar.');
+      setError(err instanceof Error ? err.message : '登录失败。');
     } finally {
       setBusy(false);
     }
@@ -76,12 +76,12 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (name.trim().length < 2) return setError('Informe seu nome completo.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Informe um e-mail válido.');
+    if (name.trim().length < 2) return setError('请填写完整姓名。');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('请输入有效的邮箱地址。');
     if (password.length < 8 || !/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password)) {
-      return setError('A senha precisa ter pelo menos 8 caracteres, com letras e números.');
+      return setError('密码至少 8 位，且需同时包含字母和数字。');
     }
-    if (password !== confirmPassword) return setError('As senhas não coincidem.');
+    if (password !== confirmPassword) return setError('两次输入的密码不一致。');
     setStep(2);
   };
 
@@ -113,25 +113,25 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `Erro HTTP ${res.status}`);
+      if (!res.ok) throw new Error(json.error || `请求失败（HTTP ${res.status}）`);
       onAuthenticated(json.user, { firstSetup: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao criar conta.');
+      setError(err instanceof Error ? err.message : '创建账号失败。');
     } finally {
       setBusy(false);
     }
   };
 
   if (!initialized) {
-    // Criar a conta: o mesmo palco das novidades, com o print do painel no fundo e o bonequinho.
-    // Depois daqui vêm as boas-vindas e os primeiros passos (PrimeiraConta.tsx).
-    const titulo = step === 1 ? 'Vamos criar sua conta' : 'Agora, a sua empresa';
+    // 创建账号：与"新功能"同一舞台样式，背景为面板截图并配吉祥物。
+    // 之后进入欢迎页和初始引导（PrimeiraConta.tsx）。
+    const titulo = step === 1 ? '创建你的账号' : '填写企业信息';
     const descricao =
       step === 1
-        ? 'Você fica como dono desta instalação. Depois daqui, só entra quem você convidar.'
-        : 'O nome aparece no painel e nas propostas. O resto ensina a IA a falar do seu jeito, e dá para preencher depois.';
+        ? '你将成为本系统的所有者。之后只有你邀请的人才能登录。'
+        : '企业名称会显示在面板和提案中。其余信息用于让 AI 了解你的业务风格，也可以稍后再填。';
     return (
-      <div className="nv pc pc-setup is-aberta" role="main" aria-label="Instalação do ZapFlow">
+      <div className="nv pc pc-setup is-aberta" role="main" aria-label="ZapFlow 安装向导">
         <div className="bv-aurora" aria-hidden="true">
           <i className="bv-mancha bv-mancha-1" />
           <i className="bv-mancha bv-mancha-2" />
@@ -147,21 +147,21 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             <span className="nv-marca">
               <ZapFlowLogo size={26} />
               <b>ZapFlow</b>
-              <span>Instalação</span>
+              <span>安装向导</span>
             </span>
-            <span className="pc-seguro" title="Sessão HttpOnly, senha com scrypt, proteção CSRF e trava contra força bruta">
-              <ShieldCheck size={15} /> Senha cifrada e sessão protegida
+            <span className="pc-seguro" title="HttpOnly 会话、scrypt 密码加密、CSRF 防护与防暴力破解">
+              <ShieldCheck size={15} /> 密码已加密，会话受保护
             </span>
           </header>
 
           <div className="pc-setup-centro">
             {preview && (
               <div className="onb-preview-note" role="status">
-                <strong>Modo visualização.</strong>{' '}
+                <strong>预览模式。</strong>{' '}
                 {previewDone
-                  ? 'Tudo certo: numa instalação nova, aqui a conta seria criada e os primeiros passos começariam. Nada foi salvo.'
-                  : 'É assim que a instalação aparece para quem abre o ZapFlow pela primeira vez. Nada do que você digitar aqui é salvo.'}{' '}
-                <a href="/">Voltar ao painel</a>
+                  ? '一切就绪：在全新安装时，这里会创建账号并进入初始引导。本次未保存任何数据。'
+                  : '这是首次打开 ZapFlow 时显示的安装页面。你在此输入的任何内容都不会被保存。'}{' '}
+                <a href="/">返回控制台</a>
               </div>
             )}
 
@@ -169,7 +169,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
               <div className="pc-setup-boneco" aria-hidden="true">
                 <Mascote key={step} pose={step === 1 ? 'acena' : 'feliz'} tamanho={92} className="entra" />
                 <span key={`f-${step}`} className="nv-fala">
-                  {step === 1 ? 'Oi! Eu sou o ZapFlow.' : 'Quase lá!'}
+                  {step === 1 ? '你好！我是 ZapFlow。' : '马上就好！'}
                 </span>
               </div>
               <h1 key={`t-${step}`} className="nv-titulo">
@@ -186,17 +186,17 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                   {error && <div className="auth-error" role="alert">{error}</div>}
 
                   <label className="auth-field">
-                    <span>Seu nome</span>
-                    <input className="input" placeholder="Ex.: Ana Ribeiro" value={name} onChange={(e) => setName(e.target.value)} required autoFocus autoComplete="name" />
+                    <span>你的姓名</span>
+                    <input className="input" placeholder="例如：张明" value={name} onChange={(e) => setName(e.target.value)} required autoFocus autoComplete="name" />
                   </label>
 
                   <label className="auth-field">
-                    <span>E-mail de acesso</span>
+                    <span>登录邮箱</span>
                     <input
                       className="input"
                       type="email"
                       autoComplete="username"
-                      placeholder="voce@suaempresa.com"
+                      placeholder="you@yourcompany.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -205,29 +205,29 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
 
                   <div className="auth-grid-2">
                     <label className="auth-field">
-                      <span>Senha</span>
+                      <span>密码</span>
                       <div className="auth-pwd-wrap">
                         <input
                           className="input"
                           type={showPwd ? 'text' : 'password'}
                           autoComplete="new-password"
-                          placeholder="8 ou mais, letras e números"
+                          placeholder="至少 8 位，含字母和数字"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           required
                         />
-                        <button type="button" className="auth-pwd-eye" onClick={() => setShowPwd((v) => !v)} aria-label={showPwd ? 'Ocultar senha' : 'Mostrar senha'}>
+                        <button type="button" className="auth-pwd-eye" onClick={() => setShowPwd((v) => !v)} aria-label={showPwd ? '隐藏密码' : '显示密码'}>
                           {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
                       </div>
                     </label>
                     <label className="auth-field">
-                      <span>Repita a senha</span>
+                      <span>确认密码</span>
                       <input
                         className="input"
                         type={showPwd ? 'text' : 'password'}
                         autoComplete="new-password"
-                        placeholder="A mesma senha"
+                        placeholder="再次输入密码"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required
@@ -241,13 +241,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                         <i className={strength.score >= 2 ? 'on' : ''} />
                         <i className={strength.score >= 3 ? 'on' : ''} />
                       </div>
-                      <span>Força: {strength.label}</span>
+                      <span>强度：{strength.label}</span>
                     </div>
                   )}
 
                   <div className="auth-actions-row">
                     <button type="submit" className="nv-btn nv-btn-acao auth-submit">
-                      Continuar <ArrowRight size={16} />
+                      继续 <ArrowRight size={16} />
                     </button>
                   </div>
                 </form>
@@ -257,44 +257,44 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
 
                   <div className="auth-grid-2">
                     <label className="auth-field">
-                      <span>Nome da empresa</span>
-                      <input className="input" placeholder="Ex.: Clínica Prime" value={companyName} onChange={(e) => setCompanyName(e.target.value)} autoFocus />
+                      <span>企业名称</span>
+                      <input className="input" placeholder="例如：星辰诊所" value={companyName} onChange={(e) => setCompanyName(e.target.value)} autoFocus />
                     </label>
                     <label className="auth-field">
-                      <span>Segmento</span>
-                      <input className="input" placeholder="Ex.: Saúde, Advocacia" value={segment} onChange={(e) => setSegment(e.target.value)} />
+                      <span>行业</span>
+                      <input className="input" placeholder="例如：医疗、法律" value={segment} onChange={(e) => setSegment(e.target.value)} />
                     </label>
                   </div>
 
                   <label className="auth-field">
-                    <span>O que a empresa faz</span>
-                    <textarea className="textarea" rows={2} placeholder="Em uma ou duas frases: o que você vende ou entrega" value={whatWeDo} onChange={(e) => setWhatWeDo(e.target.value)} />
+                    <span>企业主营</span>
+                    <textarea className="textarea" rows={2} placeholder="用一两句话说明你们销售或交付什么" value={whatWeDo} onChange={(e) => setWhatWeDo(e.target.value)} />
                   </label>
 
                   <details className="pc-mais">
                     <summary>
-                      Como a IA deve atender <small>opcional</small>
+                      AI 如何接待客户 <small>可选</small>
                       <ChevronDown size={16} aria-hidden="true" />
                     </summary>
                     <div className="pc-mais-corpo">
                       <div className="auth-grid-2">
                         <label className="auth-field">
-                          <span>Para quem você vende</span>
-                          <input className="input" placeholder="O cliente ideal e a dor que resolve" value={whoWeServe} onChange={(e) => setWhoWeServe(e.target.value)} />
+                          <span>你的目标客户</span>
+                          <input className="input" placeholder="理想客户及所解决的痛点" value={whoWeServe} onChange={(e) => setWhoWeServe(e.target.value)} />
                         </label>
                         <label className="auth-field">
-                          <span>Tom de voz</span>
-                          <input className="input" placeholder="Ex.: consultivo, direto e humano" value={toneOfVoice} onChange={(e) => setToneOfVoice(e.target.value)} />
+                          <span>语气风格</span>
+                          <input className="input" placeholder="例如：专业、直接、亲切" value={toneOfVoice} onChange={(e) => setToneOfVoice(e.target.value)} />
                         </label>
                       </div>
                       <div className="auth-grid-2">
                         <label className="auth-field">
-                          <span>Assuntos proibidos</span>
-                          <input className="input" placeholder="Separe por vírgula" value={blacklist} onChange={(e) => setBlacklist(e.target.value)} />
+                          <span>禁止话题</span>
+                          <input className="input" placeholder="用逗号分隔" value={blacklist} onChange={(e) => setBlacklist(e.target.value)} />
                         </label>
                         <label className="auth-field">
-                          <span>Palavras que você não usa</span>
-                          <input className="input" placeholder="Ex.: querido, promoção relâmpago" value={forbiddenJargon} onChange={(e) => setForbiddenJargon(e.target.value)} />
+                          <span>不使用的词语</span>
+                          <input className="input" placeholder="例如：亲，限时秒杀" value={forbiddenJargon} onChange={(e) => setForbiddenJargon(e.target.value)} />
                         </label>
                       </div>
                     </div>
@@ -303,34 +303,34 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                   <label className="auth-terms">
                     <input type="checkbox" checked={aceitouTermos} onChange={(e) => setAceitouTermos(e.target.checked)} required />
                     <span>
-                      Li e aceito os{' '}
+                      我已阅读并同意{' '}
                       <a href="/termos-de-uso.html" target="_blank" rel="noreferrer">
-                        Termos de Uso
+                        使用条款
                       </a>
-                      . Sei que o WhatsApp por QR (Baileys) não é oficial e que cuido dos dados dos meus clientes (LGPD).
+                      。我知悉扫码登录的 WhatsApp（Baileys）并非官方接口，且我会负责管理客户数据。
                     </span>
                   </label>
 
                   <div className="auth-actions-row">
                     <button type="button" className="nv-btn nv-btn-ghost" onClick={() => { setError(''); setStep(1); }} disabled={busy}>
-                      <ArrowLeft size={16} /> Voltar
+                      <ArrowLeft size={16} /> 返回
                     </button>
                     <button type="submit" className="nv-btn nv-btn-acao auth-submit" disabled={busy}>
-                      {busy ? 'Criando sua conta…' : 'Criar conta e entrar'} <Check size={16} />
+                      {busy ? '正在创建账号…' : '创建账号并进入'} <Check size={16} />
                     </button>
                   </div>
                 </form>
               )}
             </div>
 
-            <div className="nv-passos pc-setup-passos" aria-label={`Passo ${step} de 2`}>
+            <div className="nv-passos pc-setup-passos" aria-label={`第 ${step} 步，共 2 步`}>
               <span className={step === 1 ? 'atual' : 'feito'}>
                 <i />
               </span>
               <span className={step === 2 ? 'atual' : ''}>
                 <i />
               </span>
-              <span className="nv-conta">Passo {step} de 2</span>
+              <span className="nv-conta">第 {step} 步 / 共 2 步</span>
             </div>
           </div>
         </div>
@@ -348,29 +348,29 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
           </div>
           <div>
             <strong>ZapFlow OS</strong>
-            <span>{initialized ? 'Acesso protegido' : 'Instalação inicial segura'}</span>
+            <span>{initialized ? '安全登录' : '初始安装受保护'}</span>
           </div>
-          <span className="auth-sec-pill" title="Sessão HttpOnly, hash scrypt, proteção CSRF e anti-força-bruta">
-            <ShieldCheck size={13} /> VPS Blindado
+          <span className="auth-sec-pill" title="HttpOnly 会话、scrypt 哈希、CSRF 防护与防暴力破解">
+            <ShieldCheck size={13} /> 全程加密
           </span>
         </div>
 
         {initialized ? (
           <form className="auth-form" onSubmit={handleLogin}>
             <div className="auth-head">
-              <h1>Entrar na operação</h1>
-              <p>Use seu e-mail e senha de administrador para acessar o CRM.</p>
+              <h1>登录工作台</h1>
+              <p>使用管理员邮箱和密码登录 CRM。</p>
             </div>
 
             {error && <div className="auth-error" role="alert">{error}</div>}
 
             <label className="auth-field">
-              <span>E-mail</span>
+              <span>邮箱</span>
               <input
                 className="input"
                 type="email"
                 autoComplete="username"
-                placeholder="voce@suaempresa.com"
+                placeholder="you@yourcompany.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -379,7 +379,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <label className="auth-field">
-              <span>Senha</span>
+              <span>密码</span>
               <div className="auth-pwd-wrap">
                 <input
                   className="input"
@@ -394,7 +394,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
                   type="button"
                   className="auth-pwd-eye"
                   onClick={() => setShowPwd((v) => !v)}
-                  aria-label={showPwd ? 'Ocultar senha' : 'Mostrar senha'}
+                  aria-label={showPwd ? '隐藏密码' : '显示密码'}
                 >
                   {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -402,13 +402,13 @@ export const AuthGate: React.FC<AuthGateProps> = ({ initialized, onAuthenticated
             </label>
 
             <button type="submit" className="btn btn-acao auth-submit" disabled={busy}>
-              <Lock size={14} /> {busy ? 'Verificando…' : 'Entrar no ZapFlow'}
+              <Lock size={14} /> {busy ? '验证中…' : '登录 ZapFlow'}
             </button>
           </form>
         ) : null}
 
         <footer className="auth-footer">
-          <span>Cookie HttpOnly · Senha scrypt · Proteção CSRF · Rate limit anti-força-bruta</span>
+          <span>HttpOnly Cookie · scrypt 加密 · CSRF 防护 · 防暴力破解限流</span>
         </footer>
       </div>
     </div>

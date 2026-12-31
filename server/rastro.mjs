@@ -52,21 +52,21 @@ db.exec(`
 
 /** Como cada tipo aparece na tela e onde buscar o nome dele. */
 const TIPOS = {
-  cliente: { nome: 'Cliente', tabela: 'contacts', rotulo: (r) => r.name },
-  proposta: { nome: 'Proposta', tabela: 'proposals', rotulo: (r) => r.title },
-  contrato: { nome: 'Contrato', tabela: 'fin_contracts', rotulo: (r) => [r.numero, r.title].filter(Boolean).join(' · ') },
-  parcela: { nome: 'Parcela', tabela: 'fin_entries', rotulo: (r) => r.title },
-  pedido: { nome: 'Pedido', tabela: 'orders', rotulo: (r) => r.item_name },
-  processo: { nome: 'Processo', tabela: 'processos', rotulo: (r) => [r.numero, r.titulo].filter(Boolean).join(' · ') },
-  produto: { nome: 'Item do catálogo', tabela: 'products', rotulo: (r) => r.name },
+  cliente: { nome: '客户', tabela: 'contacts', rotulo: (r) => r.name },
+  proposta: { nome: '提案', tabela: 'proposals', rotulo: (r) => r.title },
+  contrato: { nome: '合同', tabela: 'fin_contracts', rotulo: (r) => [r.numero, r.title].filter(Boolean).join(' · ') },
+  parcela: { nome: '分期', tabela: 'fin_entries', rotulo: (r) => r.title },
+  pedido: { nome: '订单', tabela: 'orders', rotulo: (r) => r.item_name },
+  processo: { nome: '流程', tabela: 'processos', rotulo: (r) => [r.numero, r.titulo].filter(Boolean).join(' · ') },
+  produto: { nome: '商品目录项', tabela: 'products', rotulo: (r) => r.name },
 };
 export const TIPOS_DE_RASTRO = Object.keys(TIPOS);
 
 /** Quem fez: pessoa logada, integração por token ou o próprio sistema. */
 export function autorDaRequisicao(req) {
   if (req?.authUser) return { autorId: req.authUser.id, autorNome: req.authUser.name || '', origem: 'pessoa' };
-  if (req?.authType === 'bearer') return { autorId: 'integracao', autorNome: 'Integração (token)', origem: 'integracao' };
-  return { autorId: null, autorNome: 'Sistema', origem: 'sistema' };
+  if (req?.authType === 'bearer') return { autorId: 'integracao', autorNome: '集成（令牌）', origem: 'integracao' };
+  return { autorId: null, autorNome: '系统', origem: 'sistema' };
 }
 
 /** Próximo número de uma sequência (CT-00001…). Nunca reaproveita um número. */
@@ -167,7 +167,7 @@ function descrever(tipo, id) {
   const t = TIPOS[tipo];
   if (!t) return { tipo, id, tipoNome: tipo, rotulo: id };
   const r = db.prepare(`SELECT * FROM ${t.tabela} WHERE id = ?`).get(id);
-  return { tipo, id, tipoNome: t.nome, rotulo: r ? t.rotulo(r) || id : '(apagado)', existe: Boolean(r) };
+  return { tipo, id, tipoNome: t.nome, rotulo: r ? t.rotulo(r) || id : '（已删除）', existe: Boolean(r) };
 }
 
 /** De onde veio e o que gerou um registro. */
@@ -185,15 +185,15 @@ export function rastroDe(tipo, id) {
 
 export function registerRastroRoutes(app) {
   app.get('/api/contacts/:id/linha-do-tempo', (req, res) => {
-    if (!db.prepare('SELECT id FROM contacts WHERE id = ?').get(req.params.id)) return res.status(404).json({ error: 'Cliente não encontrado.' });
+    if (!db.prepare('SELECT id FROM contacts WHERE id = ?').get(req.params.id)) return res.status(404).json({ error: '未找到该客户。' });
     res.json(linhaDoTempo(req.params.id, { antes: req.query.antes || null, limite: req.query.limite }));
   });
 
   app.get('/api/rastro/:tipo/:id', (req, res) => {
     const { tipo, id } = req.params;
-    if (!TIPOS[tipo]) return res.status(400).json({ error: 'Tipo desconhecido.' });
+    if (!TIPOS[tipo]) return res.status(400).json({ error: '未知类型。' });
     const r = rastroDe(tipo, id);
-    if (!r.registro.existe) return res.status(404).json({ error: 'Registro não encontrado.' });
+    if (!r.registro.existe) return res.status(404).json({ error: '未找到该记录。' });
     res.json(r);
   });
 }

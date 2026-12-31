@@ -48,7 +48,7 @@ async function caso(nome, f) {
   try {
     await caso('sem nome na instalação, a empresa fica com o nome padrão', async () => {
       const r = await api('/api/rede');
-      assert.equal(r.json.empresas[0].nome, 'Minha Empresa');
+      assert.equal(r.json.empresas[0].nome, '我的公司');
     });
   } finally {
     stop();
@@ -60,12 +60,12 @@ async function caso(nome, f) {
   try {
     await caso('nome curto demais (1 letra) não troca a empresa', async () => {
       const r = await api('/api/rede');
-      assert.equal(r.json.empresas[0].nome, 'Minha Empresa');
+      assert.equal(r.json.empresas[0].nome, '我的公司');
     });
     await caso('a instalação não roda de novo (segunda conta é recusada)', async () => {
       const r = await api('/api/auth/setup', { method: 'POST', body: { name: 'Outra', email: 'outra@teste.local', password: 'SenhaForte123', companyProfile: { companyName: 'Invasora' } } });
       assert.equal(r.status, 403);
-      assert.equal((await api('/api/rede')).json.empresas[0].nome, 'Minha Empresa');
+      assert.equal((await api('/api/rede')).json.empresas[0].nome, '我的公司');
     });
   } finally {
     stop();

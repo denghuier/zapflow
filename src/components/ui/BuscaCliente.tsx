@@ -17,12 +17,12 @@ export function BuscaCliente({
   clientes,
   valor,
   onChange,
-  placeholder = 'Buscar cliente por nome, telefone ou e-mail',
+  placeholder = '按姓名、电话或邮箱搜索客户',
   rotuloVazio,
   required,
   disabled,
   detalhe,
-  ariaLabel = 'Cliente',
+  ariaLabel = '客户',
 }: {
   clientes: ClienteBusca[];
   valor: string;
@@ -134,7 +134,7 @@ export function BuscaCliente({
       {/* Para o "required" do formulário funcionar com o valor escolhido (não com o texto digitado). */}
       {required && <input className="busca-cli-req" tabIndex={-1} aria-hidden required value={valor} onChange={() => {}} />}
       {escolhido && !disabled && !required && (
-        <button type="button" className="busca-cli-limpar" aria-label="Tirar o cliente" onClick={() => escolher(null)}>
+        <button type="button" className="busca-cli-limpar" aria-label="移除客户" onClick={() => escolher(null)}>
           <X size={14} />
         </button>
       )}
@@ -164,10 +164,10 @@ export function BuscaCliente({
               )}
             </li>
           ))}
-          {!achados.length && <li className="busca-cli-nada">Nenhum cliente com “{texto.trim()}”.</li>}
+          {!achados.length && <li className="busca-cli-nada">未找到“{texto.trim()}”相关的客户。</li>}
           {total > achados.length && (
             <li className="busca-cli-mais" aria-hidden>
-              Mostrando {achados.length} de {total.toLocaleString('pt-BR')}. Digite mais para achar.
+              显示 {achados.length} / {total.toLocaleString('zh-CN')} 条。输入更多内容以缩小范围。
             </li>
           )}
         </ul>

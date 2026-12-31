@@ -2,7 +2,7 @@
 // Topo: saudação, quem está esperando agora e o mapa das unidades (a unidade em foco num cartão).
 // Meio: quatro cartões com gráfico (fechado × meta, clientes por hora, processos no prazo, tempo de resposta).
 // Embaixo: saúde de cada unidade, o que pede decisão, a agenda de hoje e o mural.
-// Tudo respeita o cargo: o placar e a gestão já vêm filtrados do servidor, e valor em R$ que o
+// Tudo respeita o cargo: o placar e a gestão já vêm filtrados do servidor, e valor em ¥ que o
 // cargo não vê chega como null (aqui vira "—").
 import { Colunas, Pilula, Relogio, Semicirculo } from './ui/Medidores';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -39,16 +39,16 @@ type Geo = { features: { geometry: { type: string; coordinates: number[][][] | n
 
 const brl = (v: number | null | undefined) => {
   if (v == null) return '—';
-  if (Math.abs(v) >= 1_000_000) return `R$ ${(v / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
-  if (Math.abs(v) >= 10_000) return `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`;
-  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  if (Math.abs(v) >= 1_000_000) return `¥ ${(v / 1_000_000).toLocaleString('zh-CN', { maximumFractionDigits: 1 })} 百万`;
+  if (Math.abs(v) >= 10_000) return `¥ ${(v / 1000).toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 千`;
+  return v.toLocaleString('zh-CN', { style: 'currency', currency: 'CNY', maximumFractionDigits: 0 });
 };
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : null);
-const hora = (s: string) => new Date(s).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const hora = (s: string) => new Date(s).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
 const iniciais = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?';
 const saudacao = () => {
   const h = new Date().getHours();
-  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  return h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好';
 };
 function mediana(v: number[]) {
   if (!v.length) return null;
@@ -60,7 +60,7 @@ function saude(l: Linha): 'ok' | 'atencao' | 'critica' {
   if (l.alertas.length >= 2 || l.alertas.some((a) => a.tipo === 'whatsapp')) return 'critica';
   return l.alertas.length ? 'atencao' : 'ok';
 }
-const NOME_SAUDE = { ok: 'em dia', atencao: 'pede atenção', critica: 'precisa de você' };
+const NOME_SAUDE = { ok: '一切正常', atencao: '需要关注', critica: '需要您处理' };
 
 // ─── Mapa ────────────────────────────────────────────────────────────────────
 // Projeção simples (equirretangular com correção na latitude média do Brasil), em coordenadas de tela.
@@ -109,7 +109,7 @@ function Mapa({ linhas, foco, setFoco }: { linhas: Linha[]; foco: number; setFoc
 
   return (
     <div className="ci-mapa">
-      <svg viewBox={`0 0 ${LARG.toFixed(0)} ${ALT.toFixed(0)}`} role="img" aria-label="Mapa das unidades" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox={`0 0 ${LARG.toFixed(0)} ${ALT.toFixed(0)}`} role="img" aria-label="门店地图" preserveAspectRatio="xMidYMid meet">
         <defs>
           <radialGradient id="ci-brilho" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="var(--ci-acento)" stopOpacity=".35" />
@@ -136,10 +136,10 @@ function Mapa({ linhas, foco, setFoco }: { linhas: Linha[]; foco: number; setFoc
         </g>
       </svg>
       <div className="ci-zoom">
-        <button type="button" className="ci-redondo" aria-label="Aproximar" onClick={() => setZoom((z) => Math.min(4, z + 1))}>
+        <button type="button" className="ci-redondo" aria-label="放大" onClick={() => setZoom((z) => Math.min(4, z + 1))}>
           <Plus size={16} />
         </button>
-        <button type="button" className="ci-redondo" aria-label="Afastar" onClick={() => setZoom((z) => Math.max(0, z - 1))}>
+        <button type="button" className="ci-redondo" aria-label="缩小" onClick={() => setZoom((z) => Math.max(0, z - 1))}>
           <Minus size={16} />
         </button>
       </div>
@@ -160,7 +160,7 @@ function Barras({ porHora, agoraH }: { porHora: number[]; agoraH: number }) {
       valores={horas.map((h) => porHora[h] || 0)}
       eixo={['6h', '10h', '14h', '18h', '22h']}
       agora={agoraH - 6}
-      titulo={(i, n) => `${horas[i]}h: ${n} ${n === 1 ? 'mensagem' : 'mensagens'}`}
+      titulo={(i, n) => `${horas[i]}时：${n} 条消息`}
     />
   );
 }
@@ -238,21 +238,21 @@ export function InicioCentral({
   const hojeIso = new Date().toDateString();
   const eventosHoje = eventos.filter((e) => new Date(e.inicio).toDateString() === hojeIso);
   const proximos = (eventosHoje.length ? eventosHoje : eventos).slice(0, 4);
-  const dataLonga = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dataLonga = new Date().toLocaleDateString('zh-CN', { weekday: 'long', day: 'numeric', month: 'long' });
   const nUnidades = todas.length;
 
-  if (!placar) return <p className="cab-vazio">Carregando a rede…</p>;
+  if (!placar) return <p className="cab-vazio">正在加载连锁网络…</p>;
 
   return (
     <div className="ci">
       <section className="ci-palco">
         <div className="ci-esq">
-          <div className="ci-kicker" aria-label="Saúde das unidades">
+          <div className="ci-kicker" aria-label="门店健康状态">
             {linhas.slice(0, 8).map((l) => (
               <i key={l.id} className={`ci-estrela is-${saude(l)}`} title={`${l.nome}: ${NOME_SAUDE[saude(l)]}`} />
             ))}
             <span>
-              {empresasDaRede.length} {empresasDaRede.length === 1 ? 'empresa' : 'empresas'} · {nUnidades} {nUnidades === 1 ? 'unidade' : 'unidades'}
+              {empresasDaRede.length} 家企业 · {nUnidades} 家门店
             </span>
           </div>
           <h1 className="ci-titulo">
@@ -261,14 +261,14 @@ export function InicioCentral({
           <p className="ci-sub">
             {dataLonga.charAt(0).toUpperCase() + dataLonga.slice(1)}.
             <br />
-            {esperandoTotal ? `${esperandoTotal} ${esperandoTotal === 1 ? 'cliente esperando' : 'clientes esperando'} resposta agora.` : 'Ninguém esperando resposta agora.'}
+            {esperandoTotal ? `当前有 ${esperandoTotal} 位客户等待回复。` : '当前无人等待回复。'}
           </p>
 
           <button type="button" className="ci-vidro ci-espera" onClick={() => ir('filas')}>
-            <span className="ci-espera-titulo">Esperando resposta</span>
+            <span className="ci-espera-titulo">等待回复</span>
             <span className="ci-espera-linha">
               <span className="ci-espera-mapa">
-                <em className={esperando[0] && Date.now() - Date.parse(esperando[0].desde) > 10 * 60000 ? 'is-quente' : ''}>{esperando[0] ? espera(esperando[0].desde, agora) : 'zerado'}</em>
+                <em className={esperando[0] && Date.now() - Date.parse(esperando[0].desde) > 10 * 60000 ? 'is-quente' : ''}>{esperando[0] ? espera(esperando[0].desde, agora) : '无等待'}</em>
               </span>
               <span className="ci-redondo ci-redondo-claro" aria-hidden>
                 <MessageCircle size={15} />
@@ -281,8 +281,8 @@ export function InicioCentral({
               ))}
               {!esperando.length && (
                 <span className="ci-espera-pessoa">
-                  <strong>Fila em dia</strong>
-                  <small>todas as unidades</small>
+                  <strong>队列正常</strong>
+                  <small>所有门店</small>
                 </span>
               )}
             </span>
@@ -308,15 +308,15 @@ export function InicioCentral({
               </div>
               <ul>
                 <li className={emFoco.esperando ? 'is-quente' : ''}>
-                  {emFoco.esperando} {emFoco.esperando === 1 ? 'cliente esperando' : 'clientes esperando'}
+                  {emFoco.esperando} {emFoco.esperando === 1 ? '位客户等待回复' : '位客户等待回复'}
                 </li>
-                <li>{brl(emFoco.fechadoMes)} no mês</li>
-                <li>resposta em {emFoco.respostaMin != null ? `${emFoco.respostaMin.toLocaleString('pt-BR')} min` : '—'}</li>
+                <li>{brl(emFoco.fechadoMes)} 本月</li>
+                <li>响应 {emFoco.respostaMin != null ? `${emFoco.respostaMin.toLocaleString('zh-CN')} 分钟` : '—'}</li>
               </ul>
               <div className="ci-foco-pe">
                 <strong className="num">{emFoco.meta && emFoco.fechadoMes != null ? `${pct(emFoco.fechadoMes, emFoco.meta)}%` : '—'}</strong>
-                <span>da meta</span>
-                <button type="button" className="ci-redondo" aria-label={`Entrar em ${emFoco.nome}`} onClick={() => onEntrar(emFoco.id)}>
+                <span>目标完成</span>
+                <button type="button" className="ci-redondo" aria-label={`进入 ${emFoco.nome}`} onClick={() => onEntrar(emFoco.id)}>
                   <ArrowUpRight size={15} />
                 </button>
               </div>
@@ -340,23 +340,23 @@ export function InicioCentral({
               </button>
             );
           })}
-        {empresasDaRede.length <= 1 && <span className="ci-chip is-fixo">{empresasDaRede[0]?.nome || 'Sua rede'}</span>}
+        {empresasDaRede.length <= 1 && <span className="ci-chip is-fixo">{empresasDaRede[0]?.nome || '您的连锁网络'}</span>}
         <span className="ci-filtros-fim">
           {linhas.length > 1 && (
             <span className="ci-chip ci-pagina">
-              <button type="button" aria-label="Unidade anterior" onClick={() => setFoco((f) => (f - 1 + linhas.length) % linhas.length)}>
+              <button type="button" aria-label="上一家门店" onClick={() => setFoco((f) => (f - 1 + linhas.length) % linhas.length)}>
                 <ChevronLeft size={14} />
               </button>
               <span className="num">
                 {String(foco + 1).padStart(2, '0')}/{String(linhas.length).padStart(2, '0')}
               </span>
-              <button type="button" aria-label="Próxima unidade" onClick={() => setFoco((f) => (f + 1) % linhas.length)}>
+              <button type="button" aria-label="下一家门店" onClick={() => setFoco((f) => (f + 1) % linhas.length)}>
                 <ChevronRight size={14} />
               </button>
             </span>
           )}
           <span className="ci-chip is-fixo">
-            <CalendarDays size={13} /> {new Date().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')} · 1–{hojeD.getDate()}
+            <CalendarDays size={13} /> {new Date().toLocaleDateString('zh-CN', { month: 'short' }).replace('.', '')} · 1–{hojeD.getDate()}
           </span>
         </span>
       </div>
@@ -365,21 +365,21 @@ export function InicioCentral({
         <article className="ci-cartao">
           <header>
             <span className="ci-redondo ci-redondo-claro"><TrendingUp size={15} /></span>
-            <h3>Fechado no mês</h3>
-            <button type="button" className="ci-seta" aria-label="Ver placar" onClick={() => ir('placar')}><ArrowUpRight size={15} /></button>
+            <h3>本月成交</h3>
+            <button type="button" className="ci-seta" aria-label="查看业绩看板" onClick={() => ir('placar')}><ArrowUpRight size={15} /></button>
           </header>
           <p className="ci-numero">
-            <strong className="num">{veValores ? brl(fechadoMes) : `${(inicio?.unidades || []).filter((u) => ids.has(u.id)).reduce((s, u) => s + u.vendasMes, 0)} vendas`}</strong>
+            <strong className="num">{veValores ? brl(fechadoMes) : `${(inicio?.unidades || []).filter((u) => ids.has(u.id)).reduce((s, u) => s + u.vendasMes, 0)} 笔销售`}</strong>
             {variacao != null && veValores && (
               <span>
-                <b className={variacao >= 0 ? 'is-sobe' : 'is-desce'}>{variacao >= 0 ? '+' : ''}{variacao}%</b> / que o mês passado até hoje
+                <b className={variacao >= 0 ? 'is-sobe' : 'is-desce'}>{variacao >= 0 ? '+' : ''}{variacao}%</b> / 相比上月同期
               </span>
             )}
           </p>
-          <Semicirculo valor={meta > 0 ? pct(fechadoMes, meta) : null} rotulo={meta > 0 ? 'Meta do mês' : 'Sem meta'} centro={meta > 0 ? `${pct(fechadoMes, meta)}%` : '—'} sub={meta > 0 ? `ritmo: ${brl(ritmo)} de ${brl(meta)}` : 'defina no Placar'} />
+          <Semicirculo valor={meta > 0 ? pct(fechadoMes, meta) : null} rotulo={meta > 0 ? '月度目标' : '无目标'} centro={meta > 0 ? `${pct(fechadoMes, meta)}%` : '—'} sub={meta > 0 ? `节奏：${brl(ritmo)} / ${brl(meta)}` : '请在业绩看板中设置'} />
           <footer className="ci-legenda">
             {empresasDaRede.slice(0, 3).map((e) => (
-              <span key={e.id} title={`Fechado no mês por ${e.nome}`}>
+              <span key={e.id} title={`按 ${e.nome} 统计的本月成交`}>
                 <i style={{ background: e.cor }} /> {e.nome} {veValores ? brl(linhas.filter((l) => l.empresaId === e.id).reduce((s, l) => s + (l.fechadoMes || 0), 0)) : ''}
               </span>
             ))}
@@ -389,13 +389,13 @@ export function InicioCentral({
         <article className="ci-cartao">
           <header>
             <span className="ci-redondo ci-redondo-claro"><MessageCircle size={15} /></span>
-            <h3>Clientes por hora</h3>
-            <button type="button" className="ci-seta" aria-label="Ver filas" onClick={() => ir('filas')}><ArrowUpRight size={15} /></button>
+            <h3>每小时客户数</h3>
+            <button type="button" className="ci-seta" aria-label="查看队列" onClick={() => ir('filas')}><ArrowUpRight size={15} /></button>
           </header>
           <p className="ci-numero">
             <strong className="num">{hojeTotal}</strong>
             <span>
-              <b className="is-neutro">+{ultimaHora}</b> / nesta hora
+              <b className="is-neutro">+{ultimaHora}</b> / 本小时
             </span>
           </p>
           <Barras porHora={porHora} agoraH={agoraH} />
@@ -404,45 +404,45 @@ export function InicioCentral({
         <article className="ci-cartao">
           <header>
             <span className="ci-redondo ci-redondo-claro"><ListChecks size={15} /></span>
-            <h3>Processos no prazo</h3>
-            <button type="button" className="ci-seta" aria-label="Ver gestão" onClick={() => ir('gestao')}><ArrowUpRight size={15} /></button>
+            <h3>按期流程</h3>
+            <button type="button" className="ci-seta" aria-label="查看管理" onClick={() => ir('gestao')}><ArrowUpRight size={15} /></button>
           </header>
           <p className="ci-numero">
             <strong className="num">{noPrazo != null ? `${noPrazo}%` : '—'}</strong>
             <span>
               {op ? (
                 <>
-                  <b className={op.atrasados ? 'is-desce' : 'is-sobe'}>{op.atrasados || 0}</b> atrasados de {op.ativos || 0}
+                  <b className={op.atrasados ? 'is-desce' : 'is-sobe'}>{op.atrasados || 0}</b> 个逾期，共 {op.ativos || 0} 个
                 </>
               ) : (
-                'sem processos'
+                '暂无流程'
               )}
             </span>
           </p>
-          <Pilula valor={noPrazo} rotulo={fin ? 'Recebido no mês' : 'Em andamento'} centro={fin ? brl((fin.recebidoMesCents || 0) / 100) : String(op?.ativos ?? 0)} />
+          <Pilula valor={noPrazo} rotulo={fin ? '本月已收' : '进行中'} centro={fin ? brl((fin.recebidoMesCents || 0) / 100) : String(op?.ativos ?? 0)} />
           <footer className="ci-legenda">
-            <span><i className="is-ok" /> {op?.emDia ?? 0} em dia</span>
-            <span><i className="is-atencao" /> {op?.emRisco ?? 0} em risco</span>
-            <span><i className="is-critica" /> {op?.atrasados ?? 0} atrasados</span>
+            <span><i className="is-ok" /> {op?.emDia ?? 0} 正常</span>
+            <span><i className="is-atencao" /> {op?.emRisco ?? 0} 有风险</span>
+            <span><i className="is-critica" /> {op?.atrasados ?? 0} 已逾期</span>
           </footer>
         </article>
 
         <article className="ci-cartao">
           <header>
             <span className="ci-redondo ci-redondo-claro"><Timer size={15} /></span>
-            <h3>Tempo de resposta</h3>
-            <button type="button" className="ci-seta" aria-label="Ver placar" onClick={() => ir('placar')}><ArrowUpRight size={15} /></button>
+            <h3>响应时长</h3>
+            <button type="button" className="ci-seta" aria-label="查看业绩看板" onClick={() => ir('placar')}><ArrowUpRight size={15} /></button>
           </header>
           <p className="ci-numero">
-            <strong className="num">{resp != null ? `${resp.toLocaleString('pt-BR')} min` : '—'}</strong>
+            <strong className="num">{resp != null ? `${resp.toLocaleString('zh-CN')} 分钟` : '—'}</strong>
             <span>
-              <b className={resp != null && resp <= 5 ? 'is-sobe' : 'is-desce'}>mediana</b> / 7 dias
+              <b className={resp != null && resp <= 5 ? 'is-sobe' : 'is-desce'}>mediana</b> / 近 7 天
             </span>
           </p>
           <div className="ci-relogio-caixa">
             <Relogio minutos={resp} />
             <div className="ci-relogio-centro">
-              <small>Esperando agora</small>
+              <small>当前等待</small>
               <strong className="num">{esperandoTotal}</strong>
             </div>
           </div>
@@ -452,8 +452,8 @@ export function InicioCentral({
       <section className="ci-baixo">
         <article className="ci-bloco">
           <header>
-            <h3>Unidades</h3>
-            <button type="button" className="ci-link" onClick={() => ir('placar')}>Ver todas <ArrowRight size={13} /></button>
+            <h3>门店</h3>
+            <button type="button" className="ci-link" onClick={() => ir('placar')}>查看全部 <ArrowRight size={13} /></button>
           </header>
           <ul className="ci-unidades">
             {[...linhas]
@@ -468,11 +468,11 @@ export function InicioCentral({
                         <strong>{l.nome}</strong>
                         <small>{l.empresa}</small>
                       </span>
-                      <span className="ci-un-meta" title={p != null ? `${p}% da meta` : 'sem meta'}>
+                      <span className="ci-un-meta" title={p != null ? `${p}% 目标完成` : '无目标'}>
                         <span style={{ width: `${p ?? 0}%` }} />
                       </span>
                       <span className="ci-un-num num">{brl(l.fechadoMes)}</span>
-                      <span className={`ci-un-num num ${l.esperando ? 'is-quente' : ''}`} title="esperando resposta">
+                      <span className={`ci-un-num num ${l.esperando ? 'is-quente' : ''}`} title="等待回复">
                         <MessageCircle size={12} /> {l.esperando}
                       </span>
                     </button>
@@ -484,11 +484,11 @@ export function InicioCentral({
 
         <article className="ci-bloco">
           <header>
-            <h3>Pede decisão</h3>
+            <h3>需决策</h3>
             <span className="ci-contagem num">{alertas.length + (op?.atrasados ? 1 : 0)}</span>
           </header>
           {!alertas.length && !op?.atrasados ? (
-            <p className="ci-vazio">Nada pegando fogo. As unidades estão em dia.</p>
+            <p className="ci-vazio">暂无紧急事项，各门店一切正常。</p>
           ) : (
             <ul className="ci-alertas">
               {op?.atrasados ? (
@@ -496,8 +496,8 @@ export function InicioCentral({
                   <button type="button" onClick={() => ir('gestao')}>
                     <AlertTriangle size={14} />
                     <span>
-                      <strong>{op.atrasados} {op.atrasados === 1 ? 'processo atrasado' : 'processos atrasados'}</strong>
-                      <small>na rede · ver na Gestão</small>
+                      <strong>{op.atrasados} {op.atrasados === 1 ? '个逾期流程' : '个逾期流程'}</strong>
+                      <small>全连锁 · 在管理中查看</small>
                     </span>
                   </button>
                 </li>
@@ -519,22 +519,22 @@ export function InicioCentral({
 
         <article className="ci-bloco">
           <header>
-            <h3>{eventosHoje.length ? 'Hoje na agenda' : 'Próximos 7 dias'}</h3>
-            <button type="button" className="ci-link" onClick={() => ir('agenda')}>Agenda <ArrowRight size={13} /></button>
+            <h3>{eventosHoje.length ? '今日日程' : '未来 7 天'}</h3>
+            <button type="button" className="ci-link" onClick={() => ir('agenda')}>日程 <ArrowRight size={13} /></button>
           </header>
           {!proximos.length ? (
-            <p className="ci-vazio">Nenhuma reunião marcada. Marque uma com os gestores na Agenda.</p>
+            <p className="ci-vazio">暂无会议。请在日程中与管理者安排会议。</p>
           ) : (
             <ul className="ci-agenda">
               {proximos.map((e) => (
                 <li key={e.id}>
-                  <span className="ci-agenda-hora num">{e.diaInteiro ? 'dia' : hora(e.inicio)}</span>
+                  <span className="ci-agenda-hora num">{e.diaInteiro ? '全天' : hora(e.inicio)}</span>
                   <i style={{ background: e.cor }} />
                   <span>
                     <strong>{e.titulo}</strong>
                     <small>
                       {e.tipoNome} · {e.onde}
-                      {!eventosHoje.length ? ` · ${new Date(e.inicio).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' })}` : ''}
+                      {!eventosHoje.length ? ` · ${new Date(e.inicio).toLocaleDateString('zh-CN', { weekday: 'short', day: 'numeric' })}` : ''}
                     </small>
                   </span>
                 </li>
@@ -544,14 +544,14 @@ export function InicioCentral({
           {posts.length > 0 && (
             <div className="ci-mural">
               <h4>
-                <Megaphone size={13} /> Mural
+                <Megaphone size={13} /> 公告栏
               </h4>
               {posts.slice(0, 2).map((p) => (
                 <button key={p.id} type="button" className={p.pedeCiencia && !p.ciente ? 'is-pede' : ''} onClick={() => ir('agenda')}>
                   <strong>{p.titulo}</strong>
                   <small>
                     {p.autor} · {p.onde}
-                    {p.pedeCiencia && !p.ciente ? ' · falta seu "ciente"' : ''}
+                    {p.pedeCiencia && !p.ciente ? ' · 待您确认' : ''}
                   </small>
                 </button>
               ))}

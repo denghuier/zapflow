@@ -60,7 +60,7 @@ export function initAiMeteringSchema() {
     CREATE TABLE IF NOT EXISTS ai_fx_rates (
       id TEXT PRIMARY KEY,
       from_currency TEXT NOT NULL,
-      to_currency TEXT NOT NULL DEFAULT 'BRL',
+      to_currency TEXT NOT NULL DEFAULT 'CNY',
       rate REAL NOT NULL,
       source TEXT NOT NULL DEFAULT 'manual',
       effective_at TEXT NOT NULL
@@ -149,26 +149,26 @@ function seedDefaultAiPricesAndFx() {
   if (priceCount === 0) {
     const defaults = [
       // OpenAI (USD por 1M tokens)
-      ['openai', 'gpt-4o-mini', 'v2026.1', 'USD', 0.15, 0.60, 0.075, null, null, null, 'token', 0, 'Tabela pública OpenAI'],
-      ['openai', 'gpt-4o', 'v2026.1', 'USD', 2.50, 10.00, 1.25, null, null, null, 'token', 0, 'Tabela pública OpenAI'],
-      ['openai', 'gpt-4.1-mini', 'v2026.1', 'USD', 0.40, 1.60, 0.10, null, null, null, 'token', 0, 'Tabela pública OpenAI'],
-      ['openai', 'gpt-4.1', 'v2026.1', 'USD', 2.00, 8.00, 0.50, null, null, null, 'token', 0, 'Tabela pública OpenAI'],
-      ['openai', 'o3-mini', 'v2026.1', 'USD', 1.10, 4.40, 0.55, null, 4.40, null, 'token', 0, 'Tabela pública OpenAI (reasoning incluído em output)'],
-      ['openai', 'text-embedding-3-small', 'v2026.1', 'USD', null, null, null, null, null, 0.02, 'token', 0, 'Embeddings OpenAI'],
+      ['openai', 'gpt-4o-mini', 'v2026.1', 'USD', 0.15, 0.60, 0.075, null, null, null, 'token', 0, 'OpenAI 公开价格表'],
+      ['openai', 'gpt-4o', 'v2026.1', 'USD', 2.50, 10.00, 1.25, null, null, null, 'token', 0, 'OpenAI 公开价格表'],
+      ['openai', 'gpt-4.1-mini', 'v2026.1', 'USD', 0.40, 1.60, 0.10, null, null, null, 'token', 0, 'OpenAI 公开价格表'],
+      ['openai', 'gpt-4.1', 'v2026.1', 'USD', 2.00, 8.00, 0.50, null, null, null, 'token', 0, 'OpenAI 公开价格表'],
+      ['openai', 'o3-mini', 'v2026.1', 'USD', 1.10, 4.40, 0.55, null, 4.40, null, 'token', 0, 'OpenAI 公开价格表（推理费用已计入输出）'],
+      ['openai', 'text-embedding-3-small', 'v2026.1', 'USD', null, null, null, null, null, 0.02, 'token', 0, 'OpenAI 嵌入模型'],
       // Anthropic
-      ['anthropic', 'claude-3-5-sonnet', 'v2026.1', 'USD', 3.00, 15.00, 0.30, 3.75, null, null, 'token', 0, 'Tabela pública Anthropic'],
-      ['anthropic', 'claude-3-5-haiku', 'v2026.1', 'USD', 0.80, 4.00, 0.08, 1.00, null, null, 'token', 0, 'Tabela pública Anthropic'],
-      ['anthropic', 'claude-3-7-sonnet', 'v2026.1', 'USD', 3.00, 15.00, 0.30, 3.75, null, null, 'token', 0, 'Tabela pública Anthropic'],
+      ['anthropic', 'claude-3-5-sonnet', 'v2026.1', 'USD', 3.00, 15.00, 0.30, 3.75, null, null, 'token', 0, 'Anthropic 公开价格表'],
+      ['anthropic', 'claude-3-5-haiku', 'v2026.1', 'USD', 0.80, 4.00, 0.08, 1.00, null, null, 'token', 0, 'Anthropic 公开价格表'],
+      ['anthropic', 'claude-3-7-sonnet', 'v2026.1', 'USD', 3.00, 15.00, 0.30, 3.75, null, null, 'token', 0, 'Anthropic 公开价格表'],
       // Google Gemini
-      ['gemini', 'gemini-2.0-flash', 'v2026.1', 'USD', 0.10, 0.40, 0.025, null, null, null, 'token', 0, 'Tabela pública Gemini'],
-      ['gemini', 'gemini-2.5-flash', 'v2026.1', 'USD', 0.15, 0.60, 0.0375, null, 3.50, null, 'token', 0, 'Tabela pública Gemini'],
-      ['gemini', 'gemini-2.5-pro', 'v2026.1', 'USD', 1.25, 10.00, 0.31, null, null, null, 'token', 0, 'Tabela pública Gemini'],
+      ['gemini', 'gemini-2.0-flash', 'v2026.1', 'USD', 0.10, 0.40, 0.025, null, null, null, 'token', 0, 'Gemini 公开价格表'],
+      ['gemini', 'gemini-2.5-flash', 'v2026.1', 'USD', 0.15, 0.60, 0.0375, null, 3.50, null, 'token', 0, 'Gemini 公开价格表'],
+      ['gemini', 'gemini-2.5-pro', 'v2026.1', 'USD', 1.25, 10.00, 0.31, null, null, null, 'token', 0, 'Gemini 公开价格表'],
       // xAI Grok
-      ['grok', 'grok-2', 'v2026.1', 'USD', 2.00, 10.00, null, null, null, null, 'token', 0, 'Tabela pública xAI'],
-      ['grok', 'grok-3-mini', 'v2026.1', 'USD', 0.30, 0.50, null, null, null, null, 'token', 0, 'Tabela pública xAI'],
+      ['grok', 'grok-2', 'v2026.1', 'USD', 2.00, 10.00, null, null, null, null, 'token', 0, 'xAI 公开价格表'],
+      ['grok', 'grok-3-mini', 'v2026.1', 'USD', 0.30, 0.50, null, null, null, null, 'token', 0, 'xAI 公开价格表'],
       // Local / Ollama — tratamento próprio: não tem cobrança por token, mas custo de infraestrutura pode ser configurado (0 = não configurado -> unavailable/local_infra)
-      ['ollama', '*', 'v2026.1', 'BRL', 0, 0, 0, 0, 0, 0, 'local_infra', 0, 'Modelo local (Ollama): sem cobrança por token; configure custo de infraestrutura por chamada se aplicável.'],
-      ['local', '*', 'v2026.1', 'BRL', 0, 0, 0, 0, 0, 0, 'local_infra', 0, 'Execução local: sem cobrança por token; considerar infraestrutura física/energia.'],
+      ['ollama', '*', 'v2026.1', 'CNY', 0, 0, 0, 0, 0, 0, 'local_infra', 0, '本地模型（Ollama）：不按 token 计费；如适用，请配置每次调用的基础设施成本。'],
+      ['local', '*', 'v2026.1', 'CNY', 0, 0, 0, 0, 0, 0, 'local_infra', 0, '本地运行：不按 token 计费；需考虑物理基础设施/电力成本。'],
     ];
     const ins = db.prepare(
       `INSERT INTO ai_price_table
@@ -185,7 +185,7 @@ function seedDefaultAiPricesAndFx() {
     db.prepare('INSERT INTO ai_fx_rates (id, from_currency, to_currency, rate, source, effective_at) VALUES (?, ?, ?, ?, ?, ?)').run(
       uid('fx'),
       'USD',
-      'BRL',
+      'CNY',
       5.80,
       'default_reference',
       now
@@ -193,7 +193,7 @@ function seedDefaultAiPricesAndFx() {
     db.prepare('INSERT INTO ai_fx_rates (id, from_currency, to_currency, rate, source, effective_at) VALUES (?, ?, ?, ?, ?, ?)').run(
       uid('fx'),
       'EUR',
-      'BRL',
+      'CNY',
       6.25,
       'default_reference',
       now
@@ -202,16 +202,16 @@ function seedDefaultAiPricesAndFx() {
 }
 
 export function getFxRate(currency = 'USD', at = null) {
-  const cur = String(currency || 'BRL').toUpperCase();
-  if (cur === 'BRL') return { rate: 1, source: 'native', effectiveAt: null };
+  const cur = String(currency || 'CNY').toUpperCase();
+  if (cur === 'CNY') return { rate: 1, source: 'native', effectiveAt: null };
   const row = at
     ? db
         .prepare('SELECT * FROM ai_fx_rates WHERE from_currency = ? AND to_currency = ? AND effective_at <= ? ORDER BY effective_at DESC LIMIT 1')
-        .get(cur, 'BRL', at)
+        .get(cur, 'CNY', at)
     : null;
   const fallback =
     row ||
-    db.prepare('SELECT * FROM ai_fx_rates WHERE from_currency = ? AND to_currency = ? ORDER BY effective_at DESC LIMIT 1').get(cur, 'BRL');
+    db.prepare('SELECT * FROM ai_fx_rates WHERE from_currency = ? AND to_currency = ? ORDER BY effective_at DESC LIMIT 1').get(cur, 'CNY');
   if (!fallback) return null;
   return { rate: Number(fallback.rate), source: fallback.source, effectiveAt: fallback.effective_at };
 }
@@ -219,18 +219,18 @@ export function getFxRate(currency = 'USD', at = null) {
 export function setFxRate({ fromCurrency = 'USD', rate, source = 'manual' }) {
   const cur = String(fromCurrency || 'USD').toUpperCase();
   const r = Number(rate);
-  if (!Number.isFinite(r) || r <= 0) throw new Error('Taxa de câmbio inválida.');
+  if (!Number.isFinite(r) || r <= 0) throw new Error('汇率无效。');
   const id = uid('fx');
   const now = new Date().toISOString();
   db.prepare('INSERT INTO ai_fx_rates (id, from_currency, to_currency, rate, source, effective_at) VALUES (?, ?, ?, ?, ?, ?)').run(
     id,
     cur,
-    'BRL',
+    'CNY',
     r,
     String(source || 'manual'),
     now
   );
-  return { id, fromCurrency: cur, toCurrency: 'BRL', rate: r, source, effectiveAt: now };
+  return { id, fromCurrency: cur, toCurrency: 'CNY', rate: r, source, effectiveAt: now };
 }
 
 export function estimateTokens(text) {
@@ -287,7 +287,7 @@ export function findActivePrice({ provider, model, at = null }) {
 export function upsertAiPrice(payload = {}) {
   const provider = String(payload.provider || '').toLowerCase().trim();
   const modelPattern = String(payload.model_pattern || payload.modelPattern || '').trim();
-  if (!provider || !modelPattern) throw new Error('Informe provedor e padrão do modelo.');
+  if (!provider || !modelPattern) throw new Error('请填写提供商和模型匹配模式。');
   const now = new Date().toISOString();
   const version = String(payload.version || `v${now.slice(0, 10)}`).trim();
   const id = uid('aip');
@@ -388,7 +388,7 @@ export function calculateAiCost({
       return {
         costStatus: 'estimated',
         billingMode: 'local_infra',
-        currency: 'BRL',
+        currency: 'CNY',
         estimatedCostOrig: infraBrl,
         confirmedCostOrig: null,
         fxRate: 1,
@@ -400,7 +400,7 @@ export function calculateAiCost({
     return {
       costStatus: 'unavailable',
       billingMode: 'local_infra',
-      currency: 'BRL',
+      currency: 'CNY',
       estimatedCostOrig: null,
       confirmedCostOrig: null,
       fxRate: 1,
@@ -414,10 +414,10 @@ export function calculateAiCost({
     return {
       costStatus: 'unavailable',
       billingMode: 'subscription',
-      currency: price.currency || 'BRL',
+      currency: price.currency || 'CNY',
       estimatedCostOrig: null,
       confirmedCostOrig: null,
-      fxRate: getFxRate(price.currency || 'BRL', at)?.rate ?? 1,
+      fxRate: getFxRate(price.currency || 'CNY', at)?.rate ?? 1,
       estimatedCostBrlMicro: null,
       confirmedCostBrlMicro: null,
       priceVersion: price.version,
@@ -590,9 +590,9 @@ export function getBudgetStatuses() {
 
     const alerts = [];
     if (pct !== null) {
-      if (b.alert_100 && pct >= 100) alerts.push({ level: 'critical', threshold: 100, message: `Limite atingido (${pct}%).` });
-      else if (b.alert_80 && pct >= 80) alerts.push({ level: 'high', threshold: 80, message: `80%+ do orçamento utilizado (${pct}%).` });
-      else if (b.alert_50 && pct >= 50) alerts.push({ level: 'info', threshold: 50, message: `50%+ do orçamento utilizado (${pct}%).` });
+      if (b.alert_100 && pct >= 100) alerts.push({ level: 'critical', threshold: 100, message: `已达到上限（${pct}%）。` });
+      else if (b.alert_80 && pct >= 80) alerts.push({ level: 'high', threshold: 80, message: `已使用预算的 80% 以上（${pct}%）。` });
+      else if (b.alert_50 && pct >= 50) alerts.push({ level: 'info', threshold: 50, message: `已使用预算的 50% 以上（${pct}%）。` });
     }
 
     let projectedBrl = null;
@@ -602,7 +602,7 @@ export function getBudgetStatuses() {
         alerts.push({
           level: 'warning',
           threshold: 'forecast',
-          message: `Ritmo atual projeta R$ ${projectedBrl.toFixed(2)} até o fim do mês (acima do teto de R$ ${limitBrl.toFixed(2)}).`,
+          message: `按当前速度预计月底将达到 ¥ ${projectedBrl.toFixed(2)}（超过上限 ¥ ${limitBrl.toFixed(2)}）。`,
         });
       }
     }
@@ -627,7 +627,7 @@ export function saveBudget(payload = {}) {
   const scopeLabel = String(payload.scope_label || payload.scopeLabel || `${scopeType}:${scopeId}`).trim();
   const period = ['daily', 'weekly', 'monthly'].includes(payload.period) ? payload.period : 'monthly';
   const limitCents = payload.limit_cents !== undefined ? Math.max(0, Math.round(Number(payload.limit_cents))) : toCents(payload.limitBrl || 0);
-  if (limitCents <= 0) throw new Error('Informe um limite de orçamento maior que zero.');
+  if (limitCents <= 0) throw new Error('请填写大于零的预算上限。');
   const now = new Date().toISOString();
   const id = payload.id || uid('bud');
   const exists = db.prepare('SELECT id FROM ai_budgets WHERE id = ?').get(id);
@@ -696,12 +696,12 @@ export function checkAndReserveBudget({ module = 'unknown', provider = '', model
       return {
         allowed: false,
         blockedBy: { id: b.id, label: b.scope_label, limitBrl: fromCents(b.limit_cents), pct },
-        warnings: [`Orçamento "${b.scope_label}" atingiu ${pct}% e possui bloqueio explícito ativo.`],
+        warnings: [`预算“${b.scope_label}”已达到 ${pct}% 且启用了显式拦截。`],
         reservationIds: [],
       };
     }
-    if (pct >= 100) warnings.push(`Orçamento "${b.scope_label}" excedido (${pct}%).`);
-    else if (pct >= 80) warnings.push(`Orçamento "${b.scope_label}" em ${pct}%.`);
+    if (pct >= 100) warnings.push(`预算“${b.scope_label}”已超出（${pct}%）。`);
+    else if (pct >= 80) warnings.push(`预算“${b.scope_label}”已使用 ${pct}%。`);
 
     if (estimatedBrlMicro > 0) {
       const rid = uid('res');
@@ -838,9 +838,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_huge_context',
       type: 'large_context',
       severity: 'high',
-      title: `${huge.length} chamada(s) com contexto acima de 8.000 tokens`,
-      evidence: `Pico de ${Math.max(...huge.map((r) => Number(r.input_tokens || 0))).toLocaleString('pt-BR')} tokens de entrada · custo associado R$ ${(microToBrl(costMicro) || 0).toFixed(2)}.`,
-      recommendation: 'Resumir histórico de conversa e limitar resultados brutos de ferramentas antes de enviar ao modelo.',
+      title: `${huge.length} 次调用的上下文超过 8,000 tokens`,
+      evidence: `输入 token 峰值 ${Math.max(...huge.map((r) => Number(r.input_tokens || 0))).toLocaleString('zh-CN')} · 关联成本 ¥ ${(microToBrl(costMicro) || 0).toFixed(2)}。`,
+      recommendation: '在发送给模型之前，请总结对话历史并限制工具的原始返回结果。',
       affectedIds: huge.slice(0, 10).map((r) => r.id),
     });
   }
@@ -853,9 +853,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_retries',
       type: 'excessive_retries',
       severity: 'medium',
-      title: `${totalRetries} retry(s) concentrado(s) em ${retried.length} execução(ões)`,
-      evidence: `Módulos afetados: ${[...new Set(retried.map((r) => r.module))].join(', ')}.`,
-      recommendation: 'Verificar timeouts, limites de taxa (429) e validação de schema antes de reexecutar chamadas.',
+      title: `${totalRetries} 次重试集中在 ${retried.length} 次执行中`,
+      evidence: `受影响的模块：${[...new Set(retried.map((r) => r.module))].join(', ')}。`,
+      recommendation: '在重新执行调用前，请检查超时、速率限制（429）和 schema 校验。',
       affectedIds: retried.slice(0, 10).map((r) => r.id),
     });
   }
@@ -873,14 +873,14 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_overkill_model',
       type: 'expensive_model_simple_task',
       severity: 'medium',
-      title: `Modelo de alto custo usado em ${overkill.length} tarefa(s) curta(s)/classificação`,
-      evidence: `Modelos: ${[...new Set(overkill.map((r) => r.used_model))].join(', ')} · custo acumulado R$ ${(microToBrl(costMicro) || 0).toFixed(2)}.`,
-      recommendation: 'Avaliar com o gestor a troca para um modelo econômico (ex.: gpt-4o-mini, gemini-2.0-flash ou haiku) nessas rotinas — sem alterar automaticamente.',
+      title: `高成本模型被用于 ${overkill.length} 个短任务/分类任务`,
+      evidence: `模型：${[...new Set(overkill.map((r) => r.used_model))].join(', ')} · 累计成本 ¥ ${(microToBrl(costMicro) || 0).toFixed(2)}。`,
+      recommendation: '请与管理员评估在这些流程中改用经济型模型（如 gpt-4o-mini、gemini-2.0-flash 或 haiku）——不会自动更改。',
       affectedIds: overkill.slice(0, 10).map((r) => r.id),
     });
   }
 
-  // 4. Investigações muito caras (Consulta com >= 4 rodadas ou custo > R$ 0,50)
+  // 4. Investigações muito caras (Consulta com >= 4 rodadas ou custo > ¥ 0,50)
   const invGroups = new Map();
   for (const r of rows) {
     if (!r.investigation_id) continue;
@@ -896,9 +896,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_costly_consult',
       type: 'expensive_investigation',
       severity: 'medium',
-      title: `${costlyInvs.length} investigação(ões) da Consulta com alto consumo`,
-      evidence: `Maior investigação: ${costlyInvs[0].calls} chamadas · ${costlyInvs[0].tokens.toLocaleString('pt-BR')} tokens · R$ ${(microToBrl(costlyInvs[0].costMicro) || 0).toFixed(2)}.`,
-      recommendation: 'Priorizar consultas determinísticas do CRM/Financeiro antes de acionar síntese multi-rodada.',
+      title: `咨询中有 ${costlyInvs.length} 次调查消耗较高`,
+      evidence: `最大的一次调查：${costlyInvs[0].calls} 次调用 · ${costlyInvs[0].tokens.toLocaleString('zh-CN')} tokens · ¥ ${(microToBrl(costlyInvs[0].costMicro) || 0).toFixed(2)}。`,
+      recommendation: '在触发多轮综合之前，优先使用 CRM/财务的确定性查询。',
       affectedIds: costlyInvs.map((g) => g.id),
     });
   }
@@ -910,9 +910,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_unpriced',
       type: 'unpriced_model',
       severity: 'info',
-      title: `${unpriced.length} chamada(s) com custo indisponível (modelo fora da tabela de preços)`,
-      evidence: `Modelos sem tarifa: ${[...new Set(unpriced.map((r) => `${r.provider}/${r.used_model}`))].join(', ')}.`,
-      recommendation: 'Cadastrar os valores por 1M tokens na Tabela de Preços de IA para acompanhar o gasto real.',
+      title: `${unpriced.length} 次调用成本不可用（模型不在价格表中）`,
+      evidence: `未定价模型：${[...new Set(unpriced.map((r) => `${r.provider}/${r.used_model}`))].join(', ')}。`,
+      recommendation: '请在 AI 价格表中登记每 100 万 tokens 的价格，以便跟踪实际支出。',
       affectedIds: unpriced.slice(0, 10).map((r) => r.id),
     });
   }
@@ -934,9 +934,9 @@ export function detectAiWaste({ days = 30 } = {}) {
       id: 'waste_spike',
       type: 'consumption_spike',
       severity: 'high',
-      title: `Consumo de IA subiu ${pct}% nos últimos 7 dias`,
-      evidence: `Últimos 7d: R$ ${(microToBrl(cur7) || 0).toFixed(2)} vs 7d anteriores: R$ ${(microToBrl(prev7) || 0).toFixed(2)}.`,
-      recommendation: 'Investigar qual agente, módulo ou rotina gerou o pico na aba Consumo de IA.',
+      title: `AI 消耗在过去 7 天增长了 ${pct}%`,
+      evidence: `最近 7 天：¥ ${(microToBrl(cur7) || 0).toFixed(2)}，前 7 天：¥ ${(microToBrl(prev7) || 0).toFixed(2)}。`,
+      recommendation: '请在“AI 消耗”标签页中排查是哪个智能体、模块或流程导致了峰值。',
       affectedIds: [],
     });
   }
@@ -995,7 +995,7 @@ export function getAiUsageAnalytics({ days = 30, provider = null, model = null, 
   let monthlyMicro = 0;
 
   const groupAgg = (map, key, label, r, effMicro) => {
-    const k = key || 'nao_informado';
+    const k = key || '未指定';
     const cur = map.get(k) || { key: k, label: label || k, calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, costMicro: 0, unavailableCalls: 0, latencySum: 0 };
     cur.calls += Number(r.calls_count || 1);
     cur.inputTokens += Number(r.input_tokens || 0);
@@ -1363,7 +1363,7 @@ export function getAgentProfitability({ days = 30 } = {}) {
         associatedSalesShare: Number(r.associatedOrdersShare.toFixed(2)),
         associatedRevenueBrl: Number(r.associatedRevenueBrl.toFixed(2)),
         associatedReceivedBrl: Number(r.associatedReceivedBrl.toFixed(2)),
-        attributionNote: 'Receita associada dividida igualmente entre agentes que atenderam o contato (soma = 100%, não reivindica causalidade exclusiva).',
+        attributionNote: '关联收入在接待该客户的智能体之间平均分配（合计 = 100%，不主张排他性因果关系）。',
       };
     })
     .sort((a, b) => b.costBrl - a.costBrl || b.attendances - a.attendances);

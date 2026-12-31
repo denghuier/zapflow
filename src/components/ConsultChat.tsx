@@ -296,9 +296,9 @@ function renderAnswer(text: string) {
 
 function greetingLine() {
   const h = new Date().getHours();
-  if (h < 12) return 'Bom dia';
-  if (h < 18) return 'Boa tarde';
-  return 'Boa noite';
+  if (h < 12) return '早上好';
+  if (h < 18) return '下午好';
+  return '晚上好';
 }
 
 function cleanTitle(s: string) {
@@ -310,15 +310,15 @@ function cleanTitle(s: string) {
 }
 
 function userInitials(name?: string) {
-  const parts = String(name || 'Você').trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return 'VC';
+  const parts = String(name || '用户').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '用';
   return (parts[0][0] + (parts[1]?.[0] || parts[0][1] || '')).toUpperCase();
 }
 
 function formatDatePt(iso?: string | null) {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleDateString('pt-BR', {
+    return new Date(iso).toLocaleDateString('zh-CN', {
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
@@ -585,10 +585,10 @@ export function ConsultChat({
           startNew();
         }
         await refreshHistory(historyView);
-        showNotice(archive ? 'Conversa arquivada' : 'Conversa restaurada');
+        showNotice(archive ? '对话已归档' : '对话已恢复');
       }
     } catch {
-      showNotice('Falha ao atualizar conversa');
+      showNotice('更新对话失败');
     }
   };
 
@@ -602,17 +602,17 @@ export function ConsultChat({
       if (out.ok) {
         if (chatIdRef.current === target.id) startNew();
         await refreshHistory(historyView);
-        showNotice('Conversa apagada');
+        showNotice('对话已删除');
       }
     } catch {
-      showNotice('Falha ao apagar conversa');
+      showNotice('删除对话失败');
     }
   };
 
   const pinHistory = async () => {
     if (!chatIdRef.current) {
       await persistChat(turns, focus, { saved: true });
-      showNotice('Histórico salvo');
+      showNotice('历史记录已保存');
       return;
     }
     try {
@@ -620,7 +620,7 @@ export function ConsultChat({
       const out = await r.json();
       if (out.ok) {
         setChatSaved(true);
-        showNotice('Histórico salvo');
+        showNotice('历史记录已保存');
         refreshHistory(historyView);
       }
     } catch {
@@ -638,17 +638,17 @@ export function ConsultChat({
       });
       const out = await r.json();
       if (!out.ok) {
-        setAiFeedback({ ok: false, text: out.error || 'Não foi possível selecionar o provedor.' });
+        setAiFeedback({ ok: false, text: out.error || '无法选择服务提供商。' });
         return;
       }
       if (out.status) setAiStatus(out.status);
       else await refreshAiStatus();
       setAiFeedback({
         ok: true,
-        text: mode === 'local' ? 'Modo local ativado.' : `Conectado: ${out.status?.providerName || provider} (${out.status?.model || model}).`,
+        text: mode === 'local' ? '已启用本地模式。' : `已连接：${out.status?.providerName || provider}（${out.status?.model || model}）。`,
       });
     } catch {
-      setAiFeedback({ ok: false, text: 'Falha ao salvar seleção de IA.' });
+      setAiFeedback({ ok: false, text: '保存 AI 选择失败。' });
     }
   };
 
@@ -664,11 +664,11 @@ export function ConsultChat({
       const out = await r.json();
       setAiFeedback({
         ok: Boolean(out.ok),
-        text: out.ok ? out.message || 'Conexão validada.' : out.error || 'Falha no teste de conexão.',
+        text: out.ok ? out.message || '连接已验证。' : out.error || '连接测试失败。',
       });
       await refreshAiStatus();
     } catch {
-      setAiFeedback({ ok: false, text: 'Erro de rede ao testar a conexão de IA.' });
+      setAiFeedback({ ok: false, text: '测试 AI 连接时发生网络错误。' });
     } finally {
       setAiTesting(false);
     }
@@ -687,7 +687,7 @@ export function ConsultChat({
       const out = await r.json();
       if (out.ok) {
         setAutoLearnStatus(out);
-        showNotice(nextEnabled ? 'Autoaprender ativado' : 'Autoaprender pausado');
+        showNotice(nextEnabled ? '自动学习已启用' : '自动学习已暂停');
       }
     } finally {
       setLearnBusy(false);
@@ -704,7 +704,7 @@ export function ConsultChat({
       });
       const out = await r.json();
       await refreshAutoLearn();
-      showNotice(out.ok ? out.summary?.note || 'Análise de padrões concluída' : out.error || 'Autoaprender desativado');
+      showNotice(out.ok ? out.summary?.note || '模式分析已完成' : out.error || '自动学习已停用');
     } finally {
       setLearnBusy(false);
     }
@@ -730,7 +730,7 @@ export function ConsultChat({
     try {
       await fetch(`/api/consult/learnings/${id}`, { method: 'DELETE' });
       await refreshAutoLearn();
-      showNotice('Aprendizado removido');
+      showNotice('已移除学习记录');
     } finally {
       setLearnBusy(false);
     }
@@ -738,7 +738,7 @@ export function ConsultChat({
 
   const runAction = async (action: OpsAction) => {
     if (action.kind === 'copy' && action.value) {
-      showNotice((await copyToClipboard(action.value)) ? 'Copiado' : 'Falha ao copiar');
+      showNotice((await copyToClipboard(action.value)) ? '已复制' : '复制失败');
       if (action.wa) window.open(action.wa, '_blank', 'noopener');
       return;
     }
@@ -764,8 +764,8 @@ export function ConsultChat({
         {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: [out.message || out.error || 'Ação concluída.', out.draft || out.note].filter(Boolean).join('\n\n'),
-          title: out.ok ? 'CRM' : 'Falha',
+          text: [out.message || out.error || '操作已完成。', out.draft || out.note].filter(Boolean).join('\n\n'),
+          title: out.ok ? 'CRM' : '失败',
           ok: Boolean(out.ok),
         },
       ];
@@ -792,7 +792,7 @@ export function ConsultChat({
         {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: err?.message || 'Falha ao aplicar no CRM.',
+          text: err?.message || '在 CRM 中应用失败。',
           ok: false,
         },
       ]);
@@ -871,7 +871,7 @@ export function ConsultChat({
           /dossier_|cnpj|dominio|datajud|process/.test(String(out.intent || '')));
 
       if (out.copyValue) {
-        if (await copyToClipboard(String(out.copyValue))) showNotice('Copiado');
+        if (await copyToClipboard(String(out.copyValue))) showNotice('已复制');
         if (out.wa) window.open(out.wa, '_blank', 'noopener');
       }
 
@@ -954,9 +954,9 @@ export function ConsultChat({
         assistantTurn = {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: out.answer || 'Sem detalhes extras.',
+          text: out.answer || '暂无更多详情。',
           ok: Boolean(out.ok),
-          title: out.title || 'Sobre a operação',
+          title: out.title || '关于运营',
           sources: out.sources || [],
           intent: out.intent,
           confidence: typeof out.confidence === 'number' ? out.confidence : undefined,
@@ -1026,7 +1026,7 @@ export function ConsultChat({
         assistantTurn = {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          text: out.answer || out.error || 'Sem resposta.',
+          text: out.answer || out.error || '暂无回复。',
           title: out.title,
           ok: Boolean(out.ok),
           sources: out.sources || [],
@@ -1066,7 +1066,7 @@ export function ConsultChat({
         {
           id: `a_${Date.now()}`,
           role: 'assistant' as const,
-          text: err?.message || 'Falha de rede na consulta.',
+          text: err?.message || '查询时发生网络错误。',
           ok: false,
         },
       ];
@@ -1111,9 +1111,9 @@ export function ConsultChat({
       if (!res.ok) throw new Error();
       await refreshAutoLearn();
       setLearningDraft(null);
-      showNotice('Aprendizado salvo');
+      showNotice('学习记录已保存');
     } catch {
-      showNotice('Falha ao salvar a observação');
+      showNotice('保存观察记录失败');
     } finally {
       setBusy(false);
     }
@@ -1131,8 +1131,8 @@ export function ConsultChat({
   const currentProviderObj = configuredProviders.find((p) => p.id === aiStatus?.provider) || null;
   const aiButtonLabel =
     aiStatus?.mode === 'llm' && aiStatus.providerName
-      ? `${aiStatus.providerName.split(' ')[0]} · ${aiStatus.model || 'padrão'}`
-      : 'Modo local';
+      ? `${aiStatus.providerName.split(' ')[0]} · ${aiStatus.model || '默认'}`
+      : '本地模式';
 
   const autoLearnItems = (autoLearnStatus?.items || []).filter((item) => {
     if (learnFilter === 'active') return item.active !== false;
@@ -1150,7 +1150,7 @@ export function ConsultChat({
     >
       <div className="zf-input-wrap">
         {mentionQuery !== null && (
-          <div className="zf-mention-list" role="listbox" aria-label="Clientes do CRM">
+          <div className="zf-mention-list" role="listbox" aria-label="CRM 客户">
             {mentionResults.length ? (
               mentionResults.map((contact, index) => (
                 <button
@@ -1164,12 +1164,12 @@ export function ConsultChat({
                 >
                   <span>{contact.name}</span>
                   <small>
-                    {contact.stage || 'Cliente'} · {contact.phone || 'sem telefone'}
+                    {contact.stage || '客户'} · {contact.phone || '无电话'}
                   </small>
                 </button>
               ))
             ) : (
-              <div className="zf-mention-empty">Nenhum cliente encontrado</div>
+              <div className="zf-mention-empty">未找到客户</div>
             )}
           </div>
         )}
@@ -1179,10 +1179,10 @@ export function ConsultChat({
           rows={1}
           placeholder={
             focus?.data?.investigationFocus?.agentIds?.length
-              ? 'Pergunte sobre os atendimentos desse período…'
+              ? '询问该时段的接待情况…'
               : focus
-                ? `Sobre ${focus.entities.fantasy || focus.entities.name} — sócios, lead, esteira…`
-                : 'Pergunte sobre o CRM, CNPJ, domínio, processo, CEP ou finanças…'
+                ? `关于 ${focus.entities.fantasy || focus.entities.name} —— 股东、线索、跟进流程…`
+                : '询问 CRM、统一社会信用代码、域名、流程、邮编或财务…'
           }
           value={input}
           disabled={busy}
@@ -1228,18 +1228,18 @@ export function ConsultChat({
       <div className="zf-composer-bar">
         <div className="zf-composer-pills">
           <button type="button" className="zf-pill" disabled={busy} onClick={() => ask('ajuda')}>
-            Método
+            方法
           </button>
           <button type="button" className="zf-pill" disabled={busy || !turns.length} onClick={pinHistory}>
-            <Bookmark size={13} /> {chatSaved ? 'Salvo' : 'Salvar histórico'}
+            <Bookmark size={13} /> {chatSaved ? '已保存' : '保存历史'}
           </button>
           {focus?.canSaveKnowledge && (
             <button type="button" className="zf-pill" disabled={busy} onClick={() => ask('Salvar conhecimento')}>
-              Salvar ficha
+              保存档案
             </button>
           )}
         </div>
-        <button className="zf-send" type="submit" disabled={busy || !input.trim()} aria-label="Enviar">
+        <button className="zf-send" type="submit" disabled={busy || !input.trim()} aria-label="发送">
           {busy ? <Loader2 size={18} className="spin" /> : <ArrowUp size={18} />}
         </button>
       </div>
@@ -1249,15 +1249,15 @@ export function ConsultChat({
   return (
     <div className={`zf-consult ${historyCollapsed ? 'history-collapsed' : ''}`}>
       {!historyCollapsed && (
-        <aside className="zf-history" aria-label="Conversas da Consulta">
+        <aside className="zf-history" aria-label="查询对话">
           <div className="zf-history-top">
             <button type="button" className="zf-history-new" onClick={startNew} disabled={busy}>
-              <Plus size={14} /> Nova consulta
+              <Plus size={14} /> 新建查询
             </button>
           </div>
 
           <div className="zf-history-head-row">
-            <div className="zf-history-tabs" role="tablist" aria-label="Filtrar conversas">
+            <div className="zf-history-tabs" role="tablist" aria-label="筛选对话">
               <button
                 type="button"
                 role="tab"
@@ -1265,7 +1265,7 @@ export function ConsultChat({
                 className={`zf-history-tab ${historyView === 'active' ? 'active' : ''}`}
                 onClick={() => setHistoryView('active')}
               >
-                Recentes
+                最近
               </button>
               <button
                 type="button"
@@ -1274,7 +1274,7 @@ export function ConsultChat({
                 className={`zf-history-tab ${historyView === 'archived' ? 'active' : ''}`}
                 onClick={() => setHistoryView('archived')}
               >
-                Arquivadas{chatCounts.archived > 0 ? ` (${chatCounts.archived})` : ''}
+                已归档{chatCounts.archived > 0 ? ` (${chatCounts.archived})` : ''}
               </button>
             </div>
           </div>
@@ -1282,7 +1282,7 @@ export function ConsultChat({
           <div className="zf-history-list">
             {history.length === 0 && (
               <p className="zf-history-empty">
-                {historyView === 'archived' ? 'Nenhuma conversa arquivada.' : 'Nenhuma conversa recente.'}
+                {historyView === 'archived' ? '暂无已归档对话。' : '暂无最近对话。'}
               </p>
             )}
             {history.map((h) => (
@@ -1304,7 +1304,7 @@ export function ConsultChat({
                   <button
                     type="button"
                     className="zf-chat-more"
-                    aria-label={`Ações para ${cleanTitle(h.title)}`}
+                    aria-label={`对 ${cleanTitle(h.title)} 的操作`}
                     aria-expanded={openMenuChatId === h.id}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1321,7 +1321,7 @@ export function ConsultChat({
                           role="menuitem"
                           onClick={() => archiveOrRestoreChat(h, false)}
                         >
-                          <ArchiveRestore size={13} /> Desarquivar
+                          <ArchiveRestore size={13} /> 取消归档
                         </button>
                       ) : (
                         <button
@@ -1329,7 +1329,7 @@ export function ConsultChat({
                           role="menuitem"
                           onClick={() => archiveOrRestoreChat(h, true)}
                         >
-                          <Archive size={13} /> Arquivar
+                          <Archive size={13} /> 归档
                         </button>
                       )}
                       <button
@@ -1341,7 +1341,7 @@ export function ConsultChat({
                           setConfirmDeleteChat(h);
                         }}
                       >
-                        <Trash2 size={13} /> Apagar
+                        <Trash2 size={13} /> 删除
                       </button>
                     </div>
                   )}
@@ -1364,8 +1364,8 @@ export function ConsultChat({
             <button
               type="button"
               className="zf-pill zf-pill-icon"
-              title={historyCollapsed ? 'Mostrar conversas recentes' : 'Recolher barra de recentes'}
-              aria-label={historyCollapsed ? 'Mostrar conversas recentes' : 'Recolher barra de recentes'}
+              title={historyCollapsed ? '显示最近对话' : '收起最近对话栏'}
+              aria-label={historyCollapsed ? '显示最近对话' : '收起最近对话栏'}
               onClick={() => setHistoryCollapsed((v) => !v)}
             >
               {historyCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
@@ -1389,20 +1389,20 @@ export function ConsultChat({
               </button>
 
               {showAiMenu && (
-                <section className="zf-ai-popover" role="dialog" aria-label="Motor de inteligência da Consulta">
+                <section className="zf-ai-popover" role="dialog" aria-label="查询智能引擎">
                   <div className="zf-ai-pop-head">
                     <div>
-                      <strong>Motor da Consulta</strong>
+                      <strong>查询引擎</strong>
                       <small>
                         {aiStatus?.mode === 'llm'
-                          ? 'LLM conectado ao Reasoning Engine com ferramentas do CRM e telemetria.'
-                          : 'Reasoning Engine operando localmente sobre CRM e APIs públicas.'}
+                          ? 'LLM 已连接推理引擎，可使用 CRM 工具和遥测数据。'
+                          : '推理引擎在本地基于 CRM 和公开 API 运行。'}
                       </small>
                     </div>
                     <button
                       type="button"
                       className="zf-mm-icon-btn"
-                      aria-label="Fechar seletor de IA"
+                      aria-label="关闭 AI 选择器"
                       onClick={() => setShowAiMenu(false)}
                     >
                       <X size={14} />
@@ -1416,15 +1416,15 @@ export function ConsultChat({
                       onClick={() => selectAiMode('local')}
                     >
                       <div>
-                        <strong>Modo local (sem custo de API)</strong>
-                        <small>Investiga CRM, Financeiro, Rastreamento, Catálogo e APIs públicas.</small>
+                        <strong>本地模式（无 API 费用）</strong>
+                        <small>可查询 CRM、财务、追踪、商品目录及公开 API。</small>
                       </div>
                       {aiStatus?.mode === 'local' && <Check size={15} />}
                     </button>
 
                     {configuredProviders.length > 0 ? (
                       <>
-                        <div className="zf-ai-pop-sep">Provedores configurados em Conexões</div>
+                        <div className="zf-ai-pop-sep">已在「连接」中配置的服务提供商</div>
                         {configuredProviders.map((prov) => {
                           const selected = aiStatus?.mode === 'llm' && aiStatus.provider === prov.id;
                           return (
@@ -1437,8 +1437,8 @@ export function ConsultChat({
                               <div>
                                 <strong>{prov.name}</strong>
                                 <small>
-                                  Modelo: <span className="mono">{prov.savedModel}</span>
-                                  {prov.keyHint ? ` · chave ${prov.keyHint}` : ''}
+                                  模型：<span className="mono">{prov.savedModel}</span>
+                                  {prov.keyHint ? ` · 密钥 ${prov.keyHint}` : ''}
                                 </small>
                               </div>
                               {selected && <Check size={15} />}
@@ -1448,7 +1448,7 @@ export function ConsultChat({
                       </>
                     ) : (
                       <div className="zf-ai-empty-box">
-                        Nenhum provedor de IA configurado ainda. Cadastre sua chave BYOK em Conexões para combinar LLM com as ferramentas do CRM.
+                        尚未配置任何 AI 服务提供商。请在「连接」中登记 BYOK 密钥，以便将 LLM 与 CRM 工具结合使用。
                       </div>
                     )}
                   </div>
@@ -1456,7 +1456,7 @@ export function ConsultChat({
                   {aiStatus?.mode === 'llm' && currentProviderObj && (
                     <div className="zf-ai-model-box">
                       <label className="zf-ai-model-label">
-                        <span>Modelo em uso</span>
+                        <span>当前使用的模型</span>
                         <select
                           value={aiStatus.model || currentProviderObj.savedModel}
                           onChange={(e) => selectAiMode('llm', currentProviderObj.id, e.target.value)}
@@ -1478,8 +1478,8 @@ export function ConsultChat({
                   {aiStatus?.lastTest && !aiFeedback && (
                     <div className={`zf-ai-feedback ${aiStatus.lastTest.ok ? 'ok' : 'bad'}`}>
                       {aiStatus.lastTest.ok
-                        ? `Último teste OK (${aiStatus.lastTest.model} · ${aiStatus.lastTest.latencyMs}ms)`
-                        : aiStatus.lastTest.error || 'Último teste apresentou erro.'}
+                        ? `上次测试通过（${aiStatus.lastTest.model} · ${aiStatus.lastTest.latencyMs}ms）`
+                        : aiStatus.lastTest.error || '上次测试出现错误。'}
                     </div>
                   )}
 
@@ -1492,7 +1492,7 @@ export function ConsultChat({
                         onClick={() => testAiNow(aiStatus.provider, aiStatus.model)}
                       >
                         {aiTesting ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />}
-                        {aiTesting ? 'Testando…' : 'Testar conexão'}
+                        {aiTesting ? '测试中…' : '测试连接'}
                       </button>
                     )}
                     <button
@@ -1503,7 +1503,7 @@ export function ConsultChat({
                         onOpenConnections?.('ia');
                       }}
                     >
-                      Configurar em Conexões <ExternalLink size={12} />
+                      在「连接」中配置 <ExternalLink size={12} />
                     </button>
                   </div>
                 </section>
@@ -1518,7 +1518,7 @@ export function ConsultChat({
               disabled={busy}
               onClick={() => setShowMindMap((v) => !v)}
             >
-              <Compass size={13} /> {showMindMap ? 'Ocultar mapa' : 'Mapa vivo'}
+              <Compass size={13} /> {showMindMap ? '隐藏地图' : '实时地图'}
             </button>
             <button
               type="button"
@@ -1531,7 +1531,7 @@ export function ConsultChat({
             >
               <span className={`zf-status-dot ${autoLearnStatus?.config.enabled ? 'on' : ''}`} />
               <Brain size={13} />
-              Autoaprender · {autoLearnStatus?.config.enabled ? 'Ativo' : 'Pausado'}
+              自动学习 · {autoLearnStatus?.config.enabled ? '启用' : '已暂停'}
               {(autoLearnStatus?.stats.active || 0) > 0 ? ` (${autoLearnStatus?.stats.active})` : ''}
             </button>
           </div>
@@ -1547,7 +1547,7 @@ export function ConsultChat({
         {pendingAction && (
           <div className="zf-pending-action">
             <div>
-              Ação sensível pendente: <strong>{pendingAction.action}</strong>
+              待确认的敏感操作：<strong>{pendingAction.action}</strong>
               {pendingAction.message ? ` — ${pendingAction.message}` : ''}
             </div>
             <div className="zf-pending-action-actions">
@@ -1565,10 +1565,10 @@ export function ConsultChat({
                   setPendingAction(null);
                 }}
               >
-                Confirmar
+                确认
               </button>
               <button type="button" className="ops3-ghost" onClick={() => setPendingAction(null)}>
-                Cancelar
+                取消
               </button>
             </div>
           </div>
@@ -1580,10 +1580,10 @@ export function ConsultChat({
               <ZapFlowLogo size={88} hero title="ZapFlow Consulta" />
               <p className="zf-hello">{greetingLine()}</p>
               <h2>
-                Como o ZapFlow pode <em>consultar</em> agora?
+                ZapFlow 现在能为您<em>查询</em>什么？
               </h2>
               <p className="zf-hero-sub">
-                Pergunta aberta — a Consulta interpreta, cruza CRM, financeiro, catálogo e APIs públicas e responde com evidência.
+                开放式提问——查询会解析问题，交叉核查 CRM、财务、商品目录和公开 API，并给出有证据的回答。
               </p>
               <div className="zf-hero-composer">{composer}</div>
             </div>
@@ -1596,7 +1596,7 @@ export function ConsultChat({
                       userProfile?.avatar ? (
                         <img
                           src={userProfile.avatar}
-                          alt={userProfile.name || 'Você'}
+                          alt={userProfile.name || '用户'}
                           width={30}
                           height={30}
                           className="gpt-avatar-img"
@@ -1644,10 +1644,10 @@ export function ConsultChat({
                               </span>
                             )}
                             {t.aiEngine?.fallbackReason && (
-                              <span title={t.aiEngine.fallbackReason}>Fallback local</span>
+                              <span title={t.aiEngine.fallbackReason}>本地回退</span>
                             )}
-                            {t.confidence != null && <span>confiança {Math.round(t.confidence * 100)}%</span>}
-                            {t.investigation?.rounds != null && <span>{t.investigation.rounds} rodada(s)</span>}
+                            {t.confidence != null && <span>置信度 {Math.round(t.confidence * 100)}%</span>}
+                            {t.investigation?.rounds != null && <span>{t.investigation.rounds} 轮</span>}
                             {t.agents?.map((a) => (
                               <span key={a.id}>{a.label}</span>
                             ))}
@@ -1656,7 +1656,7 @@ export function ConsultChat({
                         {t.investigation?.steps && t.investigation.steps.length > 0 && (
                           <details className="zf-invest-trace">
                             <summary>
-                              Investigação · {(t.toolsUsed || t.investigation.toolsUsed || []).length || t.investigation.steps.length} passos
+                              调查 · {(t.toolsUsed || t.investigation.toolsUsed || []).length || t.investigation.steps.length} 步
                             </summary>
                             <ol>
                               {t.investigation.steps.slice(0, 24).map((s, i) => (
@@ -1681,7 +1681,7 @@ export function ConsultChat({
                             t.evidenceLayers.missing?.length ||
                             t.evidenceLayers.calculated?.length) && (
                             <details className="zf-invest-trace">
-                              <summary>Evidências e limites</summary>
+                              <summary>证据与局限</summary>
                               <div className="zf-evidence-layers">
                                 {t.evidenceLayers.found?.slice(0, 4).map((x, i) => (
                                   <span key={`f${i}`} className="found">
@@ -1704,19 +1704,19 @@ export function ConsultChat({
                         {renderAnswer(
                           t.intent === 'reasoner' && t.evidenceLayers
                             ? t.text.split('— Evidência —')[0].split('Recomendações (copiloto')[0].trim() ||
-                                'Veja as evidências da consulta.'
+                                '请查看本次查询的证据。'
                             : t.text
                         )}
                         {Array.isArray(t.recommendations) && t.recommendations.length > 0 && (
                           <div className="zf-recs">
-                            <div className="zf-recs-title">Recomendações · confirmação humana</div>
+                            <div className="zf-recs-title">建议 · 需人工确认</div>
                             {t.recommendations.slice(0, 6).map((rec, i) => (
                               <details key={i} className="zf-rec">
                                 <summary>
                                   <span className={`zf-rec-pri ${rec.priority || 'media'}`}>
                                     {(rec.priority || 'media').toUpperCase()}
                                   </span>
-                                  {rec.problem || 'Recomendação'}
+                                  {rec.problem || '建议'}
                                 </summary>
                                 <p className="zf-rec-action">{rec.action}</p>
                                 {rec.evidence?.length ? (
@@ -1741,7 +1741,7 @@ export function ConsultChat({
                                       } as OpsAction)
                                     }
                                   >
-                                    Aprovar ação
+                                    批准操作
                                   </button>
                                 ) : null}
                               </details>
@@ -1781,7 +1781,7 @@ export function ConsultChat({
                             disabled={busy}
                             onClick={() => ask('Salvar conhecimento')}
                           >
-                            Salvar ficha
+                            保存档案
                           </button>
                         )}
                         {(t.intent === 'crm_intel' ||
@@ -1794,7 +1794,7 @@ export function ConsultChat({
                             disabled={busy}
                             onClick={() => setLearningDraft({ turn: t, text: '' })}
                           >
-                            Salvar aprendizado
+                            保存学习记录
                           </button>
                         )}
                       </>
@@ -1806,7 +1806,7 @@ export function ConsultChat({
                 <div className="gpt-row assistant">
                   <div className="gpt-avatar">ZF</div>
                   <div className="gpt-bubble gpt-thinking">
-                    <Loader2 size={16} className="spin" /> Consultando…
+                    <Loader2 size={16} className="spin" /> 查询中…
                   </div>
                 </div>
               )}
@@ -1836,16 +1836,16 @@ export function ConsultChat({
             }}
           >
             <section className="zf-learning-dialog" role="dialog" aria-modal="true" aria-labelledby="zf-del-chat-title">
-              <h3 id="zf-del-chat-title">Apagar conversa?</h3>
+              <h3 id="zf-del-chat-title">删除对话？</h3>
               <p>
-                A conversa <strong>“{cleanTitle(confirmDeleteChat.title)}”</strong> será removida permanentemente do histórico. Se quiser apenas tirá-la dos recentes, use Arquivar.
+                对话<strong>“{cleanTitle(confirmDeleteChat.title)}”</strong>将被从历史记录中永久移除。如果只想将其从最近列表中移除，请使用「归档」。
               </p>
               <div className="zf-learning-actions">
                 <button type="button" className="ops3-ghost" onClick={() => setConfirmDeleteChat(null)}>
-                  Cancelar
+                  取消
                 </button>
                 <button type="button" className="btn btn-perigo" onClick={confirmDeleteChatAction}>
-                  Apagar conversa
+                  删除对话
                 </button>
               </div>
             </section>
@@ -1871,8 +1871,8 @@ export function ConsultChat({
                 saveObservation(learningDraft.turn, learningDraft.text);
               }}
             >
-              <h3 id="zf-learning-title">O que a Consulta deve lembrar?</h3>
-              <p>Escreva o aprendizado em suas palavras. A conversa inteira não será transformada em memória.</p>
+              <h3 id="zf-learning-title">希望查询记住什么？</h3>
+              <p>请用您自己的话写下要记住的内容。整段对话不会被转为记忆。</p>
               <textarea
                 autoFocus
                 value={learningDraft.text}
@@ -1880,16 +1880,16 @@ export function ConsultChat({
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setLearningDraft(null);
                 }}
-                placeholder="Ex.: Este cliente prefere retorno por mensagem após a proposta."
+                placeholder="例如：该客户希望在收到提案后通过消息回复。"
                 rows={4}
                 maxLength={1200}
               />
               <div className="zf-learning-actions">
                 <button type="button" className="ops3-ghost" onClick={() => setLearningDraft(null)}>
-                  Cancelar
+                  取消
                 </button>
                 <button type="submit" className="btn btn-acao" disabled={busy || !learningDraft.text.trim()}>
-                  Salvar aprendizado
+                  保存学习记录
                 </button>
               </div>
             </form>
@@ -1905,20 +1905,20 @@ export function ConsultChat({
               if (e.target === e.currentTarget) setShowLearnDrawer(false);
             }}
           >
-            <aside className="proposal-drawer zf-learn-drawer" role="dialog" aria-modal="true" aria-label="Autoaprender e memória">
+            <aside className="proposal-drawer zf-learn-drawer" role="dialog" aria-modal="true" aria-label="自动学习与记忆">
               <div className="proposal-drawer-head">
                 <div>
-                  <h3>Autoaprender e memória</h3>
+                  <h3>自动学习与记忆</h3>
                   <p>
                     {autoLearnStatus?.config.enabled
-                      ? 'Ativo · registra apenas padrões recorrentes com evidência.'
-                      : 'Pausado · novos padrões automáticos não serão gravados.'}
+                      ? '启用 · 仅记录有证据支撑的重复模式。'
+                      : '已暂停 · 不会记录新的自动模式。'}
                   </p>
                 </div>
                 <button
                   type="button"
                   className="btn btn-quieto"
-                  aria-label="Fechar painel de Autoaprender"
+                  aria-label="关闭自动学习面板"
                   onClick={() => setShowLearnDrawer(false)}
                 >
                   <X size={16} />
@@ -1929,11 +1929,11 @@ export function ConsultChat({
                 <section className="zf-learn-status-card">
                   <div className="zf-learn-status-row">
                     <div>
-                      <strong>Status do Autoaprender</strong>
+                      <strong>自动学习状态</strong>
                       <small>
                         {autoLearnStatus?.config.lastRunAt
-                          ? `Última análise: ${formatDatePt(autoLearnStatus.config.lastRunAt)}`
-                          : 'Nenhuma varredura automática executada ainda.'}
+                          ? `上次分析：${formatDatePt(autoLearnStatus.config.lastRunAt)}`
+                          : '尚未执行过自动扫描。'}
                       </small>
                     </div>
                     <button
@@ -1944,11 +1944,11 @@ export function ConsultChat({
                     >
                       {autoLearnStatus?.config.enabled ? (
                         <>
-                          <Pause size={13} /> Ativado (pausar)
+                          <Pause size={13} /> 已启用（暂停）
                         </>
                       ) : (
                         <>
-                          <Play size={13} /> Ativar
+                          <Play size={13} /> 启用
                         </>
                       )}
                     </button>
@@ -1972,38 +1972,38 @@ export function ConsultChat({
                       onClick={runAutoLearnNow}
                     >
                       {learnBusy ? <Loader2 size={13} className="spin" /> : <RefreshCw size={13} />}
-                      Analisar evidências agora
+                      立即分析证据
                     </button>
                   </div>
                 </section>
 
-                <div className="zf-learn-filter-bar" role="tablist" aria-label="Filtrar aprendizados">
+                <div className="zf-learn-filter-bar" role="tablist" aria-label="筛选学习记录">
                   <button
                     type="button"
                     className={`zf-mm-chip ${learnFilter === 'active' ? 'active' : ''}`}
                     onClick={() => setLearnFilter('active')}
                   >
-                    Ativos ({autoLearnStatus?.stats.active || 0})
+                    已启用 ({autoLearnStatus?.stats.active || 0})
                   </button>
                   <button
                     type="button"
                     className={`zf-mm-chip ${learnFilter === 'paused' ? 'active' : ''}`}
                     onClick={() => setLearnFilter('paused')}
                   >
-                    Pausados ({autoLearnStatus?.stats.paused || 0})
+                    已暂停 ({autoLearnStatus?.stats.paused || 0})
                   </button>
                   <button
                     type="button"
                     className={`zf-mm-chip ${learnFilter === 'all' ? 'active' : ''}`}
                     onClick={() => setLearnFilter('all')}
                   >
-                    Todos ({autoLearnStatus?.stats.total || 0})
+                    全部 ({autoLearnStatus?.stats.total || 0})
                   </button>
                 </div>
 
                 {autoLearnItems.length === 0 ? (
                   <div className="zf-learn-empty">
-                    Nenhum aprendizado neste filtro. Padrões só são salvos quando há recorrência comprovada no CRM ou quando você registra uma observação manualmente.
+                    此筛选条件下暂无学习记录。只有在 CRM 中出现有据可查的重复情况，或您手动记录观察内容时，模式才会被保存。
                   </div>
                 ) : (
                   <ul className="zf-learn-list">
@@ -2014,7 +2014,7 @@ export function ConsultChat({
                           <span className="selo">{Math.round((item.confidence || 0) * 100)}%</span>
                         </div>
                         <div className="zf-learn-item-meta">
-                          <span>{item.originLabel || item.origin || 'Consulta'}</span>
+                          <span>{item.originLabel || item.origin || '查询'}</span>
                           <span>·</span>
                           <span>{formatDatePt(item.updatedAt || item.createdAt)}</span>
                         </div>
@@ -2022,11 +2022,11 @@ export function ConsultChat({
 
                         {item.evidences && item.evidences.length > 0 && (
                           <details className="zf-learn-ev-box">
-                            <summary>Evidências ({item.evidences.length})</summary>
+                            <summary>证据 ({item.evidences.length})</summary>
                             <ul>
                               {item.evidences.map((ev, idx) => (
                                 <li key={`${ev.id || idx}`}>
-                                  <strong>{ev.contactName || ev.type || 'Registro'}</strong>
+                                  <strong>{ev.contactName || ev.type || '记录'}</strong>
                                   {ev.contactStage ? ` (${ev.contactStage})` : ''}
                                   {ev.excerpt ? `: “${ev.excerpt}”` : ev.id ? ` · ${ev.id}` : ''}
                                 </li>
@@ -2045,7 +2045,7 @@ export function ConsultChat({
                               ask(cleanTitle(item.title));
                             }}
                           >
-                            Consultar
+                            查询
                           </button>
                           <button
                             type="button"
@@ -2053,7 +2053,7 @@ export function ConsultChat({
                             disabled={learnBusy}
                             onClick={() => toggleLearningItemActive(item)}
                           >
-                            {item.active === false ? 'Reativar' : 'Pausar'}
+                            {item.active === false ? '重新启用' : '暂停'}
                           </button>
                           {confirmDeleteLearnId === item.id ? (
                             <button
@@ -2062,7 +2062,7 @@ export function ConsultChat({
                               disabled={learnBusy}
                               onClick={() => deleteLearningItem(item.id)}
                             >
-                              Confirmar exclusão
+                              确认删除
                             </button>
                           ) : (
                             <button
@@ -2071,7 +2071,7 @@ export function ConsultChat({
                               disabled={learnBusy}
                               onClick={() => setConfirmDeleteLearnId(item.id)}
                             >
-                              Apagar
+                              删除
                             </button>
                           )}
                         </div>

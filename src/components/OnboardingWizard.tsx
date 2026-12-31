@@ -7,11 +7,11 @@ import { ZapFlowLogo } from './ZapFlowLogo';
 type StepId = 'perfil' | 'whatsapp' | 'ia' | 'checkout' | 'pronto';
 
 const STEPS: { id: StepId; label: string; sub: string; icon: React.ReactNode }[] = [
-  { id: 'perfil', label: 'Conta & empresa', sub: 'Admin e perfil da empresa', icon: <User size={15} /> },
-  { id: 'whatsapp', label: 'WhatsApp', sub: 'Oficial (Meta) ou QR', icon: <MessageSquare size={15} /> },
-  { id: 'ia', label: 'IA (BYOK)', sub: 'Provedor e modelo', icon: <Sparkles size={15} /> },
-  { id: 'checkout', label: 'Checkout / Pix', sub: 'Recebimento direto', icon: <CreditCard size={15} /> },
-  { id: 'pronto', label: 'Pronto', sub: 'Checklist e próximos passos', icon: <Rocket size={15} /> },
+  { id: 'perfil', label: '账号与企业', sub: '管理员与企业资料', icon: <User size={15} /> },
+  { id: 'whatsapp', label: 'WhatsApp', sub: '官方（Meta）或二维码', icon: <MessageSquare size={15} /> },
+  { id: 'ia', label: 'AI (BYOK)', sub: '服务商与模型', icon: <Sparkles size={15} /> },
+  { id: 'checkout', label: '结账 / 收款', sub: '直接收款', icon: <CreditCard size={15} /> },
+  { id: 'pronto', label: '完成', sub: '检查清单与后续步骤', icon: <Rocket size={15} /> },
 ];
 
 const AI_PROVIDERS = [
@@ -114,11 +114,11 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
         body: JSON.stringify({ systemName, operatorName, operatorEmail, defaultNiche }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao salvar perfil.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '保存个人资料失败。');
       await loadOnboarding();
       goNext();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar.');
+      setError(err instanceof Error ? err.message : '保存失败。');
     } finally {
       setBusy(false);
     }
@@ -135,13 +135,13 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
         body: JSON.stringify({ fields: { chave: aiKey, modelo: aiModel }, activate: true }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Preencha a chave de API ou clique em pular.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '请填写 API 密钥，或点击跳过。');
       await refreshBootstrap();
       await loadOnboarding();
-      onToast('IA conectada');
+      onToast('AI 已连接');
       goNext();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar IA.');
+      setError(err instanceof Error ? err.message : '保存 AI 失败。');
     } finally {
       setBusy(false);
     }
@@ -158,13 +158,13 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
         body: JSON.stringify({ fields: { chave: pixKey, nome: pixName, cidade: pixCity }, activate: true }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Preencha sua chave Pix ou clique em pular.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '请填写你的收款密钥，或点击跳过。');
       await refreshBootstrap();
       await loadOnboarding();
-      onToast('Pix configurado');
+      onToast('收款已配置');
       goNext();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar Pix.');
+      setError(err instanceof Error ? err.message : '保存收款设置失败。');
     } finally {
       setBusy(false);
     }
@@ -189,7 +189,7 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
   };
 
   return (
-    <div className="onb-overlay" role="dialog" aria-modal="true" aria-label="Primeiros passos do ZapFlow">
+    <div className="onb-overlay" role="dialog" aria-modal="true" aria-label="ZapFlow 新手引导">
       <div className="onb-shell">
         <aside className="onb-rail">
           <div className="onb-rail-top">
@@ -197,18 +197,18 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
               <ZapFlowLogo size={28} />
               <strong>{systemName || 'ZapFlow OS'}</strong>
             </span>
-            <p className="onb-rail-desc">Configure o essencial em etapas curtas. Qualquer passo pode ser pulado e ajustado depois em Conexões.</p>
+            <p className="onb-rail-desc">通过简短的步骤完成基础配置。任何步骤都可以跳过，之后再在“连接”中调整。</p>
           </div>
 
           <div className="onb-rail-progress">
             <RingGauge percent={readyPercent} label={`${readyPercent}%`} color="var(--lima)" />
             <div>
-              <strong>{readyCount} de 4 prontos</strong>
-              <span>Banco SQLite local ativo</span>
+              <strong>{readyCount} / 4 已完成</strong>
+              <span>本地 SQLite 数据库已启用</span>
             </div>
           </div>
 
-          <ol className="onb-rail-steps" aria-label="Etapas">
+          <ol className="onb-rail-steps" aria-label="步骤">
             {STEPS.map((s, i) => {
               const isDone =
                 (s.id === 'whatsapp' && waReady) ||
@@ -235,7 +235,7 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
           </ol>
 
           <button type="button" className="onb-rail-close" onClick={skipLater}>
-            Terminar depois <X size={15} />
+            稍后完成 <X size={15} />
           </button>
         </aside>
 
@@ -244,33 +244,33 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
 
           {step === 'perfil' && (
             <section className="onb-stage">
-              <p className="onb-kicker mono">PASSO 1 DE 4 · IDENTIDADE</p>
-              <h1>Vamos preparar seu workspace.</h1>
+              <p className="onb-kicker mono">第 1 步 / 共 4 步 · 身份</p>
+              <h1>我们来准备你的工作空间。</h1>
               <p className="onb-sub">
-                Esse nome aparece no painel, nos avisos e no cabeçalho das propostas comerciais.
+                此名称会显示在面板、通知以及商业提案的页眉中。
               </p>
               <form onSubmit={saveProfile} className="onb-card">
                 <div className="sys-form-grid">
                   <label className="sys-field">
-                    <span>Nome do sistema</span>
+                    <span>系统名称</span>
                     <input required value={systemName} onChange={(e) => setSystemName(e.target.value)} placeholder="ZapFlow OS" />
                   </label>
                   <label className="sys-field">
-                    <span>Seu nome</span>
-                    <input required value={operatorName} onChange={(e) => setOperatorName(e.target.value)} placeholder="Ex.: Matheus" />
+                    <span>你的姓名</span>
+                    <input required value={operatorName} onChange={(e) => setOperatorName(e.target.value)} placeholder="例如：张明" />
                   </label>
                   <label className="sys-field">
-                    <span>E-mail do operador</span>
-                    <input type="email" value={operatorEmail} onChange={(e) => setOperatorEmail(e.target.value)} placeholder="voce@empresa.com" />
+                    <span>操作员邮箱</span>
+                    <input type="email" value={operatorEmail} onChange={(e) => setOperatorEmail(e.target.value)} placeholder="you@example.com" />
                   </label>
                   <label className="sys-field">
-                    <span>Nicho principal</span>
-                    <input value={defaultNiche} onChange={(e) => setDefaultNiche(e.target.value)} placeholder="Ex.: agencia, clinica, barbearia, geral" />
+                    <span>主要行业</span>
+                    <input value={defaultNiche} onChange={(e) => setDefaultNiche(e.target.value)} placeholder="例如：代理机构、诊所、理发店、通用" />
                   </label>
                 </div>
                 <div className="onb-actions">
                   <button type="submit" className="btn btn-acao" disabled={busy}>
-                    Salvar e continuar <ArrowRight size={15} />
+                    保存并继续 <ArrowRight size={15} />
                   </button>
                 </div>
               </form>
@@ -279,30 +279,30 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
 
           {step === 'whatsapp' && (
             <section className="onb-stage">
-              <p className="onb-kicker mono">PASSO 2 DE 4 · WHATSAPP</p>
-              <h1>Conecte o WhatsApp da operação.</h1>
+              <p className="onb-kicker mono">第 2 步 / 共 4 步 · WHATSAPP</p>
+              <h1>连接业务使用的 WhatsApp。</h1>
               <p className="onb-sub">
-                Duas formas: a <strong>API oficial da Meta</strong> (recomendada para CRM) ou o <strong>QR Code (Baileys)</strong> para testar rápido.
+                两种方式：<strong>Meta 官方 API</strong>（推荐用于 CRM）或 <strong>二维码（Baileys）</strong> 用于快速测试。
               </p>
               <div className="onb-wa-warn" role="note">
                 <AlertTriangle size={18} />
                 <div>
-                  <strong>Baileys não é oficial.</strong>
+                  <strong>Baileys 非官方。</strong>
                   <p>
-                    Ele imita o WhatsApp Web e não tem aval da Meta. Disparo em massa, muita mensagem automática ou contato que não te conhece
-                    pode <strong>bloquear o número</strong>. Para operar um CRM de verdade use a <strong>WhatsApp Cloud API (oficial)</strong> em
-                    Conexões → WhatsApp → Meta. Se for usar o QR, use um número secundário e não faça disparo para lista fria.
+                    它模仿 WhatsApp Web，并未获得 Meta 认可。群发、大量自动消息或联系不认识你的人
+                    可能会<strong>导致号码被封禁</strong>。要真正运营 CRM，请在
+                    连接 → WhatsApp → Meta 中使用<strong>WhatsApp Cloud API（官方）</strong>。如果使用二维码，请使用备用号码，不要向陌生名单群发。
                   </p>
                 </div>
               </div>
               <div className="onb-card">
                 <div className="sys-native-row">
                   <div>
-                    <strong>Baileys (QR Code local · não oficial)</strong>
+                    <strong>Baileys（本地二维码 · 非官方）</strong>
                     <p>
                       {wa.connectedUser
-                        ? `Conectado como ${wa.connectedUser.name}`
-                        : `Estado atual: ${wa.status}`}
+                        ? `已连接为 ${wa.connectedUser.name}`
+                        : `当前状态：${wa.status}`}
                     </p>
                   </div>
                   <button
@@ -312,21 +312,21 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
                     onClick={async () => {
                       const r = await fetch('/api/whatsapp/connect', { method: 'POST' });
                       if (r.ok) setWaAoVivo(await r.json());
-                      onToast('Gerando QR Code…');
+                      onToast('正在生成二维码…');
                     }}
                   >
-                    <QrCode size={15} /> {esperandoQr ? (wa.qrDataUrl ? 'Esperando a leitura…' : 'Gerando QR Code…') : 'Gerar QR Code'}
+                    <QrCode size={15} /> {esperandoQr ? (wa.qrDataUrl ? '等待扫码…' : '正在生成二维码…') : '生成二维码'}
                   </button>
                 </div>
                 {wa.qrDataUrl && (
                   <div className="sys-qr-wrap">
-                    <img src={wa.qrDataUrl} alt="QR Code WhatsApp" width={210} height={210} />
-                    <span>Abra o WhatsApp → Aparelhos conectados → Conectar aparelho</span>
+                    <img src={wa.qrDataUrl} alt="WhatsApp 二维码" width={210} height={210} />
+                    <span>打开 WhatsApp → 已关联的设备 → 关联设备</span>
                   </div>
                 )}
                 <div className="onb-actions">
                   <button type="button" className="btn btn-acao" onClick={goNext}>
-                    {waReady ? 'Continuar' : 'Pular por agora'} <ArrowRight size={15} />
+                    {waReady ? '继续' : '暂时跳过'} <ArrowRight size={15} />
                   </button>
                 </div>
               </div>
@@ -335,13 +335,13 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
 
           {step === 'ia' && (
             <section className="onb-stage">
-              <p className="onb-kicker mono">PASSO 3 DE 4 · INTELIGÊNCIA</p>
-              <h1>Escolha sua IA (BYOK).</h1>
+              <p className="onb-kicker mono">第 3 步 / 共 4 步 · 智能</p>
+              <h1>选择你的 AI（BYOK）。</h1>
               <p className="onb-sub">
-                As chaves ficam cifradas em AES-256 no banco local e alimentam atendimento, propostas e Consulta.
+                密钥以 AES-256 加密存储于本地数据库，用于接待、提案和咨询功能。
               </p>
               <form onSubmit={saveAi} className="onb-card">
-                <div className="onb-provider-pills" role="radiogroup" aria-label="Provedor de IA">
+                <div className="onb-provider-pills" role="radiogroup" aria-label="AI 服务商">
                   {AI_PROVIDERS.map((p) => (
                     <button
                       key={p.id}
@@ -356,18 +356,18 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
                 </div>
                 <div className="sys-form-grid">
                   <label className="sys-field">
-                    <span>Modelo</span>
+                    <span>模型</span>
                     <input className="mono" value={aiModel} onChange={(e) => setAiModel(e.target.value)} />
                   </label>
                   <label className="sys-field">
-                    <span>Chave de API</span>
+                    <span>API 密钥</span>
                     <input type="password" className="mono" value={aiKey} onChange={(e) => setAiKey(e.target.value)} placeholder="sk-… / sk-ant-… / AIza…" />
                   </label>
                 </div>
                 <div className="onb-actions">
-                  <button type="button" className="btn" onClick={goNext}>Pular por agora →</button>
+                  <button type="button" className="btn" onClick={goNext}>暂时跳过 →</button>
                   <button type="submit" className="btn btn-acao" disabled={busy}>
-                    <Sparkles size={15} /> {busy ? 'Salvando…' : 'Salvar e continuar'}
+                    <Sparkles size={15} /> {busy ? '正在保存…' : '保存并继续'}
                   </button>
                 </div>
               </form>
@@ -376,30 +376,30 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
 
           {step === 'checkout' && (
             <section className="onb-stage">
-              <p className="onb-kicker mono">PASSO 4 DE 4 · RECEBIMENTO</p>
-              <h1>Como você recebe pelas propostas?</h1>
+              <p className="onb-kicker mono">第 4 步 / 共 4 步 · 收款</p>
+              <h1>你如何收取提案款项？</h1>
               <p className="onb-sub">
-                Informe sua chave Pix para gerar QR Codes EMVCo direto no CRM. Mercado Pago, Stripe e Asaas ficam em Conexões.
+                填写你的收款密钥，即可在 CRM 中直接生成 EMVCo 二维码。Mercado Pago、Stripe 和 Asaas 位于“连接”中。
               </p>
               <form onSubmit={savePix} className="onb-card">
                 <div className="sys-form-grid">
                   <label className="sys-field span-2">
-                    <span>Chave Pix</span>
-                    <input value={pixKey} onChange={(e) => setPixKey(e.target.value)} placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória" />
+                    <span>收款密钥</span>
+                    <input value={pixKey} onChange={(e) => setPixKey(e.target.value)} placeholder="身份证号、统一社会信用代码、邮箱、手机号或随机密钥" />
                   </label>
                   <label className="sys-field">
-                    <span>Nome do recebedor</span>
+                    <span>收款人名称</span>
                     <input value={pixName} onChange={(e) => setPixName(e.target.value)} />
                   </label>
                   <label className="sys-field">
-                    <span>Cidade</span>
+                    <span>城市</span>
                     <input value={pixCity} onChange={(e) => setPixCity(e.target.value)} />
                   </label>
                 </div>
                 <div className="onb-actions">
-                  <button type="button" className="btn" onClick={goNext}>Pular por agora →</button>
+                  <button type="button" className="btn" onClick={goNext}>暂时跳过 →</button>
                   <button type="submit" className="btn btn-acao" disabled={busy}>
-                    {busy ? 'Salvando…' : 'Salvar e finalizar'}
+                    {busy ? '正在保存…' : '保存并完成'}
                   </button>
                 </div>
               </form>
@@ -408,25 +408,25 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
 
           {step === 'pronto' && (
             <section className="onb-stage">
-              <p className="onb-kicker mono">TUDO PRONTO</p>
-              <h1>Pronto para operar.</h1>
-              <p className="onb-sub">Banco local ativo em <code className="mono">data/crm.sqlite</code>. Tudo pode ser ajustado em Conexões.</p>
+              <p className="onb-kicker mono">全部就绪</p>
+              <h1>可以开始运营了。</h1>
+              <p className="onb-sub">本地数据库已启用：<code className="mono">data/crm.sqlite</code>。所有内容都可在“连接”中调整。</p>
               <ul className="onb-checklist">
                 {[
-                  { key: 'whatsapp' as const, label: 'WhatsApp', ok: waReady, missing: 'sem WhatsApp, propostas ficam em rascunho até conectar', jump: 'whatsapp' as StepId },
-                  { key: 'ia' as const, label: 'IA (BYOK)', ok: iaReady, missing: 'sem chave BYOK, respostas e propostas usam motor local', jump: 'ia' as StepId },
-                  { key: 'voz' as const, label: 'Voz PT-BR', ok: true, missing: '', jump: 'pronto' as StepId },
-                  { key: 'checkout' as const, label: 'Checkout / Pix', ok: pixReady, missing: 'sem Pix/Checkout, cobranças ficam desativadas', jump: 'checkout' as StepId },
+                  { key: 'whatsapp' as const, label: 'WhatsApp', ok: waReady, missing: '未连接 WhatsApp，提案在连接前保持草稿状态', jump: 'whatsapp' as StepId },
+                  { key: 'ia' as const, label: 'AI (BYOK)', ok: iaReady, missing: '未设置 BYOK 密钥，回复和提案将使用本地引擎', jump: 'ia' as StepId },
+                  { key: 'voz' as const, label: '语音 zh-CN', ok: true, missing: '', jump: 'pronto' as StepId },
+                  { key: 'checkout' as const, label: '结账 / 收款', ok: pixReady, missing: '未配置收款/结账，催收功能将停用', jump: 'checkout' as StepId },
                 ].map((item) => (
                   <li key={item.key}>
                     <span className="onb-check-left">
-                      <span className={`selo ${item.ok ? 'selo-ok' : ''}`}>{item.ok ? <><Check size={12} /> ligado</> : 'depois'}</span>
+                      <span className={`selo ${item.ok ? 'selo-ok' : ''}`}>{item.ok ? <><Check size={12} /> 已开启</> : '稍后'}</span>
                       <strong>{item.label}</strong>
                       {!item.ok && <small>{item.missing}</small>}
                     </span>
                     {!item.ok && (
                       <button type="button" className="sys-inline-btn" onClick={() => setStep(item.jump)}>
-                        Ligar agora
+                        立即开启
                       </button>
                     )}
                   </li>
@@ -434,13 +434,13 @@ export function OnboardingWizard({ data, initialStep = 'perfil', onClose, onFini
               </ul>
               <div className="onb-actions start">
                 <button type="button" className="btn btn-acao" onClick={() => finish('proposals')}>
-                  Abrir Propostas
+                  打开提案
                 </button>
                 <button type="button" className="btn" onClick={() => finish('agents')}>
-                  Abrir Consulta
+                  打开咨询
                 </button>
                 <button type="button" className="btn" onClick={() => finish('dashboard')}>
-                  Ir para o painel
+                  进入面板
                 </button>
               </div>
             </section>

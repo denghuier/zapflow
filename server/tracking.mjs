@@ -35,7 +35,7 @@ export function getTrackingConfig() {
   return {
     publicBaseUrl: '',
     waNumber: '',
-    defaultMessage: 'Olá! Quero saber mais.',
+    defaultMessage: '您好！我想了解更多。',
     ...getSetting('tracking_config', {}),
   };
 }
@@ -293,7 +293,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     const cfg = getTrackingConfig();
     const slug = String(req.params.slug || '').toLowerCase();
     const link = db.prepare('SELECT * FROM tracking_links WHERE slug = ? AND active = 1').get(slug);
-    if (!link && slug !== 'site') return res.status(404).type('html').send('<p style="font-family:sans-serif">Link não encontrado.</p>');
+    if (!link && slug !== 'site') return res.status(404).type('html').send('<p style="font-family:sans-serif">未找到链接。</p>');
     const q = req.query || {};
     const pick = (k, fallback = '') => String(q[k] ?? fallback ?? '').slice(0, 200);
     const ref = newRef();
@@ -319,9 +319,9 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     );
     const number = String(cfg.waNumber || getConnectedNumber?.() || '').replace(/\D/g, '');
     if (!number) {
-      return res.status(503).type('html').send('<p style="font-family:sans-serif">WhatsApp de destino não configurado no ZapFlow.</p>');
+      return res.status(503).type('html').send('<p style="font-family:sans-serif">ZapFlow 中尚未配置目标 WhatsApp。</p>');
     }
-    const message = `${(link?.message || cfg.defaultMessage || 'Olá!').trim()} (cód. ${ref})`;
+    const message = `${(link?.message || cfg.defaultMessage || '您好！').trim()}（编号 ${ref}）`;
     res.redirect(302, `https://wa.me/${number}?text=${encodeURIComponent(message)}`);
   });
 
@@ -349,7 +349,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
         const url = new URL(next.publicBaseUrl);
         if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw Error();
         next.publicBaseUrl = url.origin;
-      } catch { return res.status(400).json({error:'Use um endereço HTTPS sem caminho ou credenciais.'}); }
+      } catch { return res.status(400).json({error:'请使用不含路径或凭据的 HTTPS 地址。'}); }
     }
     setSetting('tracking_config', next);
     res.json(next);
@@ -358,7 +358,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
   app.post('/api/tracking/links', (req, res) => {
     const b = req.body || {};
     const name = String(b.name || '').trim();
-    if (!name) return res.status(400).json({ error: 'Dê um nome ao link.' });
+    if (!name) return res.status(400).json({ error: '请填写链接名称。' });
     let slug = slugify(b.slug || name);
     if (slug === 'site') slug = 'site-1';
     let n = 1;
@@ -374,7 +374,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
 
   app.patch('/api/tracking/links/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM tracking_links WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ error: 'Link não encontrado' });
+    if (!cur) return res.status(404).json({ error: '未找到链接。' });
     const b = req.body || {};
     db.prepare('UPDATE tracking_links SET name = ?, message = ?, investment = ?, active = ? WHERE id = ?').run(
       b.name ?? cur.name,
@@ -393,7 +393,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
 
   // Conversões offline para importar no Google Ads (Ferramentas > Conversões > Uploads)
   app.get('/api/tracking/google-ads-offline.csv', (req, res) => {
-    const conversionName = String(req.query.conversion || 'Venda WhatsApp');
+    const conversionName = String(req.query.conversion || 'WhatsApp 销售');
     const rows = db.prepare("SELECT * FROM conversion_queue WHERE provider='google_ads' AND consent_granted=1 AND click_id_type='gclid' ORDER BY event_time").all();
     const lines = ['Parameters:TimeZone=UTC', 'Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency,Order ID'];
     for (const row of rows) {
@@ -409,11 +409,11 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     const b = req.body || {};
     const name = String(b.name || '').trim();
     const phone = telefoneParaGuardar(b.phone);
-    if (!name || !phone) return res.status(400).json({ error: 'Nome e telefone são obrigatórios.' });
-    if (telefoneIncompleto(phone)) return res.status(400).json({ error: 'Telefone incompleto: coloque o DDD e o número.' });
+    if (!name || !phone) return res.status(400).json({ error: '姓名和电话不能为空。' });
+    if (telefoneIncompleto(phone)) return res.status(400).json({ error: '电话不完整：请填写区号和号码。' });
     // Mesmo telefone com ou sem 55, com ou sem o 9: é a mesma pessoa.
     const jaExiste = contatoPorTelefone(db, phone, 'id, name');
-    if (jaExiste) return res.status(409).json({ error: `Já existe um contato com esse telefone: ${jaExiste.name}.`, contactId: jaExiste.id });
+    if (jaExiste) return res.status(409).json({ error: `已存在使用该电话的联系人：${jaExiste.name}。`, contactId: jaExiste.id });
     const id = uid('cnt');
     const now = new Date().toISOString();
     db.prepare(
@@ -432,7 +432,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
 
   app.get('/api/customers/:id/360', (req, res) => {
     const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ error: 'Cliente não encontrado' });
+    if (!cur) return res.status(404).json({ error: '未找到客户。' });
     const contact = { ...cur, dossier: JSON.parse(cur.dossier_json || '{}') };
     // Pedido é do cliente pelo vínculo (contact_id). Pedido antigo sem vínculo entra pelo nome
     // só quando nenhum outro cliente tem o mesmo nome: duas "Ana Paula" não veem os pedidos uma da outra.
@@ -465,7 +465,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
       : null;
     const sysCfg = getSetting('system_config', {
       systemName: 'ZapFlow OS',
-      operatorName: 'Equipe Comercial',
+      operatorName: '销售团队',
       operatorEmail: 'operacao@zapflow.local',
     });
     res.json({
@@ -483,7 +483,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
 
   app.patch('/api/customers/:id', (req, res) => {
     const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-    if (!cur) return res.status(404).json({ error: 'Cliente não encontrado' });
+    if (!cur) return res.status(404).json({ error: '未找到客户。' });
     const b = req.body || {};
     const fields = ['name', 'email', 'doc', 'city', 'notes', 'origin_source', 'origin_medium', 'origin_campaign', 'stage', 'niche'];
     const next = {};
@@ -542,7 +542,7 @@ export function registerTrackingRoutes(app, { getConnectedNumber } = {}) {
     const orders = db.prepare("SELECT * FROM orders WHERE op_stage != 'cancelado'").all().map((r) => ({ ...r }));
     const byContact = new Map();
     for (const o of orders) if (o.contact_id) (byContact.get(o.contact_id) || byContact.set(o.contact_id, []).get(o.contact_id)).push(o);
-    const head = ['Nome', 'Telefone', 'E-mail', 'CPF/CNPJ', 'Cidade', 'Etapa', 'Pedidos', 'Receita', 'Origem', 'Mídia', 'Campanha', 'Cliente desde'];
+    const head = ['姓名', '电话', '邮箱', '身份证号/统一社会信用代码', '城市', '阶段', '订单', '收入', '来源', '媒体', '活动', '成为客户日期'];
     const lines = [head.join(';')];
     for (const c of contacts) {
       lines.push([

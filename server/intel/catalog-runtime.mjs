@@ -43,27 +43,27 @@ export function validateCatalogPayload(tool, contentType, rawText, json, byteLen
     if (ct.startsWith('image/') && byteLength > 64) {
       return { ok: true, kind: 'binary_image', summary: `${ct.split(';')[0]} (${byteLength} bytes)` };
     }
-    return { ok: false, kind: 'bad_format', error: `Esperava imagem válida, recebeu ${ct || 'resposta vazia'}.` };
+    return { ok: false, kind: 'bad_format', error: `期望收到有效图片，实际收到 ${ct || '空响应'}。` };
   }
 
   const trimmed = String(rawText || '').trim();
-  if (!trimmed) return { ok: false, kind: 'empty', error: 'Resposta vazia da API externa.' };
+  if (!trimmed) return { ok: false, kind: 'empty', error: '外部 API 返回了空响应。' };
 
   if (/^<!doctype html|^<html/i.test(trimmed) && !tool.expectHtml) {
     if (/cloudflare|just a moment|attention required|access denied|captcha/i.test(trimmed)) {
-      return { ok: false, kind: 'blocked', error: 'API bloqueou a requisição com proteção anti-bot.' };
+      return { ok: false, kind: 'blocked', error: 'API 触发了反爬保护，拦截了请求。' };
     }
-    return { ok: false, kind: 'bad_format', error: 'API retornou página HTML em vez de dados estruturados.' };
+    return { ok: false, kind: 'bad_format', error: 'API 返回了 HTML 页面而非结构化数据。' };
   }
 
   if (json !== null && json !== undefined) {
     if (Array.isArray(json)) {
-      if (json.length === 0) return { ok: false, kind: 'empty', error: 'API retornou lista vazia para o parâmetro consultado.' };
+      if (json.length === 0) return { ok: false, kind: 'empty', error: 'API 对查询的参数返回了空列表。' };
       return { ok: true, kind: 'json_array' };
     }
     if (typeof json === 'object') {
       if (json.erro === true || json.error === true) {
-        return { ok: false, kind: 'semantic_error', error: String(json.message || json.msg || 'Registro não encontrado na API.') };
+        return { ok: false, kind: 'semantic_error', error: String(json.message || json.msg || 'API 中未找到记录。') };
       }
       if (typeof json.error === 'string' && json.error && Object.keys(json).length <= 3) {
         return { ok: false, kind: 'semantic_error', error: json.error.slice(0, 140) };
@@ -71,14 +71,14 @@ export function validateCatalogPayload(tool, contentType, rawText, json, byteLen
       if (json.status === 'ERROR' || json.status === 'error' || json.status === 'fail' || json.success === false) {
         const msg = Array.isArray(json.errors) && json.errors[0]?.message
           ? json.errors[0].message
-          : (json.message || json.reason || json.error || 'A API informou erro na resposta.');
+          : (json.message || json.reason || json.error || 'API 在响应中返回了错误。');
         return { ok: false, kind: 'semantic_error', error: String(msg).slice(0, 160) };
       }
       if (tool.id === 'cat_ean' && json.status === 0) {
-        return { ok: false, kind: 'empty', error: 'Produto não encontrado para o código EAN informado.' };
+        return { ok: false, kind: 'empty', error: '未找到该 EAN 编码对应的商品。' };
       }
       if (Object.keys(json).length === 0) {
-        return { ok: false, kind: 'empty', error: 'API retornou objeto JSON vazio.' };
+        return { ok: false, kind: 'empty', error: 'API 返回了空的 JSON 对象。' };
       }
       return { ok: true, kind: 'json_object' };
     }
@@ -86,12 +86,12 @@ export function validateCatalogPayload(tool, contentType, rawText, json, byteLen
   }
 
   if (tool.expectText || ct.includes('text/plain') || ct.includes('xml') || ct.includes('svg')) {
-    if (trimmed.length < 2) return { ok: false, kind: 'empty', error: 'Resposta textual vazia.' };
+    if (trimmed.length < 2) return { ok: false, kind: 'empty', error: '文本响应为空。' };
     if (/^error[:\s]/i.test(trimmed)) return { ok: false, kind: 'semantic_error', error: trimmed.slice(0, 140) };
     return { ok: true, kind: 'text' };
   }
 
-  return { ok: false, kind: 'bad_format', error: `Formato inesperado (${ct || 'desconhecido'}).` };
+  return { ok: false, kind: 'bad_format', error: `格式不符合预期（${ct || '未知'}）。` };
 }
 
 export function listCatalogTools({ category = '', q = '', limit = 40, onlyAvailable = false } = {}) {
@@ -150,7 +150,7 @@ export function listCatalogTools({ category = '', q = '', limit = 40, onlyAvaila
 
 export async function hitCatalog(id, input = '', { timeoutMs = 15000 } = {}) {
   const tool = PUBLIC_API_CATALOG.find((c) => c.id === id);
-  if (!tool) return { ok: false, error: `Ferramenta ${id} não encontrada.` };
+  if (!tool) return { ok: false, error: `未找到工具 ${id}。` };
   const param = String(input ?? tool.sampleInput ?? '').trim();
   const urlNeeds = String(tool.url || '').includes('{{input}}');
   const bodyNeeds = String(tool.bodyTemplate || '').includes('{{input}}');
@@ -159,7 +159,7 @@ export async function hitCatalog(id, input = '', { timeoutMs = 15000 } = {}) {
       ok: false,
       toolId: id,
       toolName: tool.name,
-      error: `Falta o parâmetro. Exemplo: ${tool.sampleInput || '…'}`,
+      error: `缺少参数。示例：${tool.sampleInput || '…'}`,
       needInput: true,
       sampleInput: tool.sampleInput || '',
     };
@@ -222,9 +222,9 @@ export async function hitCatalog(id, input = '', { timeoutMs = 15000 } = {}) {
     if (!r.ok) {
       const friendlyError =
         r.status === 429
-          ? 'Limite de requisições atingido na API externa (HTTP 429). Aguarde alguns instantes.'
+          ? '外部 API 请求次数已达上限（HTTP 429）。请稍候再试。'
           : r.status === 401 || r.status === 403
-            ? `API externa exigiu autenticação ou negou acesso (HTTP ${r.status}). Verifique em Configurações → Conexões.`
+            ? `外部 API 要求身份验证或拒绝访问（HTTP ${r.status}）。请在 设置 → 连接 中检查。`
             : `HTTP ${r.status}${json?.message ? `: ${String(json.message).slice(0, 120)}` : ''}`;
       return {
         ok: false,
@@ -259,7 +259,7 @@ export async function hitCatalog(id, input = '', { timeoutMs = 15000 } = {}) {
       ok: false,
       toolId: id,
       toolName: tool.name,
-      error: isTimeout ? `Tempo limite excedido (${Math.round(timeoutMs / 1000)}s) na API externa.` : err.message,
+      error: isTimeout ? `外部 API 请求超时（${Math.round(timeoutMs / 1000)}s）。` : err.message,
       ms: Date.now() - started,
       input: param,
     };

@@ -1,6 +1,6 @@
 /**
- * Gera ~100k frases de treino (PT torto, gíria, EN) mapeadas às intents/APIs.
- * Saída: data/consult-corpus.jsonl + data/consult-corpus-map.json
+ * 生成约 10 万条训练语句（不规范的葡语、俚语、英语），映射到各 intent/API。
+ * 输出：data/consult-corpus.jsonl + data/consult-corpus-map.json
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ const dataDir = path.join(__dirname, '..', 'data');
 const target = Number(process.argv[2] || 100000);
 
 fs.mkdirSync(dataDir, { recursive: true });
-console.log(`Gerando ${target} frases…`);
+console.log(`正在生成 ${target} 条语句…`);
 const rows = generateCorpus(target);
 const jsonlPath = path.join(dataDir, 'consult-corpus.jsonl');
 const mapPath = path.join(dataDir, 'consult-corpus-map.json');

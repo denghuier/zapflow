@@ -8,7 +8,7 @@ export function FaixaVerComo() {
   const eu = useEu();
   const [saindo, setSaindo] = useState(false);
   if (!eu.verComo) return null;
-  const cargo = eu.permissoes.nivel ? `nível ${eu.permissoes.nivel}` : '';
+  const cargo = eu.permissoes.nivel ? `层级 ${eu.permissoes.nivel}` : '';
   return (
     <div className="vc-faixa" role="status">
       <span className="vc-olho" aria-hidden>
@@ -17,10 +17,10 @@ export function FaixaVerComo() {
       <Avatar nome={eu.verComo.nome} id={eu.verComo.id} tamanho={26} />
       <span className="vc-txt">
         <span>
-          Vendo como <b>{eu.verComo.nome}</b>
+          正在以 <b>{eu.verComo.nome}</b> 的身份查看
         </span>
         <small>
-          {cargo && `${cargo} · `}só leitura: nada que você clicar será gravado
+          {cargo && `${cargo} · `}只读：你的任何点击都不会被保存
         </small>
       </span>
       <button
@@ -32,7 +32,7 @@ export function FaixaVerComo() {
           sairDoVerComo();
         }}
       >
-        <LogOut size={14} /> Voltar para {eu.verComo.por.nome.split(' ')[0]}
+        <LogOut size={14} /> 返回 {eu.verComo.por.nome.split(' ')[0]}
       </button>
     </div>
   );

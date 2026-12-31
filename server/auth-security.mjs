@@ -74,10 +74,10 @@ export function verifyPassword(password, stored) {
 
 export function validatePasswordStrength(password) {
   const s = String(password || '');
-  if (s.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
-  if (s.length > 128) return 'A senha excede o limite máximo de 128 caracteres.';
+  if (s.length < 8) return '密码长度至少为 8 个字符。';
+  if (s.length > 128) return '密码超过 128 个字符的最大长度限制。';
   if (!/[A-Za-zÀ-ÿ]/.test(s) || !/\d/.test(s)) {
-    return 'A senha precisa conter pelo menos uma letra e um número.';
+    return '密码必须至少包含一个字母和一个数字。';
   }
   return null;
 }
@@ -217,7 +217,7 @@ function createRateLimiter({ windowMs, max }) {
       const retrySec = Math.max(1, Math.ceil((windowMs - (now - arr[0])) / 1000));
       res.setHeader('Retry-After', String(retrySec));
       return res.status(429).json({
-        error: `Muitas tentativas. Aguarde ${retrySec}s antes de tentar novamente.`,
+        error: `尝试次数过多。请等待 ${retrySec} 秒后重试。`,
         retryAfterSeconds: retrySec,
       });
     }
@@ -259,10 +259,10 @@ export function limiteDeSenha(chave) {
 }
 const muitasFalhas = (res, seg) => {
   res.setHeader('Retry-After', String(seg));
-  return res.status(429).json({ error: `Muitas tentativas de senha nesta conta. Aguarde ${seg}s.`, retryAfterSeconds: seg });
+  return res.status(429).json({ error: `该账号密码尝试次数过多。请等待 ${seg} 秒。`, retryAfterSeconds: seg });
 };
 /** Confere a senha da pessoa logada com limite por conta. Devolve true, ou já respondeu. */
-export function conferirSenhaDaPessoa(req, res, senha, hash, mensagem = 'Senha incorreta.') {
+export function conferirSenhaDaPessoa(req, res, senha, hash, mensagem = '密码错误。') {
   const lim = limiteDeSenha(`pessoa:${req.authUser?.id || ''}`);
   if (lim.bloqueadoPor) return muitasFalhas(res, lim.bloqueadoPor), false;
   if (!hash || !verifyPassword(String(senha || ''), hash)) {
@@ -436,7 +436,7 @@ export function requireAuthMiddleware(req, res, next) {
     const user = getSessionUser(req);
     if (!user) {
       return res.status(401).json({
-        error: 'Autenticação necessária para acessar este recurso.',
+        error: '需要登录后才能访问此资源。',
         code: 'AUTH_REQUIRED',
       });
     }
@@ -445,8 +445,8 @@ export function requireAuthMiddleware(req, res, next) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
       const origin = req.headers.origin;
       if (origin && !isAllowedOrigin(origin, req)) {
-        logAudit('csrf_blocked', req, user.email, `Origin rejeitada: ${origin}`);
-        return res.status(403).json({ error: 'Origem da requisição bloqueada por proteção CSRF.' });
+        logAudit('csrf_blocked', req, user.email, `来源被拒绝：${origin}`);
+        return res.status(403).json({ error: '请求来源已被 CSRF 防护拦截。' });
       }
     }
 
@@ -465,8 +465,8 @@ export function registerAuthRoutes(app) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
       const origin = req.headers.origin;
       if (origin && !isAllowedOrigin(origin, req)) {
-        logAudit('csrf_blocked', req, null, `Origin rejeitada: ${origin}`);
-        return res.status(403).json({ error: 'Origem da requisição bloqueada por proteção CSRF.' });
+        logAudit('csrf_blocked', req, null, `来源被拒绝：${origin}`);
+        return res.status(403).json({ error: '请求来源已被 CSRF 防护拦截。' });
       }
     }
     if (!req.authUser) {
@@ -504,18 +504,18 @@ export function registerAuthRoutes(app) {
   // First-run account creation + optional initial Company Profile (LOCKED permanently after 1st user!)
   app.post('/api/auth/setup', authRateLimiter, (req, res) => {
     if (hasAnyUser()) {
-      logAudit('setup_blocked', req, req.body?.email, 'Tentativa de setup em instância já inicializada');
-      return res.status(403).json({ error: 'Esta instalação já possui uma conta administradora. Faça login.' });
+      logAudit('setup_blocked', req, req.body?.email, '在已初始化的实例上尝试执行初始化');
+      return res.status(403).json({ error: '此安装已存在管理员账号，请登录。' });
     }
 
     const name = String(req.body?.name || '').trim();
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = String(req.body?.password || '');
     if (!name || name.length < 2) {
-      return res.status(400).json({ error: 'Informe seu nome completo.' });
+      return res.status(400).json({ error: '请填写您的全名。' });
     }
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.status(400).json({ error: 'Informe um e-mail válido.' });
+      return res.status(400).json({ error: '请填写有效的电子邮箱。' });
     }
     const pwdErr = validatePasswordStrength(password);
     if (pwdErr) return res.status(400).json({ error: pwdErr });
@@ -569,31 +569,31 @@ export function registerAuthRoutes(app) {
 
     const token = createSession(id, req);
     setSessionCookie(req, res, token);
-    logAudit('setup', req, email, 'Conta administradora criada');
+    logAudit('setup', req, email, '已创建管理员账号');
     return res.json({ ok: true, user: { id, name, email, role: 'admin' } });
   });
 
   app.post('/api/auth/login', authRateLimiter, (req, res) => {
     if (!hasAnyUser()) {
-      return res.status(400).json({ error: 'Nenhuma conta cadastrada ainda. Crie a conta inicial.' });
+      return res.status(400).json({ error: '尚未登记任何账号，请先创建初始账号。' });
     }
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = String(req.body?.password || '');
     const lim = limiteDeSenha(`login:${email}`);
     if (lim.bloqueadoPor) {
-      logAudit('login_bloqueado', req, email, 'Muitas falhas nesta conta');
+      logAudit('login_bloqueado', req, email, '该账号失败次数过多');
       return muitasFalhas(res, lim.bloqueadoPor);
     }
     const user = redeDb.prepare('SELECT * FROM auth_users WHERE email = ?').get(email);
     if (!user || !user.ativo || !verifyPassword(password, user.password_hash)) {
       lim.falhou();
-      logAudit('login_fail', req, email, 'Credenciais inválidas');
-      return res.status(401).json({ error: 'E-mail ou senha incorretos.' });
+      logAudit('login_fail', req, email, '凭证无效');
+      return res.status(401).json({ error: '电子邮箱或密码错误。' });
     }
     lim.acertou();
     const token = createSession(user.id, req);
     setSessionCookie(req, res, token);
-    logAudit('login_ok', req, user.email, 'Login realizado');
+    logAudit('login_ok', req, user.email, '登录成功');
     return res.json({
       ok: true,
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
@@ -607,24 +607,24 @@ export function registerAuthRoutes(app) {
       redeDb.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').run(sha256(rawToken));
     }
     clearSessionCookie(req, res);
-    logAudit('logout', req, req.authUser?.email || null, 'Sessão encerrada');
+    logAudit('logout', req, req.authUser?.email || null, '会话已结束');
     return res.json({ ok: true });
   });
 
   app.post('/api/auth/logout-all', (req, res) => {
-    if (!req.authUser) return res.status(401).json({ error: 'Não autenticado.' });
+    if (!req.authUser) return res.status(401).json({ error: '未登录。' });
     redeDb.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(req.authUser.id);
     clearSessionCookie(req, res);
-    logAudit('logout_all', req, req.authUser.email, 'Todas as sessões encerradas');
+    logAudit('logout_all', req, req.authUser.email, '已结束所有会话');
     return res.json({ ok: true });
   });
 
   app.post('/api/auth/change-password', authRateLimiter, (req, res) => {
-    if (!req.authUser) return res.status(401).json({ error: 'Não autenticado.' });
+    if (!req.authUser) return res.status(401).json({ error: '未登录。' });
     const currentPassword = String(req.body?.currentPassword || '');
     const newPassword = String(req.body?.newPassword || '');
     const user = redeDb.prepare('SELECT * FROM auth_users WHERE id = ?').get(req.authUser.id);
-    if (!conferirSenhaDaPessoa(req, res, currentPassword, user?.password_hash, 'Senha atual incorreta.')) return;
+    if (!conferirSenhaDaPessoa(req, res, currentPassword, user?.password_hash, '当前密码错误。')) return;
     const pwdErr = validatePasswordStrength(newPassword);
     if (pwdErr) return res.status(400).json({ error: pwdErr });
 
@@ -635,14 +635,14 @@ export function registerAuthRoutes(app) {
     );
     // Revoke all other sessions
     redeDb.prepare('DELETE FROM auth_sessions WHERE user_id = ? AND id != ?').run(user.id, req.authUser.sessionId || '');
-    logAudit('password_change', req, user.email, 'Senha alterada e outras sessões revogadas');
+    logAudit('password_change', req, user.email, '已修改密码并撤销其他会话');
     return res.json({ ok: true });
   });
 
   app.get('/api/auth/audit', (req, res) => {
-    if (!req.authUser) return res.status(401).json({ error: 'Não autenticado.' });
+    if (!req.authUser) return res.status(401).json({ error: '未登录。' });
     // O registro de login é da rede inteira: só o dono vê.
-    if (!ehDono(req.authUser)) return res.status(403).json({ error: 'Só o dono da rede vê o registro de acessos.' });
+    if (!ehDono(req.authUser)) return res.status(403).json({ error: '仅连锁网络所有者可查看访问记录。' });
     const items = redeDb
       .prepare('SELECT id, event, email, ip, detail, created_at FROM auth_audit_log ORDER BY created_at DESC LIMIT 30')
       .all();

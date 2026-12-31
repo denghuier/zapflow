@@ -29,7 +29,7 @@ const msgs = (cid) => db.prepare('SELECT sender, body, meta_json FROM messages W
   assert.equal(r.messages.at(-1).role, 'user');
   for (let i = 1; i < r.messages.length; i++) assert.notEqual(r.messages[i].role, r.messages[i - 1].role, 'lados alternados');
   assert.match(r.messages.at(-1).content, /oi\nquanto custa\?/);
-  assert.match(r.system, /já enviou[\s\S]*Seja bem-vindo/, 'boas-vindas vai para o system como já enviada');
+  assert.match(r.system, /已发送以下内容[\s\S]*Seja bem-vindo/, '欢迎语作为已发送内容放入 system');
   assert.ok(r.messages.some((m) => m.content === 'Promoção de Natal!'), 'promoção puxada pela empresa continua na conversa');
 }
 
@@ -44,7 +44,7 @@ const pedido = ia.chamadas.at(-1);
 assert.ok(pedido, 'a IA foi chamada');
 assert.equal(pedido.messages.at(-1).role, 'user', 'não termina com a boas-vindas (seria erro 400)');
 assert.ok(pedido.max_tokens >= 4096, 'espaço para o raciocínio do Claude 5.x');
-assert.match(pedido.system, /Data e hora agora: .*\d{4}/, 'a IA sabe a data e a hora');
+assert.match(pedido.system, /当前日期和时间：.*\d{4}/, 'AI 知道当前日期和时间');
 assert.ok(enviados.includes('Oi! Cortamos de terça a sábado.'), 'a resposta da IA chegou ao cliente');
 
 // 3. Ferramenta de nicho só com o pacote ligado.

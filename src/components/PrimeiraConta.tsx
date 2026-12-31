@@ -50,8 +50,8 @@ type Passo = 'pergunta' | Escolha;
 type Foto = { src: string; marca: [number, number]; rotulo: string; lado: 'direita' | 'esquerda' | 'baixo'; alt: string };
 
 // Onde clicar, em % da foto (1440×900): na beirada do botão, para o ponto não cobrir o texto.
-const FOTO_UMA: Foto = { src: '/primeira-conta/conexoes.jpg', marca: [86.6, 69.8], rotulo: 'Novo número', lado: 'esquerda', alt: 'Configurações › Conexões com o botão Novo número marcado' };
-const FOTO_VARIAS: Foto = { src: '/primeira-conta/empresas.jpg', marca: [89.8, 29.8], rotulo: 'Unidade', lado: 'esquerda', alt: 'Tela Abrir outra unidade com o botão Unidade marcado' };
+const FOTO_UMA: Foto = { src: '/primeira-conta/conexoes.jpg', marca: [86.6, 69.8], rotulo: '新号码', lado: 'esquerda', alt: '设置 › 连接，标记了“新号码”按钮' };
+const FOTO_VARIAS: Foto = { src: '/primeira-conta/empresas.jpg', marca: [89.8, 29.8], rotulo: '门店', lado: 'esquerda', alt: '打开其他门店界面，标记了“门店”按钮' };
 
 const SAIDA_MS = 520;
 
@@ -141,10 +141,10 @@ export function PrimeiraConta() {
             <span className="nv-marca">
               <Mascote pose="normal" tamanho={26} seguirMouse={false} />
               <b>ZapFlow</b>
-              <span>Primeiros passos</span>
+              <span>新手引导</span>
             </span>
             <button type="button" className="nv-pular" onClick={pular}>
-              Pular
+              跳过
             </button>
           </header>
 
@@ -152,20 +152,20 @@ export function PrimeiraConta() {
             <>
               <div className="nv-cabeca">
                 <h1 id="pc-titulo" key="t-pergunta" className="nv-titulo">
-                  {nome ? `${nome}, como é a sua operação?` : 'Como é a sua operação?'}
+                  {nome ? `${nome}，你的业务是怎样的？` : '你的业务是怎样的？'}
                 </h1>
                 <p key="p-pergunta" className="nv-desc">
-                  Assim o ZapFlow já abre do jeito certo. Dá para mudar quando quiser.
+                  这样 ZapFlow 就能以正确的方式打开。随时可以更改。
                 </p>
               </div>
               <div className="pc-cena">
                 <div className="pc-fundo" aria-hidden="true">
                   <img src="/primeira-conta/fundo.jpg" alt="" draggable={false} />
                 </div>
-                <div className="pc-escolhas" role="radiogroup" aria-label="Quantas empresas">
+                <div className="pc-escolhas" role="radiogroup" aria-label="企业数量">
                   <div className="nv-boneco pc-boneco">
                     <Mascote key="pensa" pose="pensa" tamanho={96} className="entra" />
-                    <span className="nv-fala">Me conta rapidinho?</span>
+                    <span className="nv-fala">简单说说？</span>
                   </div>
                   <Opcao
                     marcada={escolha === 'uma'}
@@ -174,8 +174,8 @@ export function PrimeiraConta() {
                       setPasso('uma');
                     }}
                     icone={<Store size={20} />}
-                    titulo="Uma empresa"
-                    texto="Um lugar, uma equipe. Conversas, vendas e financeiro ficam no painel."
+                    titulo="单个企业"
+                    texto="一个地点、一个团队。对话、销售和财务都在面板中。"
                     desenho={<DesenhoUma />}
                   />
                   <Opcao
@@ -185,8 +185,8 @@ export function PrimeiraConta() {
                       setPasso('varias');
                     }}
                     icone={<Network size={20} />}
-                    titulo="Mais de uma"
-                    texto="Filiais ou empresas diferentes. Você ganha a Central, que junta todas num lugar só."
+                    titulo="多个企业"
+                    texto="分店或不同企业。你将获得中心，把全部门店集中在一处。"
                     desenho={<DesenhoVarias />}
                   />
                 </div>
@@ -198,29 +198,29 @@ export function PrimeiraConta() {
             <>
               <div className="nv-cabeca">
                 <h1 id="pc-titulo" key="t-uma" className="nv-titulo">
-                  Agora é ligar o WhatsApp
+                  现在连接 WhatsApp
                 </h1>
                 <p key="p-uma" className="nv-desc">
-                  As conversas chegam quando o número estiver conectado. IA e Pix ficam no mesmo lugar, para quando você quiser.
+                  号码连接后对话就会到达。AI 和收款也在同一处，随时可用。
                 </p>
               </div>
-              <Cena pose="aponta" fala="Fica aqui, ó!" foto={FOTO_UMA}>
+              <Cena pose="aponta" fala="就在这里！" foto={FOTO_UMA}>
                 <div className="nv-peca-pos nv-pos-esq pc-pos-esq">
                   <div className="nv-peca nv-peca-clara nv-peca-lista pc-lista">
                     <span>
-                      <MessageCircle size={15} /> WhatsApp <small>o primeiro</small>
+                      <MessageCircle size={15} /> WhatsApp <small>第一步</small>
                     </span>
                     <span>
-                      <Sparkles size={15} /> IA <small>quando quiser</small>
+                      <Sparkles size={15} /> AI <small>随时</small>
                     </span>
                     <span>
-                      <Wallet size={15} /> Pix <small>quando quiser</small>
+                      <Wallet size={15} /> 收款 <small>随时</small>
                     </span>
                   </div>
                 </div>
                 <div className="nv-peca-pos nv-pos-chip">
                   <span className="nv-chip-flut">
-                    <Check size={13} /> Leva 2 minutos
+                    <Check size={13} /> 只需 2 分钟
                   </span>
                 </div>
               </Cena>
@@ -231,26 +231,26 @@ export function PrimeiraConta() {
             <>
               <div className="nv-cabeca">
                 <h1 id="pc-titulo" key="t-varias" className="nv-titulo">
-                  A segunda você cadastra aqui
+                  第二个门店在这里登记
                 </h1>
                 <p key="p-varias" className="nv-desc">
-                  Quando houver duas, a Central liga sozinha. Cada unidade tem o próprio banco: o que é de uma nunca aparece na outra.
+                  有两个门店时，中心会自动启用。每个门店有独立的数据库：一个门店的内容永远不会出现在另一个门店中。
                 </p>
               </div>
-              <Cena pose="aponta" fala="É só clicar aqui!" foto={FOTO_VARIAS}>
+              <Cena pose="aponta" fala="点击这里就行！" foto={FOTO_VARIAS}>
                 <div className="nv-peca-pos nv-pos-esq pc-pos-esq">
                   <div className="nv-peca nv-peca-clara nv-peca-lista pc-lista">
                     <span>
-                      <Store size={15} /> Filial da mesma empresa <small>Unidade</small>
+                      <Store size={15} /> 同一企业的分店 <small>门店</small>
                     </span>
                     <span>
-                      <Building2 size={15} /> Outra empresa <small>Nova empresa</small>
+                      <Building2 size={15} /> 其他企业 <small>新企业</small>
                     </span>
                   </div>
                 </div>
                 <div className="nv-peca-pos nv-pos-chip">
                   <span className="nv-chip-flut">
-                    <Network size={13} /> Central com 2 ou mais
+                    <Network size={13} /> 2 个或以上门店启用中心
                   </span>
                 </div>
               </Cena>
@@ -261,7 +261,7 @@ export function PrimeiraConta() {
             <div className="nv-pe-lado">
               {passo !== 'pergunta' && (
                 <button type="button" className="nv-btn nv-btn-ghost" onClick={voltar}>
-                  <ArrowLeft size={16} /> Voltar
+                  <ArrowLeft size={16} /> 返回
                 </button>
               )}
             </div>
@@ -276,20 +276,20 @@ export function PrimeiraConta() {
               {passo === 'uma' && (
                 <>
                   <button type="button" className="nv-btn nv-btn-ghost" onClick={() => terminar({ escolha: 'uma', depois: 'whatsapp' })}>
-                    Conectar agora
+                    立即连接
                   </button>
                   <button type="button" className="nv-btn nv-btn-acao" onClick={() => terminar({ escolha: 'uma', depois: 'painel' })}>
-                    Abrir meu painel <ArrowRight size={16} />
+                    打开我的面板 <ArrowRight size={16} />
                   </button>
                 </>
               )}
               {passo === 'varias' && (
                 <>
                   <button type="button" className="nv-btn nv-btn-ghost" onClick={() => terminar({ escolha: 'varias', depois: 'painel' })}>
-                    Faço depois
+                    稍后再做
                   </button>
                   <button type="button" className="nv-btn nv-btn-acao" onClick={() => terminar({ escolha: 'varias', depois: 'cadastrar' })}>
-                    Me leva lá <ArrowRight size={16} />
+                    带我去 <ArrowRight size={16} />
                   </button>
                 </>
               )}

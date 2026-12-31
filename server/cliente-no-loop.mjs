@@ -65,7 +65,7 @@ db.exec(`
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
 const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
 const primeiro = (nome) => String(nome || '').split(/\s+/)[0] || '';
-const CANAIS = { whatsapp: 'WhatsApp', link: 'link', equipe: 'registrado pela equipe' };
+const CANAIS = { whatsapp: 'WhatsApp', link: '链接', equipe: '由团队登记' };
 const MOTIVO_TRAVA = 'Esperando a aprovação do cliente';
 const DIAS_PARA_RESPONDER = 15;
 
@@ -96,17 +96,17 @@ export function validacoesDoProcesso(processoId) {
 export async function pedirAprovacao(processoId, entregavelId, { link = '', mensagem = '' } = {}, req = null) {
   const autor = autorDaRequisicao(req);
   const p = db.prepare('SELECT * FROM processos WHERE id = ?').get(String(processoId || ''));
-  if (!p) throw erro(404, 'Processo não encontrado.');
-  if (['concluido', 'cancelado'].includes(p.status)) throw erro(409, 'Processo encerrado.');
-  if (p.status === 'pausado') throw erro(409, 'Processo pausado: retome antes de pedir aprovação.');
+  if (!p) throw erro(404, '未找到流程。');
+  if (['concluido', 'cancelado'].includes(p.status)) throw erro(409, '流程已结束。');
+  if (p.status === 'pausado') throw erro(409, '流程已暂停：请先恢复后再请求审批。');
   const x = db.prepare('SELECT * FROM processo_entregaveis WHERE id = ? AND processo_id = ?').get(String(entregavelId || ''), p.id);
-  if (!x) throw erro(404, 'Entregável não encontrado.');
-  if (x.aprovacao === 'aguardando') throw erro(409, 'Já está com o cliente esperando resposta.');
-  if (x.aprovacao === 'aprovado') throw erro(409, 'O cliente já aprovou este entregável.');
+  if (!x) throw erro(404, '未找到交付物。');
+  if (x.aprovacao === 'aguardando') throw erro(409, '已在等待客户回复。');
+  if (x.aprovacao === 'aprovado') throw erro(409, '客户已批准此交付物。');
   const e = db.prepare('SELECT * FROM processo_etapas WHERE id = ?').get(x.etapa_id);
-  if (['concluida', 'pulada'].includes(e.status)) throw erro(409, 'Etapa encerrada.');
+  if (['concluida', 'pulada'].includes(e.status)) throw erro(409, '阶段已结束。');
   const l = String(link || x.evidencia || '').trim().slice(0, 1000);
-  if (l && !/^https?:\/\//i.test(l)) throw erro(400, 'O link da entrega precisa começar com http:// ou https://.');
+  if (l && !/^https?:\/\//i.test(l)) throw erro(400, '交付链接必须以 http:// 或 https:// 开头。');
   const c = cliente(p.cliente_id);
   const rodada = Number(x.rodadas || 0) + 1;
   const id = uid('val');
@@ -124,7 +124,7 @@ export async function pedirAprovacao(processoId, entregavelId, { link = '', mens
       travou = true;
     }
     db.prepare('INSERT INTO validacoes (id, entregavel_id, processo_id, etapa_id, cliente_id, rodada, link, pedido_em, pedido_por, etapa_travada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, x.id, p.id, e.id, p.cliente_id, rodada, l, t, autor.autorNome || '', travou ? 1 : 0);
-    registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'validacao.pedida', resumo: `${p.numero} · "${x.nome}" enviado para o cliente aprovar${rodada > 1 ? ` (rodada ${rodada})` : ''}`, depois: { entregavelId: x.id, link: l || null }, autor });
+    registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'validacao.pedida', resumo: `${p.numero} · "${x.nome}" 已发送给客户审批${rodada > 1 ? `（第 ${rodada} 轮）` : ''}`, depois: { entregavelId: x.id, link: l || null }, autor });
     db.exec('COMMIT');
   } catch (err) {
     db.exec('ROLLBACK');
@@ -133,14 +133,14 @@ export async function pedirAprovacao(processoId, entregavelId, { link = '', mens
   const token = criarLink({ tipo: 'validacao', refId: id, clienteId: p.cliente_id });
   const url = urlDoLink(token, req);
   const texto = [
-    String(mensagem || '').trim() || `Oi ${primeiro(c.name)}! “${x.nome}” (${p.titulo}) está pronto para você ver.`,
+    String(mensagem || '').trim() || `你好 ${primeiro(c.name)}！“${x.nome}”（${p.titulo}）已准备好，请查看。`,
     l ? `👉 ${l}` : '',
-    url ? `\nPara aprovar ou pedir ajuste: ${url}` : '',
-    'Ou responda aqui: *APROVO* ou *AJUSTE* (e conte o que mudar).',
+    url ? `\n如需批准或提出修改：${url}` : '',
+    '或者直接在此回复：*APROVO* 或 *AJUSTE*（并说明需要修改的内容）。',
   ]
     .filter(Boolean)
     .join('\n');
-  const wa = await mandarAoCliente(c, texto, { quem: `Aprovação · ${autor.autorNome || 'Equipe'}`, meta: { validacaoId: id } });
+  const wa = await mandarAoCliente(c, texto, { quem: `审批 · ${autor.autorNome || '团队'}`, meta: { validacaoId: id } });
   return { validacao: formatarValidacao(db.prepare('SELECT * FROM validacoes WHERE id = ?').get(id)), enviado: Boolean(wa?.sent), motivo: wa?.reason || null, link: url, processo: lerProcesso(p.id) };
 }
 
@@ -148,12 +148,12 @@ export async function pedirAprovacao(processoId, entregavelId, { link = '', mens
 /** decisao: aprovado | ajuste | cancelado (só a equipe). canal: whatsapp | link | equipe. */
 export function decidirValidacao(validacaoId, { decisao, comentario = '', canal = 'equipe', quem = '' } = {}, autor = {}) {
   const v = db.prepare('SELECT * FROM validacoes WHERE id = ?').get(String(validacaoId || ''));
-  if (!v) throw erro(404, 'Pedido de aprovação não encontrado.');
-  if (v.decisao) throw erro(409, 'Este pedido já foi respondido.');
-  if (!['aprovado', 'ajuste', 'cancelado'].includes(decisao)) throw erro(400, 'Decisão inválida.');
-  if (decisao === 'cancelado' && canal !== 'equipe') throw erro(400, 'Só a equipe cancela um pedido.');
+  if (!v) throw erro(404, '未找到审批请求。');
+  if (v.decisao) throw erro(409, '此请求已回复。');
+  if (!['aprovado', 'ajuste', 'cancelado'].includes(decisao)) throw erro(400, '无效的决定。');
+  if (decisao === 'cancelado' && canal !== 'equipe') throw erro(400, '只有团队可以取消请求。');
   const coment = String(comentario || '').trim().slice(0, 1000);
-  if (decisao === 'ajuste' && canal === 'equipe' && !coment) throw erro(400, 'Diga o que o cliente pediu para ajustar.');
+  if (decisao === 'ajuste' && canal === 'equipe' && !coment) throw erro(400, '请说明客户要求修改的内容。');
   const p = db.prepare('SELECT * FROM processos WHERE id = ?').get(v.processo_id);
   const x = db.prepare('SELECT * FROM processo_entregaveis WHERE id = ?').get(v.entregavel_id);
   const t = new Date().toISOString();
@@ -172,7 +172,7 @@ export function decidirValidacao(validacaoId, { decisao, comentario = '', canal 
 
     if (decisao === 'aprovado') {
       db.prepare("UPDATE processo_entregaveis SET aprovacao = 'aprovado' WHERE id = ?").run(x.id);
-      registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'entregavel.aprovado', resumo: `${p.numero} · "${x.nome}" aprovado pelo cliente (${CANAIS[canal]}${canal === 'equipe' && quemDecidiu ? `: ${quemDecidiu}` : ''})`, motivo: coment || null, depois: { entregavelId: x.id, rodada: v.rodada }, autor });
+      registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'entregavel.aprovado', resumo: `${p.numero} · "${x.nome}" 已由客户批准（${CANAIS[canal]}${canal === 'equipe' && quemDecidiu ? `: ${quemDecidiu}` : ''}）`, motivo: coment || null, depois: { entregavelId: x.id, rodada: v.rodada }, autor });
       // Tudo da etapa entregue e nada esperando o cliente: conclui (se o ajuste deixar).
       const etapa = db.prepare('SELECT * FROM processo_etapas WHERE id = ?').get(v.etapa_id);
       const pendente = db.prepare("SELECT 1 FROM processo_entregaveis WHERE etapa_id = ? AND ((obrigatorio = 1 AND status = 'pendente') OR aprovacao IN ('aguardando','ajuste'))").get(v.etapa_id);
@@ -189,15 +189,15 @@ export function decidirValidacao(validacaoId, { decisao, comentario = '', canal 
       const rodadas = Number(x.rodadas || 0) + 1;
       db.prepare("UPDATE processo_entregaveis SET aprovacao = 'ajuste', status = 'pendente', entregue_em = NULL, entregue_por = '', rodadas = ? WHERE id = ?").run(rodadas, x.id);
       const limite = limiteDeRodadas(x, p);
-      registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'entregavel.ajuste', resumo: `${p.numero} · cliente pediu ajuste em "${x.nome}" (rodada ${rodadas} de ${limite} incluídas)`, motivo: coment || null, depois: { entregavelId: x.id, rodadas, limite }, autor });
+      registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'entregavel.ajuste', resumo: `${p.numero} · 客户要求修改 "${x.nome}"（第 ${rodadas} 轮，共包含 ${limite} 轮）`, motivo: coment || null, depois: { entregavelId: x.id, rodadas, limite }, autor });
       if (rodadas > limite) {
         sugestao = criarNegociacao(
           {
             cliente_id: p.cliente_id,
             processo_id: p.id,
             tipo: 'mudanca_escopo',
-            titulo: `Ajuste extra em "${x.nome}" (rodada ${rodadas})`,
-            descricao: `O escopo inclui ${limite} rodada(s) de ajuste e o cliente pediu a ${rodadas}ª${coment ? `: "${coment}"` : '.'} Defina valor e prazo antes de enviar.`,
+            titulo: `"${x.nome}" 额外修改（第 ${rodadas} 轮）`,
+            descricao: `范围包含 ${limite} 轮修改，客户已要求第 ${rodadas} 轮${coment ? `："${coment}"` : '。'}发送前请确定金额和期限。`,
             dias_extra: 2,
           },
           { autorNome: 'ZapFlow', origem: 'sistema' },
@@ -206,7 +206,7 @@ export function decidirValidacao(validacaoId, { decisao, comentario = '', canal 
       }
     } else {
       db.prepare("UPDATE processo_entregaveis SET aprovacao = '' WHERE id = ?").run(x.id);
-      registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'validacao.cancelada', resumo: `${p.numero} · pedido de aprovação de "${x.nome}" cancelado`, motivo: coment || null, autor });
+      registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'validacao.cancelada', resumo: `${p.numero} · "${x.nome}" 的审批请求已取消`, motivo: coment || null, autor });
     }
     db.exec('COMMIT');
   } catch (err) {
@@ -220,8 +220,8 @@ export function decidirValidacao(validacaoId, { decisao, comentario = '', canal 
     criarAviso({
       chave: `validacao:${v.id}`,
       tipo: decisao === 'aprovado' ? 'aprovacao' : 'ajuste',
-      titulo: `${decisao === 'aprovado' ? 'Aprovou' : 'Pediu ajuste'}: ${c.name} › ${x.nome}`,
-      texto: `${p.numero} · ${p.titulo}${coment ? `: "${coment}"` : ''}${sugestao ? ` · passou do limite de rodadas: negociação ${sugestao.numero} em rascunho` : ''}${concluiuEtapa ? ' · etapa concluída' : ''}`,
+      titulo: `${decisao === 'aprovado' ? '已批准' : '要求修改'}: ${c.name} › ${x.nome}`,
+      texto: `${p.numero} · ${p.titulo}${coment ? `: "${coment}"` : ''}${sugestao ? ` · 超出修改轮次限制：商机 ${sugestao.numero} 已存为草稿` : ''}${concluiuEtapa ? ' · 阶段已完成' : ''}`,
       clienteId: c.id,
       processoId: p.id,
       responsavelId: p.responsavel_id || null,
@@ -241,25 +241,25 @@ export async function pedirAvaliacao({ clienteId, processoId = null, tipo, ref, 
   if (!r.changes) return null;
   const c = cliente(clienteId);
   const url = urlDoLink(criarLink({ tipo: 'avaliacao', refId: id, clienteId }), req);
-  await mandarAoCliente(c, `${pergunta}\nResponda com um número de *0 a 10*${url ? ` ou por aqui: ${url}` : ''}. Se quiser, conte o porquê na mesma mensagem.`, { quem: 'Avaliação', meta: { avaliacaoId: id } });
-  registrarEvento({ clienteId, entidade: { tipo: 'cliente', id: clienteId }, tipo: 'avaliacao.pedida', resumo: tipo === 'nps' ? 'NPS pedido ao cliente' : 'Nota da entrega pedida ao cliente', autor: { autorNome: 'ZapFlow', origem: 'sistema' } });
+  await mandarAoCliente(c, `${pergunta}\n请回复 *0 到 10* 的数字${url ? `，或在此处填写：${url}` : ''}。如果愿意，可以在同一条消息里说明原因。`, { quem: '评价', meta: { avaliacaoId: id } });
+  registrarEvento({ clienteId, entidade: { tipo: 'cliente', id: clienteId }, tipo: 'avaliacao.pedida', resumo: tipo === 'nps' ? '已向客户请求 NPS' : '已向客户请求交付评分', autor: { autorNome: 'ZapFlow', origem: 'sistema' } });
   return formatarAvaliacao(db.prepare('SELECT * FROM avaliacoes WHERE id = ?').get(id));
 }
 
 export function responderAvaliacao(avaliacaoId, { nota, comentario = '', canal = 'whatsapp' } = {}) {
   const a = db.prepare('SELECT * FROM avaliacoes WHERE id = ?').get(String(avaliacaoId || ''));
-  if (!a) throw erro(404, 'Avaliação não encontrada.');
-  if (a.respondido_em) throw erro(409, 'Esta avaliação já foi respondida.');
+  if (!a) throw erro(404, '未找到评价。');
+  if (a.respondido_em) throw erro(409, '此评价已回复。');
   const n = Number(nota);
-  if (!Number.isInteger(n) || n < 0 || n > 10) throw erro(400, 'A nota vai de 0 a 10.');
+  if (!Number.isInteger(n) || n < 0 || n > 10) throw erro(400, '评分范围为 0 到 10。');
   const coment = String(comentario || '').trim().slice(0, 1000);
   db.prepare('UPDATE avaliacoes SET nota = ?, comentario = ?, canal = ?, respondido_em = ? WHERE id = ?').run(n, coment, canal, new Date().toISOString(), a.id);
-  registrarEvento({ clienteId: a.cliente_id, entidade: { tipo: 'cliente', id: a.cliente_id }, tipo: 'avaliacao.respondida', resumo: `${a.tipo === 'nps' ? 'NPS' : 'Nota da entrega'}: ${n}/10${coment ? ` · "${coment}"` : ''}`, depois: { nota: n, tipo: a.tipo }, autor: { autorNome: 'Cliente', origem: 'cliente' } });
+  registrarEvento({ clienteId: a.cliente_id, entidade: { tipo: 'cliente', id: a.cliente_id }, tipo: 'avaliacao.respondida', resumo: `${a.tipo === 'nps' ? 'NPS' : '交付评分'}: ${n}/10${coment ? ` · "${coment}"` : ''}`, depois: { nota: n, tipo: a.tipo }, autor: { autorNome: '客户', origem: 'cliente' } });
   encerrarLinksDe('avaliacao', a.id);
   if (n <= 6) {
     const p = a.processo_id ? db.prepare('SELECT responsavel_id, numero FROM processos WHERE id = ?').get(a.processo_id) : null;
     const c = cliente(a.cliente_id);
-    criarAviso({ chave: `nota:${a.id}`, tipo: 'nota_baixa', titulo: `Nota ${n}: ${c.name}`, texto: `${a.tipo === 'nps' ? 'NPS' : 'Entrega'}${p ? ` · ${p.numero}` : ''}${coment ? `: "${coment}"` : ''}. Vale uma ligação.`, clienteId: a.cliente_id, processoId: a.processo_id, responsavelId: p?.responsavel_id || null });
+    criarAviso({ chave: `nota:${a.id}`, tipo: 'nota_baixa', titulo: `评分 ${n}: ${c.name}`, texto: `${a.tipo === 'nps' ? 'NPS' : '交付'}${p ? ` · ${p.numero}` : ''}${coment ? `: "${coment}"` : ''}. 值得打个电话。`, clienteId: a.cliente_id, processoId: a.processo_id, responsavelId: p?.responsavel_id || null });
   }
   return formatarAvaliacao(db.prepare('SELECT * FROM avaliacoes WHERE id = ?').get(a.id));
 }
@@ -280,7 +280,7 @@ aoRegistrarEvento((ev) => {
     setImmediate(() => {
       const x = db.prepare('SELECT nome FROM processo_entregaveis WHERE id = ?').get(entregavelId);
       if (!x) return;
-      pedirAvaliacao({ clienteId: ev.clienteId, processoId, tipo: 'entrega', ref: `entrega:${entregavelId}`, pergunta: `Obrigado por aprovar "${x.nome}"! De 0 a 10, quanto você ficou satisfeito com essa entrega?` }).catch((e) => console.warn('[avaliacao]', e.message));
+      pedirAvaliacao({ clienteId: ev.clienteId, processoId, tipo: 'entrega', ref: `entrega:${entregavelId}`, pergunta: `感谢你批准 "${x.nome}"！0 到 10 分，你对这次交付有多满意？` }).catch((e) => console.warn('[avaliacao]', e.message));
     });
   }
   if (ev.tipo === 'processo.concluido' && lerAjuste('avaliacao.nps')) {
@@ -288,7 +288,7 @@ aoRegistrarEvento((ev) => {
     setImmediate(() => {
       const p = db.prepare('SELECT titulo FROM processos WHERE id = ?').get(processoId);
       if (!p) return;
-      pedirAvaliacao({ clienteId: ev.clienteId, processoId, tipo: 'nps', ref: `nps:${processoId}`, pergunta: `Terminamos “${p.titulo}”! 🎉 De 0 a 10, quanto você recomendaria a gente para um amigo?` }).catch((e) => console.warn('[nps]', e.message));
+      pedirAvaliacao({ clienteId: ev.clienteId, processoId, tipo: 'nps', ref: `nps:${processoId}`, pergunta: `“${p.titulo}” 已完成！🎉 0 到 10 分，你会把我们推荐给朋友吗？` }).catch((e) => console.warn('[nps]', e.message));
     });
   }
 });
@@ -307,17 +307,17 @@ aoResponderAoSistema(({ contactId, texto }) => {
       const comentario = String(texto).replace(/^\s*(aprovo|aprovado|aprovada|aprovamos|aprovei|pode seguir|ajustes?|ajustar|quero ajuste|pedir ajuste|preciso de ajuste)[\s,.:;!-]*/i, '').trim();
       const x = db.prepare('SELECT nome FROM processo_entregaveis WHERE id = ?').get(v.entregavel_id);
       try {
-        const r = decidirValidacao(v.id, { decisao: aprova ? 'aprovado' : 'ajuste', comentario, canal: 'whatsapp', quem: 'cliente' }, { autorNome: 'Cliente (WhatsApp)', origem: 'cliente' });
+        const r = decidirValidacao(v.id, { decisao: aprova ? 'aprovado' : 'ajuste', comentario, canal: 'whatsapp', quem: 'cliente' }, { autorNome: '客户 (WhatsApp)', origem: 'cliente' });
         return {
           tipo: aprova ? 'validacao.aprovado' : 'validacao.ajuste',
           resposta: aprova
-            ? `Perfeito! "${x?.nome}" aprovado. ✅`
+            ? `太好了！"${x?.nome}" 已批准。✅`
             : comentario
-              ? `Anotado! A equipe vai ajustar "${x?.nome}" e te manda de novo.${r.negociacaoSugerida ? ' Como passou das rodadas incluídas, vamos te mandar uma proposta para esse ajuste extra.' : ''}`
-              : `Anotado! Conta pra gente aqui o que você quer mudar em "${x?.nome}".`,
+              ? `已记录！团队会修改 "${x?.nome}" 并重新发给你。${r.negociacaoSugerida ? ' 由于超出了包含的轮次，我们会为这次额外修改发送一份提案。' : ''}`
+              : `已记录！请在此告诉我们你想修改 "${x?.nome}" 的哪些内容。`,
         };
       } catch (e) {
-        return { tipo: 'validacao.erro', resposta: `Recebemos sua resposta sobre "${x?.nome}", mas não deu para registrar sozinho (${e.message}). A equipe vai confirmar.` };
+        return { tipo: 'validacao.erro', resposta: `我们已收到你关于 "${x?.nome}" 的回复，但无法自动登记（${e.message}）。团队会进行确认。` };
       }
     }
   }
@@ -328,7 +328,7 @@ aoResponderAoSistema(({ contactId, texto }) => {
     if (a && recente(a.pedido_em)) {
       const comentario = String(texto).replace(/^\s*(nota\s*)?(10|[0-9])(\s*\/\s*10)?[\s,.!:-]*/i, '').trim();
       responderAvaliacao(a.id, { nota: Number(m[1]), comentario, canal: 'whatsapp' });
-      return { tipo: 'avaliacao', resposta: Number(m[1]) >= 9 ? 'Muito obrigado! 💚' : Number(m[1]) >= 7 ? 'Obrigado pela nota! Vamos continuar melhorando.' : 'Obrigado por contar. Alguém da equipe vai falar com você para entender o que podemos melhorar.' };
+      return { tipo: 'avaliacao', resposta: Number(m[1]) >= 9 ? '非常感谢！💚' : Number(m[1]) >= 7 ? '感谢评分！我们会继续改进。' : '感谢你的反馈。团队会有人联系你，了解我们可以改进的地方。' };
     }
   }
   return null;
@@ -344,27 +344,27 @@ export function statusParaCliente(processoId) {
   const agora = etapas.filter((e) => ['andamento', 'bloqueada'].includes(e.status));
   const proxima = etapas.find((e) => e.status === 'nao_iniciada');
   const doCliente = etapas.filter((e) => e.status === 'bloqueada' && e.bloqueio_tipo === 'cliente');
-  const fim = p.resumo.prometido && p.resumo.fimPrevisto <= p.resumo.prometido ? { rotulo: 'Entrega combinada', data: p.resumo.prometido } : { rotulo: 'Entrega prevista', data: p.resumo.fimPrevisto };
+  const fim = p.resumo.prometido && p.resumo.fimPrevisto <= p.resumo.prometido ? { rotulo: '约定交付', data: p.resumo.prometido } : { rotulo: '预计交付', data: p.resumo.fimPrevisto };
   const linhas = [
-    `Oi ${primeiro(p.cliente?.name)}! Como está “${p.titulo}” (${dataBr(hoje)}):`,
-    feitas.length ? `✅ Feito nesta semana: ${feitas.map((e) => e.nome).join(', ')}` : '',
-    agora.length ? `🔨 Agora: ${agora.map((e) => `${e.nome}${e.data_prevista ? ` (até ${dataBr(e.data_prevista)})` : ''}`).join(', ')}` : '',
-    proxima ? `⏭️ Próximo: ${proxima.nome}${proxima.data_inicio_prevista ? ` (a partir de ${dataBr(proxima.data_inicio_prevista)})` : ''}` : '',
-    doCliente.length ? `⏳ Precisamos de você: ${doCliente.map((e) => String(e.bloqueio_motivo || e.nome).replace(/^Esperando a aprovação do cliente: /, 'aprovar ')).join('; ')}` : '',
-    p.status === 'pausado' ? `⏸️ Pausado no momento: ${p.pausa_motivo}` : '',
-    fim.data && p.status !== 'concluido' ? `📅 ${fim.rotulo}: ${dataBr(fim.data)}` : '',
-    p.status === 'concluido' ? '🎉 Concluído!' : '',
+    `你好 ${primeiro(p.cliente?.name)}！“${p.titulo}”（${dataBr(hoje)}）进展如下：`,
+    feitas.length ? `✅ 本周已完成：${feitas.map((e) => e.nome).join(', ')}` : '',
+    agora.length ? `🔨 进行中：${agora.map((e) => `${e.nome}${e.data_prevista ? `（截至 ${dataBr(e.data_prevista)}）` : ''}`).join(', ')}` : '',
+    proxima ? `⏭️ 下一步：${proxima.nome}${proxima.data_inicio_prevista ? `（自 ${dataBr(proxima.data_inicio_prevista)} 起）` : ''}` : '',
+    doCliente.length ? `⏳ 需要你处理：${doCliente.map((e) => String(e.bloqueio_motivo || e.nome).replace(/^Esperando a aprovação do cliente: /, '审批 ')).join('; ')}` : '',
+    p.status === 'pausado' ? `⏸️ 当前已暂停：${p.pausa_motivo}` : '',
+    fim.data && p.status !== 'concluido' ? `📅 ${fim.rotulo}：${dataBr(fim.data)}` : '',
+    p.status === 'concluido' ? '🎉 已完成！' : '',
   ];
   return linhas.filter(Boolean).join('\n');
 }
 
 export async function enviarStatus(processoId, { texto = '' } = {}, req = null, { auto = false } = {}) {
   const p = db.prepare('SELECT * FROM processos WHERE id = ?').get(String(processoId || ''));
-  if (!p) throw erro(404, 'Processo não encontrado.');
+  if (!p) throw erro(404, '未找到流程。');
   const corpo = String(texto || '').trim().slice(0, 3000) || statusParaCliente(p.id);
-  const autor = auto ? { autorNome: 'ZapFlow (status semanal)', origem: 'sistema' } : autorDaRequisicao(req);
-  const wa = await mandarAoCliente(cliente(p.cliente_id), corpo, { quem: auto ? 'Status semanal' : `Status · ${autor.autorNome || 'Equipe'}`, meta: { statusProcessoId: p.id } });
-  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'status.enviado', resumo: `${p.numero} · status enviado ao cliente${auto ? ' (automático)' : ''}${wa?.sent ? '' : ' (WhatsApp não enviou: ficou na conversa)'}`, autor });
+  const autor = auto ? { autorNome: 'ZapFlow（每周状态）', origem: 'sistema' } : autorDaRequisicao(req);
+  const wa = await mandarAoCliente(cliente(p.cliente_id), corpo, { quem: auto ? '每周状态' : `状态 · ${autor.autorNome || '团队'}`, meta: { statusProcessoId: p.id } });
+  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'status.enviado', resumo: `${p.numero} · 已向客户发送状态${auto ? '（自动）' : ''}${wa?.sent ? '' : '（WhatsApp 未发送：已保留在对话中）'}`, autor });
   return { enviado: Boolean(wa?.sent), motivo: wa?.reason || null, texto: corpo };
 }
 
@@ -372,7 +372,7 @@ export async function enviarStatus(processoId, { texto = '' } = {}, req = null, 
 export async function rodarStatusSemanal({ forcar = false } = {}) {
   if (!lerAjuste('status.semanal')) return 0;
   const agora = new Date();
-  const dia = new Date(agora.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+  const dia = new Date(agora.toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
   if (!forcar && (dia.getDay() !== 1 || dia.getHours() < 9)) return 0;
   const inicioSemana = somarCorridos(localDate(), -((dia.getDay() + 6) % 7));
   let n = 0;
@@ -401,7 +401,7 @@ export function registerClienteNoLoopRoutes(app) {
     try {
       res.json(await fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '失败。' });
     }
   };
   app.post('/api/processos/:id/entregaveis/:eid/aprovacao', (req, res) => responder(res, () => pedirAprovacao(req.params.id, req.params.eid, { link: req.body?.link, mensagem: req.body?.mensagem }, req)));
@@ -409,7 +409,7 @@ export function registerClienteNoLoopRoutes(app) {
   app.post('/api/processos/:id/validacoes/:vid/decidir', (req, res) =>
     responder(res, () => {
       const v = db.prepare('SELECT processo_id FROM validacoes WHERE id = ?').get(req.params.vid);
-      if (!v || v.processo_id !== req.params.id) throw erro(404, 'Pedido de aprovação não encontrado.');
+      if (!v || v.processo_id !== req.params.id) throw erro(404, '未找到审批请求。');
       return decidirValidacao(req.params.vid, { decisao: req.body?.decisao, comentario: req.body?.comentario, canal: 'equipe', quem: req.body?.quem }, autorDaRequisicao(req));
     })
   );
@@ -418,9 +418,9 @@ export function registerClienteNoLoopRoutes(app) {
   app.post('/api/processos/:id/nps', (req, res) =>
     responder(res, async () => {
       const p = db.prepare('SELECT id, cliente_id, titulo FROM processos WHERE id = ?').get(req.params.id);
-      if (!p) throw erro(404, 'Processo não encontrado.');
-      const a = await pedirAvaliacao({ clienteId: p.cliente_id, processoId: p.id, tipo: 'nps', ref: `nps:${p.id}`, pergunta: `Sobre “${p.titulo}”: de 0 a 10, quanto você recomendaria a gente para um amigo?` }, req);
-      if (!a) throw erro(409, 'O NPS deste processo já foi pedido.');
+      if (!p) throw erro(404, '未找到流程。');
+      const a = await pedirAvaliacao({ clienteId: p.cliente_id, processoId: p.id, tipo: 'nps', ref: `nps:${p.id}`, pergunta: `关于“${p.titulo}”：0 到 10 分，你会把我们推荐给朋友吗？` }, req);
+      if (!a) throw erro(409, '此流程的 NPS 已请求过。');
       return a;
     })
   );

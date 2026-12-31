@@ -113,7 +113,7 @@ try {
   await api(`/api/proposals/${Venc}/condicoes`, { method: 'PATCH', body: { validade: '2020-01-01' } });
   r = await api(`/api/proposals/${Venc}/aceitar`, { method: 'POST', body: { canal: 'presencial' } });
   assert.equal(r.status, 409);
-  assert.match(r.json.error, /vencida/);
+  assert.match(r.json.error, /过期/);
 
   // ── Permissões ───────────────────────────────────────────────────────
   const unidade = (await api('/api/rede')).json.unidadeAtual.id;

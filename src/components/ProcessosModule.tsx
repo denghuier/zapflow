@@ -21,10 +21,10 @@ export function ProcessosModule({ products, abrirCliente, abrirProcessoId, onAbr
   return (
     <div className="miolo prc">
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Processos">
-          <button type="button" role="tab" aria-selected={secao === 'andamento'} className={secao === 'andamento' ? 'active' : ''} onClick={() => setSecao('andamento')}>Em andamento</button>
-          <button type="button" role="tab" aria-selected={secao === 'modelos'} className={secao === 'modelos' ? 'active' : ''} onClick={() => setSecao('modelos')}><Layers size={14} /> Modelos</button>
-          <button type="button" role="tab" aria-selected={secao === 'horas'} className={secao === 'horas' ? 'active' : ''} onClick={() => setSecao('horas')}><Clock size={14} /> Horas</button>
+        <div className="segmentado" role="tablist" aria-label="流程">
+          <button type="button" role="tab" aria-selected={secao === 'andamento'} className={secao === 'andamento' ? 'active' : ''} onClick={() => setSecao('andamento')}>进行中</button>
+          <button type="button" role="tab" aria-selected={secao === 'modelos'} className={secao === 'modelos' ? 'active' : ''} onClick={() => setSecao('modelos')}><Layers size={14} /> 模板</button>
+          <button type="button" role="tab" aria-selected={secao === 'horas'} className={secao === 'horas' ? 'active' : ''} onClick={() => setSecao('horas')}><Clock size={14} /> 工时</button>
         </div>
       </div>
       {secao === 'andamento' ? <Andamento abrirCliente={abrirCliente} abrirProcessoId={abrirProcessoId} onAbriuProcesso={onAbriuProcesso} /> : secao === 'horas' ? <HorasModule /> : <Modelos products={products} />}
@@ -48,7 +48,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
     try {
       setLista((await chamar<{ processos: ProcessoResumo[] }>('/api/processos')).processos);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : '加载失败。');
     }
   }, []);
   useEffect(() => {
@@ -71,27 +71,27 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
     .sort((a, b) => ['atrasado', 'em_risco', 'pausado', 'em_dia'].indexOf(a.saude) - ['atrasado', 'em_risco', 'pausado', 'em_dia'].indexOf(b.saude));
   const travas = (lista || []).flatMap((p) => p.travas.map((t) => ({ ...t, cliente: p.cliente, clienteId: p.clienteId }))).sort((a, b) => b.dias - a.dias);
 
-  if (!lista) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
+  if (!lista) return <p className="cab-vazio">{erro || '加载中…'}</p>;
 
   const FILTROS: { id: Filtro; nome: string }[] = [
-    { id: 'todos', nome: 'Todos' },
-    { id: 'atrasado', nome: 'Atrasados' },
-    { id: 'em_risco', nome: 'Em risco' },
-    { id: 'travados', nome: 'Travados' },
-    { id: 'pausado', nome: 'Pausados' },
-    { id: 'em_dia', nome: 'Em dia' },
+    { id: 'todos', nome: '全部' },
+    { id: 'atrasado', nome: '已逾期' },
+    { id: 'em_risco', nome: '有风险' },
+    { id: 'travados', nome: '已阻塞' },
+    { id: 'pausado', nome: '已暂停' },
+    { id: 'em_dia', nome: '正常' },
   ];
 
   return (
     <div className="prc-corpo">
       <KpiGrade>
         {([
-          { id: 'todos', nome: 'Processos abertos', icon: Workflow, tom: undefined },
-          { id: 'em_dia', nome: 'Em dia', icon: Activity, tom: undefined },
-          { id: 'em_risco', nome: 'Em risco', icon: ShieldAlert, tom: 'alerta' },
-          { id: 'atrasado', nome: 'Atrasados', icon: Clock3, tom: 'erro' },
-          { id: 'travados', nome: 'Travados', icon: Lock, tom: 'roxo' },
-          { id: 'pausado', nome: 'Pausados', icon: PauseCircle, tom: undefined },
+          { id: 'todos', nome: '进行中的流程', icon: Workflow, tom: undefined },
+          { id: 'em_dia', nome: '正常', icon: Activity, tom: undefined },
+          { id: 'em_risco', nome: '有风险', icon: ShieldAlert, tom: 'alerta' },
+          { id: 'atrasado', nome: '已逾期', icon: Clock3, tom: 'erro' },
+          { id: 'travados', nome: '已阻塞', icon: Lock, tom: 'roxo' },
+          { id: 'pausado', nome: '已暂停', icon: PauseCircle, tom: undefined },
         ] as const).map((f) => (
           <Kpi
             key={f.id}
@@ -99,7 +99,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
             tom={contagem[f.id] ? f.tom : undefined}
             rotulo={f.nome}
             valor={contagem[f.id] || 0}
-            sub={f.id === 'todos' ? `${lista.length ? Math.round(((contagem.em_dia || 0) / lista.length) * 100) : 0}% no prazo` : undefined}
+            sub={f.id === 'todos' ? `${lista.length ? Math.round(((contagem.em_dia || 0) / lista.length) * 100) : 0}% 按时` : undefined}
             sel={filtro === f.id && f.id !== 'todos'}
             onClick={() => setFiltro(filtro === f.id ? 'todos' : f.id)}
           />
@@ -107,7 +107,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
       </KpiGrade>
 
       {travas.length > 0 && (
-        <Painel icon={Lock} titulo="Onde está travado" sub={`${travas.length} trava(s) segurando entregas`}>
+        <Painel icon={Lock} titulo="阻塞位置" sub={`${travas.length} 项阻塞正在拖慢交付`}>
           <div className="prc-travas-grade">
             {travas.slice(0, 6).map((t) => (
               <button type="button" key={`${t.processoId}-${t.etapaId}`} className="prc-trava" onClick={() => setAberto(t.processoId)}>
@@ -117,7 +117,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
                     <strong>{t.cliente}</strong>
                     <small>{t.processo} › {t.etapa}</small>
                   </span>
-                  {t.dias > 0 && <em className="num">{t.dias}d</em>}
+                  {t.dias > 0 && <em className="num">{t.dias}天</em>}
                 </span>
                 <span className="prc-trava-motivo"><b>{t.tipoNome}</b> {t.motivo}</span>
               </button>
@@ -129,11 +129,11 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
       <Painel
         icon={Workflow}
         titulo={`${FILTROS.find((f) => f.id === filtro)?.nome} · ${visiveis.length}`}
-        sub="Cada linha é um processo; cada barra, uma etapa. Clique para abrir."
+        sub="每一行是一个流程，每一根条是一个阶段。点击打开。"
         acoes={
           responsaveis.length > 0 ? (
-            <select className="input prc-resp" value={resp} onChange={(e) => setResp(e.target.value)} aria-label="Filtrar por responsável">
-              <option value="">Todos os responsáveis</option>
+            <select className="input prc-resp" value={resp} onChange={(e) => setResp(e.target.value)} aria-label="按负责人筛选">
+              <option value="">全部负责人</option>
               {responsaveis.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}
             </select>
           ) : undefined
@@ -142,7 +142,7 @@ function Andamento({ abrirCliente, abrirProcessoId, onAbriuProcesso }: { abrirCl
         {visiveis.length ? (
           <Gantt processos={visiveis} abrir={setAberto} />
         ) : (
-          <p className="cab-vazio">{lista.length ? 'Nada neste filtro.' : 'Nenhum processo aberto. Eles nascem quando um contrato é aceito (item ligado a um modelo) ou na aba Operação do cliente.'}</p>
+          <p className="cab-vazio">{lista.length ? '此筛选下暂无内容。' : '暂无进行中的流程。合同被接受时（关联了模板的商品）或客户的操作标签页中会生成流程。'}</p>
         )}
       </Painel>
 
@@ -168,7 +168,7 @@ function Modelos({ products }: { products: ProductItem[] }) {
     try {
       setModelos((await chamar<{ modelos: Modelo[] }>('/api/processos/modelos?arquivados=1')).modelos);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : '加载失败。');
     }
   }, []);
   useEffect(() => {
@@ -201,16 +201,16 @@ function Modelos({ products }: { products: ProductItem[] }) {
       if (arquivar) setEditando(null);
       else {
         abrir(m);
-        setOk(editando.id ? `Salvo (versão ${m.versao}). Processos já abertos continuam como estão.` : 'Modelo criado.');
+        setOk(editando.id ? `已保存（版本 ${m.versao}）。已打开的流程保持不变。` : '模板已创建。');
       }
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');
+      setErro(e instanceof Error ? e.message : '无法保存。');
     } finally {
       setOcupado(false);
     }
   };
 
-  if (!modelos) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
+  if (!modelos) return <p className="cab-vazio">{erro || '加载中…'}</p>;
 
   if (editando) {
     const set = (patch: Partial<typeof editando>) => setEditando({ ...editando, ...patch });
@@ -227,46 +227,46 @@ function Modelos({ products }: { products: ProductItem[] }) {
       <div className="prc-corpo">
         <section className="cab-bloco prc-editor">
           <div className="cab-cabeca">
-            <h3>{editando.id ? `Modelo: ${editando.nome}` : 'Novo modelo'}</h3>
-            <button type="button" className="btn" onClick={() => setEditando(null)}>Voltar</button>
+            <h3>{editando.id ? `模板：${editando.nome}` : '新建模板'}</h3>
+            <button type="button" className="btn" onClick={() => setEditando(null)}>返回</button>
           </div>
-          {editando.versaoAntiga ? <p className="pp-alerta"><AlertTriangle size={14} /> {editando.versaoAntiga} processo(s) aberto(s) usam uma versão antiga deste modelo. Mudar aqui não mexe neles.</p> : null}
+          {editando.versaoAntiga ? <p className="pp-alerta"><AlertTriangle size={14} /> {editando.versaoAntiga} 个已打开的流程使用的是此模板的旧版本。在此修改不会影响它们。</p> : null}
           <div className="pn-grade">
-            <label className="pn-campo pn-largo"><span>Nome (do jeito que a sua empresa chama)</span><input className="input" value={editando.nome || ''} onChange={(e) => set({ nome: e.target.value })} placeholder="Ex.: Projeto de site, Tratamento ortodôntico, Obra de reforma" /></label>
-            <label className="pn-campo pn-largo"><span>Descrição</span><input className="input" value={editando.descricao || ''} onChange={(e) => set({ descricao: e.target.value })} /></label>
-            <label className="pp-check pn-largo"><input type="checkbox" checked={editando.dias_uteis !== false} onChange={(e) => set({ dias_uteis: e.target.checked })} /> Prazos em dias úteis (pula fim de semana e feriado nacional)</label>
+            <label className="pn-campo pn-largo"><span>名称（贵公司惯用的叫法）</span><input className="input" value={editando.nome || ''} onChange={(e) => set({ nome: e.target.value })} placeholder="例如：网站项目、正畸治疗、装修工程" /></label>
+            <label className="pn-campo pn-largo"><span>描述</span><input className="input" value={editando.descricao || ''} onChange={(e) => set({ descricao: e.target.value })} /></label>
+            <label className="pp-check pn-largo"><input type="checkbox" checked={editando.dias_uteis !== false} onChange={(e) => set({ dias_uteis: e.target.checked })} /> 期限按工作日计算（跳过周末和法定节假日）</label>
           </div>
 
           <ol className="prc-etapas">
             {editando.etapas.map((e, i) => (
               <li key={e._k}>
                 <span className="prc-n mono">{i + 1}</span>
-                <input className="input" aria-label="Nome da etapa" value={e.nome} placeholder="Nome da etapa" onChange={(ev) => setEtapa(i, { nome: ev.target.value })} />
-                <label className="prc-dias"><input className="input" type="number" min={0} max={3650} aria-label="Dias" value={e.duracao_dias} onChange={(ev) => setEtapa(i, { duracao_dias: Number(ev.target.value) })} /> dias</label>
-                {i > 0 ? <label className="pp-check"><input type="checkbox" checked={Boolean(e.paralela)} onChange={(ev) => setEtapa(i, { paralela: ev.target.checked })} /> junto com a anterior</label> : <span aria-hidden />}
+                <input className="input" aria-label="阶段名称" value={e.nome} placeholder="阶段名称" onChange={(ev) => setEtapa(i, { nome: ev.target.value })} />
+                <label className="prc-dias"><input className="input" type="number" min={0} max={3650} aria-label="天数" value={e.duracao_dias} onChange={(ev) => setEtapa(i, { duracao_dias: Number(ev.target.value) })} /> 天</label>
+                {i > 0 ? <label className="pp-check"><input type="checkbox" checked={Boolean(e.paralela)} onChange={(ev) => setEtapa(i, { paralela: ev.target.checked })} /> 与上一阶段并行</label> : <span aria-hidden />}
                 <input
                   className="input prc-ent"
-                  aria-label="Entregáveis"
-                  placeholder="Entregáveis (separe por vírgula)"
+                  aria-label="交付物"
+                  placeholder="交付物（用逗号分隔）"
                   defaultValue={e.entregaveis.map((x) => x.nome).join(', ')}
                   onBlur={(ev) => setEtapa(i, { entregaveis: ev.target.value.split(',').map((x) => x.trim()).filter(Boolean).map((nome) => ({ nome, obrigatorio: true })) })}
                 />
                 <span className="prc-botoes">
-                  <button type="button" className="btn pp-icone" aria-label="Subir" onClick={() => mover(i, -1)}><ArrowUp size={14} /></button>
-                  <button type="button" className="btn pp-icone" aria-label="Descer" onClick={() => mover(i, 1)}><ArrowDown size={14} /></button>
-                  <button type="button" className="btn pp-icone" aria-label="Tirar etapa" onClick={() => set({ etapas: editando.etapas.filter((_, k) => k !== i) })}><Trash2 size={14} /></button>
+                  <button type="button" className="btn pp-icone" aria-label="上移" onClick={() => mover(i, -1)}><ArrowUp size={14} /></button>
+                  <button type="button" className="btn pp-icone" aria-label="下移" onClick={() => mover(i, 1)}><ArrowDown size={14} /></button>
+                  <button type="button" className="btn pp-icone" aria-label="移除阶段" onClick={() => set({ etapas: editando.etapas.filter((_, k) => k !== i) })}><Trash2 size={14} /></button>
                 </span>
               </li>
             ))}
           </ol>
           <div className="pn-acoes prc-acoes-etapas">
-            <span className="prc-total">≈ {total} dia(s) {editando.dias_uteis !== false ? 'úteis' : 'corridos'} do começo ao fim</span>
-            <button type="button" className="btn" onClick={() => set({ etapas: [...editando.etapas, etapaVazia()] })}><Plus size={14} /> Etapa</button>
+            <span className="prc-total">约 {total} 个{editando.dias_uteis !== false ? '工作日' : '自然日'}（从开始到结束）</span>
+            <button type="button" className="btn" onClick={() => set({ etapas: [...editando.etapas, etapaVazia()] })}><Plus size={14} /> 阶段</button>
           </div>
 
           {products.length > 0 && (
             <div className="prc-produtos">
-              <small>Abrir este processo sozinho quando o contrato tiver:</small>
+              <small>当合同包含以下商品时自动创建此流程：</small>
               <div>
                 {products.map((p) => (
                   <label key={p.id} className="pp-check">
@@ -278,12 +278,12 @@ function Modelos({ products }: { products: ProductItem[] }) {
             </div>
           )}
 
-          {editando.id ? <PosVendaDoModelo modeloId={editando.id} /> : <p className="ng-nota">Salve o modelo para configurar o pós-venda.</p>}
+          {editando.id ? <PosVendaDoModelo modeloId={editando.id} /> : <p className="ng-nota">保存模板后即可配置售后。</p>}
           {(erro || ok) && <p className={erro ? 'proposal-error' : 'pn-ok'} role={erro ? 'alert' : 'status'}>{erro || ok}</p>}
           <div className="pn-acoes">
-            {editando.id && !editando.arquivado && <button type="button" className="btn btn-quieto" disabled={ocupado} onClick={() => salvar(true)}><Archive size={14} /> Arquivar</button>}
-            {editando.arquivado && <button type="button" className="btn" disabled={ocupado} onClick={() => salvar(false)}>Desarquivar</button>}
-            <button type="button" className="btn btn-acao" disabled={ocupado} onClick={() => salvar()}><Save size={14} /> Salvar modelo</button>
+            {editando.id && !editando.arquivado && <button type="button" className="btn btn-quieto" disabled={ocupado} onClick={() => salvar(true)}><Archive size={14} /> 归档</button>}
+            {editando.arquivado && <button type="button" className="btn" disabled={ocupado} onClick={() => salvar(false)}>取消归档</button>}
+            <button type="button" className="btn btn-acao" disabled={ocupado} onClick={() => salvar()}><Save size={14} /> 保存模板</button>
           </div>
         </section>
       </div>
@@ -295,14 +295,14 @@ function Modelos({ products }: { products: ProductItem[] }) {
   return (
     <div className="prc-corpo">
       <div className="prc-mod-topo">
-        <span className="prc-mod-conta"><b className="num">{ativos.length}</b> modelo(s) · <b className="num">{ativos.reduce((t, m) => t + m.emUso, 0)}</b> processo(s) rodando</span>
+        <span className="prc-mod-conta"><b className="num">{ativos.length}</b> 个模板 · <b className="num">{ativos.reduce((t, m) => t + m.emUso, 0)}</b> 个流程运行中</span>
         <div className="prc-botoes-topo">
-          {!montando && <button type="button" className="btn" onClick={() => setMontando(true)}><Wand2 size={14} /> Montar com IA</button>}
-          <button type="button" className="btn btn-acao" onClick={() => abrir()}><Plus size={14} /> Novo modelo</button>
+          {!montando && <button type="button" className="btn" onClick={() => setMontando(true)}><Wand2 size={14} /> 用 AI 生成</button>}
+          <button type="button" className="btn btn-acao" onClick={() => abrir()}><Plus size={14} /> 新建模板</button>
         </div>
       </div>
       {montando && <MontarComIA onCriou={carregar} onFechar={() => setMontando(false)} />}
-      {!ativos.length && <p className="cab-vazio">Nenhum modelo ainda. Crie o primeiro com as etapas do jeito que a sua empresa trabalha.</p>}
+      {!ativos.length && <p className="cab-vazio">暂无模板。按贵公司的工作方式创建第一个模板及其阶段。</p>}
       <div className="prc-modelos">
         {ativos.map((m) => (
           <button type="button" key={m.id} className="prc-modelo" onClick={() => abrir(m)}>
@@ -310,7 +310,7 @@ function Modelos({ products }: { products: ProductItem[] }) {
               <strong>{m.nome}</strong>
               <span className="k-pil">v{m.versao}</span>
             </span>
-            <small>{m.etapas.length} etapas · ≈ {m.etapas.filter((e, i) => i === 0 || !e.paralela).reduce((t, e) => t + (Number(e.duracao_dias) || 0), 0)} {m.dias_uteis ? 'dias úteis' : 'dias corridos'}</small>
+            <small>{m.etapas.length} 个阶段 · 约 {m.etapas.filter((e, i) => i === 0 || !e.paralela).reduce((t, e) => t + (Number(e.duracao_dias) || 0), 0)} {m.dias_uteis ? '个工作日' : '个自然日'}</small>
             <span className="prc-mod-barra" aria-hidden>
               {m.etapas.map((e, i) => <i key={i} style={{ flexGrow: Math.max(1, Number(e.duracao_dias) || 1) }} />)}
             </span>
@@ -320,14 +320,14 @@ function Modelos({ products }: { products: ProductItem[] }) {
               ))}
             </span>
             <span className="prc-mod-pe">
-              <span><b className="num">{m.emUso}</b> em uso</span>
-              {m.produtos.length > 0 && <span className="prc-mod-prod">abre com {m.produtos.map((p) => p.name).join(', ')}</span>}
+              <span><b className="num">{m.emUso}</b> 使用中</span>
+              {m.produtos.length > 0 && <span className="prc-mod-prod">随以下商品开启：{m.produtos.map((p) => p.name).join(', ')}</span>}
             </span>
           </button>
         ))}
       </div>
       {arquivados.length > 0 && (
-        <p className="cab-vazio">Arquivados: {arquivados.map((m) => <button key={m.id} type="button" className="pp-link" onClick={() => abrir(m)}>{m.nome}</button>)}</p>
+        <p className="cab-vazio">已归档：{arquivados.map((m) => <button key={m.id} type="button" className="pp-link" onClick={() => abrir(m)}>{m.nome}</button>)}</p>
       )}
     </div>
   );

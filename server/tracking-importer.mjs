@@ -44,7 +44,7 @@ export function parseNumberFlexible(raw) {
   let s = String(raw).trim();
   if (!s || s === '--' || s === '-' || s.toLowerCase() === 'n/a') return 0;
   // Remove currency symbols and spaces
-  s = s.replace(/[R$€£¥\s%]/g, '');
+  s = s.replace(/[R$€£¥￥\s%]/g, '');
   // Detect BR format (1.234,56) vs US format (1,234.56)
   const lastComma = s.lastIndexOf(',');
   const lastDot = s.lastIndexOf('.');
@@ -73,10 +73,10 @@ export function parseDateFlexible(raw) {
 
 function detectCurrency(textSample = '', rows = []) {
   const joined = `${textSample} ${rows.slice(0, 10).map((r) => Object.values(r).join(' ')).join(' ')}`;
-  if (/R\$|BRL/i.test(joined)) return 'BRL';
+  if (/R\$|BRL/i.test(joined)) return 'CNY';
   if (/USD|\$/i.test(joined)) return 'USD';
   if (/EUR|€/i.test(joined)) return 'EUR';
-  return 'BRL';
+  return 'CNY';
 }
 
 function detectPlatform(filename = '', headers = [], sampleText = '') {
@@ -289,8 +289,8 @@ function isTotalRow(campaignName = '') {
 
 export function previewReportImport({ filename = 'relatorio.csv', contentBase64 = '', rawText = '', overrideMapping = null, platformOverride = null, pdfText = '' }) {
   const buf = contentBase64 ? Buffer.from(String(contentBase64), 'base64') : Buffer.from(String(rawText || ''), 'utf8');
-  if (buf.length > MAX_BYTES) throw new Error('Arquivo excede o limite máximo de 10MB.');
-  if (buf.length === 0) throw new Error('Arquivo vazio.');
+  if (buf.length > MAX_BYTES) throw new Error('文件超过 10MB 上限。');
+  if (buf.length === 0) throw new Error('文件为空。');
 
   const fileHash = crypto.createHash('sha256').update(buf).digest('hex');
   const lower = String(filename).toLowerCase();
@@ -312,12 +312,12 @@ export function previewReportImport({ filename = 'relatorio.csv', contentBase64 
   const mapping = autoMapHeaders(headers, overrideMapping);
   const platform = platformOverride || detectPlatform(filename, headers, rawRows.slice(0, 5).map((r) => JSON.stringify(r)).join(' '));
   let currency = detectCurrency(filename, rawRows);
-  const language = headers.some((h) => /campanha|custo|cliques|impressoes|valor/i.test(normHeader(h))) ? 'pt-BR' : 'en';
+  const language = headers.some((h) => /campanha|custo|cliques|impressoes|valor/i.test(normHeader(h))) ? 'zh-CN' : 'en';
 
   const existingHash = db.prepare("SELECT id, created_at FROM report_imports WHERE file_hash = ? AND status = 'committed' LIMIT 1").get(fileHash);
   const warnings = [];
-  if (existingHash) warnings.push(`Arquivo idêntico já importado em ${existingHash.created_at.slice(0, 10)} (${existingHash.id}).`);
-  if (parsed.requiresHumanReview) warnings.push('Relatório PDF detectado: revise cuidadosamente os valores extraídos antes de confirmar.');
+  if (existingHash) warnings.push(`相同文件已于 ${existingHash.created_at.slice(0, 10)} 导入（${existingHash.id}）。`);
+  if (parsed.requiresHumanReview) warnings.push('检测到 PDF 报告：确认前请仔细核对提取的数值。');
 
   const validRecords = [];
   let invalidRows = 0;
@@ -366,14 +366,14 @@ export function previewReportImport({ filename = 'relatorio.csv', contentBase64 
   }
 
   const currencies = new Set(validRecords.map(r => String(r.currency).toUpperCase()));
-  if (currencies.size > 1) throw new Error('Separe o relatório por moeda para manter os totais comparáveis.');
+  if (currencies.size > 1) throw new Error('请按币种拆分报告，以保持合计可比。');
   if (currencies.size === 1) currency = [...currencies][0];
-  if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Moeda inválida no relatório.');
+  if (!/^[A-Z]{3}$/.test(currency)) throw new Error('报告中的币种无效。');
   validRecords.forEach(r=>{ r.currency = currency; });
   dates.sort();
   const granularity = dates.length > 0 ? 'daily' : 'aggregate';
   const periodStart = dates[0] || '';
-  if (!periodStart) warnings.push('Relatório sem data: o período de referência é desconhecido.');
+  if (!periodStart) warnings.push('报告缺少日期：无法确定参考周期。');
   const periodEnd = dates[dates.length - 1] || periodStart;
 
   // Detecta períodos sobrepostos com importações anteriores
@@ -384,9 +384,9 @@ export function previewReportImport({ filename = 'relatorio.csv', contentBase64 
     )
     .all(platform, periodEnd, periodStart);
   if (overlapping.length > 0) {
-    warnings.push(`Período sobreposto a ${overlapping.length} importação(ões) anterior(es) de ${platform}.`);
+    warnings.push(`时间范围与 ${platform} 的 ${overlapping.length} 次先前导入重叠。`);
     if (overlapping.some((o) => o.granularity !== granularity)) {
-      warnings.push('Mistura de relatório diário e agregado detectada: o ZapFlow prioriza métricas diárias para evitar dupla contabilização.');
+      warnings.push('检测到日报与汇总报告混用：ZapFlow 优先采用每日指标以避免重复计入。');
     }
   }
 
@@ -445,13 +445,13 @@ export function commitReportImport(args) { return atomic(() => commitReportRows(
 
 function commitReportRows({ reviewedPdf = false, filename, contentBase64 = '', rawText = '', overrideMapping = null, platformOverride = null, allowDuplicateFile = false, pdfText = '' }) {
   const prev = previewReportImport({ filename, contentBase64, rawText, overrideMapping, platformOverride, pdfText });
-  if (prev.requiresHumanReview && !reviewedPdf) throw new Error('Revise e confirme os valores extraídos do PDF.');
+  if (prev.requiresHumanReview && !reviewedPdf) throw new Error('请核对并确认从 PDF 提取的数值。');
   if (!allowDuplicateFile) {
     const dup = db.prepare("SELECT id FROM report_imports WHERE file_hash = ? AND status = 'committed' LIMIT 1").get(prev.fileHash);
-    if (dup) throw new Error(`Este arquivo já foi importado (${dup.id}). Marque "permitir reimportação" ou desfaça a importação anterior.`);
+    if (dup) throw new Error(`该文件此前已导入（${dup.id}）。请勾选“允许重新导入”，或撤销之前的导入。`);
   }
   if (!prev.allValidRecords.length) {
-    throw new Error('Nenhum registro válido encontrado no relatório após validação.');
+    throw new Error('校验后报告中未找到有效记录。');
   }
 
   const importId = uid('imp');
@@ -568,7 +568,7 @@ export function revertReportImport(importId) {
 
 function revertRows(importId) {
   const imp = db.prepare('SELECT * FROM report_imports WHERE id = ?').get(importId);
-  if (!imp) throw new Error('Importação não encontrada.');
+  if (!imp) throw new Error('未找到导入记录。');
   if (imp.status === 'reverted') return { ok: true, alreadyReverted: true };
   let deletedMetrics = 0;
   for (const metric of db.prepare('SELECT id FROM campaign_metrics WHERE import_id=?').all(importId)) {

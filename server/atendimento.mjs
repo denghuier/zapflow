@@ -34,7 +34,7 @@ export function veTodasAsConversas(req) {
 /** Quem escreveu a mensagem, para mostrar na conversa e na auditoria. */
 export function autorDaMensagem(req) {
   if (req.authType === 'session' && req.authUser) return { autorId: req.authUser.id, autorNome: req.authUser.name };
-  return { autorId: null, autorNome: 'Integração' };
+  return { autorId: null, autorNome: '集成' };
 }
 
 /** Respondeu uma conversa sem dono: vira o responsável. */
@@ -59,16 +59,16 @@ export function registerAtendimentoRoutes(app) {
     const c = db.prepare('SELECT atendente_id, atendente_nome, setor_id, vendedor_id FROM contacts WHERE id = ?').get(id);
     // Conversa na fila (sem atendente e sem vendedor): só quem atende a fila pega.
     if (c && !c.atendente_id && !c.vendedor_id && !atendeFila(req)) {
-      req.negadoPor = 'fila sem permissão';
-      return res.status(403).json({ error: 'Esta conversa está na fila: quem pega é a equipe de atendimento.', code: 'CONVERSA_DA_FILA' });
+      req.negadoPor = '无权领取队列';
+      return res.status(403).json({ error: '此对话在队列中：由客服团队领取。', code: 'CONVERSA_DA_FILA' });
     }
     if (c && !c.atendente_id && !setorLiberaPara(c.setor_id, req.authUser.id)) {
-      req.negadoPor = 'conversa de outro setor';
-      return res.status(403).json({ error: 'Esta conversa está na fila de um setor em que você não atende.', code: 'CONVERSA_DE_OUTRO_SETOR' });
+      req.negadoPor = '其他分组的对话';
+      return res.status(403).json({ error: '此对话位于您不在其服务的分组的队列中。', code: 'CONVERSA_DE_OUTRO_SETOR' });
     }
     if (!c || !c.atendente_id || c.atendente_id === req.authUser.id) return next();
-    req.negadoPor = 'conversa de outro atendente';
-    return res.status(403).json({ error: `Esta conversa está com ${c.atendente_nome || 'outro atendente'}.`, code: 'CONVERSA_DE_OUTRO' });
+    req.negadoPor = '其他客服的对话';
+    return res.status(403).json({ error: `此对话由 ${c.atendente_nome || '其他客服'} 负责。`, code: 'CONVERSA_DE_OUTRO' });
   });
 
   // Para a caixa de entrada: os números (sem configuração) e quem pode atender.
@@ -82,8 +82,8 @@ export function registerAtendimentoRoutes(app) {
 
   app.post('/api/conversas/:id/atendimento', async (req, res) => {
     const c = db.prepare('SELECT id, name, phone, atendente_id, atendente_nome, setor_id, finalizada_em FROM contacts WHERE id = ?').get(req.params.id);
-    if (!c) return res.status(404).json({ error: 'Conversa não encontrada.' });
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (!c) return res.status(404).json({ error: '未找到该对话。' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     const acao = String(req.body?.acao || '');
     const todas = veTodasAsConversas(req);
     const minha = c.atendente_id === req.authUser.id;
@@ -92,26 +92,26 @@ export function registerAtendimentoRoutes(app) {
 
     const daMinhaMao = !c.atendente_id ? todas || setorLiberaPara(c.setor_id, req.authUser.id) : minha || todas;
     if (acao === 'assumir') {
-      if (c.atendente_id && !minha && !todas) return res.status(403).json({ error: 'Esta conversa já tem atendente.', code: 'CONVERSA_DE_OUTRO' });
-      if (!daMinhaMao) return res.status(403).json({ error: 'Esta conversa está na fila de outro setor.', code: 'CONVERSA_DE_OUTRO_SETOR' });
+      if (c.atendente_id && !minha && !todas) return res.status(403).json({ error: '此对话已有客服负责。', code: 'CONVERSA_DE_OUTRO' });
+      if (!daMinhaMao) return res.status(403).json({ error: '此对话位于其他分组的队列中。', code: 'CONVERSA_DE_OUTRO_SETOR' });
       definir({ id: req.authUser.id, nome: req.authUser.name });
     } else if (acao === 'transferir') {
-      if (c.atendente_id && !minha && !todas) return res.status(403).json({ error: 'Só quem atende a conversa transfere.', code: 'CONVERSA_DE_OUTRO' });
+      if (c.atendente_id && !minha && !todas) return res.status(403).json({ error: '只有负责该对话的客服可以转接。', code: 'CONVERSA_DE_OUTRO' });
       const destino = atendentesDaUnidade(req.unidadeId).find((a) => a.id === String(req.body?.userId || ''));
-      if (!destino) return res.status(400).json({ error: 'Essa pessoa não atende nesta unidade.' });
+      if (!destino) return res.status(400).json({ error: '该人员不属于此门店的客服。' });
       definir(destino);
     } else if (acao === 'liberar') {
-      if (c.atendente_id && !minha && !todas) return res.status(403).json({ error: 'Só quem atende a conversa devolve para a fila.', code: 'CONVERSA_DE_OUTRO' });
+      if (c.atendente_id && !minha && !todas) return res.status(403).json({ error: '只有负责该对话的客服可以退回队列。', code: 'CONVERSA_DE_OUTRO' });
       definir(null);
     } else if (acao === 'setor') {
       // Mandar para um setor: a conversa vai para a fila dele.
-      if (!daMinhaMao) return res.status(403).json({ error: 'Só quem atende a conversa muda o setor.', code: 'CONVERSA_DE_OUTRO' });
+      if (!daMinhaMao) return res.status(403).json({ error: '只有负责该对话的客服可以更改分组。', code: 'CONVERSA_DE_OUTRO' });
       const setorId = req.body?.setorId ? String(req.body.setorId) : null;
-      if (setorId && !db.prepare('SELECT 1 FROM wa_setores WHERE id = ?').get(setorId)) return res.status(400).json({ error: 'Setor não encontrado.' });
+      if (setorId && !db.prepare('SELECT 1 FROM wa_setores WHERE id = ?').get(setorId)) return res.status(400).json({ error: '未找到该分组。' });
       db.prepare('UPDATE contacts SET setor_id = ?, finalizada_em = NULL WHERE id = ?').run(setorId, c.id);
       definir(null);
     } else if (acao === 'finalizar' || acao === 'reabrir') {
-      if (!daMinhaMao) return res.status(403).json({ error: 'Só quem atende a conversa finaliza.', code: 'CONVERSA_DE_OUTRO' });
+      if (!daMinhaMao) return res.status(403).json({ error: '只有负责该对话的客服可以结束会话。', code: 'CONVERSA_DE_OUTRO' });
       db.prepare('UPDATE contacts SET finalizada_em = ? WHERE id = ?').run(acao === 'finalizar' ? t : null, c.id);
       // Mensagem de encerramento: só na primeira vez que finaliza, e quem finaliza pode pular (semMensagem).
       const enc = lerEncerramento();
@@ -123,7 +123,7 @@ export function registerAtendimentoRoutes(app) {
           uid('msg'),
           c.id,
           'human',
-          autor.autorNome || 'Você',
+          autor.autorNome || '您',
           texto,
           JSON.stringify({ ...wa, ...autor, automatica: true, encerramento: true }),
           agora()
@@ -131,7 +131,7 @@ export function registerAtendimentoRoutes(app) {
         db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(agora(), c.id);
       }
     } else {
-      return res.status(400).json({ error: 'Ação inválida.' });
+      return res.status(400).json({ error: '操作无效。' });
     }
     const depois = db.prepare('SELECT atendente_id, atendente_nome, atendente_em, setor_id, finalizada_em FROM contacts WHERE id = ?').get(c.id);
     res.json({ ok: true, atendenteId: depois.atendente_id, atendenteNome: depois.atendente_nome, atendenteEm: depois.atendente_em, setorId: depois.setor_id, finalizadaEm: depois.finalizada_em });

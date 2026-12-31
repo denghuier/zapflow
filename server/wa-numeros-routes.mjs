@@ -44,21 +44,21 @@ export function registerNumerosRoutes(app) {
 
   app.post('/api/whatsapp/numeros/:id/padrao', (req, res) => {
     const n = lerNumero(req.params.id);
-    if (!n) return res.status(404).json({ error: 'Número não encontrado.' });
+    if (!n) return res.status(404).json({ error: '未找到该号码。' });
     definirPadrao(n.id);
     res.json({ ok: true });
   });
 
   app.post('/api/whatsapp/numeros/:id/conectar', (req, res) => {
     const n = lerNumero(req.params.id);
-    if (!n) return res.status(404).json({ error: 'Número não encontrado.' });
+    if (!n) return res.status(404).json({ error: '未找到该号码。' });
     if (n.provedor === 'baileys') iniciarNumero(unidadeAtualId(), n.id);
     res.json({ ok: true, numero: formatarNumero(n, { comToken: veToken(req) }) });
   });
 
   app.post('/api/whatsapp/numeros/:id/desconectar', async (req, res) => {
     const n = lerNumero(req.params.id);
-    if (!n) return res.status(404).json({ error: 'Número não encontrado.' });
+    if (!n) return res.status(404).json({ error: '未找到该号码。' });
     await pararNumero(unidadeAtualId(), n.id, { apagarSessao: Boolean(req.body?.apagarSessao) });
     res.json({ ok: true, numero: formatarNumero(n, { comToken: veToken(req) }) });
   });

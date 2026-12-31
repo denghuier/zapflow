@@ -85,7 +85,7 @@ export function listLearnings({ limit = 40, q = '', contactId = null, includeIna
 
 export function updateLearning(id, patch = {}) {
   const cur = db.prepare('SELECT * FROM consult_learnings WHERE id = ?').get(id);
-  if (!cur) return { ok: false, error: 'Aprendizado não encontrado.' };
+  if (!cur) return { ok: false, error: '未找到该经验。' };
   const nextTitle = patch.title !== undefined ? String(patch.title).trim().slice(0, 140) || cur.title : cur.title;
   const nextBody = patch.body !== undefined ? String(patch.body).trim().slice(0, 1600) : cur.body;
   const nextActive = patch.active !== undefined ? (patch.active ? 1 : 0) : cur.active;
@@ -103,7 +103,7 @@ export function getLearning(id) {
 export function saveLearning(input = {}) {
   const title = String(input.title || '').trim();
   const body = String(input.body || '').trim();
-  if (!title && !body) return { ok: false, error: 'Manda título ou corpo do aprendizado.' };
+  if (!title && !body) return { ok: false, error: '请提供经验的标题或正文。' };
 
   const now = new Date().toISOString();
   const confidence = Math.max(0, Math.min(1, Number(input.confidence ?? 0.6)));
@@ -124,7 +124,7 @@ export function saveLearning(input = {}) {
   }
   if (input.id) {
     const cur = db.prepare('SELECT id FROM consult_learnings WHERE id = ?').get(input.id);
-    if (!cur) return { ok: false, error: 'Aprendizado não encontrado.' };
+    if (!cur) return { ok: false, error: '未找到该经验。' };
     db.prepare(
       `UPDATE consult_learnings SET
          kind = ?, title = ?, body = ?, subject = ?, contact_id = ?, origin = ?,
@@ -177,7 +177,7 @@ export function bumpLearningHit(id) {
 export function deleteLearning(id) {
   const r = db.prepare('DELETE FROM consult_learnings WHERE id = ?').run(id);
   if (r.changes) return { ok: true, deleted: id };
-  return { ok: false, error: 'Não achei esse aprendizado.' };
+  return { ok: false, error: '没有找到这条经验。' };
 }
 
 /** Busca aprendizados relevantes pra uma pergunta (lexical). */

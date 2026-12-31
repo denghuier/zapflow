@@ -34,11 +34,11 @@ for (const u of [
   'http://169.254.169.254/latest/meta-data/',
   'http://[fd00::1]/',
 ]) {
-  await assert.rejects(assertPublicUrl(u), /interno|privado|resolver/, `${u} deveria ser recusada`);
+  await assert.rejects(assertPublicUrl(u), /内部|私有|解析/, `${u} deveria ser recusada`);
 }
 await assert.rejects(assertPublicUrl('file:///etc/passwd'), /http/);
 await assert.rejects(assertPublicUrl('gopher://exemplo.com/'), /http/);
-await assert.rejects(assertPublicUrl('http://usuario:senha@exemplo.com/'), /usuário e senha/);
+await assert.rejects(assertPublicUrl('http://usuario:senha@exemplo.com/'), /用户名和密码/);
 
 // Serviço "interno" na própria máquina: conta quantas requisições chegaram e o que veio.
 function listen(host, handler) {
@@ -76,10 +76,10 @@ __netGuardTest.lookup = (_host, _opts, cb) => {
   cb(null, consultas === 1 ? [{ address: '8.8.8.8', family: 4 }] : [{ address: '127.0.0.1', family: 4 }]);
 };
 await assertPublicUrl(`http://site-do-cliente.test:${pInterno}/`); // a 1ª resposta é pública
-await assert.rejects(safeFetch(`http://site-do-cliente.test:${pInterno}/`), /interno|privado/);
+await assert.rejects(safeFetch(`http://site-do-cliente.test:${pInterno}/`), /内部|私有/);
 // Nome que devolve um IP público e um interno juntos também é recusado.
 __netGuardTest.lookup = (_h, _o, cb) => cb(null, [{ address: '8.8.8.8', family: 4 }, { address: '127.0.0.1', family: 4 }]);
-await assert.rejects(safeFetch(`http://misto.test:${pInterno}/`), /interno|privado/);
+await assert.rejects(safeFetch(`http://misto.test:${pInterno}/`), /内部|私有/);
 __netGuardTest.lookup = null;
 assert.equal(interno.hits, 0, 'DNS rebinding não chega no serviço interno');
 
@@ -106,7 +106,7 @@ for (const destino of [
   'file:///etc/passwd',
 ]) {
   destinoRedirect = destino;
-  await assert.rejects(safeFetch(`http://publico.test:${pPublico}/r`), /interno|privado|http/, `redirect para ${destino}`);
+  await assert.rejects(safeFetch(`http://publico.test:${pPublico}/r`), /内部|私有|http/, `redirect para ${destino}`);
 }
 
 // Login não vai junto para outro site no redirecionamento.
@@ -120,11 +120,11 @@ interno.hits = 0;
 destinoRedirect = `http://evil.test:${pPublico}/ok`;
 await assert.rejects(
   safeFetch(`http://raw.githubusercontent.com:${pPublico}/r`, { allowHosts: ['raw.githubusercontent.com'] }),
-  /fora do permitido/,
+  /不在允许范围/,
 );
 
 // Limite de tamanho e resposta normal.
-await assert.rejects(safeFetch(`http://publico.test:${pPublico}/grande`, { maxBytes: 10_000 }), /grande demais/);
+await assert.rejects(safeFetch(`http://publico.test:${pPublico}/grande`, { maxBytes: 10_000 }), /响应过大/);
 const { res: ok, url: okUrl } = await safeFetch(`http://publico.test:${pPublico}/ok`);
 assert.equal(ok.ok, true);
 assert.equal(await ok.text(), 'olá');

@@ -44,7 +44,7 @@ export function BoasVindas() {
   }, [ativa]);
 
   if (!ativa) return null;
-  const palavras = (nome ? `Olá, ${nome}` : 'Olá').split(' ');
+  const palavras = (nome ? `你好，${nome}` : '你好').split(' ');
   return (
     <div className={`bv ${saindo ? 'is-saindo' : ''}`} role="status" aria-live="polite" aria-label={palavras.join(' ')} onClick={sairBoasVindas}>
       <div className="bv-aurora" aria-hidden="true">
@@ -73,7 +73,7 @@ export function BoasVindas() {
   );
 }
 
-const FRASES = ['Abrindo sua operação', 'Buscando suas conversas', 'Montando sua mesa', 'Quase lá'];
+const FRASES = ['正在打开你的业务', '正在获取你的对话', '正在准备工作台', '马上就好'];
 
 /** A frase de baixo muda enquanto carrega (para na última). */
 function FraseQueTroca() {
@@ -97,7 +97,7 @@ export function TelaCarregando() {
   useSegurarBoasVindas(true);
   return (
     <div className="tela-carregando" role="status">
-      Carregando…
+      加载中…
     </div>
   );
 }

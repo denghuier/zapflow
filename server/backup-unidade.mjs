@@ -113,22 +113,22 @@ export function montarBackup(autor = null) {
 
 const compactar = (obj) => zlib.gzipSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 6 });
 function abrirArquivo(buf) {
-  if (!Buffer.isBuffer(buf) || !buf.length) throw Object.assign(new Error('Envie o arquivo do backup.'), { status: 400 });
-  if (buf.length > MAX_BYTES) throw Object.assign(new Error('Arquivo grande demais (máximo 200 MB).'), { status: 413 });
+  if (!Buffer.isBuffer(buf) || !buf.length) throw Object.assign(new Error('请上传备份文件。'), { status: 400 });
+  if (buf.length > MAX_BYTES) throw Object.assign(new Error('文件过大（最大 200 MB）。'), { status: 413 });
   let texto;
   try {
     texto = (buf[0] === 0x1f && buf[1] === 0x8b ? zlib.gunzipSync(buf, { maxOutputLength: 1024 * 1024 * 1024 }) : buf).toString('utf8');
   } catch {
-    throw Object.assign(new Error('Não consegui abrir: o arquivo não é um backup do ZapFlow.'), { status: 400 });
+    throw Object.assign(new Error('无法打开：该文件不是 ZapFlow 备份。'), { status: 400 });
   }
   let b;
   try {
     b = JSON.parse(texto);
   } catch {
-    throw Object.assign(new Error('Não consegui ler: o arquivo não é um backup do ZapFlow.'), { status: 400 });
+    throw Object.assign(new Error('无法读取：该文件不是 ZapFlow 备份。'), { status: 400 });
   }
-  if (b?.formato !== FORMATO || typeof b.tabelas !== 'object' || !b.tabelas) throw Object.assign(new Error('Este arquivo não é um backup de unidade do ZapFlow.'), { status: 400 });
-  if (Number(b.versao) > VERSAO) throw Object.assign(new Error('Backup feito numa versão mais nova do ZapFlow: atualize antes de restaurar.'), { status: 400 });
+  if (b?.formato !== FORMATO || typeof b.tabelas !== 'object' || !b.tabelas) throw Object.assign(new Error('此文件不是 ZapFlow 门店备份。'), { status: 400 });
+  if (Number(b.versao) > VERSAO) throw Object.assign(new Error('该备份来自更新版本的 ZapFlow：请先升级再恢复。'), { status: 400 });
   return b;
 }
 
@@ -231,7 +231,7 @@ const auditar = (req, acao, detalhe) =>
   registrarAuditoria({ tipo: 'backup', userId: req.authUser?.id, userNome: req.authUser?.name, unidadeId: req.unidadeId, modulo: 'configuracoes', acao, metodo: req.method, caminho: req.path, status: 200, entidade: 'unidade', entidadeId: req.unidadeId, detalhe, ip: req.ip, agente: req.get?.('user-agent') });
 
 export function registerBackupRoutes(app, express) {
-  const negar = (res) => res.status(403).json({ error: 'Só o dono e quem tem "backup da unidade" no cargo fazem backup.', code: 'SEM_BACKUP' });
+  const negar = (res) => res.status(403).json({ error: '只有所有者和职位中拥有"门店备份"权限的人员可以备份。', code: 'SEM_BACKUP' });
 
   app.get('/api/backup-unidade', (req, res) => {
     if (!podeBackup(req)) return negar(res);
@@ -263,8 +263,8 @@ export function registerBackupRoutes(app, express) {
     try {
       senha = decodeURIComponent(String(req.get('x-senha') || ''));
     } catch {}
-    if (!conferirSenhaDaPessoa(req, res, senha, u?.password_hash, 'Senha incorreta. Para restaurar, confirme com a sua senha.')) return;
-    if (restaurando) return res.status(429).json({ error: 'Já tem uma restauração em andamento. Espere terminar.' });
+    if (!conferirSenhaDaPessoa(req, res, senha, u?.password_hash, '密码错误。恢复时请用您的密码确认。')) return;
+    if (restaurando) return res.status(429).json({ error: '已有恢复操作正在进行，请等待完成。' });
     restaurando = true;
     res.on('close', () => (restaurando = false));
     return next();
@@ -277,7 +277,7 @@ export function registerBackupRoutes(app, express) {
       return res.status(e.status || 400).json({ error: e.message });
     }
     if (b.unidadeId !== req.unidadeId && !ehDono(req.authUser)) {
-      return res.status(409).json({ error: `Este backup é de outra unidade (${b.unidadeNome || b.unidadeId}). Só o dono restaura backup de uma unidade em outra.` });
+      return res.status(409).json({ error: `该备份来自其他门店（${b.unidadeNome || b.unidadeId}）。只有所有者才能将备份恢复到其他门店。` });
     }
     try {
       const copia = guardarCopiaAntes(req.unidadeId, { id: req.authUser.id, nome: req.authUser.name });
@@ -286,7 +286,7 @@ export function registerBackupRoutes(app, express) {
       auditar(req, 'restaurar_backup', { de: b.unidadeNome || b.unidadeId, feitoEm: b.criadoEm, tabelas: Object.keys(resumo).length, linhas, copiaAntes: copia });
       res.json({ ok: true, tabelas: Object.keys(resumo).length, linhas, feitoEm: b.criadoEm, copiaAntes: copia });
     } catch (e) {
-      res.status(500).json({ error: `Não restaurou (nada foi trocado): ${e.message}` });
+      res.status(500).json({ error: `恢复失败（未做任何更改）：${e.message}` });
     }
   });
 
@@ -296,13 +296,13 @@ export function registerBackupRoutes(app, express) {
     const u = redeDb.prepare('SELECT password_hash FROM auth_users WHERE id = ?').get(req.authUser.id);
     if (!conferirSenhaDaPessoa(req, res, req.body?.senha, u?.password_hash)) return;
     const buf = lerCopiaAntes(req.unidadeId, String(req.body?.copia || ''));
-    if (!buf) return res.status(404).json({ error: 'Não achei essa cópia.' });
+    if (!buf) return res.status(404).json({ error: '未找到该副本。' });
     try {
       const resumo = aplicarBackup(abrirArquivo(buf));
       auditar(req, 'desfazer_restauracao', { copia: req.body.copia });
       res.json({ ok: true, tabelas: Object.keys(resumo).length });
     } catch (e) {
-      res.status(500).json({ error: `Não voltou (nada foi trocado): ${e.message}` });
+      res.status(500).json({ error: `撤销失败（未做任何更改）：${e.message}` });
     }
   });
 }

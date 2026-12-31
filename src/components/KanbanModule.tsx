@@ -47,13 +47,13 @@ import { telefoneCasaComBusca } from '../lib/busca-telefone';
 const KANBAN_MIME = 'application/x-zapflow-kanban';
 
 const fmtMoney = (v: number) =>
-  Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+  Number(v || 0).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY', minimumFractionDigits: 2 });
 
 const fmtDateTime = (iso?: string | null) => {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('zh-CN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
 interface Props {
@@ -132,11 +132,11 @@ export function KanbanModule({
       : data.commercialStages?.length
       ? data.commercialStages
       : [
-          { id: 'novo', label: 'Novo' },
-          { id: 'qualificacao', label: 'Em análise' },
-          { id: 'proposta', label: 'Proposta' },
-          { id: 'reuniao', label: 'Reunião' },
-          { id: 'fechado', label: 'Fechado' },
+          { id: 'novo', label: '新建' },
+          { id: 'qualificacao', label: '分析中' },
+          { id: 'proposta', label: '提案' },
+          { id: 'reuniao', label: '会议' },
+          { id: 'fechado', label: '已成交' },
         ];
     const known = new Set(base.map((s) => s.id));
     const extras: { id: string; label: string }[] = [];
@@ -145,7 +145,7 @@ export function KanbanModule({
       if (!doFunilAtual(c)) continue;
       if (c.stage && !known.has(c.stage) && !etapasDeFunisExtras.has(c.stage)) {
         known.add(c.stage);
-        extras.push({ id: c.stage, label: `Outros (${c.stage})` });
+        extras.push({ id: c.stage, label: `其他（${c.stage}）` });
       }
     }
     return [...base, ...extras];
@@ -155,21 +155,21 @@ export function KanbanModule({
     const base = data.operationalStages?.length
       ? data.operationalStages
       : [
-          { id: 'recebido', label: 'Recebido' },
-          { id: 'preparo', label: 'Em andamento' },
-          { id: 'entrega', label: 'Pronto / Envio' },
-          { id: 'concluido', label: 'Concluído' },
+          { id: 'recebido', label: '已接收' },
+          { id: 'preparo', label: '进行中' },
+          { id: 'entrega', label: '待发货 / 配送' },
+          { id: 'concluido', label: '已完成' },
         ];
     const known = new Set(base.map((s) => s.id));
     const extras: { id: string; label: string }[] = [];
     for (const o of data.orders) {
       if (o.op_stage && o.op_stage !== 'cancelado' && !known.has(o.op_stage)) {
         known.add(o.op_stage);
-        extras.push({ id: o.op_stage, label: `Outros (${o.op_stage})` });
+        extras.push({ id: o.op_stage, label: `其他（${o.op_stage}）` });
       }
     }
     if (showCanceledOrders) {
-      extras.push({ id: 'cancelado', label: 'Cancelados' });
+      extras.push({ id: 'cancelado', label: '已取消' });
     }
     return [...base, ...extras];
   }, [data.operationalStages, data.orders, showCanceledOrders]);
@@ -209,7 +209,7 @@ export function KanbanModule({
       const out = await r.json();
       if (out.ok) setHistoryItems(out.history || []);
     } catch {
-      toast('Falha ao carregar histórico do Kanban.');
+      toast('加载看板历史失败。');
     } finally {
       setHistoryLoading(false);
     }
@@ -291,7 +291,7 @@ export function KanbanModule({
       });
       const out = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
       if (!res.ok || !out.ok) {
-        throw new Error(out.error || 'Não foi possível movimentar o registro.');
+        throw new Error(out.error || '无法移动该记录。');
       }
       await reloadBootstrap();
       emitZapFlowSync(['kanban', 'finance', 'customers', 'dashboard']);
@@ -301,13 +301,13 @@ export function KanbanModule({
         toast(out.paymentNotice);
       } else {
         const stages = board === 'commercial' ? commercialStages : operationalStages;
-        const label = stages.find((s) => s.id === toStage)?.label || (toStage === 'cancelado' ? 'Cancelados' : toStage);
-        toast(board === 'commercial' ? `Lead movido para ${label}` : `Pedido movido para ${label}`);
+        const label = stages.find((s) => s.id === toStage)?.label || (toStage === 'cancelado' ? '已取消' : toStage);
+        toast(board === 'commercial' ? `线索已移至 ${label}` : `订单已移至 ${label}`);
       }
     } catch (err: any) {
       // Reversão visual completa em erro!
       setData((prev) => (prev ? { ...prev, contacts: snapshotContacts, orders: snapshotOrders } : prev));
-      toast(`Erro ao mover: ${err?.message || 'falha de comunicação'} — posição restaurada.`);
+      toast(`移动失败：${err?.message || '通信失败'} — 已恢复原位置。`);
     } finally {
       setBusyId(null);
     }
@@ -325,14 +325,14 @@ export function KanbanModule({
           });
       const out = await r.json();
       if (!r.ok || (!extra && !out.ok)) {
-        toast(out.error || 'Não foi possível salvar as etapas.');
+        toast(out.error || '无法保存阶段。');
         return;
       }
       await reloadBootstrap();
       emitZapFlowSync(['kanban']);
       toast(msg);
     } catch {
-      toast('Falha ao salvar etapas.');
+      toast('保存阶段失败。');
     }
   };
 
@@ -347,23 +347,23 @@ export function KanbanModule({
 
   const getLeadVisual = (c: Contact) => {
     const text = `${(c.dossier?.tags || []).join(' ')} ${c.dossier?.pain || ''} ${c.niche || ''}`.toLowerCase();
-    if (/restaurante|card[aá]pio|delivery/.test(text)) return { Icon: UtensilsCrossed, label: 'Gastronomia', tone: 'warm' };
-    if (/academia|suplemento|pilates|fitness/.test(text)) return { Icon: Dumbbell, label: 'Fitness', tone: 'blue' };
-    if (/im[oó]v|imobili/.test(text)) return { Icon: Building2, label: 'Imobiliário', tone: 'slate' };
-    if (/cl[ií]nica|odonto|est[eé]tica/.test(text)) return { Icon: Stethoscope, label: 'Saúde', tone: 'teal' };
-    if (/barbearia|sal[aã]o/.test(text)) return { Icon: Scissors, label: 'Barbearia', tone: 'warm' };
-    if (/pet|banho|tosa/.test(text)) return { Icon: PawPrint, label: 'Pet Care', tone: 'violet' };
-    if (/roupa|loja|e-commerce|cat[aá]logo/.test(text)) return { Icon: ShoppingBag, label: 'Varejo', tone: 'blue' };
-    if (/site|landing/.test(text)) return { Icon: Globe, label: 'Digital', tone: 'slate' };
-    return { Icon: Briefcase, label: 'Serviços', tone: 'slate' };
+    if (/restaurante|card[aá]pio|delivery/.test(text)) return { Icon: UtensilsCrossed, label: '餐饮', tone: 'warm' };
+    if (/academia|suplemento|pilates|fitness/.test(text)) return { Icon: Dumbbell, label: '健身', tone: 'blue' };
+    if (/im[oó]v|imobili/.test(text)) return { Icon: Building2, label: '房地产', tone: 'slate' };
+    if (/cl[ií]nica|odonto|est[eé]tica/.test(text)) return { Icon: Stethoscope, label: '医疗', tone: 'teal' };
+    if (/barbearia|sal[aã]o/.test(text)) return { Icon: Scissors, label: '理发店', tone: 'warm' };
+    if (/pet|banho|tosa/.test(text)) return { Icon: PawPrint, label: '宠物护理', tone: 'violet' };
+    if (/roupa|loja|e-commerce|cat[aá]logo/.test(text)) return { Icon: ShoppingBag, label: '零售', tone: 'blue' };
+    if (/site|landing/.test(text)) return { Icon: Globe, label: '数字', tone: 'slate' };
+    return { Icon: Briefcase, label: '服务', tone: 'slate' };
   };
 
   const finBadgeLabel = (status?: string) => {
-    if (status === 'paid') return { text: 'Pago', tone: 'ok' };
-    if (status === 'partial') return { text: 'Parcial', tone: 'warn' };
-    if (status === 'overdue') return { text: 'Vencido', tone: 'alerta' };
-    if (status === 'pending') return { text: 'A receber', tone: 'warn' };
-    if (status === 'canceled') return { text: 'Cancelado', tone: 'muted' };
+    if (status === 'paid') return { text: '已付款', tone: 'ok' };
+    if (status === 'partial') return { text: '部分付款', tone: 'warn' };
+    if (status === 'overdue') return { text: '已逾期', tone: 'alerta' };
+    if (status === 'pending') return { text: '待收款', tone: 'warn' };
+    if (status === 'canceled') return { text: '已取消', tone: 'muted' };
     return null;
   };
 
@@ -407,23 +407,23 @@ export function KanbanModule({
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Negociações ativas</div>
+              <div className="bento-title">进行中的商机</div>
               <div className="bento-sub">
-                {closedCount} fechada(s) · {data.contacts.length} total
+                {closedCount} 已成交 · 共 {data.contacts.length}
               </div>
             </div>
-            <button className="bento-arrow" type="button" onClick={openInbox} aria-label="Abrir conversas">
+            <button className="bento-arrow" type="button" onClick={openInbox} aria-label="打开对话">
               <ArrowUpRight size={15} />
             </button>
           </div>
           <div className="bento-big">{negotiationCount}</div>
           <div className="bento-meta-row">
             <div>
-              <span className="bento-meta-k">Taxa fechamento</span>
+              <span className="bento-meta-k">成交率</span>
               <span className="bento-meta-v mono">{conversionPct !== null ? `${conversionPct}%` : '—'}</span>
             </div>
             <div>
-              <span className="bento-meta-k">Aguardando resp.</span>
+              <span className="bento-meta-k">待回复</span>
               <span className="bento-meta-v mono">{um?.conversations.awaitingReplyCount ?? 0}</span>
             </div>
           </div>
@@ -432,10 +432,10 @@ export function KanbanModule({
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Pipeline em negociação</div>
-              <div className="bento-sub">Etapas abertas (exclui fechados)</div>
+              <div className="bento-title">进行中的销售漏斗</div>
+              <div className="bento-sub">进行中的阶段（不含已成交）</div>
             </div>
-            <button className="bento-arrow" type="button" onClick={() => setFunnelMode('comercial')} aria-label="Ver funil comercial">
+            <button className="bento-arrow" type="button" onClick={() => setFunnelMode('comercial')} aria-label="查看销售漏斗">
               <ArrowUpRight size={15} />
             </button>
           </div>
@@ -450,10 +450,10 @@ export function KanbanModule({
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Pedidos na esteira</div>
-              <div className="bento-sub">Execução operacional</div>
+              <div className="bento-title">订单流水线</div>
+              <div className="bento-sub">运营执行</div>
             </div>
-            <button className="bento-arrow" type="button" onClick={() => setFunnelMode('operacional')} aria-label="Ver pedidos">
+            <button className="bento-arrow" type="button" onClick={() => setFunnelMode('operacional')} aria-label="查看订单">
               <ArrowUpRight size={15} />
             </button>
           </div>
@@ -466,18 +466,18 @@ export function KanbanModule({
             />
           </div>
           <div className="bento-meta-row">
-            <div><span className="bento-meta-k">Ativos</span><span className="bento-meta-v">{activeOrdersCount}</span></div>
-            <div><span className="bento-meta-k">Concluídos</span><span className="bento-meta-v">{completedOrdersCount}</span></div>
+            <div><span className="bento-meta-k">进行中</span><span className="bento-meta-v">{activeOrdersCount}</span></div>
+            <div><span className="bento-meta-k">已完成</span><span className="bento-meta-v">{completedOrdersCount}</span></div>
           </div>
         </article>
 
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Resultado gerencial (30d)</div>
-              <div className="bento-sub">Saldo em caixa: {fmtMoney(finBalance)}</div>
+              <div className="bento-title">经营成果（30天）</div>
+              <div className="bento-sub">现金余额：{fmtMoney(finBalance)}</div>
             </div>
-            <button className="bento-arrow" type="button" onClick={openFinance} aria-label="Abrir financeiro">
+            <button className="bento-arrow" type="button" onClick={openFinance} aria-label="打开财务">
               <ArrowUpRight size={15} />
             </button>
           </div>
@@ -491,7 +491,7 @@ export function KanbanModule({
 
       {/* Barra de controle do Kanban */}
       <div className="kb-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Tipo de funil">
+        <div className="segmentado" role="tablist" aria-label="漏斗类型">
           <button
             type="button"
             role="tab"
@@ -499,7 +499,7 @@ export function KanbanModule({
             className={funnelMode === 'comercial' ? 'active' : ''}
             onClick={() => setFunnelMode('comercial')}
           >
-            Comercial ({data.contacts.length})
+            销售 ({data.contacts.length})
           </button>
           <button
             type="button"
@@ -508,7 +508,7 @@ export function KanbanModule({
             className={funnelMode === 'operacional' ? 'active' : ''}
             onClick={() => setFunnelMode('operacional')}
           >
-            Operacional · Pedidos ({validOrders.length})
+            运营 · 订单（{validOrders.length}）
           </button>
         </div>
 
@@ -517,20 +517,20 @@ export function KanbanModule({
             <Search size={14} />
             <input
               type="search"
-              placeholder={funnelMode === 'comercial' ? 'Buscar lead...' : 'Buscar pedido...'}
+              placeholder={funnelMode === 'comercial' ? '搜索线索...' : '搜索订单...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </label>
           <select
             className="trk-assign-select"
-            aria-label="Ordenação das colunas"
+            aria-label="列排序"
             value={sortMode}
             onChange={(e) => setSortMode(e.target.value as any)}
           >
-            <option value="manual">Ordem manual</option>
-            <option value="value_desc">Maior valor</option>
-            <option value="recent">Mais recentes</option>
+            <option value="manual">手动排序</option>
+            <option value="value_desc">金额最高</option>
+            <option value="recent">最新</option>
           </select>
           {funnelMode === 'operacional' && (
             <button
@@ -538,7 +538,7 @@ export function KanbanModule({
               className={`btn ${showCanceledOrders ? 'btn-acao' : ''}`}
               onClick={() => setShowCanceledOrders((v) => !v)}
             >
-              Cancelados ({data.orders.filter((o) => o.op_stage === 'cancelado').length})
+              已取消（{data.orders.filter((o) => o.op_stage === 'cancelado').length}）
             </button>
           )}
           <button
@@ -549,13 +549,13 @@ export function KanbanModule({
               loadHistory();
             }}
           >
-            <History size={14} /> Histórico
+            <History size={14} /> 历史记录
           </button>
           <button className="btn" type="button" onClick={() => setEditingStages((v) => !v)}>
-            <Pencil size={14} /> Etapas
+            <Pencil size={14} /> 阶段
           </button>
           <button className="btn btn-acao" type="button" onClick={() => setShowNewOrder((v) => !v)}>
-            <Plus size={15} /> Registrar pedido
+            <Plus size={15} /> 登记订单
           </button>
         </div>
       </div>
@@ -564,8 +564,8 @@ export function KanbanModule({
       {editingStages && (
         <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="folha-titulo">
-            <span>Personalizar etapas ({funnelMode === 'comercial' ? `Funil ${funilExtra ? funilExtra.nome : 'Principal'}` : 'Funil Operacional'})</span>
-            <button className="btn btn-quieto" type="button" onClick={() => setEditingStages(false)}>Fechar</button>
+            <span>自定义阶段（{funnelMode === 'comercial' ? `漏斗 ${funilExtra ? funilExtra.nome : '主漏斗'}` : '运营漏斗'}）</span>
+            <button className="btn btn-quieto" type="button" onClick={() => setEditingStages(false)}>关闭</button>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {(funnelMode === 'comercial' ? (funilExtra ? funilExtra.etapas : data.commercialStages) : data.operationalStages).map((st, idx, arr) => (
@@ -579,18 +579,18 @@ export function KanbanModule({
                     if (!label || label === st.label) return;
                     const list = [...arr];
                     list[idx] = { ...list[idx], label };
-                    await saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Nome da etapa atualizado');
+                    await saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, '阶段名称已更新');
                   }}
                 />
                 {idx > 0 && (
                   <button
                     type="button"
                     className="lead-btn"
-                    title="Mover etapa para esquerda"
+                    title="将阶段左移"
                     onClick={() => {
                       const list = [...arr];
                       [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
-                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Ordem das etapas atualizada');
+                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, '阶段顺序已更新');
                     }}
                   >
                     <ChevronLeft size={13} />
@@ -600,11 +600,11 @@ export function KanbanModule({
                   <button
                     type="button"
                     className="lead-btn"
-                    title="Mover etapa para direita"
+                    title="将阶段右移"
                     onClick={() => {
                       const list = [...arr];
                       [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
-                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Ordem das etapas atualizada');
+                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, '阶段顺序已更新');
                     }}
                   >
                     <ChevronRight size={13} />
@@ -614,10 +614,10 @@ export function KanbanModule({
                   <button
                     type="button"
                     className="lead-btn"
-                    title="Remover etapa (somente se vazia)"
+                    title="删除阶段（仅限空阶段）"
                     onClick={() => {
                       const list = arr.filter((_, i) => i !== idx);
-                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Etapa removida');
+                      saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, '阶段已删除');
                     }}
                   >
                     <Trash2 size={13} />
@@ -629,7 +629,7 @@ export function KanbanModule({
           <div style={{ display: 'flex', gap: 8, maxWidth: 420 }}>
             <input
               className="input"
-              placeholder="Nova etapa (ex: Aguardando documentos, Em rota...)"
+              placeholder="新阶段（例如：等待资料、配送中...）"
               value={newStageLabel}
               onChange={(e) => setNewStageLabel(e.target.value)}
             />
@@ -642,10 +642,10 @@ export function KanbanModule({
                 const id = newStageLabel.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
                 const list = [...base, { id: id || `etapa_${base.length + 1}`, label: newStageLabel.trim() }];
                 setNewStageLabel('');
-                await saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, 'Etapa adicionada');
+                await saveStagesList(funnelMode === 'comercial' ? 'commercial' : 'operational', list, '阶段已添加');
               }}
             >
-              <Plus size={15} /> Adicionar
+              <Plus size={15} /> 添加
             </button>
           </div>
         </section>
@@ -655,11 +655,11 @@ export function KanbanModule({
       {showNewOrder && (
         <section className="folha kb-new-order">
           <div>
-            <label className="rotulo">Cliente cadastrado (opcional)</label>
+            <label className="rotulo">已登记客户（可选）</label>
             <BuscaCliente
               clientes={data.contacts}
               valor={ordContactId}
-              rotuloVazio="Cliente avulso"
+              rotuloVazio="散客"
               onChange={(cid, found) => {
                 setOrdContactId(cid);
                 if (found) setOrdCustomer(found.name);
@@ -667,27 +667,27 @@ export function KanbanModule({
             />
           </div>
           <div>
-            <label className="rotulo">Nome no pedido</label>
-            <input className="input" placeholder="Nome do cliente" value={ordCustomer} onChange={(e) => setOrdCustomer(e.target.value)} />
+            <label className="rotulo">订单客户名</label>
+            <input className="input" placeholder="客户姓名" value={ordCustomer} onChange={(e) => setOrdCustomer(e.target.value)} />
           </div>
           <div>
-            <label className="rotulo">Produto / Item</label>
+            <label className="rotulo">商品 / 项目</label>
             <select className="select" value={ordProdId} onChange={(e) => setOrdProdId(e.target.value)}>
-              <option value="">Selecione um item...</option>
+              <option value="">请选择项目...</option>
               {data.products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({fmtMoney(p.price)} · {p.stock < 0 ? 'Ilimitado' : `Est: ${p.stock}`})
+                  {p.name} ({fmtMoney(p.price)} · {p.stock < 0 ? '不限' : `库存：${p.stock}`})
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="rotulo">Qtd.</label>
+            <label className="rotulo">数量</label>
             <input className="input mono" type="number" min={1} value={ordQty} onChange={(e) => setOrdQty(e.target.value)} />
           </div>
           <div>
-            <label className="rotulo">Observação</label>
-            <input className="input" placeholder="Prazo, entrega ou detalhe" value={ordNotes} onChange={(e) => setOrdNotes(e.target.value)} />
+            <label className="rotulo">备注</label>
+            <input className="input" placeholder="期限、配送或详情" value={ordNotes} onChange={(e) => setOrdNotes(e.target.value)} />
           </div>
           <button
             className="btn btn-acao"
@@ -698,7 +698,7 @@ export function KanbanModule({
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   contact_id: ordContactId || null,
-                  customer_name: ordCustomer || 'Cliente Balcão',
+                  customer_name: ordCustomer || '散客',
                   product_id: ordProdId || null,
                   quantity: Number(ordQty) || 1,
                   notes: ordNotes,
@@ -715,31 +715,31 @@ export function KanbanModule({
                 await reloadBootstrap();
                 emitZapFlowSync(['kanban', 'finance', 'catalog', 'dashboard']);
                 if (out.lowStockAlert) {
-                  toast(`Estoque baixo: ${out.lowStockAlert.name} (${out.lowStockAlert.stock} un.) — título a receber lançado no Financeiro.`);
+                  toast(`库存不足：${out.lowStockAlert.name}（${out.lowStockAlert.stock} 件）— 已在财务中生成待收款记录。`);
                 } else {
-                  toast('Pedido criado na esteira e título a receber lançado no Financeiro (pendente).');
+                  toast('订单已创建并进入流水线，已在财务中生成待收款记录（待处理）。');
                 }
               } else {
-                toast(out.error || 'Falha ao criar pedido.');
+                toast(out.error || '创建订单失败。');
               }
             }}
           >
-            Lançar pedido
+            提交订单
           </button>
         </section>
       )}
 
       {/* Vários funis: cada cliente anda no dele */}
       {funnelMode === 'comercial' && (
-        <div className="kb-funis" role="tablist" aria-label="Funis">
+        <div className="kb-funis" role="tablist" aria-label="漏斗">
           <GitBranch size={14} className="kb-funis-icone" aria-hidden />
-          {[{ id: 'principal', nome: 'Principal', clientes: (data.funis || []).find((f) => f.principal)?.clientes ?? data.contacts.length }, ...funisExtras].map((f) => (
+          {[{ id: 'principal', nome: '主漏斗', clientes: (data.funis || []).find((f) => f.principal)?.clientes ?? data.contacts.length }, ...funisExtras].map((f) => (
             <button key={f.id} type="button" role="tab" aria-selected={funilAtual === f.id} className={`kb-funil${funilAtual === f.id ? ' ativo' : ''}`} onClick={() => setFunilAtual(f.id)}>
               {f.nome} <small>{f.clientes}</small>
             </button>
           ))}
           {novoFunil === null ? (
-            <button type="button" className="kb-funil novo" onClick={() => setNovoFunil('')}><Plus size={13} /> Funil</button>
+            <button type="button" className="kb-funil novo" onClick={() => setNovoFunil('')}><Plus size={13} /> 漏斗</button>
           ) : (
             <form
               className="kb-funil-form"
@@ -747,34 +747,34 @@ export function KanbanModule({
                 e.preventDefault();
                 const r = await fetch('/api/funis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: novoFunil }) });
                 const out = await r.json();
-                if (!r.ok) return toast(out.error || 'Não foi possível criar o funil.');
+                if (!r.ok) return toast(out.error || '无法创建漏斗。');
                 setNovoFunil(null);
                 await reloadBootstrap();
                 setFunilAtual(out.id);
                 setEditingStages(true);
-                toast(`Funil "${out.nome}" criado. Ajuste as etapas dele.`);
+                toast(`漏斗“${out.nome}”已创建。请调整其阶段。`);
               }}
             >
-              <input className="input" autoFocus required maxLength={60} placeholder="Ex.: Corporativo, Rápido" value={novoFunil} onChange={(e) => setNovoFunil(e.target.value)} />
-              <button type="submit" className="btn btn-acao">Criar</button>
-              <button type="button" className="btn btn-quieto" onClick={() => setNovoFunil(null)}>Cancelar</button>
+              <input className="input" autoFocus required maxLength={60} placeholder="例如：企业客户、快速" value={novoFunil} onChange={(e) => setNovoFunil(e.target.value)} />
+              <button type="submit" className="btn btn-acao">创建</button>
+              <button type="button" className="btn btn-quieto" onClick={() => setNovoFunil(null)}>取消</button>
             </form>
           )}
           {funilExtra && (
             <button
               type="button"
               className="kb-funil arquivar"
-              title="Arquivar este funil (só se não tiver cliente)"
+              title="归档此漏斗（仅当没有客户时）"
               onClick={async () => {
                 const r = await fetch(`/api/funis/${funilExtra.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ arquivado: true }) });
                 const out = await r.json();
-                if (!r.ok) return toast(out.error || 'Não foi possível arquivar.');
+                if (!r.ok) return toast(out.error || '无法归档。');
                 setFunilAtual('principal');
                 await reloadBootstrap();
-                toast(`Funil "${funilExtra.nome}" arquivado.`);
+                toast(`漏斗“${funilExtra.nome}”已归档。`);
               }}
             >
-              <ArchiveIcon size={13} /> Arquivar
+              <ArchiveIcon size={13} /> 归档
             </button>
           )}
         </div>
@@ -845,7 +845,7 @@ export function KanbanModule({
 
                 <div className="raia-itens">
                   {list.length === 0 ? (
-                    <div className="raia-vazia">Solte um lead aqui</div>
+                    <div className="raia-vazia">将线索拖放到此处</div>
                   ) : (
                     list.slice(0, limiteRaia[st.id] || PASSO_RAIA).map((c, cardIdx) => {
                       const displayName = c.name.replace(/\s*\(Exemplo\)\s*$/i, '');
@@ -896,12 +896,12 @@ export function KanbanModule({
                                 <strong title={displayName}>{displayName}</strong>
                                 <span>{nicheLabel}</span>
                               </div>
-                              <span className="lead-grip" title="Arraste para mover ou reordenar" aria-hidden="true">
+                              <span className="lead-grip" title="拖动以移动或重新排序" aria-hidden="true">
                                 <GripVertical size={14} />
                               </span>
                             </div>
 
-                            <p className="lead-desc">{c.dossier?.pain || 'Sem dor registrada ainda.'}</p>
+                            <p className="lead-desc">{c.dossier?.pain || '尚未记录痛点。'}</p>
 
                             <div className="kb-card-meta">
                               {finTag ? (
@@ -918,7 +918,7 @@ export function KanbanModule({
                                     setShowNewOrder(true);
                                   }}
                                 >
-                                  <Wallet size={11} /> Sem pedido · gerar
+                                  <Wallet size={11} /> 无订单 · 生成
                                 </button>
                               ) : null}
                             </div>
@@ -927,8 +927,8 @@ export function KanbanModule({
                               <div className="lead-metrica">
                                 <span className="lead-valor">{fmtMoney(c.deal_value || 0)}</span>
                                 {isHot && (
-                                  <span className="lead-prio" title="Urgência alta">
-                                    <Flame size={11} /> Alta
+                                  <span className="lead-prio" title="高紧急度">
+                                    <Flame size={11} /> 高
                                   </span>
                                 )}
                               </div>
@@ -937,8 +937,8 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title="Subir na coluna"
-                                    aria-label={`Subir ${displayName}`}
+                                    title="在列中上移"
+                                    aria-label={`上移 ${displayName}`}
                                     onClick={() => moveCard('commercial', c.id, st.id, cardIdx - 1)}
                                   >
                                     <ArrowUp size={12} />
@@ -948,8 +948,8 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title="Descer na coluna"
-                                    aria-label={`Descer ${displayName}`}
+                                    title="在列中下移"
+                                    aria-label={`下移 ${displayName}`}
                                     onClick={() => moveCard('commercial', c.id, st.id, cardIdx + 1)}
                                   >
                                     <ArrowDown size={12} />
@@ -959,8 +959,8 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title={`Voltar para ${prevStage.label}`}
-                                    aria-label={`Voltar ${displayName} para ${prevStage.label}`}
+                                    title={`返回 ${prevStage.label}`}
+                                    aria-label={`将 ${displayName} 返回 ${prevStage.label}`}
                                     onClick={() => moveCard('commercial', c.id, prevStage.id)}
                                   >
                                     <ChevronLeft size={14} />
@@ -969,8 +969,8 @@ export function KanbanModule({
                                 <button
                                   className="lead-btn"
                                   type="button"
-                                  title="Abrir conversa"
-                                  aria-label={`Abrir conversa com ${displayName}`}
+                                  title="打开对话"
+                                  aria-label={`与 ${displayName} 打开对话`}
                                   onClick={() => openChat(c.id)}
                                 >
                                   <MessageSquare size={13} />
@@ -979,8 +979,8 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title={`Avançar para ${nextStage.label}`}
-                                    aria-label={`Avançar ${displayName} para ${nextStage.label}`}
+                                    title={`推进到 ${nextStage.label}`}
+                                    aria-label={`将 ${displayName} 推进到 ${nextStage.label}`}
                                     onClick={() => moveCard('commercial', c.id, nextStage.id)}
                                   >
                                     <ChevronRight size={14} />
@@ -994,7 +994,7 @@ export function KanbanModule({
                     })
                   )}
                   <MaisItens compacto resta={Math.max(0, list.length - (limiteRaia[st.id] || PASSO_RAIA))} total={list.length} passo={PASSO_RAIA} onMais={() => maisNaRaia(st.id)} />
-                  {isDropTarget && <div className="raia-drop-hint">Soltar em {st.label}</div>}
+                  {isDropTarget && <div className="raia-drop-hint">放置到 {st.label}</div>}
                 </div>
               </section>
             );
@@ -1065,7 +1065,7 @@ export function KanbanModule({
 
                 <div className="raia-itens">
                   {list.length === 0 ? (
-                    <div className="raia-vazia">Solte um pedido aqui</div>
+                    <div className="raia-vazia">将订单拖放到此处</div>
                   ) : (
                     list.slice(0, limiteRaia[`op:${st.id}`] || PASSO_RAIA).map((o, cardIdx) => {
                       const fin = byOrderFin[o.id];
@@ -1122,7 +1122,7 @@ export function KanbanModule({
                             {finTag && (
                               <div className="kb-card-meta">
                                 <button type="button" className={`fin-status-dot tone-${finTag.tone} kb-fin-pill`} onClick={openFinance}>
-                                  Financeiro: {finTag.text}
+                                  财务：{finTag.text}
                                 </button>
                               </div>
                             )}
@@ -1134,7 +1134,7 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title={`Voltar para ${prevOpStage.label}`}
+                                    title={`返回 ${prevOpStage.label}`}
                                     onClick={() => moveCard('operational', o.id, prevOpStage.id)}
                                   >
                                     <ChevronLeft size={14} />
@@ -1144,7 +1144,7 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title={`Avançar para ${nextOpStage.label}`}
+                                    title={`推进到 ${nextOpStage.label}`}
                                     onClick={() => moveCard('operational', o.id, nextOpStage.id)}
                                   >
                                     <ChevronRight size={14} />
@@ -1154,7 +1154,7 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title="Cancelar pedido (cancela título em aberto e devolve estoque)"
+                                    title="取消订单（取消未结应收并退回库存）"
                                     onClick={() => moveCard('operational', o.id, 'cancelado')}
                                   >
                                     <XCircle size={13} />
@@ -1163,7 +1163,7 @@ export function KanbanModule({
                                   <button
                                     className="lead-btn"
                                     type="button"
-                                    title="Reabrir pedido em Recebido"
+                                    title="重新打开订单至已接收"
                                     onClick={() => moveCard('operational', o.id, 'recebido')}
                                   >
                                     <ChevronLeft size={14} />
@@ -1177,7 +1177,7 @@ export function KanbanModule({
                     })
                   )}
                   <MaisItens compacto resta={Math.max(0, list.length - (limiteRaia[`op:${st.id}`] || PASSO_RAIA))} total={list.length} passo={PASSO_RAIA} onMais={() => maisNaRaia(`op:${st.id}`)} />
-                  {isDropTarget && <div className="raia-drop-hint">Soltar em {st.label}</div>}
+                  {isDropTarget && <div className="raia-drop-hint">放置到 {st.label}</div>}
                 </div>
               </section>
             );
@@ -1187,22 +1187,22 @@ export function KanbanModule({
 
       {/* Drawer de Histórico de Movimentações do Kanban */}
       {historyOpen && (
-        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Histórico do Kanban" onClick={() => setHistoryOpen(false)}>
+        <aside className="proposal-drawer-backdrop" role="dialog" aria-modal="true" aria-label="看板历史" onClick={() => setHistoryOpen(false)}>
           <section className="proposal-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="proposal-drawer-head">
               <div>
-                <span className="proposal-kicker">AUDITORIA DO FUNIL</span>
-                <h3>Histórico de movimentações</h3>
+                <span className="proposal-kicker">漏斗审计</span>
+                <h3>移动历史记录</h3>
               </div>
-              <button type="button" className="btn btn-quieto" aria-label="Fechar" onClick={() => setHistoryOpen(false)}>
+              <button type="button" className="btn btn-quieto" aria-label="关闭" onClick={() => setHistoryOpen(false)}>
                 <X size={16} />
               </button>
             </div>
             <div className="proposal-fields">
               {historyLoading ? (
-                <p className="cli-d-muted">Carregando histórico...</p>
+                <p className="cli-d-muted">正在加载历史...</p>
               ) : historyItems.length === 0 ? (
-                <p className="cli-d-muted">Nenhuma movimentação registrada ainda neste quadro.</p>
+                <p className="cli-d-muted">此看板尚无移动记录。</p>
               ) : (
                 <div className="trk-flat-list">
                   {historyItems.map((h) => (
@@ -1210,7 +1210,7 @@ export function KanbanModule({
                       <div className="trk-flat-main">
                         <strong>{h.entity_name}</strong>
                         <span>
-                          {h.from_stage ? `${h.from_stage} → ${h.to_stage}` : `Criado em ${h.to_stage}`} · {h.actor}
+                          {h.from_stage ? `${h.from_stage} → ${h.to_stage}` : `创建于 ${h.to_stage}`} · {h.actor}
                         </span>
                         {h.note && <span style={{ color: 'var(--tinta-2)' }}>{h.note}</span>}
                       </div>

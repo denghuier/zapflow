@@ -101,7 +101,7 @@ try {
     assert.equal(committed.ok, true);
 
     // Duplicada deve ser rejeitada
-    assert.throws(() => commitReportImport({ filename: 'google-ads-nov.csv', rawText: csvDaily }), /já foi importado/);
+    assert.throws(() => commitReportImport({ filename: 'google-ads-nov.csv', rawText: csvDaily }), /已导入/);
 
     // Relatório agregado sobreposto não duplica o gasto porque diária tem prioridade
     const csvAgg = 'Campanha;Custo;Cliques\nCampanha Teste Import;R$ 999,00;200';
@@ -191,7 +191,7 @@ try {
     assert.ok(Array.isArray(buildConversionDiscrepancies()));
     const sim = simulateBudgetReallocation({ totalBudget: 2000 });
     assert.equal(sim.ok, true);
-    assert.ok(sim.disclaimer.includes('linear'));
+    assert.ok(sim.disclaimer.includes('线性增长'));
   });
 
   await test('18, 19, 20 & 21. Ferramentas da Consulta 3.0 + isolamento sandbox + rejeição de ação não autorizada', async () => {

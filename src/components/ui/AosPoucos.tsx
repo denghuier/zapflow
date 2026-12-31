@@ -30,9 +30,9 @@ export function MaisItens({ resta, total, passo, onMais, compacto }: { resta: nu
   if (!resta) return null;
   return (
     <button ref={ref} type="button" className={`aos-poucos ${compacto ? 'is-compacto' : ''}`} onClick={onMais}>
-      Mostrar mais {Math.min(passo, resta).toLocaleString('pt-BR')}
+      Mostrar mais {Math.min(passo, resta).toLocaleString('zh-CN')}
       <small>
-        {(total - resta).toLocaleString('pt-BR')} de {total.toLocaleString('pt-BR')}
+        {(total - resta).toLocaleString('zh-CN')} de {total.toLocaleString('zh-CN')}
       </small>
     </button>
   );

@@ -81,7 +81,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
     setSaved(next);
     saveThemePreset(next);
     applyPaletteVars(p);
-    onToast(`Paleta "${p.name}" aplicada`);
+    onToast(`已应用配色“${p.name}”`);
   };
 
   const commitFont = (f: FontPair) => {
@@ -91,7 +91,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
     setSaved(next);
     saveThemePreset(next);
     applyFontPairVars(f);
-    onToast(`Tipografia "${f.display}" aplicada`);
+    onToast(`已应用字体“${f.display}”`);
   };
 
   const handleReset = () => {
@@ -99,7 +99,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
     previewing.current = false;
     resetZapFlowTheme();
     setSaved({});
-    onToast('Tema padrão do ZapFlow restaurado');
+    onToast('已恢复 ZapFlow 默认主题');
   };
 
   return (
@@ -109,29 +109,29 @@ export function ThemeSettingsTab({ onToast }: Props) {
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Paleta de cores</div>
-              <div className="bento-sub">{PALETTES.length} paletas prontas</div>
+              <div className="bento-title">配色方案</div>
+              <div className="bento-sub">{PALETTES.length} 套预设配色</div>
             </div>
             <Palette size={17} />
           </div>
-          <div className="bento-big theme-big-label">{activePalette ? activePalette.name : 'ZapFlow Padrão'}</div>
+          <div className="bento-big theme-big-label">{activePalette ? activePalette.name : 'ZapFlow 默认'}</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Passe o mouse para testar</span>
-            <span className="bento-meta-v">{activePalette ? 'Personalizada' : 'Original'}</span>
+            <span className="bento-meta-k">悬停即可预览</span>
+            <span className="bento-meta-v">{activePalette ? '自定义' : '原始'}</span>
           </div>
         </article>
 
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Tipografia</div>
-              <div className="bento-sub">{FONT_PAIRS.length} pares de fontes</div>
+              <div className="bento-title">字体排版</div>
+              <div className="bento-sub">{FONT_PAIRS.length} 组字体搭配</div>
             </div>
             <Type size={17} />
           </div>
           <div className="bento-big theme-big-label">{activeFont ? activeFont.display : 'Plus Jakarta Sans'}</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Texto corrido</span>
+            <span className="bento-meta-k">正文</span>
             <span className="bento-meta-v">{activeFont ? activeFont.body : 'Plus Jakarta Sans'}</span>
           </div>
         </article>
@@ -139,16 +139,16 @@ export function ThemeSettingsTab({ onToast }: Props) {
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Aplicação global</div>
-              <div className="bento-sub">Salvo localmente no navegador</div>
+              <div className="bento-title">全局应用</div>
+              <div className="bento-sub">保存在浏览器本地</div>
             </div>
             <button type="button" className="btn theme-reset-btn" onClick={handleReset} disabled={!activePalette && !activeFont}>
-              <RotateCcw size={14} /> Restaurar padrão
+              <RotateCcw size={14} /> 恢复默认
             </button>
           </div>
           <div className="theme-live-sample">
             <strong>Aa Bb Cc</strong>
-            <span>Preview instantâneo em todo o CRM ao passar o mouse ou clicar.</span>
+            <span>悬停或点击即可在整个 CRM 中即时预览。</span>
           </div>
         </article>
       </div>
@@ -157,13 +157,13 @@ export function ThemeSettingsTab({ onToast }: Props) {
       <section className="theme-section-card">
         <div className="theme-section-head">
           <div>
-            <h3>Paletas prontas</h3>
-            <p>Passe o mouse para pré-visualizar no ZapFlow inteiro; clique para salvar.</p>
+            <h3>预设配色</h3>
+            <p>悬停可在整个 ZapFlow 中预览，点击即可保存。</p>
           </div>
           <label className="proposal-search theme-search-box">
             <Search size={15} />
             <input
-              placeholder="Buscar por negócio (clínica, padaria, advocacia, loja…)"
+              placeholder="按行业搜索（诊所、面包店、律所、商店…）"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -174,7 +174,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         </div>
 
         {filteredPalettes.length === 0 ? (
-          <p className="theme-empty">Nenhuma paleta encontrada com esse nome.</p>
+          <p className="theme-empty">未找到该名称的配色。</p>
         ) : (
           <div className="theme-pal-grid">
             {filteredPalettes.slice(0, nPal).map((p) => {
@@ -208,7 +208,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         {filteredPalettes.length > nPal && (
           <div className="theme-more-row">
             <button type="button" className="btn" onClick={() => setNPal((n) => n + 36)}>
-              Ver mais paletas ({filteredPalettes.length - nPal})
+              查看更多配色（{filteredPalettes.length - nPal}）
             </button>
           </div>
         )}
@@ -218,8 +218,8 @@ export function ThemeSettingsTab({ onToast }: Props) {
       <section className="theme-section-card">
         <div className="theme-section-head">
           <div>
-            <h3>Pares de fontes</h3>
-            <p>Uma fonte para títulos e outra para o texto do painel. Passe o mouse para testar ao vivo.</p>
+            <h3>字体搭配</h3>
+            <p>一种字体用于标题，另一种用于面板正文。悬停即可实时预览。</p>
           </div>
         </div>
 
@@ -241,7 +241,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
                 <span className="theme-font-txt">
                   <strong style={{ fontFamily: `"${f.display}", sans-serif` }}>{f.display}</strong>
                   <small style={{ fontFamily: `"${f.body}", sans-serif` }}>
-                    {f.display === f.body ? 'a mesma no texto' : `texto em ${f.body}`}
+                    {f.display === f.body ? '正文同款' : `正文 ${f.body}`}
                   </small>
                 </span>
                 {isSelected && <Check size={15} className="theme-font-check" />}
@@ -253,7 +253,7 @@ export function ThemeSettingsTab({ onToast }: Props) {
         {FONT_PAIRS.length > nFont && (
           <div className="theme-more-row">
             <button type="button" className="btn" onClick={() => setNFont((n) => n + 24)}>
-              Ver mais fontes ({FONT_PAIRS.length - nFont})
+              查看更多字体（{FONT_PAIRS.length - nFont}）
             </button>
           </div>
         )}

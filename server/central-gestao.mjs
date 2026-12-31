@@ -21,7 +21,7 @@ import { perguntarIA, montarModelos } from './ia-v2.mjs';
 import { horasDaSemanaPorPessoa } from './horas.mjs';
 
 const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 const diasEntre = (a, b) => Math.round((Date.parse(`${String(b).slice(0, 10)}T12:00:00Z`) - Date.parse(`${String(a).slice(0, 10)}T12:00:00Z`)) / 86400000);
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
 const pctBr = (v) => (v === null || v === undefined ? '—' : `${String(v).replace('.', ',')}%`);
@@ -38,13 +38,13 @@ function operacional(processos, { responsavelId: R }) {
   const lista = R ? processos.filter((p) => R.includes(p.responsavelId) || p.etapasResp?.some((x) => R.includes(x))) : processos;
   const ir = (p) => ({ tipo: 'processo', id: p.id, clienteId: p.clienteId });
   const linha = (p, texto) => ({ ir: ir(p), titulo: `${p.numero} · ${p.titulo}`, cliente: p.cliente, responsavel: p.responsavel, texto });
-  const atrasados = lista.filter((p) => p.saude === 'atrasado').map((p) => linha(p, p.atrasadas.length ? `${p.atrasadas[0].nome}: ${p.atrasadas[0].dias} dia(s) depois do previsto` : 'passou da data prometida'));
-  const emRisco = lista.filter((p) => p.saude === 'em_risco').map((p) => linha(p, p.falta.proxima ? `próxima: ${p.falta.proxima.nome} (${dataBr(p.falta.proxima.prevista)})` : 'folga curta'));
-  const travas = lista.flatMap((p) => p.travas.map((t) => ({ ...linha(p, `${t.etapa}: ${t.tipoNome}${t.dias ? ` há ${t.dias} dia(s)` : ' desde hoje'}: ${t.motivo}`), tipo: t.tipo, dias: t.dias })));
+  const atrasados = lista.filter((p) => p.saude === 'atrasado').map((p) => linha(p, p.atrasadas.length ? `${p.atrasadas[0].nome}：比计划晚 ${p.atrasadas[0].dias} 天` : '已超过承诺日期'));
+  const emRisco = lista.filter((p) => p.saude === 'em_risco').map((p) => linha(p, p.falta.proxima ? `下一项：${p.falta.proxima.nome}（${dataBr(p.falta.proxima.prevista)}）` : '余量不足'));
+  const travas = lista.flatMap((p) => p.travas.map((t) => ({ ...linha(p, `${t.etapa}：${t.tipoNome}${t.dias ? ` 已 ${t.dias} 天` : ' 自今天起'}：${t.motivo}`), tipo: t.tipo, dias: t.dias })));
   const esperandoCliente = travas.filter((t) => t.tipo === 'cliente');
   const travados = travas.filter((t) => t.tipo !== 'cliente');
   const entregasSemana = lista
-    .flatMap((p) => p.etapas.filter((e) => !['concluida', 'pulada'].includes(e.status) && e.fim && e.fim >= hoje && e.fim <= em7).map((e) => ({ ...linha(p, `${e.nome} até ${dataBr(e.fim)}`), data: e.fim })))
+    .flatMap((p) => p.etapas.filter((e) => !['concluida', 'pulada'].includes(e.status) && e.fim && e.fim >= hoje && e.fim <= em7).map((e) => ({ ...linha(p, `${e.nome} 截至 ${dataBr(e.fim)}`), data: e.fim })))
     .sort((a, b) => a.data.localeCompare(b.data));
 
   // Gargalos: em qual etapa (de qual modelo) o trabalho mais atrasa ou trava, olhando abertos e os
@@ -52,7 +52,7 @@ function operacional(processos, { responsavelId: R }) {
   const desde = somarCorridos(hoje, -180);
   const rows = db
     .prepare(
-      `SELECT e.nome etapa, e.status, e.data_prevista, e.data_planejada, e.concluida_em, e.bloqueio_tipo, p.id pid, p.numero, p.titulo, p.cliente_id, COALESCE(m.nome, 'Sem modelo') modelo
+      `SELECT e.nome etapa, e.status, e.data_prevista, e.data_planejada, e.concluida_em, e.bloqueio_tipo, p.id pid, p.numero, p.titulo, p.cliente_id, COALESCE(m.nome, '无模板') modelo
        FROM processo_etapas e JOIN processos p ON p.id = e.processo_id LEFT JOIN processo_modelos m ON m.id = p.modelo_id
        WHERE p.status != 'cancelado' AND (p.status != 'concluido' OR p.concluido_em >= ?) ${R ? `AND (e.responsavel_id IN (${marcas(R)}) OR p.responsavel_id IN (${marcas(R)}))` : ''}`
     )
@@ -70,7 +70,7 @@ function operacional(processos, { responsavelId: R }) {
       g.diasAtraso += dias;
     }
     if (r.status === 'bloqueada') g.travas += 1;
-    if ((dias > 0 || r.status === 'bloqueada') && g.exemplos.length < 5) g.exemplos.push({ ir: { tipo: 'processo', id: r.pid, clienteId: r.cliente_id }, titulo: `${r.numero} · ${r.titulo}`, texto: r.status === 'bloqueada' ? `travada (${r.bloqueio_tipo})` : `${dias} dia(s) de atraso` });
+    if ((dias > 0 || r.status === 'bloqueada') && g.exemplos.length < 5) g.exemplos.push({ ir: { tipo: 'processo', id: r.pid, clienteId: r.cliente_id }, titulo: `${r.numero} · ${r.titulo}`, texto: r.status === 'bloqueada' ? `已卡住（${r.bloqueio_tipo}）` : `逾期 ${dias} 天` });
     mapa.set(chave, g);
   }
   const gargalos = [...mapa.values()]
@@ -98,7 +98,7 @@ function equipes(processos, { responsavelId: R }) {
     .all();
   for (const e of etapas) {
     const id = e.responsavel_id || e.prid || 'ninguem';
-    const nome = e.responsavel_id ? e.responsavel_nome : e.prid ? e.prnome : 'Sem responsável';
+    const nome = e.responsavel_id ? e.responsavel_nome : e.prid ? e.prnome : '无负责人';
     if (R && !R.includes(id)) continue;
     const x = pessoas.get(id) || { id, nome, abertas: 0, andamento: 0, atrasadas: 0, travadas: 0, processos: new Set(), itens: [] };
     x.abertas += 1;
@@ -107,7 +107,7 @@ function equipes(processos, { responsavelId: R }) {
     const atrasada = e.status !== 'bloqueada' && e.data_prevista && e.data_prevista < hoje;
     if (atrasada) x.atrasadas += 1;
     x.processos.add(e.pid);
-    if ((atrasada || e.status === 'andamento') && x.itens.length < 8) x.itens.push({ ir: { tipo: 'processo', id: e.pid, clienteId: e.cliente_id }, titulo: `${e.numero} · ${e.nome}`, texto: atrasada ? `${diasEntre(e.data_prevista, hoje)} dia(s) atrasada` : `em andamento, prevista ${dataBr(e.data_prevista)}` });
+    if ((atrasada || e.status === 'andamento') && x.itens.length < 8) x.itens.push({ ir: { tipo: 'processo', id: e.pid, clienteId: e.cliente_id }, titulo: `${e.numero} · ${e.nome}`, texto: atrasada ? `已逾期 ${diasEntre(e.data_prevista, hoje)} 天` : `进行中，计划 ${dataBr(e.data_prevista)}` });
     pessoas.set(id, x);
   }
   // Horas e extras da semana (apontamentos desta unidade).
@@ -122,7 +122,7 @@ function equipes(processos, { responsavelId: R }) {
   const agenda = db
     .prepare("SELECT m.id, m.title, m.scheduled_at, m.contact_id, c.name FROM meetings m LEFT JOIN contacts c ON c.id = m.contact_id WHERE m.status = 'scheduled' AND substr(m.scheduled_at, 1, 10) = ? ORDER BY m.scheduled_at LIMIT 50")
     .all(hoje)
-    .map((m) => ({ ir: { tipo: 'cliente', id: m.contact_id }, titulo: m.title, cliente: m.name || '', texto: new Date(m.scheduled_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) }));
+    .map((m) => ({ ir: { tipo: 'cliente', id: m.contact_id }, titulo: m.title, cliente: m.name || '', texto: new Date(m.scheduled_at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' }) }));
   void processos;
   return { pessoas: lista, agendaHoje: agenda, numeros: { horasSemana: lista.reduce((t, p) => t + p.horasSemana, 0), extrasSemana: lista.reduce((t, p) => t + p.extrasSemana, 0), pessoas: lista.filter((p) => p.id !== 'ninguem').length, comAtraso: lista.filter((p) => p.atrasadas).length, semResponsavel: pessoas.get('ninguem')?.abertas || 0, reunioesHoje: agenda.length } };
 }
@@ -140,7 +140,7 @@ function contratual({ vendedores = null } = {}) {
   const vencendo = vigentes
     .filter((c) => c.end_date && c.end_date <= somarCorridos(hoje, 60))
     .sort((a, b) => a.end_date.localeCompare(b.end_date))
-    .map((c) => ({ ir: { tipo: 'cliente', id: c.contact_id }, titulo: c.title, cliente: c.cliente || '', texto: `vence ${dataBr(c.end_date)}${c.readjustment_index ? ` · reajuste ${c.readjustment_index}` : ''}` }));
+    .map((c) => ({ ir: { tipo: 'cliente', id: c.contact_id }, titulo: c.title, cliente: c.cliente || '', texto: `到期 ${dataBr(c.end_date)}${c.readjustment_index ? ` · 调价 ${c.readjustment_index}` : ''}` }));
   const devedores = db
     .prepare(
       `SELECT f.contact_id, ct.name, SUM(f.amount_cents - f.discount_cents - f.paid_cents) v, MIN(f.due_date) desde, COUNT(*) n
@@ -149,18 +149,18 @@ function contratual({ vendedores = null } = {}) {
        GROUP BY f.contact_id ORDER BY v DESC LIMIT 50`
     )
     .all(hoje);
-  const inadimplentes = devedores.map((d) => ({ ir: { tipo: 'cliente', id: d.contact_id }, titulo: d.name || 'Cliente', texto: `${reais(d.v)} em ${d.n} parcela(s), a mais antiga venceu ${dataBr(d.desde)} (${diasEntre(d.desde, hoje)} dias)`, valorCents: d.v }));
+  const inadimplentes = devedores.map((d) => ({ ir: { tipo: 'cliente', id: d.contact_id }, titulo: d.name || '客户', texto: `${reais(d.v)}，共 ${d.n} 期，最早一期于 ${dataBr(d.desde)} 到期（已 ${diasEntre(d.desde, hoje)} 天）`, valorCents: d.v }));
   const mudancas = temTabela('negociacoes')
     ? db
         .prepare("SELECT n.*, ct.name cliente FROM negociacoes n LEFT JOIN contacts ct ON ct.id = n.cliente_id WHERE n.status = 'aceita' AND n.decidida_em >= ? ORDER BY n.decidida_em DESC LIMIT 50")
         .all(inicioMes)
-        .map((n) => ({ ir: n.processo_id ? { tipo: 'processo', id: n.processo_id, clienteId: n.cliente_id } : { tipo: 'cliente', id: n.cliente_id }, titulo: `${n.numero} · ${n.titulo}`, cliente: n.cliente || '', texto: n.valor_cents ? `${n.valor_cents > 0 ? '+' : ''}${reais(n.valor_cents)}` : 'sem valor' }))
+        .map((n) => ({ ir: n.processo_id ? { tipo: 'processo', id: n.processo_id, clienteId: n.cliente_id } : { tipo: 'cliente', id: n.cliente_id }, titulo: `${n.numero} · ${n.titulo}`, cliente: n.cliente || '', texto: n.valor_cents ? `${n.valor_cents > 0 ? '+' : ''}${reais(n.valor_cents)}` : '无金额' }))
     : [];
   const aRenovar = temTabela('pos_venda')
     ? db
         .prepare("SELECT pv.*, ct.name cliente FROM pos_venda pv LEFT JOIN contacts ct ON ct.id = pv.cliente_id WHERE pv.tipo = 'renovacao' AND pv.status = 'aberto' ORDER BY pv.data LIMIT 50")
         .all()
-        .map((r) => ({ ir: { tipo: 'cliente', id: r.cliente_id }, titulo: r.titulo, cliente: r.cliente || '', texto: r.proposta_id ? 'proposta de renovação criada' : `tarefa para ${dataBr(r.data)}` }))
+        .map((r) => ({ ir: { tipo: 'cliente', id: r.cliente_id }, titulo: r.titulo, cliente: r.cliente || '', texto: r.proposta_id ? '已创建续约提案' : `${dataBr(r.data)} 的任务` }))
     : [];
   return {
     numeros: { vigentes: vigentes.length, emExecucao: vigentes.filter((c) => emExecucao.has(c.id)).length, vencendo: vencendo.length, aRenovar: aRenovar.length, inadimplentes: inadimplentes.length, inadimplenciaCents: devedores.reduce((s, d) => s + Number(d.v || 0), 0), mudancasMes: mudancas.length },
@@ -191,7 +191,7 @@ function financeira() {
     try {
       const d = dinheiroDoProcesso(p.id);
       if (!d.vendidoCents) continue;
-      margens.push({ ir: { tipo: 'processo', id: p.id, clienteId: p.cliente_id }, titulo: `${p.numero} · ${p.titulo}`, vendidoCents: d.vendidoCents, custoPrevistoCents: d.custoPrevistoCents ?? null, custoRealCents: d.custoRealCents, margemPct: d.margemPct, margemPrevistaPct: d.margemPrevistaPct ?? null, texto: `vendido ${reais(d.vendidoCents)} · custo ${reais(d.custoRealCents)} · margem ${pctBr(d.margemPct)}` });
+      margens.push({ ir: { tipo: 'processo', id: p.id, clienteId: p.cliente_id }, titulo: `${p.numero} · ${p.titulo}`, vendidoCents: d.vendidoCents, custoPrevistoCents: d.custoPrevistoCents ?? null, custoRealCents: d.custoRealCents, margemPct: d.margemPct, margemPrevistaPct: d.margemPrevistaPct ?? null, texto: `已售 ${reais(d.vendidoCents)} · 成本 ${reais(d.custoRealCents)} · 毛利率 ${pctBr(d.margemPct)}` });
     } catch {}
   }
   margens.sort((a, b) => (a.margemPct ?? 999) - (b.margemPct ?? 999));
@@ -210,7 +210,7 @@ function financeira() {
       )
       .all(hoje, somarCorridos(hoje, -180))
       .filter((f) => f.atrasos > 0)
-      .map((f) => ({ ir: null, titulo: f.name, texto: `${f.atrasos} de ${f.total} compra(s) atrasada(s)`, atrasos: f.atrasos, total: f.total }));
+      .map((f) => ({ ir: null, titulo: f.name, texto: `${f.total} 次采购中有 ${f.atrasos} 次逾期`, atrasos: f.atrasos, total: f.total }));
   } catch {}
 
   return {
@@ -236,7 +236,7 @@ function qualidade({ responsavelId: R }) {
   const det = nps.filter((n) => n.nota <= 6).length;
   const porResp = new Map();
   for (const n of notas) {
-    const k = n.resp || 'Sem responsável';
+    const k = n.resp || '无负责人';
     const x = porResp.get(k) || { nome: k, soma: 0, n: 0, prom: 0, det: 0, nps: 0 };
     if (n.tipo === 'nps') {
       x.nps += 1;
@@ -272,8 +272,8 @@ function qualidade({ responsavelId: R }) {
         .filter((n) => n.nota <= 6)
         .sort((a, b) => String(b.respondido_em).localeCompare(String(a.respondido_em)))
         .slice(0, 30)
-        .map((n) => ({ ir: n.processo_id ? { tipo: 'processo', id: n.processo_id, clienteId: n.cliente_id } : { tipo: 'cliente', id: n.cliente_id }, titulo: `${n.cliente || 'Cliente'}: nota ${n.nota} (${n.tipo === 'nps' ? 'NPS' : 'entrega'})`, texto: n.comentario ? `"${String(n.comentario).slice(0, 140)}"` : n.numero ? `${n.numero} · ${n.titulo}` : '' })),
-      retrabalho: retrabalho.filter((r) => r.ajustes > 0).map((r) => ({ ir: { tipo: 'processo', id: r.processo_id, clienteId: r.cliente_id }, titulo: `${r.numero} · ${r.titulo}`, texto: `${r.ajustes} pedido(s) de ajuste` })),
+        .map((n) => ({ ir: n.processo_id ? { tipo: 'processo', id: n.processo_id, clienteId: n.cliente_id } : { tipo: 'cliente', id: n.cliente_id }, titulo: `${n.cliente || '客户'}：评分 ${n.nota}（${n.tipo === 'nps' ? 'NPS' : '交付'}）`, texto: n.comentario ? `"${String(n.comentario).slice(0, 140)}"` : n.numero ? `${n.numero} · ${n.titulo}` : '' })),
+      retrabalho: retrabalho.filter((r) => r.ajustes > 0).map((r) => ({ ir: { tipo: 'processo', id: r.processo_id, clienteId: r.cliente_id }, titulo: `${r.numero} · ${r.titulo}`, texto: `${r.ajustes} 次调整请求` })),
     },
     porResponsavel: [...porResp.values()].map((x) => ({ nome: x.nome, notaMedia: x.n ? Math.round((x.soma / x.n) * 10) / 10 : null, entregas: x.n, nps: x.nps ? Math.round(((x.prom - x.det) / x.nps) * 100) : null, respostasNps: x.nps })),
   };
@@ -290,7 +290,7 @@ function carteira({ soDe = null }) {
     numeros[l.ciclo] = (numeros[l.ciclo] || 0) + l.n;
     if (!l.vendedor_id) numeros.semDono += l.n;
     const k = l.vendedor_id || 'sem';
-    const x = vend.get(k) || { nome: l.vendedor_id ? l.vendedor || '—' : 'Sem dono', lead: 0, ativo: 0, em_risco: 0, inativo: 0, perdido: 0 };
+    const x = vend.get(k) || { nome: l.vendedor_id ? l.vendedor || '—' : '无归属', lead: 0, ativo: 0, em_risco: 0, inativo: 0, perdido: 0 };
     x[l.ciclo] = (x[l.ciclo] || 0) + l.n;
     vend.set(k, x);
   }
@@ -303,7 +303,7 @@ function carteira({ soDe = null }) {
     ? db
         .prepare(`SELECT pv.*, c.name, c.vendedor_nome FROM pos_venda pv JOIN contacts c ON c.id = pv.cliente_id WHERE pv.status = 'aberto' AND pv.data < ? ${soDe ? `AND c.vendedor_id IN (${marcas(soDe)})` : ''} ORDER BY pv.data LIMIT 50`)
         .all(hoje, ...args)
-        .map((r) => ({ ir: { tipo: 'cliente', id: r.cliente_id }, titulo: `${r.name}: ${r.titulo}`, texto: `era para ${dataBr(r.data)}${r.vendedor_nome ? ` · ${r.vendedor_nome}` : ''}` }))
+        .map((r) => ({ ir: { tipo: 'cliente', id: r.cliente_id }, titulo: `${r.name}: ${r.titulo}`, texto: `原定 ${dataBr(r.data)}${r.vendedor_nome ? ` · ${r.vendedor_nome}` : ''}` }))
     : [];
   // Funil: propostas do mês e conversão.
   const inicioMes = `${hoje.slice(0, 7)}-01`;
@@ -421,7 +421,7 @@ export function centralPara(req, { escopo = 'unidade', empresaId = null, respons
     const v = naUnidade(id, () => gestaoDaUnidade({ perm, userId: sessao ? req.authUser.id : null, responsavelId }));
     porUnidade.push({ u: { id: u.id, nome: u.nome, empresaId: u.empresaId, empresa: u.empresa }, v });
   }
-  if (!porUnidade.length) throw erro(403, 'Seu cargo não vê a Central em nenhuma unidade.');
+  if (!porUnidade.length) throw erro(403, '你的职位无法在任何门店查看中心。');
   return { escopo, ...juntar(porUnidade) };
 }
 
@@ -437,48 +437,48 @@ export function responderPorRegras(pergunta, c) {
   const op = c.operacional?.listas;
   const tema = (re) => re.test(q);
   if (op && tema(/trav|parad|bloque|esperando|gargal/)) {
-    add('Travados (fornecedor, equipe, pagamento)', op.travados, 'nada travado.');
-    add('Esperando o cliente', op.esperandoCliente, 'ninguém.');
-    if (c.operacional.gargalos.length) blocos.push(`**Gargalos**\n${c.operacional.gargalos.slice(0, 5).map((g) => `- ${g.modelo} › ${g.etapa}: ${g.atrasos} atraso(s), ${g.travas} trava(s), média de ${g.mediaDias} dia(s)`).join('\n')}`);
+    add('卡住（供应商、团队、付款）', op.travados, '没有卡住的事项。');
+    add('等待客户', op.esperandoCliente, '无。');
+    if (c.operacional.gargalos.length) blocos.push(`**瓶颈**\n${c.operacional.gargalos.slice(0, 5).map((g) => `- ${g.modelo} › ${g.etapa}：逾期 ${g.atrasos} 次、卡住 ${g.travas} 次，平均 ${g.mediaDias} 天`).join('\n')}`);
   }
   if (op && tema(/atras|prazo|venc.*semana|entrega|risco.*process|semana/)) {
-    add('Atrasados', op.atrasados, 'nenhum processo atrasado.');
-    add('Em risco', op.emRisco, 'nenhum.');
-    add('Entregas dos próximos 7 dias', op.entregasSemana, 'nenhuma.');
+    add('已逾期', op.atrasados, '没有逾期流程。');
+    add('有风险', op.emRisco, '无。');
+    add('未来 7 天的交付', op.entregasSemana, '无。');
   }
   if (c.financeira && tema(/margem|lucro|custo|dinheiro|receb|fatur|mrr|receita|inadimpl|devendo|deve/)) {
     const n = c.financeira.numeros;
-    blocos.push(`**Dinheiro**: contratado ${reais(n.contratadoCents)}, recebido no mês ${reais(n.recebidoMesCents)}, a receber ${reais(n.aReceberCents)} (vencido ${reais(n.vencidoCents)}), MRR ${reais(n.mrrCents)}, margem ${pctBr(n.margemPct)}.`);
-    add('Menores margens', c.financeira.listas.margens?.slice(0, 5), 'sem processos com valor vendido.');
-    if (c.contratual) add('Inadimplentes', c.contratual.listas.inadimplentes, 'ninguém.');
+    blocos.push(`**资金**：已签约 ${reais(n.contratadoCents)}，本月已收 ${reais(n.recebidoMesCents)}，应收 ${reais(n.aReceberCents)}（逾期 ${reais(n.vencidoCents)}），MRR ${reais(n.mrrCents)}，毛利率 ${pctBr(n.margemPct)}。`);
+    add('最低毛利率', c.financeira.listas.margens?.slice(0, 5), '没有已售出金额的流程。');
+    if (c.contratual) add('欠款客户', c.contratual.listas.inadimplentes, '无。');
   }
   if (c.contratual && tema(/contrat|renov|reajust|vencendo/)) {
-    add('Contratos vencendo (60 dias)', c.contratual.listas.vencendo, 'nenhum.');
-    add('Renovações abertas', c.contratual.listas.aRenovar, 'nenhuma.');
+    add('即将到期合同（60 天）', c.contratual.listas.vencendo, '无。');
+    add('待续约', c.contratual.listas.aRenovar, '无。');
   }
   if (c.carteira && tema(/client|carteira|risco|perd|inativ|reativ|vendedor|pos.?venda/)) {
-    add('Clientes em risco', c.carteira.listas.emRisco, 'ninguém.');
-    add('Pós-venda atrasado', c.carteira.listas.posVendaAtrasado, 'nada.');
+    add('有风险客户', c.carteira.listas.emRisco, '无。');
+    add('逾期售后', c.carteira.listas.posVendaAtrasado, '无。');
   }
   if (c.qualidade && tema(/nota|nps|qualidade|reclam|ajuste|retrabalho|satisf/)) {
     const n = c.qualidade.numeros;
-    blocos.push(`**Qualidade**: nota média ${n.notaMedia ?? '—'}, NPS ${n.nps ?? '—'} (${n.npsN} resposta(s)), ${n.ajustes} pedido(s) de ajuste.`);
-    add('Notas baixas', c.qualidade.listas.notasBaixas, 'nenhuma.');
+    blocos.push(`**质量**：平均评分 ${n.notaMedia ?? '—'}，NPS ${n.nps ?? '—'}（${n.npsN} 份回复），${n.ajustes} 次调整请求。`);
+    add('低分', c.qualidade.listas.notasBaixas, '无。');
   }
   if (c.equipes && tema(/equipe|pessoa|quem|carga|sobrecarreg|agenda|hoje/)) {
-    blocos.push(`**Equipe**\n${c.equipes.pessoas.slice(0, 10).map((p) => `- ${p.nome}${p.unidade ? ` [${p.unidade}]` : ''}: ${p.abertas} etapa(s) aberta(s), ${p.atrasadas} atrasada(s), ${p.travadas} travada(s)`).join('\n') || 'ninguém com etapa aberta.'}`);
+    blocos.push(`**团队**\n${c.equipes.pessoas.slice(0, 10).map((p) => `- ${p.nome}${p.unidade ? ` [${p.unidade}]` : ''}：${p.abertas} 个进行中阶段，${p.atrasadas} 个逾期，${p.travadas} 个卡住`).join('\n') || '没有人有进行中的阶段。'}`);
   }
   if (!blocos.length) {
     const e = c.executiva;
     blocos.push(
       [
-        '**Resumo**',
-        e.processosAtivos !== undefined && `- ${e.processosAtivos} processo(s) ativo(s), ${e.atrasados} atrasado(s), ${e.esperandoCliente} esperando o cliente`,
-        e.contratadoCents !== undefined && `- contratado ${reais(e.contratadoCents)}, recebido no mês ${reais(e.recebidoMesCents)}, margem ${pctBr(e.margemPct)}`,
-        e.clientesAtivos !== undefined && `- ${e.clientesAtivos} cliente(s) ativo(s), ${e.clientesEmRisco} em risco`,
+        '**摘要**',
+        e.processosAtivos !== undefined && `- ${e.processosAtivos} 个进行中流程，${e.atrasados} 个逾期，${e.esperandoCliente} 个等待客户`,
+        e.contratadoCents !== undefined && `- 已签约 ${reais(e.contratadoCents)}，本月已收 ${reais(e.recebidoMesCents)}，毛利率 ${pctBr(e.margemPct)}`,
+        e.clientesAtivos !== undefined && `- ${e.clientesAtivos} 个活跃客户，${e.clientesEmRisco} 个有风险`,
         e.nps !== undefined && e.nps !== null && `- NPS ${e.nps}`,
         '',
-        'Pergunte sobre atrasos, travas, margem, contratos, renovações, clientes em risco, qualidade ou equipe.',
+        '可以问逾期、卡点、毛利率、合同、续约、有风险客户、质量或团队。',
       ]
         .filter((x) => x !== false)
         .join('\n')
@@ -488,34 +488,34 @@ export function responderPorRegras(pergunta, c) {
 }
 
 function contextoParaIA(c) {
-  const partes = [`Escopo: ${c.unidades.map((u) => u.nome).join(', ')}`, `Executiva: ${JSON.stringify(c.executiva)}`];
+  const partes = [`范围：${c.unidades.map((u) => u.nome).join(', ')}`, `执行摘要：${JSON.stringify(c.executiva)}`];
   const listas = (nome, x) => {
     if (!x) return;
-    partes.push(`\n## ${nome}\nNúmeros: ${JSON.stringify(x.numeros)}`);
+    partes.push(`\n## ${nome}\n指标：${JSON.stringify(x.numeros)}`);
     for (const [k, itens] of Object.entries(x.listas || {})) if (itens?.length) partes.push(`${k}:\n${itens.slice(0, 15).map(fmtItem).join('\n')}`);
   };
-  listas('Operacional', c.operacional);
-  if (c.operacional?.gargalos?.length) partes.push(`gargalos:\n${c.operacional.gargalos.map((g) => `- ${g.modelo} › ${g.etapa}: ${g.atrasos} atrasos, ${g.travas} travas, média ${g.mediaDias} dias, em ${g.vezes} vezes`).join('\n')}`);
-  listas('Contratual', c.contratual);
-  listas('Financeira', c.financeira);
-  listas('Qualidade', c.qualidade);
-  listas('Carteira', c.carteira);
-  if (c.equipes) partes.push(`\n## Equipes\n${c.equipes.pessoas.map((p) => `- ${p.nome}${p.unidade ? ` [${p.unidade}]` : ''}: ${p.abertas} abertas, ${p.atrasadas} atrasadas, ${p.travadas} travadas`).join('\n')}`);
+  listas('运营', c.operacional);
+  if (c.operacional?.gargalos?.length) partes.push(`瓶颈：\n${c.operacional.gargalos.map((g) => `- ${g.modelo} › ${g.etapa}：逾期 ${g.atrasos} 次，卡住 ${g.travas} 次，平均 ${g.mediaDias} 天，共 ${g.vezes} 次`).join('\n')}`);
+  listas('合同', c.contratual);
+  listas('财务', c.financeira);
+  listas('质量', c.qualidade);
+  listas('客户池', c.carteira);
+  if (c.equipes) partes.push(`\n## 团队\n${c.equipes.pessoas.map((p) => `- ${p.nome}${p.unidade ? ` [${p.unidade}]` : ''}：${p.abertas} 个进行中，${p.atrasadas} 个逾期，${p.travadas} 个卡住`).join('\n')}`);
   return partes.join('\n').slice(0, 24000);
 }
 
 export async function perguntarCentral(req, { pergunta, escopo = 'unidade', empresaId = null } = {}) {
   const q = String(pergunta || '').trim().slice(0, 500);
-  if (!q) throw erro(400, 'Escreva a pergunta.');
+  if (!q) throw erro(400, '请填写问题。');
   const c = centralPara(req, { escopo, empresaId });
   const porRegras = responderPorRegras(q, c);
   const ia = await perguntarIA({
     recurso: 'central',
     sistema:
-      'Você é o analista de operação do ZapFlow. Responda em português do Brasil, curto e direto, só com o que está nos dados. ' +
-      'Sempre que citar um processo ou cliente, copie o marcador [[tipo:id]] (ou [[tipo:id@unidade]]) que vem nos dados, logo depois do nome. ' +
-      'Diga a causa quando os dados mostrarem (etapa, trava, fornecedor, cliente). Não invente números. Termine com o próximo passo sugerido.',
-    pergunta: `Pergunta: ${q}\n\nDados da operação:\n${contextoParaIA(c)}`,
+      '你是 ZapFlow 的运营分析师。用简体中文回答，简短直接，只依据给出的数据。' +
+      '每次提到流程或客户时，在名称后原样附上数据里的标记 [[类型:id]]（或 [[类型:id@门店]]）。' +
+      '如果数据能看出原因（阶段、卡点、供应商、客户），说明原因。不要编造数字。最后给出建议的下一步。',
+    pergunta: `问题：${q}\n\n运营数据：\n${contextoParaIA(c)}`,
     maxTokens: 700,
   });
   return { resposta: ia.ok ? ia.texto : porRegras, fonte: ia.ok ? 'ia' : 'regras', aviso: ia.ok ? null : ia.motivo };
@@ -528,24 +528,24 @@ export function resumoPorRegras(p) {
   const feitas = p.etapas.filter((e) => e.status === 'concluida');
   const abertas = p.etapas.filter((e) => !['concluida', 'pulada'].includes(e.status));
   const atual = abertas.find((e) => e.status === 'andamento') || abertas.find((e) => e.status === 'bloqueada') || abertas[0];
-  const linhas = [`${p.numero} · ${p.titulo} (${p.cliente?.name || 'cliente'}): ${feitas.length} de ${feitas.length + abertas.length} etapa(s) feitas (${p.resumo.progresso}%).`];
-  if (p.status === 'concluido') linhas.push(`Concluído em ${dataBr(p.concluido_em)}.`);
-  else if (atual) linhas.push(`Agora: ${atual.nome}${atual.data_prevista ? `, prevista para ${dataBr(atual.data_prevista)}` : ''}${atual.responsavel_nome ? ` (${atual.responsavel_nome})` : ''}.`);
-  for (const t of p.resumo.travas) linhas.push(`Travado: ${t.etapa}, ${t.tipoNome.toLowerCase()}${t.dias ? ` há ${t.dias} dia(s)` : ''}: ${t.motivo}.`);
-  for (const a of p.resumo.atrasadas) linhas.push(`Atrasada: ${a.nome}, ${a.dias} dia(s) depois do previsto.`);
+  const linhas = [`${p.numero} · ${p.titulo}（${p.cliente?.name || '客户'}）：已完成 ${feitas.length}/${feitas.length + abertas.length} 个阶段（${p.resumo.progresso}%）。`];
+  if (p.status === 'concluido') linhas.push(`已于 ${dataBr(p.concluido_em)} 完成。`);
+  else if (atual) linhas.push(`当前：${atual.nome}${atual.data_prevista ? `，计划于 ${dataBr(atual.data_prevista)}` : ''}${atual.responsavel_nome ? `（${atual.responsavel_nome}）` : ''}。`);
+  for (const t of p.resumo.travas) linhas.push(`卡住：${t.etapa}，${t.tipoNome.toLowerCase()}${t.dias ? ` 已 ${t.dias} 天` : ''}：${t.motivo}。`);
+  for (const a of p.resumo.atrasadas) linhas.push(`逾期：${a.nome}，比计划晚 ${a.dias} 天。`);
   const pend = p.resumo.falta.entregaveisObrigatorios;
-  if (pend) linhas.push(`Faltam ${pend} entregável(is) obrigatório(s).`);
+  if (pend) linhas.push(`还缺 ${pend} 项必需交付物。`);
   const ult = (p.eventos || []).slice(-3).map((e) => `${dataBr(e.em || e.criado_em)}: ${e.resumo}`);
-  if (ult.length) linhas.push(`Últimos movimentos: ${ult.join('; ')}.`);
-  let passo = 'seguir o cronograma.';
+  if (ult.length) linhas.push(`最近动态：${ult.join('; ')}。`);
+  let passo = '按时间表推进。';
   const t = p.resumo.travas[0];
-  if (t?.tipo === 'cliente') passo = `cobrar o cliente pelo WhatsApp (${t.motivo}).`;
-  else if (t?.tipo === 'fornecedor') passo = `falar com o fornecedor (${t.motivo}).`;
-  else if (t) passo = `destravar "${t.etapa}" (${t.motivo}).`;
-  else if (p.resumo.atrasadas.length) passo = `rever o prazo de "${p.resumo.atrasadas[0].nome}" com o responsável ou avisar o cliente.`;
-  else if (atual && atual.status === 'nao_iniciada' && atual.data_inicio_prevista && atual.data_inicio_prevista <= hoje) passo = `começar "${atual.nome}" (já era para ter começado).`;
-  else if (pend) passo = 'registrar os entregáveis que faltam.';
-  linhas.push(`Próximo passo: ${passo}`);
+  if (t?.tipo === 'cliente') passo = `通过 WhatsApp 催促客户（${t.motivo}）。`;
+  else if (t?.tipo === 'fornecedor') passo = `联系供应商（${t.motivo}）。`;
+  else if (t) passo = `解除“${t.etapa}”的卡点（${t.motivo}）。`;
+  else if (p.resumo.atrasadas.length) passo = `与负责人重新评估“${p.resumo.atrasadas[0].nome}”的期限，或通知客户。`;
+  else if (atual && atual.status === 'nao_iniciada' && atual.data_inicio_prevista && atual.data_inicio_prevista <= hoje) passo = `开始“${atual.nome}”（早就该开始了）。`;
+  else if (pend) passo = '登记缺少的交付物。';
+  linhas.push(`下一步：${passo}`);
   return linhas.join('\n');
 }
 
@@ -554,8 +554,8 @@ export async function resumoDoProcesso(processoId) {
   const base = resumoPorRegras(p);
   const ia = await perguntarIA({
     recurso: 'resumo_processo',
-    sistema: 'Resuma o andamento deste processo para a equipe, em português do Brasil, em até 6 linhas: onde está, o que trava ou atrasa e por quê, e o próximo passo sugerido. Use só os dados. Não fale com o cliente.',
-    pergunta: `${base}\n\nEtapas: ${JSON.stringify(p.etapas.map((e) => ({ nome: e.nome, status: e.status, prevista: e.data_prevista, prometida: e.data_comprometida, trava: e.bloqueio_motivo || undefined })))}\nEventos: ${JSON.stringify((p.eventos || []).slice(-12).map((e) => `${String(e.em || e.criado_em).slice(0, 10)} ${e.resumo}`))}`,
+    sistema: '用简体中文为团队总结这个流程的进展，不超过 6 行：进行到哪一步、卡在什么或拖延了什么以及原因、建议的下一步。只依据数据。不要对客户说话。',
+    pergunta: `${base}\n\n阶段：${JSON.stringify(p.etapas.map((e) => ({ nome: e.nome, status: e.status, prevista: e.data_prevista, prometida: e.data_comprometida, trava: e.bloqueio_motivo || undefined })))}\n事件：${JSON.stringify((p.eventos || []).slice(-12).map((e) => `${String(e.em || e.criado_em).slice(0, 10)} ${e.resumo}`))}`,
     maxTokens: 400,
   });
   return { resumo: ia.ok ? ia.texto : base, fonte: ia.ok ? 'ia' : 'regras', aviso: ia.ok ? null : ia.motivo };
@@ -567,7 +567,7 @@ export function registerCentralGestaoRoutes(app) {
     try {
       res.json(await fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha na Central.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '中心加载失败。' });
     }
   };
   const opcoes = (q) => ({ escopo: q.escopo === 'rede' ? 'rede' : 'unidade', empresaId: q.empresa ? String(q.empresa) : null, responsavelId: q.responsavel ? String(q.responsavel) : null });

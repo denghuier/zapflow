@@ -20,7 +20,7 @@ interface AutoReplyConfig {
   keywords: Keyword[];
 }
 
-const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const DIAS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 /** Painel de respostas automáticas do WhatsApp: palavra-chave, boas-vindas, fora do horário e IA. */
 export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: string) => void }> = ({ onClose, onToast }) => {
@@ -33,7 +33,7 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
     fetch('/api/settings/auto-reply')
       .then((r) => r.json())
       .then(setCfg)
-      .catch(() => onToast?.('Não deu para carregar as respostas automáticas.'));
+      .catch(() => onToast?.('无法加载自动回复。'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -47,7 +47,7 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
     return (
       <div className="ar-overlay" onClick={onClose}>
         <aside className="ar-panel" onClick={(e) => e.stopPropagation()}>
-          <p style={{ padding: 24, color: 'var(--tinta-3)' }}>Carregando…</p>
+          <p style={{ padding: 24, color: 'var(--tinta-3)' }}>加载中…</p>
         </aside>
       </div>
     );
@@ -67,9 +67,9 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
       });
       const j = await r.json();
       if (j.config) setCfg(j.config);
-      onToast?.('Respostas automáticas salvas.');
+      onToast?.('自动回复已保存。');
     } catch {
-      onToast?.('Falhou ao salvar.');
+      onToast?.('保存失败。');
     } finally {
       setSalvando(false);
     }
@@ -80,24 +80,24 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
     const r = await fetch('/api/settings/auto-reply/test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: teste, name: 'Maria', isNew: true }),
+      body: JSON.stringify({ text: teste, name: '张明', isNew: true }),
     });
     const j = await r.json();
-    setResultado(j.reply ? `[${j.reply.kind}] ${j.reply.text}` : cfg?.aiFallback ? 'Nenhuma regra bateu → a IA responde.' : 'Nenhuma regra bateu → sem resposta.');
+    setResultado(j.reply ? `[${j.reply.kind}] ${j.reply.text}` : cfg?.aiFallback ? '没有规则命中 → 由 AI 回复。' : '没有规则命中 → 无回复。');
   }
 
   return (
     <div className="ar-overlay" onClick={onClose}>
-      <aside className="ar-panel" role="dialog" aria-label="Respostas automáticas" onClick={(e) => e.stopPropagation()}>
+      <aside className="ar-panel" role="dialog" aria-label="自动回复" onClick={(e) => e.stopPropagation()}>
         <header className="ar-head">
           <div>
             <span className="ar-kicker">
               <Bot size={13} /> WhatsApp
             </span>
-            <h2>Respostas automáticas</h2>
-            <p>O cliente manda mensagem e o ZapFlow responde na hora. Use {'{nome}'} para o primeiro nome.</p>
+            <h2>自动回复</h2>
+            <p>客户发来消息后，ZapFlow 会立即回复。使用 {'{nome}'} 表示名字。</p>
           </div>
-          <button className="bento-arrow" type="button" onClick={onClose} aria-label="Fechar">
+          <button className="bento-arrow" type="button" onClick={onClose} aria-label="关闭">
             <X size={15} />
           </button>
         </header>
@@ -105,8 +105,8 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
         <div className="ar-body">
           <label className="ar-switch-row is-main">
             <span>
-              <strong>Ligar respostas automáticas</strong>
-              <small>Desligado, nada sai sozinho (nem regra, nem IA).</small>
+              <strong>开启自动回复</strong>
+              <small>关闭后不会自动发送任何内容（规则和 AI 均不发送）。</small>
             </span>
             <input type="checkbox" checked={cfg.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
           </label>
@@ -115,9 +115,9 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
             <label className="ar-switch-row">
               <span>
                 <strong>
-                  <MessageSquareText size={14} /> Boas-vindas
+                  <MessageSquareText size={14} /> 欢迎语
                 </strong>
-                <small>Primeira mensagem de um contato novo.</small>
+                <small>新联系人的第一条消息。</small>
               </span>
               <input type="checkbox" checked={cfg.welcome.enabled} onChange={(e) => set({ welcome: { ...cfg.welcome, enabled: e.target.checked } })} />
             </label>
@@ -128,15 +128,15 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
             <label className="ar-switch-row">
               <span>
                 <strong>
-                  <Clock size={14} /> Fora do horário
+                  <Clock size={14} /> 非工作时间
                 </strong>
-                <small>Avisa quando a mensagem chega fora do expediente (horário de Brasília).</small>
+                <small>消息在工作时间外到达时发送提醒（北京时间）。</small>
               </span>
               <input type="checkbox" checked={cfg.away.enabled} onChange={(e) => set({ away: { ...cfg.away, enabled: e.target.checked } })} />
             </label>
             <div className="ar-hours">
               <input className="input mono" type="time" value={cfg.away.start} onChange={(e) => set({ away: { ...cfg.away, start: e.target.value } })} />
-              <span>às</span>
+              <span>至</span>
               <input className="input mono" type="time" value={cfg.away.end} onChange={(e) => set({ away: { ...cfg.away, end: e.target.value } })} />
             </div>
             <div className="ar-days">
@@ -157,53 +157,53 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
             </div>
             <textarea className="input" rows={3} value={cfg.away.text} onChange={(e) => set({ away: { ...cfg.away, text: e.target.value } })} />
             <label className="ar-inline">
-              Repetir o aviso no máximo a cada
+              同一联系人最多每隔
               <input className="input mono" type="number" min={0} value={cfg.cooldownMin} onChange={(e) => set({ cooldownMin: Number(e.target.value) })} />
-              min por contato
+              分钟重复提醒一次
             </label>
           </section>
 
           <section className="ar-card">
             <label className="ar-inline">
-              Quando um atendente responde, pausar a IA e as respostas automáticas daquele contato por
+              当人工客服回复后，暂停该联系人的 AI 和自动回复
               <input className="input mono" type="number" min={0} max={720} value={cfg.humanPauseHours ?? 12} onChange={(e) => set({ humanPauseHours: Number(e.target.value) })} />
-              horas (0 = não pausar)
+              小时（0 = 不暂停）
             </label>
           </section>
 
           <section className="ar-card">
             <label className="ar-inline">
-              A IA espera o cliente ficar
+              AI 会等待客户
               <input className="input mono" type="number" min={0} max={60} value={cfg.aiDebounceSec ?? 8} onChange={(e) => set({ aiDebounceSec: Number(e.target.value) })} />
-              segundos sem mandar nada e responde tudo de uma vez (0 = responde cada mensagem)
+              秒无新消息后统一回复（0 = 逐条回复）
             </label>
           </section>
 
           <section className="ar-card">
             <div className="ar-switch-row">
               <span>
-                <strong>Palavras-chave</strong>
-                <small>Se a mensagem tiver uma das palavras (separe por vírgula), responde o texto.</small>
+                <strong>关键词</strong>
+                <small>消息包含任一关键词（以逗号分隔）时，回复对应文本。</small>
               </span>
               <button
                 className="btn"
                 type="button"
                 onClick={() => set({ keywords: [...cfg.keywords, { id: `kw_${Date.now()}`, words: '', reply: '', enabled: true }] })}
               >
-                <Plus size={14} /> Regra
+                <Plus size={14} /> 规则
               </button>
             </div>
-            {cfg.keywords.length === 0 && <p className="ar-empty">Nenhuma regra ainda.</p>}
+            {cfg.keywords.length === 0 && <p className="ar-empty">暂无规则。</p>}
             {cfg.keywords.map((k) => (
               <div key={k.id} className="ar-kw">
                 <div className="ar-kw-top">
-                  <input type="checkbox" checked={k.enabled} onChange={(e) => setKw(k.id, { enabled: e.target.checked })} aria-label="Regra ativa" />
-                  <input className="input" placeholder="preço, valor, quanto custa" value={k.words} onChange={(e) => setKw(k.id, { words: e.target.value })} />
-                  <button className="bento-arrow" type="button" aria-label="Apagar regra" onClick={() => set({ keywords: cfg.keywords.filter((x) => x.id !== k.id) })}>
+                  <input type="checkbox" checked={k.enabled} onChange={(e) => setKw(k.id, { enabled: e.target.checked })} aria-label="启用规则" />
+                  <input className="input" placeholder="价格, 费用, 多少钱" value={k.words} onChange={(e) => setKw(k.id, { words: e.target.value })} />
+                  <button className="bento-arrow" type="button" aria-label="删除规则" onClick={() => set({ keywords: cfg.keywords.filter((x) => x.id !== k.id) })}>
                     <Trash2 size={14} />
                   </button>
                 </div>
-                <textarea className="input" rows={2} placeholder="Resposta" value={k.reply} onChange={(e) => setKw(k.id, { reply: e.target.value })} />
+                <textarea className="input" rows={2} placeholder="回复内容" value={k.reply} onChange={(e) => setKw(k.id, { reply: e.target.value })} />
               </div>
             ))}
           </section>
@@ -212,10 +212,10 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
             <span className="ar-switch-row" style={{ padding: 0 }}>
               <span>
                 <strong>
-                  <Send size={14} /> Follow-up
+                  <Send size={14} /> 跟进
                 </strong>
                 <small>
-                  Texto do botão Follow-up da conversa. Ele vai para o campo de mensagem, você ajusta e envia. Com a chave de IA em Conexões, a IA reescreve a partir deste modelo e do histórico do cliente. Use {'{nome}'} e {'{assunto}'} (o assunto que o cliente trouxe).
+                  对话中“跟进”按钮的文案。点击后会填入消息输入框，由您调整后发送。在“连接”中配置 AI 密钥后，AI 会根据此模板和客户历史重写。使用 {'{nome}'} 和 {'{assunto}'}（客户提到的主题）。
                 </small>
               </span>
             </span>
@@ -225,19 +225,19 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
           <label className="ar-switch-row ar-card">
             <span>
               <strong>
-                <Sparkles size={14} /> IA responde o resto
+                <Sparkles size={14} /> AI 回复其余消息
               </strong>
-              <small>Se nenhuma palavra-chave bater, o agente de IA responde (precisa da chave em Conexões).</small>
+              <small>若未命中任何关键词，由 AI 智能体回复（需在“连接”中配置密钥）。</small>
             </span>
             <input type="checkbox" checked={cfg.aiFallback} onChange={(e) => set({ aiFallback: e.target.checked })} />
           </label>
 
           <section className="ar-card">
-            <strong style={{ fontSize: 13 }}>Testar</strong>
+            <strong style={{ fontSize: 13 }}>测试</strong>
             <div className="ar-kw-top">
-              <input className="input" placeholder="Digite como se fosse o cliente…" value={teste} onChange={(e) => setTeste(e.target.value)} />
+              <input className="input" placeholder="以客户口吻输入…" value={teste} onChange={(e) => setTeste(e.target.value)} />
               <button className="btn" type="button" onClick={testar} disabled={!teste.trim()}>
-                Testar
+                测试
               </button>
             </div>
             {resultado && <p className="ar-result">{resultado}</p>}
@@ -246,10 +246,10 @@ export const AutoReplyPanel: React.FC<{ onClose: () => void; onToast?: (msg: str
 
         <footer className="ar-foot">
           <button className="btn" type="button" onClick={onClose}>
-            Fechar
+            关闭
           </button>
           <button className="btn btn-acao" type="button" onClick={salvar} disabled={salvando}>
-            {salvando ? 'Salvando…' : 'Salvar'}
+            {salvando ? '保存中…' : '保存'}
           </button>
         </footer>
       </aside>

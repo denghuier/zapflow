@@ -3,17 +3,17 @@ import React, { useState } from 'react';
 import { Ban, Check, Plus, RotateCcw, X } from 'lucide-react';
 import type { CompanyProfile } from '../types';
 
-const TONS = ['Acolhedor', 'Direto', 'Consultivo', 'Descontraído', 'Formal', 'Técnico'];
+const TONS = ['亲切', '直接', '顾问式', '轻松', '正式', '专业'];
 
 const CAMPOS: { k: keyof CompanyProfile; rotulo: string }[] = [
-  { k: 'companyName', rotulo: 'nome' },
-  { k: 'segment', rotulo: 'segmento' },
-  { k: 'whatWeDo', rotulo: 'o que faz' },
-  { k: 'whoWeServe', rotulo: 'para quem' },
-  { k: 'toneOfVoice', rotulo: 'tom de voz' },
-  { k: 'businessHours', rotulo: 'horário' },
-  { k: 'differentials', rotulo: 'diferenciais' },
-  { k: 'serviceRules', rotulo: 'regras' },
+  { k: 'companyName', rotulo: '名称' },
+  { k: 'segment', rotulo: '行业' },
+  { k: 'whatWeDo', rotulo: '业务' },
+  { k: 'whoWeServe', rotulo: '目标客户' },
+  { k: 'toneOfVoice', rotulo: '语气' },
+  { k: 'businessHours', rotulo: '营业时间' },
+  { k: 'differentials', rotulo: '优势' },
+  { k: 'serviceRules', rotulo: '服务规则' },
 ];
 
 const vazio = (v: unknown) => (Array.isArray(v) ? v.length === 0 : !String(v ?? '').trim());
@@ -49,7 +49,7 @@ function Etiquetas({ itens, tipo, placeholder, onAdd, onDel }: { itens: string[]
       {itens.map((i) => (
         <span key={i} className="fe-etiqueta">
           {tipo === 'nunca' && <Ban size={12} />} {i}
-          <button type="button" aria-label={`Remover ${i}`} onClick={() => onDel(i)}>
+          <button type="button" aria-label={`移除 ${i}`} onClick={() => onDel(i)}>
             <X size={12} />
           </button>
         </span>
@@ -101,7 +101,7 @@ export function FichaEmpresa({
     const txt = novos.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ');
     muda('toneOfVoice', txt);
   };
-  const nome = perfil.companyName.trim() || 'Sua empresa';
+  const nome = perfil.companyName.trim() || '你的企业';
   const iniciais = nome.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
   const R = 26;
   const C = 2 * Math.PI * R;
@@ -109,37 +109,37 @@ export function FichaEmpresa({
   return (
     <div className="fe">
       <div className="fe-form">
-        <Capitulo n="01" titulo="Quem é a empresa" sobre="O nome vai na fachada da operação e é como os agentes se apresentam.">
+        <Capitulo n="01" titulo="企业简介" sobre="名称会显示在操作界面顶部，也是智能体自我介绍时使用的名称。">
           <div className="fe-dupla">
             <label className="fe-campo">
-              <span>Nome</span>
-              <input value={perfil.companyName} placeholder="Studio Aurora, Clínica Prime…" onChange={(e) => muda('companyName', e.target.value)} />
+              <span>名称</span>
+              <input value={perfil.companyName} placeholder="极光工作室、第一诊所…" onChange={(e) => muda('companyName', e.target.value)} />
             </label>
             <label className="fe-campo">
-              <span>Segmento</span>
-              <input value={perfil.segment} placeholder="Odontologia, e-commerce, advocacia…" onChange={(e) => muda('segment', e.target.value)} />
+              <span>行业</span>
+              <input value={perfil.segment} placeholder="牙科、电子商务、法律服务…" onChange={(e) => muda('segment', e.target.value)} />
             </label>
           </div>
           <label className="fe-campo">
-            <span>O que vende ou entrega</span>
-            <textarea rows={3} value={perfil.whatWeDo} placeholder="Em poucas linhas, do jeito que você explicaria para um cliente." onChange={(e) => muda('whatWeDo', e.target.value)} />
+            <span>销售或提供的服务</span>
+            <textarea rows={3} value={perfil.whatWeDo} placeholder="用几行话说明，就像向客户介绍一样。" onChange={(e) => muda('whatWeDo', e.target.value)} />
           </label>
         </Capitulo>
 
-        <Capitulo n="02" titulo="Para quem" sobre="Com isso os agentes sabem quem vale a pena puxar conversa e qual dor tocar.">
+        <Capitulo n="02" titulo="目标客户" sobre="有了这些信息，智能体就知道该主动联系谁，以及围绕什么痛点沟通。">
           <label className="fe-campo">
-            <span>Cliente ideal e a dor que você resolve</span>
-            <textarea rows={3} value={perfil.whoWeServe} placeholder="Ex.: donos de clínica que perdem paciente porque demoram a responder." onChange={(e) => muda('whoWeServe', e.target.value)} />
+            <span>理想客户及你解决的痛点</span>
+            <textarea rows={3} value={perfil.whoWeServe} placeholder="例如：因回复慢而流失患者的诊所老板。" onChange={(e) => muda('whoWeServe', e.target.value)} />
           </label>
           <label className="fe-campo">
-            <span>Diferenciais e garantias de verdade</span>
-            <textarea rows={2} value={perfil.differentials} placeholder="O que só você oferece, sem exagero." onChange={(e) => muda('differentials', e.target.value)} />
+            <span>真实优势与保障</span>
+            <textarea rows={2} value={perfil.differentials} placeholder="只有你能提供的，不夸大。" onChange={(e) => muda('differentials', e.target.value)} />
           </label>
         </Capitulo>
 
-        <Capitulo n="03" titulo="Como fala" sobre="O jeito da conversa no WhatsApp. Toque para escolher ou escreva o seu.">
+        <Capitulo n="03" titulo="说话方式" sobre="在 WhatsApp 中的对话风格。点击选择或自行填写。">
           <div className="fe-campo">
-            <span>Tom de voz</span>
+            <span>语气</span>
             <div className="fe-tons">
               {TONS.map((t) => (
                 <button key={t} type="button" className={tonsAtivos.includes(t.toLowerCase()) ? 'is-on' : ''} aria-pressed={tonsAtivos.includes(t.toLowerCase())} onClick={() => alternaTom(t)}>
@@ -147,26 +147,26 @@ export function FichaEmpresa({
                 </button>
               ))}
             </div>
-            <input value={perfil.toneOfVoice} placeholder="Ou descreva: consultivo, sem formalidade exagerada…" onChange={(e) => muda('toneOfVoice', e.target.value)} />
+            <input value={perfil.toneOfVoice} placeholder="或自行描述：顾问式、不过分正式…" onChange={(e) => muda('toneOfVoice', e.target.value)} />
           </div>
           <label className="fe-campo">
-            <span>Horário de atendimento</span>
-            <input value={perfil.businessHours} placeholder="Seg a Sex, 9h às 18h · Sáb 9h às 13h" onChange={(e) => muda('businessHours', e.target.value)} />
+            <span>服务时间</span>
+            <input value={perfil.businessHours} placeholder="周一至周五 9:00–18:00 · 周六 9:00–13:00" onChange={(e) => muda('businessHours', e.target.value)} />
           </label>
         </Capitulo>
 
-        <Capitulo n="04" titulo="O que nunca fazer" sobre="Os limites. Os agentes não falam, não prometem e não abordam nada daqui.">
+        <Capitulo n="04" titulo="禁止事项" sobre="边界。智能体不会谈论、承诺或触及这里的任何内容。">
           <div className="fe-campo">
-            <span>Assuntos proibidos</span>
-            <Etiquetas itens={perfil.blacklist} tipo="nunca" placeholder="política, concorrentes… (Enter)" {...lista('blacklist')} />
+            <span>禁止话题</span>
+            <Etiquetas itens={perfil.blacklist} tipo="nunca" placeholder="政治、竞争对手…（回车）" {...lista('blacklist')} />
           </div>
           <div className="fe-campo">
-            <span>Palavras que a empresa não usa</span>
-            <Etiquetas itens={perfil.forbiddenJargon} tipo="evita" placeholder="oi sumiu, promoção imperdível… (Enter)" {...lista('forbiddenJargon')} />
+            <span>企业不使用的词语</span>
+            <Etiquetas itens={perfil.forbiddenJargon} tipo="evita" placeholder="在吗、错过就没了…（回车）" {...lista('forbiddenJargon')} />
           </div>
           <label className="fe-campo">
-            <span>Regras do atendimento</span>
-            <textarea rows={3} value={perfil.serviceRules} placeholder="Nunca prometer prazo sem olhar a agenda; reclamação vai para humano…" onChange={(e) => muda('serviceRules', e.target.value)} />
+            <span>接待规则</span>
+            <textarea rows={3} value={perfil.serviceRules} placeholder="未查看日程前不承诺期限；投诉转人工…" onChange={(e) => muda('serviceRules', e.target.value)} />
           </label>
         </Capitulo>
       </div>
@@ -174,23 +174,23 @@ export function FichaEmpresa({
       <aside className="fe-lado">
         <div className="fe-cracha">
           <span className="fe-cracha-furo" aria-hidden />
-          <span className="fe-cracha-sobre">O que seus agentes leem</span>
+          <span className="fe-cracha-sobre">你的智能体读取的内容</span>
           <div className="fe-cracha-topo">
             <div className="fe-cracha-mono">{iniciais}</div>
             <div>
               <strong>{nome}</strong>
-              <small>{perfil.segment || 'segmento'}</small>
+              <small>{perfil.segment || '行业'}</small>
             </div>
           </div>
           <dl>
-            <div><dt>Vende</dt><dd className={!perfil.whatWeDo ? 'is-vazio' : ''}>{perfil.whatWeDo || 'ainda não contou'}</dd></div>
-            <div><dt>Para</dt><dd className={!perfil.whoWeServe ? 'is-vazio' : ''}>{perfil.whoWeServe || 'ainda não contou'}</dd></div>
-            <div><dt>Fala</dt><dd className={!perfil.toneOfVoice ? 'is-vazio' : ''}>{perfil.toneOfVoice || 'tom livre'}</dd></div>
-            <div><dt>Atende</dt><dd className={!perfil.businessHours ? 'is-vazio' : ''}>{perfil.businessHours || 'qualquer hora'}</dd></div>
+            <div><dt>Vende</dt><dd className={!perfil.whatWeDo ? 'is-vazio' : ''}>{perfil.whatWeDo || '尚未填写'}</dd></div>
+            <div><dt>面向</dt><dd className={!perfil.whoWeServe ? 'is-vazio' : ''}>{perfil.whoWeServe || '尚未填写'}</dd></div>
+            <div><dt>Fala</dt><dd className={!perfil.toneOfVoice ? 'is-vazio' : ''}>{perfil.toneOfVoice || '自由语气'}</dd></div>
+            <div><dt>Atende</dt><dd className={!perfil.businessHours ? 'is-vazio' : ''}>{perfil.businessHours || '任意时间'}</dd></div>
           </dl>
           {(perfil.blacklist.length > 0 || perfil.forbiddenJargon.length > 0) && (
             <div className="fe-cracha-nunca">
-              <span>Nunca</span>
+              <span>禁止</span>
               <div>
                 {[...perfil.blacklist, ...perfil.forbiddenJargon].slice(0, 8).map((i) => (
                   <em key={i}>{i}</em>
@@ -206,21 +206,21 @@ export function FichaEmpresa({
             <circle cx="32" cy="32" r={R} className="fe-anel" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 32 32)" />
           </svg>
           <div>
-            <strong>{pct}% pronta</strong>
-            <p>{faltam.length ? <>Falta {faltam.map((f) => f.rotulo).join(', ')}.</> : 'Tudo que os agentes precisam saber.'}</p>
+            <strong>{pct}% 已完成</strong>
+            <p>{faltam.length ? <>还缺：{faltam.map((f) => f.rotulo).join(', ')}。</> : '智能体需要了解的信息已齐全。'}</p>
           </div>
         </div>
       </aside>
 
       <div className={`fe-barra ${mudou ? 'is-on' : ''}`} aria-hidden={!mudou}>
         <span>
-          {mudou === 1 ? 'Você mudou 1 campo' : `Você mudou ${mudou} campos`}
+          {mudou === 1 ? '你修改了 1 个字段' : `你修改了 ${mudou} 个字段`}
         </span>
         <button type="button" className="fe-desfazer" tabIndex={mudou ? 0 : -1} onClick={() => original && setPerfil({ ...perfil, ...original, blacklist: original.blacklist || [], forbiddenJargon: original.forbiddenJargon || [] })}>
-          <RotateCcw size={14} /> Desfazer
+          <RotateCcw size={14} /> 撤销
         </button>
         <button type="button" className="fe-salvar" tabIndex={mudou ? 0 : -1} disabled={salvando} onClick={onSalvar}>
-          <Check size={15} /> {salvando ? 'Salvando…' : 'Salvar ficha'}
+          <Check size={15} /> {salvando ? '正在保存…' : '保存资料'}
         </button>
       </div>
     </div>

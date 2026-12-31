@@ -26,7 +26,7 @@ type Numero = {
 type Form = { id?: string; nome: string; cor: string; provedor: string; config: Record<string, string>; respostaAutomatica: boolean; assinar: boolean };
 
 const CORES = ['#16a34a', '#2563eb', '#9333ea', '#ea580c', '#db2777', '#0891b2', '#ca8a04', '#475569'];
-const STATUS: Record<Numero['status'], string> = { connected: 'Conectado', connecting: 'Conectando…', qr: 'Leia o QR', disconnected: 'Desconectado' };
+const STATUS: Record<Numero['status'], string> = { connected: '已连接', connecting: '连接中…', qr: '请扫码', disconnected: '未连接' };
 
 function telefoneBonito(t: string | null) {
   if (!t) return null;
@@ -88,32 +88,32 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
       const r = form.id ? await chamarRede(`/api/whatsapp/numeros/${form.id}`, 'PATCH', corpo) : await chamarRede<{ numero: Numero }>('/api/whatsapp/numeros', 'POST', corpo);
       // Número novo por QR: já começa a conectar para mostrar o QR.
       if (!form.id && form.provedor === 'baileys') await chamarRede(`/api/whatsapp/numeros/${(r as { numero: Numero }).numero.id}/conectar`, 'POST');
-    }, form.id ? 'Número atualizado.' : 'Número criado.');
+    }, form.id ? '号码已更新。' : '号码已创建。');
     if (ok) setForm(null);
   }
 
   async function copiar(texto: string) {
     try {
       await navigator.clipboard.writeText(texto);
-      onToast('URL do webhook copiada.');
+      onToast('Webhook URL 已复制。');
     } catch {
-      onToast('Não foi possível copiar.');
+      onToast('无法复制。');
     }
   }
 
-  if (!carregado) return <div className="rede-vazio">Carregando os números…</div>;
+  if (!carregado) return <div className="rede-vazio">正在加载号码…</div>;
   const provForm = form ? prov(form.provedor) : null;
 
   return (
     <div className="rede wa-numeros">
       <div className="rede-secao-topo">
         <div>
-          <h2>Números de WhatsApp</h2>
-          <p className="wa-sub">Cada número tem a própria conexão: se um cair, os outros continuam no ar.</p>
+          <h2>WhatsApp 号码</h2>
+          <p className="wa-sub">每个号码拥有独立连接：一个离线不影响其他号码。</p>
         </div>
         {!form && (
           <button className="btn btn-acao" type="button" data-guia="novo-numero" onClick={() => setForm(novo())}>
-            <Plus size={16} /> Novo número
+            <Plus size={16} /> 新建号码
           </button>
         )}
       </div>
@@ -126,15 +126,15 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
 
       {form && (
         <form className="rede-painel" onSubmit={salvar}>
-          <h3>{form.id ? `Editar ${form.nome || 'número'}` : 'Novo número'}</h3>
+          <h3>{form.id ? `编辑 ${form.nome || '号码'}` : '新建号码'}</h3>
           <div className="rede-form-grade">
             <label className="rede-campo rede-campo-2">
-              <span>Nome</span>
-              <input className="input" autoFocus value={form.nome} placeholder="Ex.: Comercial, Suporte, Loja Centro" onChange={(e) => setForm({ ...form, nome: e.target.value })} />
+              <span>名称</span>
+              <input className="input" autoFocus value={form.nome} placeholder="例如：销售、客服、中心门店" onChange={(e) => setForm({ ...form, nome: e.target.value })} />
             </label>
             <div className="rede-campo rede-campo-2">
-              <span>Cor</span>
-              <div className="rede-cores" role="radiogroup" aria-label="Cor do número">
+              <span>颜色</span>
+              <div className="rede-cores" role="radiogroup" aria-label="号码颜色">
                 {CORES.map((c) => (
                   <button key={c} type="button" role="radio" aria-checked={form.cor === c} aria-label={c} className={`rede-cor ${form.cor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setForm({ ...form, cor: c })} />
                 ))}
@@ -142,8 +142,8 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
             </div>
           </div>
 
-          <h4>Como este número se conecta</h4>
-          <div className="wa-provedores" role="radiogroup" aria-label="Como o número se conecta">
+          <h4>此号码的连接方式</h4>
+          <div className="wa-provedores" role="radiogroup" aria-label="号码连接方式">
             {provedores.map((p) => (
               <button
                 key={p.id}
@@ -154,7 +154,7 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
                 onClick={() => setForm({ ...form, provedor: p.id, config: p.id === form.provedor ? form.config : {} })}
               >
                 <strong>{p.nome}</strong>
-                <small>{p.qr ? 'Lê o QR com o celular' : p.oficial ? 'API oficial' : 'Por API'}</small>
+                <small>{p.qr ? '使用手机扫码' : p.oficial ? '官方 API' : '通过 API'}</small>
               </button>
             ))}
           </div>
@@ -167,14 +167,14 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
                   <label key={c.id} className="rede-campo rede-campo-2">
                     <span>
                       {c.rotulo}
-                      {c.opcional ? ' (opcional)' : ''}
+                      {c.opcional ? '（可选）' : ''}
                     </span>
                     <input
                       className="input mono"
                       type={c.secreto ? 'password' : 'text'}
                       autoComplete="off"
                       value={form.config[c.id] ?? ''}
-                      placeholder={jaTem ? '•••••••• (guardado; deixe em branco para manter)' : c.exemplo}
+                      placeholder={jaTem ? '••••••••（已保存；留空保持不变）' : c.exemplo}
                       onChange={(e) => setForm({ ...form, config: { ...form.config, [c.id]: e.target.value } })}
                     />
                     {c.dica && <small>{c.dica}</small>}
@@ -185,7 +185,7 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
           )}
           {provForm?.ondePegar && (
             <p className="wa-onde">
-              Onde pegar:{' '}
+              获取方式：{' '}
               <a href={provForm.ondePegar.link} target="_blank" rel="noreferrer">
                 {provForm.ondePegar.texto}
               </a>
@@ -195,20 +195,20 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
           <div className="cargo-checks" style={{ marginTop: 14 }}>
             <label className="rede-check">
               <input type="checkbox" checked={form.respostaAutomatica} onChange={(e) => setForm({ ...form, respostaAutomatica: e.target.checked })} />
-              <span>Responde sozinho (boas-vindas, regras e IA)</span>
+              <span>自动回复（欢迎语、规则和 AI）</span>
             </label>
             <label className="rede-check">
               <input type="checkbox" checked={form.assinar} onChange={(e) => setForm({ ...form, assinar: e.target.checked })} />
-              <span>Assina as mensagens com o nome do atendente</span>
+              <span>消息末尾附带客服姓名</span>
             </label>
           </div>
 
           <div className="rede-acoes">
             <button className="btn btn-quieto" type="button" onClick={() => setForm(null)}>
-              Cancelar
+              取消
             </button>
             <button className="btn btn-acao" type="submit" disabled={ocupado}>
-              {form.id ? 'Salvar' : provForm?.qr ? 'Criar e mostrar o QR' : 'Criar número'}
+              {form.id ? '保存' : provForm?.qr ? '创建并显示二维码' : '创建号码'}
             </button>
           </div>
         </form>
@@ -216,8 +216,8 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
 
       {!numeros.length && !form ? (
         <div className="rede-painel wa-vazio">
-          <strong>Nenhum número ainda</strong>
-          <span>Cadastre o primeiro número desta unidade. Você pode ter quantos quiser, cada um do seu jeito.</span>
+          <strong>暂无号码</strong>
+          <span>添加此门店的第一个号码。您可以添加任意多个号码，各自独立配置。</span>
         </div>
       ) : (
         <ul className="wa-lista">
@@ -232,15 +232,15 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
                       {n.nome}
                       {n.padrao && (
                         <span className="rede-selo">
-                          <Star size={12} aria-hidden="true" /> padrão
+                          <Star size={12} aria-hidden="true" /> 默认
                         </span>
                       )}
                     </div>
                     <div className="rede-unidade-local">
                       {n.provedorNome}
                       {telefoneBonito(n.telefone) ? <span className="num"> · {telefoneBonito(n.telefone)}</span> : null}
-                      {!n.respostaAutomatica ? ' · só atendente' : ''}
-                      {n.assinar ? ' · assina' : ''}
+                      {!n.respostaAutomatica ? ' · 仅人工接待' : ''}
+                      {n.assinar ? ' · 附带姓名' : ''}
                     </div>
                   </div>
                   <span className={`wa-status wa-status-${n.status}`}>{STATUS[n.status]}</span>
@@ -250,21 +250,21 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
 
                 {viaQr && n.status === 'qr' && n.qrDataUrl && (
                   <div className="wa-qr">
-                    <img src={n.qrDataUrl} alt={`QR code para conectar ${n.nome}`} width={220} height={220} />
-                    <span>No celular: WhatsApp → Aparelhos conectados → Conectar aparelho.</span>
+                    <img src={n.qrDataUrl} alt={`连接 ${n.nome} 的二维码`} width={220} height={220} />
+                    <span>在手机上：WhatsApp → 已连接的设备 → 连接设备。</span>
                   </div>
                 )}
 
                 {n.webhookOculto && (
                   <div className="wa-webhook">
-                    <span>O endereço do webhook leva a senha do número: quem tem acesso total copia.</span>
+                    <span>Webhook 地址包含该号码的密码：仅拥有完整权限的用户可复制。</span>
                   </div>
                 )}
                 {n.webhook && (
                   <div className="wa-webhook">
-                    <span>URL do webhook deste número</span>
+                    <span>此号码的 Webhook 地址</span>
                     <button className="btn btn-quieto" type="button" onClick={() => copiar(`${window.location.origin}${n.webhook}`)}>
-                      <Copy size={14} /> Copiar
+                      <Copy size={14} /> 复制
                     </button>
                   </div>
                 )}
@@ -272,11 +272,11 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
                 <div className="wa-acoes">
                   {viaQr && (n.status === 'disconnected' ? (
                     <button className="btn" type="button" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/whatsapp/numeros/${n.id}/conectar`, 'POST'))}>
-                      {n.sessaoSalva ? <Power size={14} /> : <QrCode size={14} />} {n.sessaoSalva ? 'Conectar' : 'Gerar QR'}
+                      {n.sessaoSalva ? <Power size={14} /> : <QrCode size={14} />} {n.sessaoSalva ? '连接' : '生成二维码'}
                     </button>
                   ) : (
-                    <button className="btn btn-quieto" type="button" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/whatsapp/numeros/${n.id}/desconectar`, 'POST'), `${n.nome} desconectado.`)}>
-                      <PowerOff size={14} /> Desconectar
+                    <button className="btn btn-quieto" type="button" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/whatsapp/numeros/${n.id}/desconectar`, 'POST'), `${n.nome} 已断开连接。`)}>
+                      <PowerOff size={14} /> 断开连接
                     </button>
                   ))}
                   <button
@@ -284,11 +284,11 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
                     type="button"
                     onClick={() => setForm({ id: n.id, nome: n.nome, cor: n.cor, provedor: n.provedor, config: { ...n.config }, respostaAutomatica: n.respostaAutomatica, assinar: n.assinar })}
                   >
-                    <Pencil size={14} /> Editar
+                    <Pencil size={14} /> 编辑
                   </button>
                   {!n.padrao && (
-                    <button className="btn btn-quieto" type="button" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/whatsapp/numeros/${n.id}/padrao`, 'POST'), `${n.nome} agora é o padrão.`)}>
-                      <Check size={14} /> Tornar padrão
+                    <button className="btn btn-quieto" type="button" disabled={ocupado} onClick={() => agir(() => chamarRede(`/api/whatsapp/numeros/${n.id}/padrao`, 'POST'), `${n.nome} 已设为默认号码。`)}>
+                      <Check size={14} /> 设为默认
                     </button>
                   )}
                   <button
@@ -298,10 +298,10 @@ export function NumerosWhatsApp({ onToast }: { onToast: (m: string) => void }) {
                     onClick={() => {
                       if (confirmarRemocao !== n.id) return setConfirmarRemocao(n.id);
                       setConfirmarRemocao(null);
-                      agir(() => chamarRede(`/api/whatsapp/numeros/${n.id}`, 'DELETE'), `${n.nome} removido. As conversas continuam salvas.`);
+                      agir(() => chamarRede(`/api/whatsapp/numeros/${n.id}`, 'DELETE'), `${n.nome} 已删除，对话记录仍会保留。`);
                     }}
                   >
-                    <Trash2 size={14} /> {confirmarRemocao === n.id ? 'Confirmar remoção' : 'Remover'}
+                    <Trash2 size={14} /> {confirmarRemocao === n.id ? '确认删除' : '删除'}
                   </button>
                 </div>
               </li>

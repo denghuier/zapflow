@@ -42,12 +42,12 @@ export function notasComoMensagens(contactId) {
 
 export function registerNotasInternasRoutes(app) {
   app.post('/api/contacts/:id/notas', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Só a equipe, logada, escreve nota interna.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录的团队成员可写内部备注。' });
     const contato = db.prepare('SELECT id FROM contacts WHERE id = ?').get(req.params.id);
-    if (!contato) return res.status(404).json({ error: 'Contato não encontrado' });
+    if (!contato) return res.status(404).json({ error: '未找到联系人。' });
     const corpo = String(req.body?.texto || '').trim();
-    if (!corpo) return res.status(400).json({ error: 'A nota está vazia.' });
-    if (corpo.length > MAX_NOTA) return res.status(400).json({ error: `A nota passa de ${MAX_NOTA} caracteres.` });
+    if (!corpo) return res.status(400).json({ error: '备注内容为空。' });
+    if (corpo.length > MAX_NOTA) return res.status(400).json({ error: `备注超过 ${MAX_NOTA} 个字符。` });
     const nota = { id: uid('nota'), created_at: new Date().toISOString() };
     db.prepare('INSERT INTO notas_internas (id, contact_id, autor_id, autor_nome, corpo, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
       nota.id,
@@ -61,11 +61,11 @@ export function registerNotasInternasRoutes(app) {
   });
 
   app.delete('/api/contacts/:id/notas/:notaId', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Só a equipe, logada, mexe em nota interna.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录的团队成员可操作内部备注。' });
     const nota = db.prepare('SELECT * FROM notas_internas WHERE id = ? AND contact_id = ?').get(req.params.notaId, req.params.id);
-    if (!nota) return res.status(404).json({ error: 'Nota não encontrada.' });
+    if (!nota) return res.status(404).json({ error: '未找到该备注。' });
     if (nota.autor_id !== req.authUser.id && !veTodasAsConversas(req)) {
-      return res.status(403).json({ error: 'Só quem escreveu apaga esta nota.' });
+      return res.status(403).json({ error: '仅作者本人可删除此备注。' });
     }
     db.prepare('DELETE FROM notas_internas WHERE id = ?').run(nota.id);
     res.json({ ok: true });

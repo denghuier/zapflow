@@ -69,10 +69,10 @@ function fmtDate(iso?: string | null) {
 }
 
 function fmtMoney(v: number | null | undefined, digits = 2) {
-  if (v == null || !Number.isFinite(Number(v))) return 'Indisponível';
-  return Number(v).toLocaleString('pt-BR', {
+  if (v == null || !Number.isFinite(Number(v))) return '不可用';
+  return Number(v).toLocaleString('zh-CN', {
     style: 'currency',
-    currency: 'BRL',
+    currency: 'CNY',
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -80,32 +80,32 @@ function fmtMoney(v: number | null | undefined, digits = 2) {
 
 function dueBadge(dueDate?: string | null, status?: string) {
   if (!dueDate) return null;
-  if (status === 'paid') return { label: 'Liquidado', tone: 'ok' };
-  if (status === 'refunded') return { label: 'Estornado', tone: 'muted' };
-  if (status === 'canceled') return { label: 'Cancelado', tone: 'muted' };
+  if (status === 'paid') return { label: '已结清', tone: 'ok' };
+  if (status === 'refunded') return { label: '已退款', tone: 'muted' };
+  if (status === 'canceled') return { label: '已取消', tone: 'muted' };
   const today = new Date().toISOString().slice(0, 10);
   const diff = Math.round((new Date(`${dueDate.slice(0, 10)}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86400_000);
-  if (diff < 0) return { label: `Vencido há ${Math.abs(diff)}d`, tone: 'alerta' };
-  if (diff === 0) return { label: 'Vence hoje', tone: 'alerta' };
-  if (diff <= 5) return { label: `Vence em ${diff}d`, tone: 'warn' };
-  return { label: status === 'partial' ? 'Parcial' : 'Em aberto', tone: 'muted' };
+  if (diff < 0) return { label: `已逾期 ${Math.abs(diff)} 天`, tone: 'alerta' };
+  if (diff === 0) return { label: '今天到期', tone: 'alerta' };
+  if (diff <= 5) return { label: `${diff} 天后到期`, tone: 'warn' };
+  return { label: status === 'partial' ? '部分已付' : '未结', tone: 'muted' };
 }
 
 const ORIGIN_LABELS: Record<string, string> = {
-  order: 'Pedido',
-  contract: 'Contrato',
-  campaign: 'Campanha',
-  agent: 'Agente',
-  ai_usage: 'Consumo IA',
-  supplier: 'Fornecedor',
+  order: '订单',
+  contract: '合同',
+  campaign: '活动',
+  agent: '智能体',
+  ai_usage: 'AI 消耗',
+  supplier: '供应商',
   api: 'API',
-  project: 'Projeto',
-  manual: 'Manual',
-  import: 'Extrato',
+  project: '项目',
+  manual: '手动',
+  import: '对账单',
   pix: 'Pix EMVCo',
-  restock: 'Reposição',
-  legacy_expense: 'Despesa',
-  transfer: 'Transferência',
+  restock: '补货',
+  legacy_expense: '支出',
+  transfer: '转账',
 };
 
 const PROVIDER_NAMES: Record<string, string> = {
@@ -114,7 +114,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   gemini: 'Google Gemini',
   grok: 'xAI Grok',
   openrouter: 'OpenRouter',
-  ollama: 'Ollama (Local)',
+  ollama: 'Ollama（本地）',
 };
 
 export function FinanceModule({
@@ -227,7 +227,7 @@ export function FinanceModule({
   const [budgetForm, setBudgetForm] = useState({
     scope_type: 'ai',
     scope_id: '*',
-    scope_label: 'Consumo mensal de IA',
+    scope_label: '每月 AI 消耗',
     period: 'monthly',
     limitBrl: '200',
     enforce_block: false,
@@ -252,7 +252,7 @@ export function FinanceModule({
   });
   const [pixChargeForm, setPixChargeForm] = useState({ amount: '', description: '', contact_id: '', due_date: new Date().toISOString().slice(0, 10) });
   const [lastGeneratedPix, setLastGeneratedPix] = useState<any>(null);
-  const [supForm, setSupForm] = useState({ name: '', phone: '', category: 'Insumos' });
+  const [supForm, setSupForm] = useState({ name: '', phone: '', category: '耗材' });
 
   // Importador CSV/XLSX/OFX
   const [impFile, setImpFile] = useState<{ filename: string; contentBase64: string } | null>(null);
@@ -272,7 +272,7 @@ export function FinanceModule({
       const pPrices = json('/api/finance/v3/ai/prices');
       const pAudit = json('/api/finance/v3/audit');
       const rOv = await pOv;
-      if (!rOv.ok) throw new Error('Falha ao carregar o Financeiro.');
+      if (!rOv.ok) throw new Error('加载财务数据失败。');
       setLoadError('');
       setOv(rOv);
       setLoading(false);
@@ -288,7 +288,7 @@ export function FinanceModule({
         emitZapFlowSync(['finance', 'dashboard', 'kanban']);
       }
     } catch {
-      setLoadError('Não foi possível carregar os dados financeiros.');
+      setLoadError('无法加载财务数据。');
     } finally {
       setLoading(false);
     }
@@ -443,10 +443,10 @@ export function FinanceModule({
         body: JSON.stringify({ filename: file.name, contentBase64 }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao ler extrato.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '读取对账单失败。');
       setImpPreview(out);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Erro ao analisar arquivo.');
+      toast(err instanceof Error ? err.message : '分析文件失败。');
     } finally {
       setImpBusy(false);
     }
@@ -462,14 +462,14 @@ export function FinanceModule({
         body: JSON.stringify({ ...impFile, accountId: fluxAccountFilter !== 'all' ? fluxAccountFilter : 'acc_main' }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Erro ao importar.');
-      toast(`Importado: ${out.inserted} lançamento(s) (${out.duplicatesSkipped} duplicados ignorados).`);
+      if (!r.ok || !out.ok) throw new Error(out.error || '导入失败。');
+      toast(`已导入 ${out.inserted} 条账目（忽略 ${out.duplicatesSkipped} 条重复）。`);
       setImpFile(null);
       setImpPreview(null);
       setDrawer(null);
       await loadAll(true);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Erro na importação.');
+      toast(err instanceof Error ? err.message : '导入失败。');
     } finally {
       setImpBusy(false);
     }
@@ -479,18 +479,18 @@ export function FinanceModule({
     const eligible = filteredEntries.filter(
       (e) => selectedEntryIds.includes(e.id) && ['pending', 'partial', 'overdue', 'planned'].includes(e.status) && ['income', 'expense'].includes(e.entry_type)
     );
-    if (!eligible.length) return toast('Selecione lançamentos em aberto para liquidar.');
+    if (!eligible.length) return toast('请选择未结账目进行结算。');
     let okCount = 0;
     for (const e of eligible) {
       const r = await fetch(`/api/finance/v3/entries/${e.id}/payment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ method: 'pix', note: 'Liquidação em lote' }),
+        body: JSON.stringify({ method: 'pix', note: '批量结算' }),
       });
       if (r.ok) okCount += 1;
     }
     setSelectedEntryIds([]);
-    toast(`${okCount} lançamento(s) liquidado(s).`);
+    toast(`已结算 ${okCount} 条账目。`);
     await loadAll();
   };
 
@@ -503,7 +503,7 @@ export function FinanceModule({
         <div className="trk-empty">
           <strong>{loadError}</strong>
           <button type="button" className="btn btn-acao" onClick={() => loadAll(false)}>
-            Tentar novamente
+            重试
           </button>
         </div>
       </section>
@@ -546,9 +546,9 @@ export function FinanceModule({
       (arr || []).slice(0, 10).map((x) => ({
         key: x.key,
         label: x.label,
-        sub: `${x.calls} chamadas · ${(x.inputTokens + x.outputTokens).toLocaleString('pt-BR')} tokens`,
+        sub: `${x.calls} 次调用 · ${(x.inputTokens + x.outputTokens).toLocaleString('zh-CN')} tokens`,
         value: x.costBrl || x.calls,
-        display: x.unavailableCalls === x.calls ? 'Indisponível' : fmtMoney(x.costBrl, 4),
+        display: x.unavailableCalls === x.calls ? '不可用' : fmtMoney(x.costBrl, 4),
         tone: 'azul' as const,
       }));
     if (aiInvestigateTab === 'agents') return mapList(ai.byAgent);
@@ -563,7 +563,7 @@ export function FinanceModule({
         .map((x: any) => ({
           key: String(x.key).replace('consult:', ''),
           label: x.label,
-          sub: `${x.calls} chamadas · ${(x.inputTokens + x.outputTokens).toLocaleString('pt-BR')} tokens`,
+          sub: `${x.calls} 次调用 · ${(x.inputTokens + x.outputTokens).toLocaleString('zh-CN')} tokens`,
           value: x.costBrl || x.calls,
           display: fmtMoney(x.costBrl, 4),
           tone: 'ink' as const,
@@ -576,16 +576,16 @@ export function FinanceModule({
     <div className="miolo trk fin3">
       {/* Toolbar limpa e estável com 7 sub-abas + período + CTA principal */}
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Seções do Financeiro">
+        <div className="segmentado" role="tablist" aria-label="财务分区">
           {(
             [
-              ['visao', 'Visão geral'],
-              ['fluxo', 'Fluxo de caixa'],
-              ['lancamentos', 'Receitas & Despesas'],
-              ['contratos', `Contratos${(ov?.contracts || []).length ? ` (${ov.contracts.length})` : ''}`],
-              ['ia', 'Consumo de IA'],
-              ['rentabilidade', 'Rentabilidade'],
-              ['fechamento', 'Fechamento'],
+              ['visao', '概览'],
+              ['fluxo', '现金流'],
+              ['lancamentos', '收支'],
+              ['contratos', `合同${(ov?.contracts || []).length ? `（${ov.contracts.length}）` : ''}`],
+              ['ia', 'AI 消耗'],
+              ['rentabilidade', '盈利能力'],
+              ['fechamento', '结账'],
             ] as [FinSubTab, string][]
           ).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={sub === id} className={sub === id ? 'active' : ''} onClick={() => setSub(id)}>
@@ -595,10 +595,10 @@ export function FinanceModule({
         </div>
 
         <div className="trk-toolbar-right">
-          <div className="trk-period" role="group" aria-label="Janela financeira">
+          <div className="trk-period" role="group" aria-label="财务周期">
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" className={days === d ? 'on' : ''} onClick={() => setDays(d)}>
-                {d}d
+                {d} 天
               </button>
             ))}
           </div>
@@ -610,7 +610,7 @@ export function FinanceModule({
               setDrawer('entry');
             }}
           >
-            <Plus size={15} /> Novo lançamento
+            <Plus size={15} /> 新建账目
           </button>
         </div>
       </div>
@@ -625,14 +625,14 @@ export function FinanceModule({
             <article className="bento-card trk-kpi trk-kpi-ink">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Saldo disponível</div>
-                  <div className="bento-sub">{accountsList.length} conta(s) · caixa líquido {days}d</div>
+                  <div className="bento-title">可用余额</div>
+                  <div className="bento-sub">{accountsList.length} 个账号 · {days} 天净现金</div>
                 </div>
                 <span className="trk-kpi-ico"><Landmark size={15} /></span>
               </div>
               <div className="bento-big mono">{fmtMoney(s.accountsBalanceBrl ?? 0)}</div>
               <div className="trk-roas">
-                <span>Fluxo realizado ({days}d)</span>
+                <span>已实现流水（{days} 天）</span>
                 <strong className="mono">{fmtMoney(s.cashFlowNetBrl ?? 0)}</strong>
               </div>
             </article>
@@ -641,8 +641,8 @@ export function FinanceModule({
             <article className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Receita recebida</div>
-                  <div className="bento-sub">Caixa efetivo · últimos {days}d</div>
+                  <div className="bento-title">已收收入</div>
+                  <div className="bento-sub">实际现金 · 最近 {days} 天</div>
                 </div>
                 {cmp.deltasPct?.received != null && (
                   <span className={`fin-delta mono ${cmp.deltasPct.received >= 0 ? 'is-up' : 'is-down'}`}>
@@ -653,7 +653,7 @@ export function FinanceModule({
               </div>
               <div className="bento-big mono">{fmtMoney(s.receivedBrl ?? 0)}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Faturado (competência)</span>
+                <span className="bento-meta-k">已开票（权责发生）</span>
                 <span className="bento-meta-v mono">{fmtMoney(s.billedBrl ?? 0)}</span>
               </div>
             </article>
@@ -662,18 +662,18 @@ export function FinanceModule({
             <article className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">A receber</div>
+                  <div className="bento-title">待收款</div>
                   <div className="bento-sub">
-                    {s.arOverdueBrl > 0 ? `${fmtMoney(s.arOverdueBrl)} vencido(s)` : `${s.arOpenCount || 0} título(s) em aberto`}
+                    {s.arOverdueBrl > 0 ? `已逾期 ${fmtMoney(s.arOverdueBrl)}` : `${s.arOpenCount || 0} 笔未结款项`}
                   </div>
                 </div>
-                <button type="button" className="trk-icon-btn" aria-label="Abrir contas a receber" onClick={() => { setEntryFilter('ar'); setSub('lancamentos'); }}>
+                <button type="button" className="trk-icon-btn" aria-label="打开应收款" onClick={() => { setEntryFilter('ar'); setSub('lancamentos'); }}>
                   <ArrowUpRight size={14} />
                 </button>
               </div>
               <div className="bento-big mono">{fmtMoney(s.arOpenBrl ?? 0)}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">A pagar em aberto</span>
+                <span className="bento-meta-k">未结应付款</span>
                 <span className="bento-meta-v mono">{fmtMoney(s.apOpenBrl ?? 0)}</span>
               </div>
             </article>
@@ -682,16 +682,16 @@ export function FinanceModule({
             <article className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Resultado gerencial</div>
+                  <div className="bento-title">管理结果</div>
                   <div className="bento-sub">
-                    Margem: {s.operatingMarginPct != null ? `${s.operatingMarginPct}%` : 'Indisponível'}
+                    利润率：{s.operatingMarginPct != null ? `${s.operatingMarginPct}%` : '不可用'}
                   </div>
                 </div>
                 <span className="trk-kpi-ico"><Wallet size={15} /></span>
               </div>
               <div className="bento-big mono">{fmtMoney(s.operatingResultBrl ?? 0)}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Despesas ({days}d)</span>
+                <span className="bento-meta-k">支出（{days} 天）</span>
                 <span className="bento-meta-v mono">{fmtMoney(s.competenceExpensesBrl ?? 0)}</span>
               </div>
             </article>
@@ -702,20 +702,20 @@ export function FinanceModule({
             <section className="trk-panel">
               <div className="trk-panel-head trk-jr-toolbar">
                 <div>
-                  <h3>Fluxo financeiro ({days}d)</h3>
-                  <p>Entradas realizadas em sólido, a receber previsto em hachura diagonal e saídas pagas — sem séries inventadas.</p>
+                  <h3>资金流水（{days} 天）</h3>
+                  <p>实收以实心显示，预计应收以斜纹显示，已付支出已列出——不虚构数据序列。</p>
                 </div>
                 <div className="trk-inline-actions">
-                  <div className="trk-period" role="group" aria-label="Modo do gráfico">
-                    <button type="button" className={chartStyle === 'bars' ? 'on' : ''} onClick={() => setChartStyle('bars')}>Barras</button>
-                    <button type="button" className={chartStyle === 'line' ? 'on' : ''} onClick={() => setChartStyle('line')}>Curva</button>
+                  <div className="trk-period" role="group" aria-label="图表模式">
+                    <button type="button" className={chartStyle === 'bars' ? 'on' : ''} onClick={() => setChartStyle('bars')}>柱状</button>
+                    <button type="button" className={chartStyle === 'line' ? 'on' : ''} onClick={() => setChartStyle('line')}>曲线</button>
                   </div>
                   <button
                     type="button"
                     className="btn btn-quieto"
-                    onClick={() => openConsult(`Investigue este período financeiro de ${days} dias: saldo disponível, recebimentos pendentes, despesas e resultado gerencial.`)}
+                    onClick={() => openConsult(`请分析最近 ${days} 天的财务情况：可用余额、待收款、支出和管理结果。`)}
                   >
-                    <Bot size={13} /> Investigar período
+                    <Bot size={13} /> 分析该期间
                   </button>
                 </div>
               </div>
@@ -724,13 +724,13 @@ export function FinanceModule({
 
               <div className="fin-chart-foot">
                 <div className="fin-legend">
-                  <span><i className="fin-dot is-in" /> Recebido (caixa)</span>
-                  <span><i className="fin-dot is-prev-hatch" /> A receber (previsto)</span>
-                  <span><i className="fin-dot is-out" /> Saídas pagas</span>
+                  <span><i className="fin-dot is-in" /> 已收（现金）</span>
+                  <span><i className="fin-dot is-prev-hatch" /> 待收（预计）</span>
+                  <span><i className="fin-dot is-out" /> 已付支出</span>
                 </div>
                 {cmp.previousPeriod && (
                   <span className="fin-cmp-note mono">
-                    Período anterior ({days}d): Recebido {fmtMoney(cmp.previousPeriod.receivedBrl)} · Despesas {fmtMoney(cmp.previousPeriod.expensesBrl)}
+                    上一周期（{days} 天）：已收 {fmtMoney(cmp.previousPeriod.receivedBrl)} · 支出 {fmtMoney(cmp.previousPeriod.expensesBrl)}
                   </span>
                 )}
               </div>
@@ -739,11 +739,11 @@ export function FinanceModule({
             <section className="trk-panel fin-health-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Saúde & Atenção</h3>
-                  <p>Índice de caixa e pendências reais</p>
+                  <h3>健康度与提醒</h3>
+                  <p>现金指数与实际待办</p>
                 </div>
                 <button type="button" className="btn btn-quieto" onClick={() => setSub('fechamento')}>
-                  Fechamento <ArrowRight size={13} />
+                  结账 <ArrowRight size={13} />
                 </button>
               </div>
 
@@ -751,12 +751,12 @@ export function FinanceModule({
                 value={s.healthScore ?? null}
                 subtitle={
                   s.healthScore == null
-                    ? 'Aguardando movimentações para calcular índice.'
+                    ? '等待收支流水以计算指数。'
                     : s.receivedBrl === 0 && s.arOpenBrl > 0
-                      ? 'Há faturamento pendente de recebimento — confirme pagamentos reais.'
+                      ? '存在待收款项——请确认实际收款。'
                       : s.apOverdueBrl > 0
-                        ? `Atenção: ${fmtMoney(s.apOverdueBrl)} em contas a pagar vencidas.`
-                        : 'Caixa monitorado com base nas liquidações confirmadas.'
+                        ? `注意：${fmtMoney(s.apOverdueBrl)} 的应付款已逾期。`
+                        : '现金依据已确认的结算进行监控。'
                 }
               />
 
@@ -764,34 +764,34 @@ export function FinanceModule({
               <div className="fin-ops-list">
                 <button type="button" className="fin-ops-row" onClick={() => { setEntryFilter('ar'); setSub('lancamentos'); }}>
                   <div>
-                    <strong>Recebimentos pendentes</strong>
-                    <span>{pendingReceivables.length} título(s){s.arOverdueBrl > 0 ? ` · ${fmtMoney(s.arOverdueBrl)} vencido(s)` : ''}</span>
+                    <strong>待收款项</strong>
+                    <span>{pendingReceivables.length} 笔款项{s.arOverdueBrl > 0 ? ` · 已逾期 ${fmtMoney(s.arOverdueBrl)}` : ''}</span>
                   </div>
                   <b className="mono">{fmtMoney(s.arOpenBrl ?? 0)}</b>
                 </button>
 
                 <button type="button" className="fin-ops-row" onClick={() => { setEntryFilter('ap'); setSub('lancamentos'); }}>
                   <div>
-                    <strong>Próximos pagamentos</strong>
-                    <span>{pendingPayables.length} título(s) a pagar</span>
+                    <strong>近期应付款</strong>
+                    <span>{pendingPayables.length} 笔应付款</span>
                   </div>
                   <b className="mono">{fmtMoney(s.apOpenBrl ?? 0)}</b>
                 </button>
 
                 <button type="button" className="fin-ops-row" onClick={() => setSub('contratos')}>
                   <div>
-                    <strong>Contratos & renovações</strong>
-                    <span>{expiringContracts.length} próximo(s) do vencimento</span>
+                    <strong>合同与续约</strong>
+                    <span>{expiringContracts.length} 个即将到期</span>
                   </div>
-                  <b className="mono">{(ov?.contracts || []).length} ativo(s)</b>
+                  <b className="mono">{(ov?.contracts || []).length} 个生效</b>
                 </button>
 
                 <button type="button" className="fin-ops-row" onClick={() => setSub('ia')}>
                   <div>
-                    <strong>Consumo de IA ({days}d)</strong>
-                    <span>{s.aiCalls || 0} chamadas · {(s.aiTokens || 0).toLocaleString('pt-BR')} tokens</span>
+                    <strong>AI 消耗（{days} 天）</strong>
+                    <span>{s.aiCalls || 0} 次调用 · {(s.aiTokens || 0).toLocaleString('zh-CN')} tokens</span>
                   </div>
-                  <b className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : 'Sem consumo'}</b>
+                  <b className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : '无消耗'}</b>
                 </button>
               </div>
             </section>
@@ -802,15 +802,15 @@ export function FinanceModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Distribuição de despesas ({days}d)</h3>
-                  <p>Categorias liquidadas e previstas, incluindo IA e mídia paga sem dupla contagem.</p>
+                  <h3>支出分布（{days} 天）</h3>
+                  <p>已结算和预计的类别，包含 AI 与付费媒体，不重复计算。</p>
                 </div>
-                <button type="button" className="btn btn-quieto" onClick={() => openConsult('Identifique minhas maiores despesas e diga quais posso revisar.')}>
-                  <Bot size={13} /> Revisar despesas
+                <button type="button" className="btn btn-quieto" onClick={() => openConsult('找出我最大的支出，并告诉我哪些可以优化。')}>
+                  <Bot size={13} /> 检查支出
                 </button>
               </div>
               {(ov?.expenseBreakdown || []).length === 0 ? (
-                <p className="cli-d-muted">Nenhuma despesa registrada nos últimos {days} dias.</p>
+                <p className="cli-d-muted">最近 {days} 天没有登记支出。</p>
               ) : (
                 <HorizontalRankBars
                   items={(ov.expenseBreakdown || []).slice(0, 6).map((x: any, idx: number) => ({
@@ -827,22 +827,22 @@ export function FinanceModule({
             {/* Referência Macro (secundária, discreta, como pedido no item 3) */}
             <aside className="fin-macro-bar">
               <div className="fin-macro-head">
-                <span>Referência de mercado (BCB)</span>
+                <span>市场参考（BCB）</span>
                 <button type="button" className="btn btn-quieto" disabled={marketPulse.loading} onClick={loadMarketPulse}>
-                  <RefreshCw size={12} /> {marketPulse.loading ? 'Atualizando…' : 'Atualizar'}
+                  <RefreshCw size={12} /> {marketPulse.loading ? '更新中…' : '更新'}
                 </button>
               </div>
               <div className="fin-macro-metrics">
                 <div>
-                  <span>USD / BRL</span>
-                  <strong className="mono">{marketPulse.usd || (fxRates[0] ? `R$ ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
+                  <span>USD / CNY</span>
+                  <strong className="mono">{marketPulse.usd || (fxRates[0] ? `¥ ${Number(fxRates[0].rate).toFixed(2)}` : '—')}</strong>
                 </div>
                 <div>
-                  <span>Taxa SELIC</span>
+                  <span>SELIC 利率</span>
                   <strong className="mono">{marketPulse.selic || '—'}</strong>
                 </div>
                 <div>
-                  <span>Negociado (propostas)</span>
+                  <span>已谈成（提案）</span>
                   <strong className="mono">{fmtMoney(s.negotiatedBrl ?? 0)}</strong>
                 </div>
               </div>
@@ -858,19 +858,19 @@ export function FinanceModule({
         <>
           <div className="fin-strip-5">
             <div className="fin-strip-cell">
-              <span>Saldo inicial</span>
+              <span>期初余额</span>
               <strong className="mono">{fmtMoney(chronologicalLedger.initialBrl)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>+ Entradas realizadas</span>
+              <span>+ 已实现收入</span>
               <strong className="mono is-ok">{fmtMoney(s.receivedBrl ?? 0)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>− Saídas pagas</span>
+              <span>− 已付支出</span>
               <strong className="mono">{fmtMoney(s.paidExpensesBrl ?? 0)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>= Saldo atual</span>
+              <span>= 当前余额</span>
               <strong className="mono">
                 {fmtMoney(
                   fluxAccountFilter === 'all'
@@ -880,7 +880,7 @@ export function FinanceModule({
               </strong>
             </div>
             <div className={`fin-strip-cell ${cashRisk ? 'is-risk' : ''}`}>
-              <span>Saldo previsto (30d)</span>
+              <span>预计余额（30 天）</span>
               <strong className="mono">{fmtMoney(ov?.forecast?.projectedEndBalanceBrl ?? 0)}</strong>
             </div>
           </div>
@@ -889,7 +889,7 @@ export function FinanceModule({
             <div className="fin-risk-banner" role="alert">
               <AlertTriangle size={15} />
               <span>
-                Risco de insuficiência de caixa nos próximos 30 dias: saldo projetado de <b className="mono">{fmtMoney(ov.forecast.projectedEndBalanceBrl)}</b> com base nos compromissos já lançados.
+                未来 30 天存在现金不足风险：基于已登记承诺，预计余额为 <b className="mono">{fmtMoney(ov.forecast.projectedEndBalanceBrl)}</b>。
               </span>
             </div>
           )}
@@ -898,26 +898,26 @@ export function FinanceModule({
             <section className="trk-panel">
               <div className="trk-panel-head trk-jr-toolbar">
                 <div>
-                  <h3>Evolução & Extrato Cronológico</h3>
-                  <p>Filtre por conta e alterne entre caixa realizado e previsto.</p>
+                  <h3>走势与时间流水</h3>
+                  <p>按账号筛选，并在实际与预计现金流之间切换。</p>
                 </div>
                 <div className="trk-inline-actions">
-                  <select className="trk-assign-select" aria-label="Filtrar por conta" value={fluxAccountFilter} onChange={(e) => setFluxAccountFilter(e.target.value)}>
-                    <option value="all">Todas as contas</option>
+                  <select className="trk-assign-select" aria-label="按账号筛选" value={fluxAccountFilter} onChange={(e) => setFluxAccountFilter(e.target.value)}>
+                    <option value="all">全部账号</option>
                     {accountsList.map((a: any) => (
                       <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                   </select>
-                  <div className="trk-period" role="group" aria-label="Realizado ou previsto">
-                    <button type="button" className={chartMode === 'both' ? 'on' : ''} onClick={() => setChartMode('both')}>Ambos</button>
-                    <button type="button" className={chartMode === 'realized' ? 'on' : ''} onClick={() => setChartMode('realized')}>Realizado</button>
-                    <button type="button" className={chartMode === 'forecast' ? 'on' : ''} onClick={() => setChartMode('forecast')}>Previsto</button>
+                  <div className="trk-period" role="group" aria-label="实际或预计">
+                    <button type="button" className={chartMode === 'both' ? 'on' : ''} onClick={() => setChartMode('both')}>两者</button>
+                    <button type="button" className={chartMode === 'realized' ? 'on' : ''} onClick={() => setChartMode('realized')}>实际</button>
+                    <button type="button" className={chartMode === 'forecast' ? 'on' : ''} onClick={() => setChartMode('forecast')}>预计</button>
                   </div>
                   <button type="button" className="btn" onClick={() => setDrawer('transfer')}>
-                    <ArrowLeftRight size={13} /> Transferir
+                    <ArrowLeftRight size={13} /> 转账
                   </button>
                   <button type="button" className="btn" onClick={() => setDrawer('import')}>
-                    <Upload size={13} /> Importar extrato
+                    <Upload size={13} /> 导入对账单
                   </button>
                 </div>
               </div>
@@ -928,16 +928,16 @@ export function FinanceModule({
                 <table className="trk-tbl">
                   <thead>
                     <tr>
-                      <th>Data</th>
-                      <th>Movimentação</th>
-                      <th>Status</th>
-                      <th className="r">Valor</th>
-                      <th className="r">Saldo acum.</th>
+                      <th>日期</th>
+                      <th>收支</th>
+                      <th>状态</th>
+                      <th className="r">金额</th>
+                      <th className="r">累计余额</th>
                     </tr>
                   </thead>
                   <tbody>
                     {chronologicalLedger.rows.length === 0 ? (
-                      <tr><td colSpan={5} className="cli-d-muted">Sem movimentações neste recorte.</td></tr>
+                      <tr><td colSpan={5} className="cli-d-muted">此范围内暂无收支。</td></tr>
                     ) : (
                       chronologicalLedger.rows.slice(0, 30).map((e: any) => {
                         const badge = dueBadge(e.due_date, e.status);
@@ -975,8 +975,8 @@ export function FinanceModule({
               <section className="trk-panel">
                 <div className="trk-panel-head">
                   <div>
-                    <h3>Contas financeiras</h3>
-                    <p>Saldos líquidos confirmados</p>
+                    <h3>财务账号</h3>
+                    <p>已确认净余额</p>
                   </div>
                 </div>
                 <div className="trk-flat-list">
@@ -995,18 +995,18 @@ export function FinanceModule({
               <section className="trk-panel">
                 <div className="trk-panel-head">
                   <div>
-                    <h3>DRE Gerencial ({days}d)</h3>
-                    <p>Competência interna · não fiscal</p>
+                    <h3>管理损益表（{days} 天）</h3>
+                    <p>内部权责口径 · 非税务</p>
                   </div>
                 </div>
                 <ul className="trk-cov-list">
-                  <li><span>Receita bruta</span><strong className="mono">{fmtMoney(dre.grossRevenueBrl ?? 0)}</strong></li>
-                  <li><span>(−) Deduções e estornos</span><strong className="mono">− {fmtMoney(dre.deductionsBrl ?? 0)}</strong></li>
-                  <li><span>(=) Receita líquida</span><strong className="mono">{fmtMoney(dre.netRevenueBrl ?? 0)}</strong></li>
-                  <li><span>(−) Custos diretos + IA</span><strong className="mono">− {fmtMoney(dre.directCostsBrl ?? 0)}</strong></li>
-                  <li><span>(=) Margem bruta</span><strong className="mono">{fmtMoney(dre.grossMarginBrl ?? 0)}</strong></li>
-                  <li><span>(−) Despesas operacionais</span><strong className="mono">− {fmtMoney(dre.operatingExpensesBrl ?? 0)}</strong></li>
-                  <li><span>(=) Resultado gerencial</span><strong className="mono">{fmtMoney(dre.netResultBrl ?? 0)}</strong></li>
+                  <li><span>营业收入</span><strong className="mono">{fmtMoney(dre.grossRevenueBrl ?? 0)}</strong></li>
+                  <li><span>(−) 扣减与退款</span><strong className="mono">− {fmtMoney(dre.deductionsBrl ?? 0)}</strong></li>
+                  <li><span>(=) 净收入</span><strong className="mono">{fmtMoney(dre.netRevenueBrl ?? 0)}</strong></li>
+                  <li><span>(−) 直接成本 + AI</span><strong className="mono">− {fmtMoney(dre.directCostsBrl ?? 0)}</strong></li>
+                  <li><span>(=) 毛利</span><strong className="mono">{fmtMoney(dre.grossMarginBrl ?? 0)}</strong></li>
+                  <li><span>(−) 运营支出</span><strong className="mono">− {fmtMoney(dre.operatingExpensesBrl ?? 0)}</strong></li>
+                  <li><span>(=) 管理结果</span><strong className="mono">{fmtMoney(dre.netResultBrl ?? 0)}</strong></li>
                 </ul>
               </section>
             </div>
@@ -1022,25 +1022,25 @@ export function FinanceModule({
           <div className="trk-panel-head trk-jr-toolbar">
             <div className="cli-chips">
               <button type="button" className={`cli-chip ${lancSection === 'ledger' ? 'on' : ''}`} onClick={() => setLancSection('ledger')}>
-                Lançamentos ({(ov?.entries || []).length})
+                账目（{(ov?.entries || []).length}）
               </button>
               <button type="button" className={`cli-chip ${lancSection === 'pix' ? 'on' : ''}`} onClick={() => setLancSection('pix')}>
-                Pix Real EMVCo ({(ov?.pixCharges || []).length})
+                Pix 实收 EMVCo（{(ov?.pixCharges || []).length}）
               </button>
               <button type="button" className={`cli-chip ${lancSection === 'stock' ? 'on' : ''}`} onClick={() => setLancSection('stock')}>
-                Fornecedores & Reposição ({lowStock.length})
+                供应商与补货（{lowStock.length}）
               </button>
             </div>
 
             <div className="trk-inline-actions">
               {lancSection === 'pix' && (
                 <>
-                  <button type="button" className="btn" onClick={() => setDrawer('pix_config')}><QrCode size={14} /> Chave Pix</button>
-                  <button type="button" className="btn btn-acao" onClick={() => setDrawer('pix_charge')}><Plus size={14} /> Nova cobrança Pix</button>
+                  <button type="button" className="btn" onClick={() => setDrawer('pix_config')}><QrCode size={14} /> Pix 收款码</button>
+                  <button type="button" className="btn btn-acao" onClick={() => setDrawer('pix_charge')}><Plus size={14} /> 新建 Pix 收款</button>
                 </>
               )}
               {lancSection === 'stock' && (
-                <button type="button" className="btn btn-acao" onClick={() => setDrawer('supplier')}><Plus size={14} /> Novo fornecedor</button>
+                <button type="button" className="btn btn-acao" onClick={() => setDrawer('supplier')}><Plus size={14} /> 新建供应商</button>
               )}
             </div>
           </div>
@@ -1050,19 +1050,19 @@ export function FinanceModule({
               {/* Resumo financeiro dinâmico dos registros filtrados */}
               <div className="fin-strip-4">
                 <div className="fin-strip-cell">
-                  <span>Registros exibidos</span>
+                  <span>显示记录</span>
                   <strong className="mono">{filteredEntries.length}</strong>
                 </div>
                 <div className="fin-strip-cell">
-                  <span>Saldo filtrado</span>
+                  <span>筛选后结余</span>
                   <strong className="mono">{fmtMoney(filteredTotals.total)}</strong>
                 </div>
                 <div className="fin-strip-cell">
-                  <span>Liquidado</span>
+                  <span>已结清</span>
                   <strong className="mono">{fmtMoney(filteredTotals.paid)}</strong>
                 </div>
                 <div className="fin-strip-cell">
-                  <span>Em aberto {filteredTotals.overdue > 0 ? `(vencido ${fmtMoney(filteredTotals.overdue)})` : ''}</span>
+                  <span>未结 {filteredTotals.overdue > 0 ? `（已逾期 ${fmtMoney(filteredTotals.overdue)}）` : ''}</span>
                   <strong className="mono">{fmtMoney(filteredTotals.open)}</strong>
                 </div>
               </div>
@@ -1072,11 +1072,11 @@ export function FinanceModule({
                 <div className="cli-chips">
                   {(
                     [
-                      ['all', 'Todos'],
-                      ['ar', 'A Receber'],
-                      ['ap', 'A Pagar'],
-                      ['paid', 'Liquidados'],
-                      ['overdue', 'Vencidos'],
+                      ['all', '全部'],
+                      ['ar', '待收款'],
+                      ['ap', '待付款'],
+                      ['paid', '已结清'],
+                      ['overdue', '已逾期'],
                     ] as [typeof entryFilter, string][]
                   ).map(([k, lbl]) => (
                     <button key={k} type="button" className={`cli-chip ${entryFilter === k ? 'on' : ''}`} onClick={() => setEntryFilter(k)}>
@@ -1088,25 +1088,25 @@ export function FinanceModule({
                 <div className="cli-filters-right">
                   <label className="cli-search">
                     <Search size={14} />
-                    <input value={entrySearch} onChange={(e) => setEntrySearch(e.target.value)} placeholder="Buscar descrição ou categoria…" />
+                    <input value={entrySearch} onChange={(e) => setEntrySearch(e.target.value)} placeholder="搜索描述或类别…" />
                   </label>
-                  <select className="trk-assign-select" aria-label="Origem" value={entryOriginFilter} onChange={(e) => setEntryOriginFilter(e.target.value)}>
-                    <option value="all">Todas origens</option>
+                  <select className="trk-assign-select" aria-label="来源" value={entryOriginFilter} onChange={(e) => setEntryOriginFilter(e.target.value)}>
+                    <option value="all">全部来源</option>
                     {Object.entries(ORIGIN_LABELS).map(([k, lbl]) => (
                       <option key={k} value={k}>{lbl}</option>
                     ))}
                   </select>
-                  <select className="trk-assign-select" aria-label="Conta" value={entryAccountFilter} onChange={(e) => setEntryAccountFilter(e.target.value)}>
-                    <option value="all">Todas contas</option>
+                  <select className="trk-assign-select" aria-label="账号" value={entryAccountFilter} onChange={(e) => setEntryAccountFilter(e.target.value)}>
+                    <option value="all">全部账号</option>
                     {accountsList.map((a: any) => (
                       <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                   </select>
-                  <select className="trk-assign-select" aria-label="Ordenação" value={entrySort} onChange={(e) => setEntrySort(e.target.value as any)}>
-                    <option value="due_desc">Vencimento ↓</option>
-                    <option value="due_asc">Vencimento ↑</option>
-                    <option value="amount_desc">Maior valor</option>
-                    <option value="amount_asc">Menor valor</option>
+                  <select className="trk-assign-select" aria-label="排序" value={entrySort} onChange={(e) => setEntrySort(e.target.value as any)}>
+                    <option value="due_desc">到期日 ↓</option>
+                    <option value="due_asc">到期日 ↑</option>
+                    <option value="amount_desc">金额从高到低</option>
+                    <option value="amount_asc">金额从低到高</option>
                   </select>
                 </div>
               </div>
@@ -1114,13 +1114,13 @@ export function FinanceModule({
               {/* Barra contextual de seleção múltipla */}
               {selectedEntryIds.length > 0 && (
                 <div className="fin-batch-bar">
-                  <span><b>{selectedEntryIds.length}</b> selecionado(s)</span>
+                  <span><b>{selectedEntryIds.length}</b> 项已选</span>
                   <div className="trk-inline-actions">
                     <button type="button" className="btn btn-acao" onClick={batchPaySelected}>
-                      <Check size={14} /> Liquidar selecionados
+                      <Check size={14} /> 结算所选
                     </button>
                     <button type="button" className="btn btn-quieto" onClick={() => setSelectedEntryIds([])}>
-                      Limpar seleção
+                      清除选择
                     </button>
                   </div>
                 </div>
@@ -1133,23 +1133,23 @@ export function FinanceModule({
                       <th style={{ width: 32 }}>
                         <input
                           type="checkbox"
-                          aria-label="Selecionar todos"
+                          aria-label="全选"
                           checked={filteredEntries.length > 0 && selectedEntryIds.length === filteredEntries.length}
                           onChange={(e) => setSelectedEntryIds(e.target.checked ? filteredEntries.map((x: any) => x.id) : [])}
                         />
                       </th>
-                      <th>Lançamento</th>
-                      <th>Origem</th>
-                      <th>Vencimento</th>
-                      <th>Situação</th>
-                      <th className="r">Valor</th>
-                      <th className="r">Em aberto</th>
-                      <th className="r">Ação</th>
+                      <th>账目</th>
+                      <th>来源</th>
+                      <th>到期日</th>
+                      <th>状态</th>
+                      <th className="r">金额</th>
+                      <th className="r">未结</th>
+                      <th className="r">操作</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredEntries.length === 0 ? (
-                      <tr><td colSpan={8} className="cli-d-muted">Nenhum lançamento encontrado com os filtros aplicados.</td></tr>
+                      <tr><td colSpan={8} className="cli-d-muted">没有符合当前筛选条件的账目。</td></tr>
                     ) : (
                       filteredEntries.map((e: any) => {
                         const badge = dueBadge(e.due_date, e.status);
@@ -1167,7 +1167,7 @@ export function FinanceModule({
                             <td onClick={(ev) => ev.stopPropagation()}>
                               <input
                                 type="checkbox"
-                                aria-label={`Selecionar ${e.title}`}
+                                aria-label={`选择 ${e.title}`}
                                 checked={isSelected}
                                 onChange={(ev) =>
                                   setSelectedEntryIds((prev) =>
@@ -1180,7 +1180,7 @@ export function FinanceModule({
                               <strong>{e.title}</strong>
                               <div className="trk-tbl-sub">
                                 {e.category_name}
-                                {e.installment_total > 1 ? ` · Parcela ${e.installment_no}/${e.installment_total}` : ''}
+                                {e.installment_total > 1 ? ` · 第 ${e.installment_no}/${e.installment_total} 期` : ''}
                               </div>
                             </td>
                             <td className="trk-tbl-sub">{ORIGIN_LABELS[e.origin_type] || e.origin_type}</td>
@@ -1204,7 +1204,7 @@ export function FinanceModule({
                                     setDrawer('pay_entry');
                                   }}
                                 >
-                                  {isInc ? 'Receber' : 'Pagar'}
+                                  {isInc ? '收款' : '付款'}
                                 </button>
                               ) : (
                                 <button
@@ -1215,7 +1215,7 @@ export function FinanceModule({
                                     setDrawer('entry_detail');
                                   }}
                                 >
-                                  Detalhes
+                                  详情
                                 </button>
                               )}
                             </td>
@@ -1233,10 +1233,10 @@ export function FinanceModule({
             <div className="trk-flat-list">
               <div className="trk-flat-item">
                 <div className="trk-flat-main">
-                  <strong>Chave Pix EMVCo BACEN</strong>
-                  <span>{pixCfg.key ? `${pixCfg.key} · ${pixCfg.merchantName} (${pixCfg.city})` : 'Nenhuma chave configurada.'}</span>
+                  <strong>Pix 收款码 EMVCo BACEN</strong>
+                  <span>{pixCfg.key ? `${pixCfg.key} · ${pixCfg.merchantName} (${pixCfg.city})` : '未配置收款码。'}</span>
                 </div>
-                <span className={`fin-status-dot tone-${pixCfg.key ? 'ok' : 'alerta'}`}>{pixCfg.key ? 'Ativa' : 'Pendente'}</span>
+                <span className={`fin-status-dot tone-${pixCfg.key ? 'ok' : 'alerta'}`}>{pixCfg.key ? '启用' : '待处理'}</span>
               </div>
               {lastGeneratedPix?.brCode && (
                 <div className="trk-code">
@@ -1246,21 +1246,21 @@ export function FinanceModule({
                     className="btn"
                     onClick={() => {
                       void copyToClipboard(lastGeneratedPix.brCode);
-                      toast('Pix Copia e Cola copiado.');
+                      toast('Pix 复制粘贴码已复制。');
                     }}
                   >
-                    Copiar
+                    复制
                   </button>
                 </div>
               )}
               {(ov?.pixCharges || []).length === 0 ? (
-                <p className="cli-d-muted">Nenhuma cobrança Pix gerada. Um QR Code estático nunca marca pagamento sozinho — confirme somente após conferência bancária.</p>
+                <p className="cli-d-muted">尚未生成 Pix 收款。静态二维码不会自动标记付款——请在对账确认后再确认收款。</p>
               ) : (
                 (ov?.pixCharges || []).map((p: any) => (
                   <div key={p.id} className="trk-flat-item">
                     <div className="trk-flat-main">
-                      <strong>{p.description || 'Cobrança Pix'} · {fmtMoney(p.amountBrl)}</strong>
-                      <span className="mono">Recebido: {fmtMoney(p.paidBrl)} · {p.status === 'confirmed' ? 'Confirmado' : 'Aguardando confirmação'} · {fmtDate(p.created_at)}</span>
+                      <strong>{p.description || 'Pix 收款'} · {fmtMoney(p.amountBrl)}</strong>
+                      <span className="mono">已收：{fmtMoney(p.paidBrl)} · {p.status === 'confirmed' ? '已确认' : '等待确认'} · {fmtDate(p.created_at)}</span>
                     </div>
                     {p.status !== 'confirmed' && p.status !== 'refunded' && (
                       <button
@@ -1273,12 +1273,12 @@ export function FinanceModule({
                             body: JSON.stringify({ source: 'manual' }),
                           });
                           if (r.ok) {
-                            toast('Recebimento Pix confirmado com auditoria.');
+                            toast('Pix 收款已确认并记录审计。');
                             await loadAll(true);
                           }
                         }}
                       >
-                        Confirmar recebimento
+                        确认收款
                       </button>
                     )}
                   </div>
@@ -1290,16 +1290,16 @@ export function FinanceModule({
           {lancSection === 'stock' && (
             <div className="cli360-split-2">
               <div>
-                <h4 className="fin-subhead">Alertas de estoque baixo ({lowStock.length})</h4>
+                <h4 className="fin-subhead">低库存提醒（{lowStock.length}）</h4>
                 {lowStock.length === 0 ? (
-                  <p className="cli-d-muted">Nenhum item abaixo do estoque mínimo.</p>
+                  <p className="cli-d-muted">没有低于最低库存的商品。</p>
                 ) : (
                   <div className="trk-flat-list">
                     {lowStock.map((p: any) => (
                       <div key={p.id} className="trk-flat-item">
                         <div className="trk-flat-main">
                           <strong>{p.name}</strong>
-                          <span className="mono">Restam {p.stock} (mín {p.min_stock}) · {p.supplier_name || 'Sem fornecedor'}</span>
+                          <span className="mono">剩余 {p.stock}（最低 {p.min_stock}） · {p.supplier_name || '无供应商'}</span>
                         </div>
                         {p.supplier_id && (
                           <button
@@ -1309,12 +1309,12 @@ export function FinanceModule({
                               const r = await fetch(`/api/suppliers/${p.supplier_id}/order-restock`, { method: 'POST' });
                               const out = await r.json();
                               if (out.ok) {
-                                toast(out.sentViaWhatsApp ? `Pedido enviado para ${out.supplier}!` : `Pedido montado para ${out.supplier} (copiado).`);
+                                toast(out.sentViaWhatsApp ? `订单已发送给 ${out.supplier}！` : `已为 ${out.supplier} 整理订单（已复制）。`);
                                 if (!out.sentViaWhatsApp && out.message) void copyToClipboard(out.message);
                               }
                             }}
                           >
-                            <Truck size={14} /> Repor
+                            <Truck size={14} /> 补货
                           </button>
                         )}
                       </div>
@@ -1324,9 +1324,9 @@ export function FinanceModule({
               </div>
 
               <div>
-                <h4 className="fin-subhead">Fornecedores cadastrados ({suppliers.length})</h4>
+                <h4 className="fin-subhead">已登记供应商（{suppliers.length}）</h4>
                 {suppliers.length === 0 ? (
-                  <p className="cli-d-muted">Nenhum fornecedor cadastrado.</p>
+                  <p className="cli-d-muted">暂无已登记供应商。</p>
                 ) : (
                   <div className="trk-flat-list">
                     {suppliers.map((sup: any) => (
@@ -1338,11 +1338,11 @@ export function FinanceModule({
                         <button
                           type="button"
                           className="trk-icon-btn danger"
-                          aria-label={`Remover ${sup.name}`}
+                          aria-label={`删除 ${sup.name}`}
                           onClick={async () => {
                             await fetch(`/api/suppliers/${sup.id}`, { method: 'DELETE' });
                             await reloadBootstrap();
-                            toast('Fornecedor removido.');
+                            toast('供应商已删除。');
                           }}
                         >
                           <Trash2 size={14} />
@@ -1364,23 +1364,23 @@ export function FinanceModule({
         <>
           <div className="fin-strip-5">
             <div className="fin-strip-cell">
-              <span>Valor contratado</span>
+              <span>合同金额</span>
               <strong className="mono">{fmtMoney(contractStats.totalContracted)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>Receita recorrente mensal</span>
+              <span>月度经常性收入</span>
               <strong className="mono">{fmtMoney(contractStats.recurringMonthly)}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>Contratos ativos</span>
+              <span>生效合同</span>
               <strong className="mono">{contractStats.activeCount}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>Renovações (≤ 30d)</span>
+              <span>续约（≤ 30 天）</span>
               <strong className="mono">{contractStats.expiringCount}</strong>
             </div>
             <div className="fin-strip-cell">
-              <span>Valores em aberto</span>
+              <span>未结金额</span>
               <strong className="mono">{fmtMoney(contractStats.openTotal)}</strong>
             </div>
           </div>
@@ -1388,17 +1388,17 @@ export function FinanceModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Carteira de Contratos</h3>
-                <p>Vigência, parcelas, renovações e obrigações financeiras sem duplicar pedidos já vinculados.</p>
+                <h3>合同池</h3>
+                <p>有效期、分期、续约和财务义务，不重复计算已关联的订单。</p>
               </div>
               <div className="trk-inline-actions">
                 {(ov?.contracts || []).length > 0 && (
-                  <button type="button" className="btn btn-quieto" onClick={() => openConsult('Quais contratos vencem nos próximos 30 dias e qual a receita recorrente comprometida?')}>
-                    <Bot size={13} /> Analisar renovações
+                  <button type="button" className="btn btn-quieto" onClick={() => openConsult('哪些合同将在未来 30 天到期？已承诺的经常性收入是多少？')}>
+                    <Bot size={13} /> 分析续约
                   </button>
                 )}
                 <button type="button" className="btn btn-acao" onClick={() => setDrawer('contract')}>
-                  <Plus size={14} /> Novo contrato
+                  <Plus size={14} /> 新建合同
                 </button>
               </div>
             </div>
@@ -1406,10 +1406,10 @@ export function FinanceModule({
             {!(ov?.contracts || []).length ? (
               <div className="fin-empty-rich">
                 <span className="fin-empty-ico"><FileText size={20} /></span>
-                <h4>Central de contratos pronta</h4>
-                <p>Cadastre contratos de clientes ou fornecedores para acompanhar vigência, gerar parcelas automáticas em Receitas & Despesas e receber alertas antes do vencimento.</p>
+                <h4>合同中心已就绪</h4>
+                <p>登记客户或供应商合同，以跟踪有效期、在收支中自动生成分期，并在到期前收到提醒。</p>
                 <button type="button" className="btn btn-acao" onClick={() => setDrawer('contract')}>
-                  <Plus size={14} /> Cadastrar primeiro contrato
+                  <Plus size={14} /> 登记第一份合同
                 </button>
               </div>
             ) : (
@@ -1417,12 +1417,12 @@ export function FinanceModule({
                 <table className="trk-tbl">
                   <thead>
                     <tr>
-                      <th>Contrato</th>
-                      <th>Vigência</th>
-                      <th className="r">Recorrente</th>
-                      <th className="r">Total</th>
-                      <th className="r">Em aberto</th>
-                      <th>Situação</th>
+                      <th>合同</th>
+                      <th>有效期</th>
+                      <th className="r">经常性</th>
+                      <th className="r">合计</th>
+                      <th className="r">未结</th>
+                      <th>状态</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1438,7 +1438,7 @@ export function FinanceModule({
                         <td>
                           <strong>{c.title}</strong>
                           <div className="trk-tbl-sub">
-                            {c.kind === 'supplier' ? 'Fornecedor' : 'Cliente'}: {c.counterpartyName} · {c.installments}x ({c.periodicity})
+                            {c.kind === 'supplier' ? '供应商' : '客户'}：{c.counterpartyName} · {c.installments}x ({c.periodicity})
                           </div>
                         </td>
                         <td className="mono">{fmtDate(c.start_date)} → {fmtDate(c.end_date)}</td>
@@ -1447,7 +1447,7 @@ export function FinanceModule({
                         <td className="r mono">{fmtMoney(c.openBrl)}</td>
                         <td>
                           <span className={`fin-status-dot tone-${c.expired || c.expiringSoon ? 'alerta' : c.status === 'active' ? 'ok' : 'muted'}`}>
-                            {c.expired ? 'Vencido' : c.expiringSoon ? 'Renovar ≤30d' : c.status === 'active' ? 'Ativo' : c.status}
+                            {c.expired ? '已过期' : c.expiringSoon ? '≤30 天需续约' : c.status === 'active' ? '生效中' : c.status}
                           </span>
                         </td>
                       </tr>
@@ -1467,15 +1467,15 @@ export function FinanceModule({
         <>
           <div className="fin-ai-topbar">
             <div>
-              <h3>Observabilidade & Custos de IA</h3>
-              <p>Monitoramento centralizado de agentes, Consulta, documentos e automações — sem armazenar prompts privados.</p>
+              <h3>AI 可观测性与成本</h3>
+              <p>集中监控智能体、Consulta、文档和自动化——不存储私密提示词。</p>
             </div>
             <div className="trk-inline-actions">
               <button type="button" className="btn" onClick={() => setDrawer('budget')}>
-                <ShieldAlert size={14} /> Orçamentos ({(ov?.budgets || []).length})
+                <ShieldAlert size={14} /> 预算（{(ov?.budgets || []).length}）
               </button>
               <button type="button" className="btn" onClick={() => setDrawer('prices')}>
-                <SlidersHorizontal size={14} /> Tabela de preços ({aiPrices.length})
+                <SlidersHorizontal size={14} /> 价格表（{aiPrices.length}）
               </button>
             </div>
           </div>
@@ -1485,38 +1485,38 @@ export function FinanceModule({
             <div className="fin-main-grid">
               <section className="trk-panel fin-ai-empty-hero">
                 <span className="fin-empty-ico"><Cpu size={22} /></span>
-                <h3>Telemetria de IA ativa e aguardando a primeira execução</h3>
+                <h3>AI 遥测已启用，等待首次执行</h3>
                 <p>
-                  Todas as chamadas de LLM feitas pelos agentes de WhatsApp, pela Consulta, por propostas e pela geração de documentos A4 são medidas automaticamente aqui — incluindo tokens de entrada, saída, cache, retries e custo estimado em reais.
+                  WhatsApp 智能体、Consulta、提案和 A4 文档生成发出的所有 LLM 调用都会在此自动计量——包括输入、输出、缓存令牌、重试和估算成本。
                 </p>
 
                 <div className="fin-ai-checklist">
                   <div className="fin-ai-check-item">
-                    <strong>Provedor configurado</strong>
+                    <strong>已配置提供商</strong>
                     <span>
                       {hasAiKey
-                        ? `${PROVIDER_NAMES[aiCfg.provider] || aiCfg.provider} · modelo ${aiCfg.model || 'padrão'}`
-                        : 'Nenhuma chave BYOK conectada no momento (modo local ativo)'}
+                        ? `${PROVIDER_NAMES[aiCfg.provider] || aiCfg.provider} · 模型 ${aiCfg.model || '默认'}`
+                        : '当前未连接 BYOK 密钥（本地模式已启用）'}
                     </span>
                   </div>
                   <div className="fin-ai-check-item">
-                    <strong>O que será rastreado automaticamente</strong>
-                    <span>Agentes de atendimento · Consulta & Reasoner · Propostas & Contratos A4 · Classificação operacional</span>
+                    <strong>自动追踪的内容</strong>
+                    <span>接待智能体 · Consulta 与 Reasoner · 提案与 A4 合同 · 运营分类</span>
                   </div>
                   <div className="fin-ai-check-item">
-                    <strong>Precificação & Privacidade</strong>
-                    <span>{aiPrices.length} tarifas versionadas prontas (OpenAI, Anthropic, Gemini, Grok, Ollama) · chaves e mensagens privadas nunca são gravadas no log financeiro.</span>
+                    <strong>计费与隐私</strong>
+                    <span>已就绪 {aiPrices.length} 个版本化费率（OpenAI、Anthropic、Gemini、Grok、Ollama）· 密钥和私密消息绝不会记录到财务日志中。</span>
                   </div>
                 </div>
 
                 <div className="trk-inline-actions">
                   {openConnections && (
                     <button type="button" className="btn btn-acao" onClick={openConnections}>
-                      <Settings2 size={14} /> {hasAiKey ? 'Revisar provedor em Conexões' : 'Conectar provedor de IA em Conexões'}
+                      <Settings2 size={14} /> {hasAiKey ? '在 连接 中检查提供商' : '在 连接 中连接 AI 提供商'}
                     </button>
                   )}
                   <button type="button" className="btn" onClick={() => setDrawer('budget')}>
-                    <Plus size={14} /> Definir orçamento mensal de IA
+                    <Plus size={14} /> 设置每月 AI 预算
                   </button>
                 </div>
               </section>
@@ -1524,24 +1524,24 @@ export function FinanceModule({
               <section className="trk-panel">
                 <div className="trk-panel-head">
                   <div>
-                    <h3>Orçamentos & Limites</h3>
-                    <p>Alertas em 50%, 80%, 100% e bloqueio opcional</p>
+                    <h3>预算与限额</h3>
+                    <p>在 50%、80%、100% 时提醒，并可选阻止调用</p>
                   </div>
                 </div>
                 {(ov?.budgets || []).length === 0 ? (
-                  <p className="cli-d-muted">Nenhum orçamento definido ainda. Você pode criar um teto global de IA, por agente ou para a Consulta.</p>
+                  <p className="cli-d-muted">尚未设置预算。你可以创建全局 AI 上限、按智能体或针对 Consulta 的上限。</p>
                 ) : (
                   <div className="trk-flat-list">
                     {(ov?.budgets || []).map((b: any) => (
                       <div key={b.id} className="trk-flat-item">
                         <div className="trk-flat-main">
                           <strong>{b.scope_label}</strong>
-                          <span className="mono">{fmtMoney(b.spentBrl)} / {fmtMoney(b.limitBrl)} · {b.enforceBlock ? 'Bloqueio ativo' : 'Alerta'}</span>
+                          <span className="mono">{fmtMoney(b.spentBrl)} / {fmtMoney(b.limitBrl)} · {b.enforceBlock ? '已启用阻止' : '仅提醒'}</span>
                         </div>
                         <button
                           type="button"
                           className="trk-icon-btn danger"
-                          aria-label={`Remover orçamento ${b.scope_label}`}
+                          aria-label={`删除预算 ${b.scope_label}`}
                           onClick={async () => {
                             await fetch(`/api/finance/v3/ai/budgets/${b.id}`, { method: 'DELETE' });
                             await loadAll(true);
@@ -1563,16 +1563,16 @@ export function FinanceModule({
                 <article className="bento-card trk-kpi trk-kpi-ink">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Custo total de IA ({days}d)</div>
-                      <div className="bento-sub">Hoje: {fmtMoney(ai.summary.dailyCostBrl || 0, 4)}</div>
+                      <div className="bento-title">AI 总成本（{days} 天）</div>
+                      <div className="bento-sub">今天：{fmtMoney(ai.summary.dailyCostBrl || 0, 4)}</div>
                     </div>
                     {cmp.deltasPct?.aiCost != null && (
                       <span className="fin-delta-dark mono">{cmp.deltasPct.aiCost >= 0 ? '+' : ''}{cmp.deltasPct.aiCost}%</span>
                     )}
                   </div>
-                  <div className="bento-big mono">{ai.summary.totalCostBrl != null ? fmtMoney(ai.summary.totalCostBrl, 4) : 'Indisponível'}</div>
+                  <div className="bento-big mono">{ai.summary.totalCostBrl != null ? fmtMoney(ai.summary.totalCostBrl, 4) : '不可用'}</div>
                   <div className="trk-roas">
-                    <span>Custo médio / chamada</span>
+                    <span>平均每次调用成本</span>
                     <strong className="mono">{ai.summary.avgCostPerCallBrl != null ? fmtMoney(ai.summary.avgCostPerCallBrl, 5) : '—'}</strong>
                   </div>
                 </article>
@@ -1580,29 +1580,29 @@ export function FinanceModule({
                 <article className="bento-card trk-kpi">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Tokens consumidos</div>
-                      <div className="bento-sub">Cache lido: {(ai.summary.cacheReadTokens || 0).toLocaleString('pt-BR')}</div>
+                      <div className="bento-title">已消耗 Token</div>
+                      <div className="bento-sub">缓存读取：{(ai.summary.cacheReadTokens || 0).toLocaleString('zh-CN')}</div>
                     </div>
                     <span className="trk-kpi-ico"><Layers size={15} /></span>
                   </div>
-                  <div className="bento-big mono">{(ai.summary.totalTokens || 0).toLocaleString('pt-BR')}</div>
+                  <div className="bento-big mono">{(ai.summary.totalTokens || 0).toLocaleString('zh-CN')}</div>
                   <div className="bento-meta-row">
-                    <span className="bento-meta-k">Entrada / Saída</span>
-                    <span className="bento-meta-v mono">{(ai.summary.inputTokens || 0).toLocaleString('pt-BR')} / {(ai.summary.outputTokens || 0).toLocaleString('pt-BR')}</span>
+                    <span className="bento-meta-k">输入 / 输出</span>
+                    <span className="bento-meta-v mono">{(ai.summary.inputTokens || 0).toLocaleString('zh-CN')} / {(ai.summary.outputTokens || 0).toLocaleString('zh-CN')}</span>
                   </div>
                 </article>
 
                 <article className="bento-card trk-kpi">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Execuções</div>
-                      <div className="bento-sub">Local: {ai.summary.localInfraCalls || 0} · Sem tarifa: {ai.summary.unavailableCount || 0}</div>
+                      <div className="bento-title">执行次数</div>
+                      <div className="bento-sub">本地：{ai.summary.localInfraCalls || 0} · 无费率：{ai.summary.unavailableCount || 0}</div>
                     </div>
                     <span className="trk-kpi-ico"><Cpu size={15} /></span>
                   </div>
-                  <div className="bento-big mono">{(ai.summary.totalCalls || 0).toLocaleString('pt-BR')}</div>
+                  <div className="bento-big mono">{(ai.summary.totalCalls || 0).toLocaleString('zh-CN')}</div>
                   <div className="bento-meta-row">
-                    <span className="bento-meta-k">Erros / Retries</span>
+                    <span className="bento-meta-k">错误 / 重试</span>
                     <span className="bento-meta-v mono">{ai.summary.errorCalls || 0} / {ai.summary.totalRetries || 0}</span>
                   </div>
                 </article>
@@ -1610,8 +1610,8 @@ export function FinanceModule({
                 <article className="bento-card trk-kpi">
                   <div className="bento-head">
                     <div>
-                      <div className="bento-title">Orçamento & Estimativa</div>
-                      <div className="bento-sub">{(ov?.budgets || []).length} limite(s) ativo(s)</div>
+                      <div className="bento-title">预算与估算</div>
+                      <div className="bento-sub">{(ov?.budgets || []).length} 个生效限额</div>
                     </div>
                     <span className="trk-kpi-ico"><ShieldAlert size={15} /></span>
                   </div>
@@ -1619,7 +1619,7 @@ export function FinanceModule({
                     {(ov?.budgets || [])[0] ? `${(ov.budgets[0].pct ?? 0)}%` : fmtMoney(ai.summary.estimatedCostBrl || 0, 4)}
                   </div>
                   <div className="bento-meta-row">
-                    <span className="bento-meta-k">Confirmado provedor</span>
+                    <span className="bento-meta-k">提供商已确认</span>
                     <span className="bento-meta-v mono">{fmtMoney(ai.summary.confirmedCostBrl || 0, 4)}</span>
                   </div>
                 </article>
@@ -1632,13 +1632,13 @@ export function FinanceModule({
                     <div className="cli-chips">
                       {(
                         [
-                          ['agents', 'Agentes'],
-                          ['models', 'Modelos'],
-                          ['providers', 'Provedores'],
-                          ['modules', 'Módulos'],
+                          ['agents', '智能体'],
+                          ['models', '模型'],
+                          ['providers', '提供商'],
+                          ['modules', '模块'],
                           ['consult', 'Consulta'],
-                          ['projects', 'Projetos'],
-                          ['clients', 'Clientes'],
+                          ['projects', '项目'],
+                          ['clients', '客户'],
                         ] as [typeof aiInvestigateTab, string][]
                       ).map(([k, lbl]) => (
                         <button
@@ -1654,13 +1654,13 @@ export function FinanceModule({
                         </button>
                       ))}
                     </div>
-                    <button type="button" className="btn btn-quieto" onClick={() => openConsult('Por que meu gasto com IA está nesse nível? Aponte os maiores ofensores por agente, modelo e contexto.')}>
-                      <Bot size={13} /> Explicar consumo
+                    <button type="button" className="btn btn-quieto" onClick={() => openConsult('为什么我的 AI 支出处于这个水平？请指出按智能体、模型和上下文排序的主要消耗来源。')}>
+                      <Bot size={13} /> 解释消耗
                     </button>
                   </div>
 
                   {aiRankItems.length === 0 ? (
-                    <p className="cli-d-muted">Sem consumo registrado nesta dimensão nos últimos {days} dias.</p>
+                    <p className="cli-d-muted">最近 {days} 天此维度没有登记消耗。</p>
                   ) : (
                     <HorizontalRankBars items={aiRankItems} onSelect={(k) => setAiDrillKey(aiDrillKey === k ? null : k)} />
                   )}
@@ -1669,8 +1669,8 @@ export function FinanceModule({
                 <section className="trk-panel">
                   <div className="trk-panel-head">
                     <div>
-                      <h3>Contexto & Desperdícios</h3>
-                      <p>Decomposição estimada localmente (não oficial do provedor).</p>
+                      <h3>上下文与浪费</h3>
+                      <p>本地估算拆解（非提供商官方数据）。</p>
                     </div>
                   </div>
                   {(ai.contextBreakdown?.parts || []).length > 0 && (
@@ -1679,7 +1679,7 @@ export function FinanceModule({
                         key: p.part,
                         label: p.part,
                         value: p.tokens,
-                        display: `${p.sharePct}% · ${p.tokens.toLocaleString('pt-BR')} tok`,
+                        display: `${p.sharePct}% · ${p.tokens.toLocaleString('zh-CN')} tok`,
                         tone: 'ink',
                       }))}
                     />
@@ -1702,21 +1702,21 @@ export function FinanceModule({
                 <div className="trk-panel-head">
                   <div>
                     <h3>
-                      Chamadas individuais ({aiCallsFiltered.length})
-                      {aiDrillKey ? ` · filtro: ${aiDrillKey}` : ''}
+                      单次调用（{aiCallsFiltered.length}）
+                      {aiDrillKey ? ` · 筛选：${aiDrillKey}` : ''}
                     </h3>
-                    <p>Clique em qualquer execução para abrir o raio-X de tokens, latência, retries e contexto.</p>
+                    <p>点击任意执行记录查看令牌、延迟、重试和上下文的详细分析。</p>
                   </div>
                   {aiDrillKey && (
                     <button type="button" className="btn btn-quieto" onClick={() => setAiDrillKey(null)}>
-                      Limpar filtro
+                      清除筛选
                     </button>
                   )}
                 </div>
                 <div className="trk-table-wrap">
                   <table className="trk-tbl">
                     <thead>
-                      <tr><th>Data</th><th>Módulo</th><th>Modelo</th><th>Agente / Contato</th><th className="r">Tokens</th><th className="r">Custo</th><th>Status</th></tr>
+                      <tr><th>日期</th><th>模块</th><th>模型</th><th>智能体 / 联系人</th><th className="r">Token</th><th className="r">成本</th><th>状态</th></tr>
                     </thead>
                     <tbody>
                       {aiCallsFiltered.slice(0, 25).map((c: any) => (
@@ -1732,8 +1732,8 @@ export function FinanceModule({
                           <td><strong>{c.module}</strong> · {c.feature}</td>
                           <td className="mono">{c.provider}/{c.usedModel}</td>
                           <td>{c.agentName || c.contactName || '—'}</td>
-                          <td className="r mono">{(c.inputTokens + c.outputTokens).toLocaleString('pt-BR')}</td>
-                          <td className="r mono">{c.costBrl != null ? fmtMoney(c.costBrl, 4) : c.billingMode === 'local_infra' ? 'Infra local' : 'Indisponível'}</td>
+                          <td className="r mono">{(c.inputTokens + c.outputTokens).toLocaleString('zh-CN')}</td>
+                          <td className="r mono">{c.costBrl != null ? fmtMoney(c.costBrl, 4) : c.billingMode === 'local_infra' ? '本地基础设施' : '不可用'}</td>
                           <td><span className={`fin-status-dot tone-${c.status === 'ok' ? 'ok' : 'alerta'}`}>{c.status}</span></td>
                         </tr>
                       ))}
@@ -1755,10 +1755,10 @@ export function FinanceModule({
             <div className="cli-chips">
               {(
                 [
-                  ['clients', `Clientes (${(prof?.clients || []).length})`],
-                  ['agents', `Agentes (${(prof?.agents || []).length})`],
-                  ['campaigns', `Campanhas (${(prof?.campaigns || []).length})`],
-                  ['projects', `Projetos (${projectsList.length})`],
+                  ['clients', `客户（${(prof?.clients || []).length}）`],
+                  ['agents', `智能体（${(prof?.agents || []).length}）`],
+                  ['campaigns', `活动（${(prof?.campaigns || []).length}）`],
+                  ['projects', `项目（${projectsList.length}）`],
                 ] as [typeof profTab, string][]
               ).map(([k, lbl]) => (
                 <button key={k} type="button" className={`cli-chip ${profTab === k ? 'on' : ''}`} onClick={() => setProfTab(k)}>
@@ -1769,43 +1769,43 @@ export function FinanceModule({
             <div className="trk-inline-actions">
               {profTab === 'projects' && (
                 <button type="button" className="btn btn-acao" onClick={() => setDrawer('project')}>
-                  <Plus size={14} /> Novo projeto
+                  <Plus size={14} /> 新建项目
                 </button>
               )}
               <button
                 type="button"
                 className="btn btn-quieto"
                 onClick={() => {
-                  const ptLabel = { clients: 'clientes', agents: 'agentes', campaigns: 'campanhas', projects: 'projetos' }[profTab];
-                  openConsult(`Analise a rentabilidade em ${ptLabel} nos últimos ${days} dias e destaque margens baixas ou custos desproporcionais.`);
+                  const ptLabel = { clients: '客户', agents: '智能体', campaigns: '活动', projects: '项目' }[profTab];
+                  openConsult(`分析最近 ${days} 天按${ptLabel}的盈利能力，并标出低利润率或不合理成本。`);
                 }}
               >
-                <Bot size={13} /> Analisar {({ clients: 'clientes', agents: 'agentes', campaigns: 'campanhas', projects: 'projetos' } as Record<string, string>)[profTab]}
+                <Bot size={13} /> 分析 {({ clients: '客户', agents: '智能体', campaigns: '活动', projects: '项目' } as Record<string, string>)[profTab]}
               </button>
             </div>
           </div>
 
           {profTab === 'clients' && (
             !(prof?.clients || []).length ? (
-              <p className="cli-d-muted">Sem clientes com receita ou consumo de IA no período.</p>
+              <p className="cli-d-muted">期间内没有产生收入或 AI 消耗的客户。</p>
             ) : (
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
-                    <tr><th>Cliente</th><th>Origem</th><th className="r">Receita</th><th className="r">Recebido</th><th className="r">Custos + IA</th><th className="r">Contribuição</th><th className="r">Margem</th></tr>
+                    <tr><th>客户</th><th>来源</th><th className="r">收入</th><th className="r">已收</th><th className="r">成本 + AI</th><th className="r">贡献</th><th className="r">利润率</th></tr>
                   </thead>
                   <tbody>
                     {paginaRentab.itens.map((c: any) => (
                       <tr key={c.contactId} className="trk-tbl-row" onClick={() => { setSelectedProfEntity({ kind: 'client', item: c }); setDrawer('prof_detail'); }}>
                         <td><strong>{c.name}</strong></td>
                         <td className="trk-tbl-sub">
-                          {c.originSource ? `${String(c.originSource).charAt(0).toUpperCase()}${String(c.originSource).slice(1)}` : 'Sem origem'}
+                          {c.originSource ? `${String(c.originSource).charAt(0).toUpperCase()}${String(c.originSource).slice(1)}` : '无来源'}
                         </td>
                         <td className="r mono">{fmtMoney(c.revenueBrl)}</td>
                         <td className="r mono">{fmtMoney(c.receivedBrl)}</td>
                         <td className="r mono">{fmtMoney(c.totalCostBrl)}</td>
                         <td className="r mono"><strong>{fmtMoney(c.netContributionBrl)}</strong></td>
-                        <td className="r mono">{c.marginPct != null ? `${c.marginPct}%` : 'Indisponível'}</td>
+                        <td className="r mono">{c.marginPct != null ? `${c.marginPct}%` : '不可用'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1819,12 +1819,12 @@ export function FinanceModule({
             <div className="trk-table-wrap">
               <table className="trk-tbl">
                 <thead>
-                  <tr><th>Agente</th><th className="r">Atendimentos</th><th className="r">Qualificados</th><th className="r">Chamadas IA</th><th className="r">Custo IA</th><th className="r">Receita assoc.</th></tr>
+                  <tr><th>智能体</th><th className="r">接待</th><th className="r">已筛选</th><th className="r">AI 调用</th><th className="r">AI 成本</th><th className="r">关联收入</th></tr>
                 </thead>
                 <tbody>
                   {(prof?.agents || []).map((a: any) => (
                     <tr key={a.agentId} className="trk-tbl-row" onClick={() => { setSelectedProfEntity({ kind: 'agent', item: a }); setDrawer('prof_detail'); }}>
-                      <td><strong>{a.agentName}</strong><div className="trk-tbl-sub">{a.role || 'Agente'}</div></td>
+                      <td><strong>{a.agentName}</strong><div className="trk-tbl-sub">{a.role || '智能体'}</div></td>
                       <td className="r mono">{a.attendances}</td>
                       <td className="r mono">{a.qualifiedLeads}</td>
                       <td className="r mono">{a.calls}</td>
@@ -1840,19 +1840,19 @@ export function FinanceModule({
           {profTab === 'campaigns' && (
             !(prof?.campaigns || []).length ? (
               <div className="fin-empty-rich">
-                <h4>Nenhuma campanha cadastrada no Rastreamento</h4>
-                <p>Assim que uma campanha for criada ou um relatório CSV/XLSX/PDF for importado no Rastreamento, o cruzamento de Mídia + IA × Receita aparece aqui separando ROAS de margem real.</p>
+                <h4>追踪中尚未登记活动</h4>
+                <p>一旦在追踪中创建活动或导入 CSV/XLSX/PDF 报告，此处就会显示 媒体 + AI × 收入 的交叉分析，区分 ROAS 与实际利润率。</p>
               </div>
             ) : (
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
-                    <tr><th>Campanha</th><th className="r">Mídia</th><th className="r">IA</th><th className="r">Receita atrib.</th><th className="r">ROAS</th><th className="r">Margem contrib.</th></tr>
+                    <tr><th>活动</th><th className="r">媒体</th><th className="r">AI</th><th className="r">归因收入</th><th className="r">ROAS</th><th className="r">贡献利润率</th></tr>
                   </thead>
                   <tbody>
                     {(prof?.campaigns || []).map((c: any) => (
                       <tr key={c.campaignId} className="trk-tbl-row" onClick={() => { setSelectedProfEntity({ kind: 'campaign', item: c }); setDrawer('prof_detail'); }}>
-                        <td><strong>{c.name}</strong><div className="trk-tbl-sub">{c.provider} · {c.leads} leads · {c.sales} vendas</div></td>
+                        <td><strong>{c.name}</strong><div className="trk-tbl-sub">{c.provider} · {c.leads} 个线索 · {c.sales} 笔销售</div></td>
                         <td className="r mono">{fmtMoney(c.mediaSpendBrl)}</td>
                         <td className="r mono">{fmtMoney(c.aiCostBrl, 4)}</td>
                         <td className="r mono">{fmtMoney(c.attributedRevenueBrl)}</td>
@@ -1869,17 +1869,17 @@ export function FinanceModule({
           {profTab === 'projects' && (
             !projectsList.length ? (
               <div className="fin-empty-rich">
-                <h4>Nenhum projeto ou centro de custo</h4>
-                <p>Agrupe receitas, despesas diretas, consumo de IA e rateios explícitos para acompanhar a margem individual de cada projeto.</p>
+                <h4>暂无项目或成本中心</h4>
+                <p>归集收入、直接支出、AI 消耗和明确分摊，以跟踪每个项目的单独利润率。</p>
                 <button type="button" className="btn btn-acao" onClick={() => setDrawer('project')}>
-                  <Plus size={14} /> Novo projeto
+                  <Plus size={14} /> 新建项目
                 </button>
               </div>
             ) : (
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
-                    <tr><th>Projeto</th><th className="r">Receita</th><th className="r">Desp. Diretas</th><th className="r">IA</th><th className="r">Rateio</th><th className="r">Resultado</th><th className="r">Margem</th></tr>
+                    <tr><th>项目</th><th className="r">收入</th><th className="r">直接支出</th><th className="r">AI</th><th className="r">分摊</th><th className="r">结果</th><th className="r">利润率</th></tr>
                   </thead>
                   <tbody>
                     {projectsList.map((p: any) => (
@@ -1890,7 +1890,7 @@ export function FinanceModule({
                         <td className="r mono">{fmtMoney(p.aiCostBrl, 4)}</td>
                         <td className="r mono">{fmtMoney(p.sharedAllocatedBrl)}</td>
                         <td className="r mono"><strong>{fmtMoney(p.profitBrl)}</strong></td>
-                        <td className="r mono">{p.marginPct != null ? `${p.marginPct}%` : 'Indisponível'}</td>
+                        <td className="r mono">{p.marginPct != null ? `${p.marginPct}%` : '不可用'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1909,53 +1909,53 @@ export function FinanceModule({
           <section className="trk-panel fin-report-sheet">
             <div className="fin-report-head">
               <div>
-                <span className="proposal-kicker">REVISÃO DE FECHAMENTO · ÚLTIMOS {days} DIAS</span>
-                <h3>Relatório Financeiro Gerencial</h3>
-                <p>Emitido em {fmtDate(ov?.asOf)} · {bootstrapData?.workspaceProfile?.businessName || 'ZapFlow OS'}</p>
+                <span className="proposal-kicker">结账复核 · 最近 {days} 天</span>
+                <h3>管理财务报告</h3>
+                <p>出具日期 {fmtDate(ov?.asOf)} · {bootstrapData?.workspaceProfile?.businessName || 'ZapFlow OS'}</p>
               </div>
               <button type="button" className="btn btn-acao" onClick={openExecutiveReport}>
-                <Printer size={14} /> Exportar PDF A4
+                <Printer size={14} /> 导出 A4 PDF
               </button>
             </div>
 
             <div className="fin-strip-4">
               <div className="fin-strip-cell">
-                <span>Recebido (caixa)</span>
+                <span>已收（现金）</span>
                 <strong className="mono">{fmtMoney(s.receivedBrl ?? 0)}</strong>
               </div>
               <div className="fin-strip-cell">
-                <span>Pago (caixa)</span>
+                <span>已付（现金）</span>
                 <strong className="mono">{fmtMoney(s.paidExpensesBrl ?? 0)}</strong>
               </div>
               <div className="fin-strip-cell">
-                <span>Resultado gerencial</span>
+                <span>管理结果</span>
                 <strong className="mono">{fmtMoney(s.operatingResultBrl ?? 0)}</strong>
               </div>
               <div className="fin-strip-cell">
-                <span>Pendências (a receber)</span>
+                <span>待办（待收款）</span>
                 <strong className="mono">{fmtMoney(s.arOpenBrl ?? 0)}</strong>
               </div>
             </div>
 
             <div className="cli360-split-2">
               <div>
-                <h4 className="fin-subhead">Demonstrativo Gerencial</h4>
+                <h4 className="fin-subhead">管理报表</h4>
                 <ul className="trk-cov-list">
-                  <li><span>Receita bruta</span><strong className="mono">{fmtMoney(dre.grossRevenueBrl ?? 0)}</strong></li>
-                  <li><span>Deduções / estornos</span><strong className="mono">− {fmtMoney(dre.deductionsBrl ?? 0)}</strong></li>
-                  <li><span>Custos diretos + IA</span><strong className="mono">− {fmtMoney(dre.directCostsBrl ?? 0)}</strong></li>
-                  <li><span>Despesas operacionais</span><strong className="mono">− {fmtMoney(dre.operatingExpensesBrl ?? 0)}</strong></li>
-                  <li><span>Resultado líquido gerencial</span><strong className="mono">{fmtMoney(dre.netResultBrl ?? 0)}</strong></li>
+                  <li><span>营业收入</span><strong className="mono">{fmtMoney(dre.grossRevenueBrl ?? 0)}</strong></li>
+                  <li><span>扣减 / 退款</span><strong className="mono">− {fmtMoney(dre.deductionsBrl ?? 0)}</strong></li>
+                  <li><span>直接成本 + AI</span><strong className="mono">− {fmtMoney(dre.directCostsBrl ?? 0)}</strong></li>
+                  <li><span>运营支出</span><strong className="mono">− {fmtMoney(dre.operatingExpensesBrl ?? 0)}</strong></li>
+                  <li><span>管理净结果</span><strong className="mono">{fmtMoney(dre.netResultBrl ?? 0)}</strong></li>
                 </ul>
               </div>
               <div>
-                <h4 className="fin-subhead">Pendências para revisar antes de fechar</h4>
+                <h4 className="fin-subhead">结账前需复核的事项</h4>
                 <ul className="trk-cov-list">
-                  <li><span>Títulos a receber em aberto</span><strong className="mono">{s.arOpenCount || 0} ({fmtMoney(s.arOpenBrl ?? 0)})</strong></li>
-                  <li><span>Títulos a pagar em aberto</span><strong className="mono">{s.apOpenCount || 0} ({fmtMoney(s.apOpenBrl ?? 0)})</strong></li>
-                  <li><span>Contratos vencendo (≤ 30d)</span><strong className="mono">{expiringContracts.length}</strong></li>
-                  <li><span>Custo de IA apurado</span><strong className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : 'Sem consumo'}</strong></li>
-                  <li><span>Itens de estoque baixo</span><strong className="mono">{lowStock.length}</strong></li>
+                  <li><span>未结应收款项</span><strong className="mono">{s.arOpenCount || 0} ({fmtMoney(s.arOpenBrl ?? 0)})</strong></li>
+                  <li><span>未结应付款项</span><strong className="mono">{s.apOpenCount || 0} ({fmtMoney(s.apOpenBrl ?? 0)})</strong></li>
+                  <li><span>即将到期合同（≤ 30 天）</span><strong className="mono">{expiringContracts.length}</strong></li>
+                  <li><span>已核算 AI 成本</span><strong className="mono">{s.aiCostBrl != null ? fmtMoney(s.aiCostBrl, 4) : '无消耗'}</strong></li>
+                  <li><span>低库存商品</span><strong className="mono">{lowStock.length}</strong></li>
                 </ul>
               </div>
             </div>
@@ -1971,24 +1971,24 @@ export function FinanceModule({
                   body: JSON.stringify({ phone: closePhone }),
                 });
                 const out = await r.json();
-                toast(out.ok ? (out.sentViaWhatsApp ? 'Fechamento enviado no WhatsApp!' : 'Resumo preparado (WhatsApp desconectado).') : out.error || 'Erro ao enviar.');
+                toast(out.ok ? (out.sentViaWhatsApp ? '结账报告已通过 WhatsApp 发送！' : '摘要已生成（WhatsApp 未连接）。') : out.error || '发送失败。');
               }}
             >
-              <input className="input mono" value={closePhone} onChange={(e) => setClosePhone(e.target.value)} placeholder="Enviar resumo no WhatsApp (ex.: 5511999990000)" />
-              <button type="submit" className="btn"><Send size={14} /> Enviar resumo</button>
+              <input className="input mono" value={closePhone} onChange={(e) => setClosePhone(e.target.value)} placeholder="通过 WhatsApp 发送摘要（例如：13800000000）" />
+              <button type="submit" className="btn"><Send size={14} /> 发送摘要</button>
             </form>
           </section>
 
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Auditoria financeira</h3>
-                <p>Alterações registradas ({auditLogs.length})</p>
+                <h3>财务审计</h3>
+                <p>已记录变更（{auditLogs.length}）</p>
               </div>
             </div>
             <div className="trk-flat-list">
               {auditLogs.length === 0 ? (
-                <p className="cli-d-muted">Nenhuma alteração auditada ainda.</p>
+                <p className="cli-d-muted">暂无被审计的变更。</p>
               ) : (
                 auditLogs.slice(0, 14).map((l: any) => (
                   <div key={l.id} className="trk-flat-item">
@@ -2012,28 +2012,28 @@ export function FinanceModule({
           <div className="proposal-drawer">
             <div className="proposal-drawer-head">
               <div>
-                <p className="proposal-kicker">FINANCEIRO</p>
+                <p className="proposal-kicker">财务</p>
                 <h3>
-                  {drawer === 'entry' && 'Novo lançamento'}
-                  {drawer === 'entry_detail' && (targetEntry?.title || 'Detalhes do lançamento')}
-                  {drawer === 'transfer' && 'Transferência entre contas'}
-                  {drawer === 'import' && 'Importar extrato (CSV, XLSX, OFX)'}
-                  {drawer === 'contract' && 'Novo contrato'}
-                  {drawer === 'contract_detail' && (targetContract?.title || 'Detalhes do contrato')}
-                  {drawer === 'project' && 'Novo projeto / centro de custo'}
-                  {drawer === 'budget' && 'Orçamentos e limites'}
-                  {drawer === 'prices' && 'Tabela de preços versionada de IA'}
-                  {drawer === 'price_add' && 'Atualizar tarifa de IA'}
-                  {drawer === 'ai_call_detail' && 'Raio-X da chamada de IA'}
-                  {drawer === 'prof_detail' && 'Análise de rentabilidade'}
-                  {drawer === 'pix_config' && 'Chave Pix Real (EMVCo)'}
-                  {drawer === 'pix_charge' && 'Nova cobrança Pix EMVCo'}
-                  {drawer === 'supplier' && 'Novo fornecedor'}
-                  {drawer === 'pay_entry' && 'Registrar pagamento'}
-                  {drawer === 'refund_entry' && 'Registrar estorno'}
+                  {drawer === 'entry' && '新建账目'}
+                  {drawer === 'entry_detail' && (targetEntry?.title || '账目详情')}
+                  {drawer === 'transfer' && '账号间转账'}
+                  {drawer === 'import' && '导入对账单（CSV、XLSX、OFX）'}
+                  {drawer === 'contract' && '新建合同'}
+                  {drawer === 'contract_detail' && (targetContract?.title || '合同详情')}
+                  {drawer === 'project' && '新建项目 / 成本中心'}
+                  {drawer === 'budget' && '预算与限额'}
+                  {drawer === 'prices' && 'AI 版本化价格表'}
+                  {drawer === 'price_add' && '更新 AI 费率'}
+                  {drawer === 'ai_call_detail' && 'AI 调用详情'}
+                  {drawer === 'prof_detail' && '盈利能力分析'}
+                  {drawer === 'pix_config' && 'Pix 收款码（EMVCo）'}
+                  {drawer === 'pix_charge' && '新建 Pix 收款 EMVCo'}
+                  {drawer === 'supplier' && '新建供应商'}
+                  {drawer === 'pay_entry' && '登记付款'}
+                  {drawer === 'refund_entry' && '登记退款'}
                 </h3>
               </div>
-              <button type="button" aria-label="Fechar" onClick={() => setDrawer(null)}>
+              <button type="button" aria-label="关闭" onClick={() => setDrawer(null)}>
                 <X size={20} />
               </button>
             </div>
@@ -2056,8 +2056,8 @@ export function FinanceModule({
                     }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao lançar.');
-                  toast(`Salvo: ${out.entries.length} lançamento(s).`);
+                  if (!r.ok || !out.ok) return toast(out.error || '登记账目失败。');
+                  toast(`已保存 ${out.entries.length} 条账目。`);
                   setDrawer(null);
                   setEntryForm({ ...entryForm, title: '', amount: '' });
                   await loadAll(true);
@@ -2065,52 +2065,52 @@ export function FinanceModule({
               >
                 <div className="sys-form-grid">
                   <label>
-                    Tipo
+                    类型
                     <select value={entryForm.entry_type} onChange={(e) => setEntryForm({ ...entryForm, entry_type: e.target.value })}>
-                      <option value="expense">Despesa (A Pagar)</option>
-                      <option value="income">Receita (A Receber)</option>
+                      <option value="expense">支出（应付）</option>
+                      <option value="income">收入（应收）</option>
                     </select>
                   </label>
                   <label>
-                    Situação
+                    状态
                     <select value={entryForm.status} onChange={(e) => setEntryForm({ ...entryForm, status: e.target.value })}>
-                      <option value="pending">Em aberto</option>
-                      <option value="paid">Já liquidado</option>
-                      <option value="planned">Previsto</option>
+                      <option value="pending">未结</option>
+                      <option value="paid">已结清</option>
+                      <option value="planned">预计</option>
                     </select>
                   </label>
                 </div>
                 <label>
-                  Descrição
-                  <input required value={entryForm.title} onChange={(e) => setEntryForm({ ...entryForm, title: e.target.value })} placeholder="Ex.: Servidor VPS, OpenAI API, Mensalidade" />
+                  描述
+                  <input required value={entryForm.title} onChange={(e) => setEntryForm({ ...entryForm, title: e.target.value })} placeholder="例如：VPS 服务器、OpenAI API、月费" />
                 </label>
                 <div className="sys-form-grid">
                   <label>
-                    Valor (R$)
+                    金额（¥）
                     <input required type="number" min="0.01" step="0.01" className="mono" value={entryForm.amount} onChange={(e) => setEntryForm({ ...entryForm, amount: e.target.value })} />
                   </label>
                   <label>
-                    Vencimento
+                    到期日
                     <input required type="date" className="mono" value={entryForm.due_date} onChange={(e) => setEntryForm({ ...entryForm, due_date: e.target.value })} />
                   </label>
                 </div>
 
                 <button type="button" className="btn btn-quieto" onClick={() => setShowAdvancedEntry((v) => !v)}>
                   {showAdvancedEntry ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                  {showAdvancedEntry ? 'Ocultar opções avançadas' : 'Opções avançadas (categoria, conta, parcelas, recorrência)'}
+                  {showAdvancedEntry ? '收起高级选项' : '高级选项（类别、账号、分期、重复）'}
                 </button>
 
                 {showAdvancedEntry && (
                   <>
                     <div className="sys-form-grid">
                       <label>
-                        Categoria
+                        类别
                         <select value={entryForm.category_name} onChange={(e) => setEntryForm({ ...entryForm, category_name: e.target.value })}>
                           {(ov?.categories || []).map((c: any) => <option key={c.id} value={c.name}>{c.name}</option>)}
                         </select>
                       </label>
                       <label>
-                        Conta
+                        账号
                         <select value={entryForm.account_id} onChange={(e) => setEntryForm({ ...entryForm, account_id: e.target.value })}>
                           {accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}
                         </select>
@@ -2118,38 +2118,38 @@ export function FinanceModule({
                     </div>
                     <div className="sys-form-grid">
                       <label>
-                        Parcelas
+                        分期
                         <input type="number" min="1" max="48" className="mono" value={entryForm.installments} onChange={(e) => setEntryForm({ ...entryForm, installments: e.target.value })} />
                       </label>
                       <label>
-                        Recorrência
+                        重复
                         <select value={entryForm.recurrence_rule} onChange={(e) => setEntryForm({ ...entryForm, recurrence_rule: e.target.value })}>
-                          <option value="none">Único / Parcelado</option>
-                          <option value="monthly">Mensal</option>
-                          <option value="weekly">Semanal</option>
-                          <option value="quarterly">Trimestral</option>
-                          <option value="yearly">Anual</option>
+                          <option value="none">一次性 / 分期</option>
+                          <option value="monthly">按月</option>
+                          <option value="weekly">按周</option>
+                          <option value="quarterly">按季度</option>
+                          <option value="yearly">按年</option>
                         </select>
                       </label>
                     </div>
                     {projectsList.length > 0 && (
                       <label>
-                        Projeto / Centro de custo
+                        项目 / 成本中心
                         <select value={entryForm.project_id} onChange={(e) => setEntryForm({ ...entryForm, project_id: e.target.value })}>
-                          <option value="">Sem vínculo</option>
+                          <option value="">不关联</option>
                           {projectsList.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
                         </select>
                       </label>
                     )}
                     <label className="trk-check-row">
-                      <input type="checkbox" checked={entryForm.is_shared} onChange={(e) => setEntryForm({ ...entryForm, is_shared: e.target.checked })} /> Despesa compartilhada (elegível a rateio)
+                      <input type="checkbox" checked={entryForm.is_shared} onChange={(e) => setEntryForm({ ...entryForm, is_shared: e.target.checked })} /> 共享支出（可分摊）
                     </label>
                   </>
                 )}
 
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar lançamento</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">保存账目</button>
                 </div>
               </form>
             )}
@@ -2158,14 +2158,14 @@ export function FinanceModule({
             {drawer === 'entry_detail' && targetEntry && (
               <div className="proposal-fields">
                 <ul className="trk-cov-list">
-                  <li><span>Tipo</span><strong>{targetEntry.entry_type === 'income' ? 'Receita' : targetEntry.entry_type === 'expense' ? 'Despesa' : 'Transferência'}</strong></li>
-                  <li><span>Origem</span><strong>{ORIGIN_LABELS[targetEntry.origin_type] || targetEntry.origin_type}</strong></li>
-                  <li><span>Categoria</span><strong>{targetEntry.category_name}</strong></li>
-                  <li><span>Competência / Vencimento</span><strong className="mono">{fmtDate(targetEntry.competence_date)} · {fmtDate(targetEntry.due_date)}</strong></li>
-                  <li><span>Valor total</span><strong className="mono">{fmtMoney(targetEntry.amountBrl)}</strong></li>
-                  <li><span>Liquidado</span><strong className="mono">{fmtMoney(targetEntry.paidBrl)}</strong></li>
-                  <li><span>Em aberto</span><strong className="mono">{fmtMoney(targetEntry.openBrl)}</strong></li>
-                  {targetEntry.refundedBrl > 0 && <li><span>Estornado</span><strong className="mono">{fmtMoney(targetEntry.refundedBrl)}</strong></li>}
+                  <li><span>类型</span><strong>{targetEntry.entry_type === 'income' ? '收入' : targetEntry.entry_type === 'expense' ? '支出' : '转账'}</strong></li>
+                  <li><span>来源</span><strong>{ORIGIN_LABELS[targetEntry.origin_type] || targetEntry.origin_type}</strong></li>
+                  <li><span>类别</span><strong>{targetEntry.category_name}</strong></li>
+                  <li><span>权责日期 / 到期日</span><strong className="mono">{fmtDate(targetEntry.competence_date)} · {fmtDate(targetEntry.due_date)}</strong></li>
+                  <li><span>总金额</span><strong className="mono">{fmtMoney(targetEntry.amountBrl)}</strong></li>
+                  <li><span>已结清</span><strong className="mono">{fmtMoney(targetEntry.paidBrl)}</strong></li>
+                  <li><span>未结</span><strong className="mono">{fmtMoney(targetEntry.openBrl)}</strong></li>
+                  {targetEntry.refundedBrl > 0 && <li><span>已退款</span><strong className="mono">{fmtMoney(targetEntry.refundedBrl)}</strong></li>}
                 </ul>
                 <div className="proposal-drawer-actions">
                   {['pending', 'partial', 'overdue', 'planned'].includes(targetEntry.status) && ['income', 'expense'].includes(targetEntry.entry_type) && (
@@ -2178,7 +2178,7 @@ export function FinanceModule({
                         setDrawer('pay_entry');
                       }}
                     >
-                      {targetEntry.entry_type === 'income' ? 'Registrar recebimento' : 'Registrar pagamento'}
+                      {targetEntry.entry_type === 'income' ? '登记收款' : '登记付款'}
                     </button>
                   )}
                   {Number(targetEntry.paid_cents) > Number(targetEntry.refunded_cents) && (
@@ -2191,7 +2191,7 @@ export function FinanceModule({
                         setDrawer('refund_entry');
                       }}
                     >
-                      Estornar
+                      退款
                     </button>
                   )}
                   <button
@@ -2199,12 +2199,12 @@ export function FinanceModule({
                     className="btn btn-quieto"
                     onClick={async () => {
                       await fetch(`/api/finance/v3/entries/${targetEntry.id}`, { method: 'DELETE' });
-                      toast('Lançamento cancelado.');
+                      toast('账目已取消。');
                       setDrawer(null);
                       await loadAll(true);
                     }}
                   >
-                    Cancelar título
+                    取消款项
                   </button>
                 </div>
               </div>
@@ -2215,35 +2215,35 @@ export function FinanceModule({
               <div className="proposal-fields">
                 <label className="trk-upload-box">
                   <span className="trk-upload-ico"><Upload size={18} /></span>
-                  <strong>{impFile ? impFile.filename : 'Selecionar extrato (.csv, .xlsx ou .ofx)'}</strong>
-                  <span>Deduplicação automática por hash e sugestão de conciliação.</span>
+                  <strong>{impFile ? impFile.filename : '选择对账单（.csv、.xlsx 或 .ofx）'}</strong>
+                  <span>按哈希自动去重并建议对账匹配。</span>
                   <input type="file" accept=".csv,.xlsx,.ofx,.txt" disabled={impBusy} style={{ display: 'none' }} onChange={(e) => handleImportFile(e.target.files?.[0] || null)} />
                 </label>
 
                 {impPreview && (
                   <div className="trk-preview-box">
                     <p className="trk-subcopy">
-                      Válidas: <b>{impPreview.stats.validRows}</b> · Duplicadas: <b>{impPreview.stats.duplicateRows}</b> · Entradas: <b className="mono">{fmtMoney(impPreview.stats.totalIncomeBrl)}</b> · Saídas: <b className="mono">{fmtMoney(impPreview.stats.totalExpenseBrl)}</b>
+                      有效：<b>{impPreview.stats.validRows}</b> · 重复：<b>{impPreview.stats.duplicateRows}</b> · 收入：<b className="mono">{fmtMoney(impPreview.stats.totalIncomeBrl)}</b> · 支出：<b className="mono">{fmtMoney(impPreview.stats.totalExpenseBrl)}</b>
                     </p>
                     <div className="trk-table-wrap">
                       <table className="trk-tbl">
-                        <thead><tr><th>Data</th><th>Descrição</th><th className="r">Valor</th><th>Status</th></tr></thead>
+                        <thead><tr><th>日期</th><th>描述</th><th className="r">金额</th><th>状态</th></tr></thead>
                         <tbody>
                           {(impPreview.previewRows || []).slice(0, 8).map((r: any, idx: number) => (
                             <tr key={idx}>
                               <td className="mono">{fmtDate(r.date)}</td>
                               <td>{r.title}</td>
                               <td className="r mono">{fmtMoney(r.amount)}</td>
-                              <td>{r.isDuplicate ? 'Duplicado' : r.reconciliationSuggestion?.status === 'ambiguous' ? 'Ambíguo' : 'Novo'}</td>
+                              <td>{r.isDuplicate ? '重复' : r.reconciliationSuggestion?.status === 'ambiguous' ? '待定' : '新'}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
                     <div className="proposal-drawer-actions">
-                      <button type="button" className="btn" onClick={() => { setImpFile(null); setImpPreview(null); }}>Limpar</button>
+                      <button type="button" className="btn" onClick={() => { setImpFile(null); setImpPreview(null); }}>清除</button>
                       <button type="button" className="btn btn-acao" disabled={impBusy || !impPreview.stats.validRows || impPreview.alreadyImportedFile} onClick={commitImport}>
-                        {impPreview.alreadyImportedFile ? 'Arquivo já importado' : `Confirmar (${impPreview.stats.validRows})`}
+                        {impPreview.alreadyImportedFile ? '文件已导入' : `确认（${impPreview.stats.validRows}）`}
                       </button>
                     </div>
                   </div>
@@ -2251,12 +2251,12 @@ export function FinanceModule({
 
                 {(ov?.imports || []).length > 0 && (
                   <div className="trk-flat-list">
-                    <h4 className="fin-subhead">Histórico de importações</h4>
+                    <h4 className="fin-subhead">导入历史</h4>
                     {(ov?.imports || []).slice(0, 6).map((imp: any) => (
                       <div key={imp.id} className="trk-flat-item">
                         <div className="trk-flat-main">
                           <strong>{imp.filename}</strong>
-                          <span>{imp.valid_rows} importados · {imp.status}</span>
+                          <span>已导入 {imp.valid_rows} 条 · {imp.status}</span>
                         </div>
                         {imp.status === 'committed' && (
                           <button
@@ -2265,12 +2265,12 @@ export function FinanceModule({
                             onClick={async () => {
                               const r = await fetch(`/api/finance/v3/imports/${imp.id}/revert`, { method: 'POST' });
                               if (r.ok) {
-                                toast('Importação desfeita.');
+                                toast('导入已撤销。');
                                 await loadAll(true);
                               }
                             }}
                           >
-                            <RotateCcw size={13} /> Desfazer
+                            <RotateCcw size={13} /> 撤销
                           </button>
                         )}
                       </div>
@@ -2292,22 +2292,22 @@ export function FinanceModule({
                     body: JSON.stringify({ ...transferForm, amount: Number(transferForm.amount) }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao transferir.');
-                  toast('Transferência registrada.');
+                  if (!r.ok || !out.ok) return toast(out.error || '转账失败。');
+                  toast('转账已登记。');
                   setDrawer(null);
                   setTransferForm({ ...transferForm, amount: '', note: '' });
                   await loadAll(true);
                 }}
               >
                 <div className="sys-form-grid">
-                  <label>Origem<select value={transferForm.fromAccountId} onChange={(e) => setTransferForm({ ...transferForm, fromAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
-                  <label>Destino<select value={transferForm.toAccountId} onChange={(e) => setTransferForm({ ...transferForm, toAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+                  <label>转出<select value={transferForm.fromAccountId} onChange={(e) => setTransferForm({ ...transferForm, fromAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+                  <label>转入<select value={transferForm.toAccountId} onChange={(e) => setTransferForm({ ...transferForm, toAccountId: e.target.value })}>{accountsList.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
                 </div>
-                <label>Valor (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={transferForm.amount} onChange={(e) => setTransferForm({ ...transferForm, amount: e.target.value })} /></label>
-                <label>Observação<input value={transferForm.note} onChange={(e) => setTransferForm({ ...transferForm, note: e.target.value })} placeholder="Opcional" /></label>
+                <label>金额（¥）<input required type="number" min="0.01" step="0.01" className="mono" value={transferForm.amount} onChange={(e) => setTransferForm({ ...transferForm, amount: e.target.value })} /></label>
+                <label>备注<input value={transferForm.note} onChange={(e) => setTransferForm({ ...transferForm, note: e.target.value })} placeholder="可选" /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Transferir</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">转账</button>
                 </div>
               </form>
             )}
@@ -2332,41 +2332,41 @@ export function FinanceModule({
                     }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao criar contrato.');
-                  toast(`Contrato criado (${out.generatedEntries?.length || 0} parcelas).`);
+                  if (!r.ok || !out.ok) return toast(out.error || '创建合同失败。');
+                  toast(`合同已创建（${out.generatedEntries?.length || 0} 笔分期）。`);
                   setDrawer(null);
                   setContractForm({ ...contractForm, title: '', object: '', total: '' });
                   await loadAll(true);
                 }}
               >
                 <div className="sys-form-grid">
-                  <label>Tipo<select value={contractForm.kind} onChange={(e) => setContractForm({ ...contractForm, kind: e.target.value })}><option value="client">Cliente (Receita)</option><option value="supplier">Fornecedor (Despesa)</option></select></label>
-                  <label>Periodicidade<select value={contractForm.periodicity} onChange={(e) => setContractForm({ ...contractForm, periodicity: e.target.value })}><option value="monthly">Mensal</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option><option value="once">Único</option></select></label>
+                  <label>类型<select value={contractForm.kind} onChange={(e) => setContractForm({ ...contractForm, kind: e.target.value })}><option value="client">客户（收入）</option><option value="supplier">供应商（支出）</option></select></label>
+                  <label>周期<select value={contractForm.periodicity} onChange={(e) => setContractForm({ ...contractForm, periodicity: e.target.value })}><option value="monthly">按月</option><option value="quarterly">按季度</option><option value="yearly">按年</option><option value="once">一次性</option></select></label>
                 </div>
-                <label>Título<input required value={contractForm.title} onChange={(e) => setContractForm({ ...contractForm, title: e.target.value })} placeholder="Ex.: Fee Mensal · Clínica Costa" /></label>
+                <label>标题<input required value={contractForm.title} onChange={(e) => setContractForm({ ...contractForm, title: e.target.value })} placeholder="例如：月度服务费 · 某诊所" /></label>
                 <label>
-                  {contractForm.kind === 'client' ? 'Cliente' : 'Fornecedor'}
+                  {contractForm.kind === 'client' ? '客户' : '供应商'}
                   {contractForm.kind === 'client' ? (
-                    <BuscaCliente clientes={contacts} valor={contractForm.contact_id} rotuloVazio="Nenhum (opcional)" onChange={(id) => setContractForm({ ...contractForm, contact_id: id })} />
+                    <BuscaCliente clientes={contacts} valor={contractForm.contact_id} rotuloVazio="暂无（可选）" onChange={(id) => setContractForm({ ...contractForm, contact_id: id })} />
                   ) : (
                     <select value={contractForm.supplier_id} onChange={(e) => setContractForm({ ...contractForm, supplier_id: e.target.value })}>
-                      <option value="">Selecione (opcional)</option>
+                      <option value="">请选择（可选）</option>
                       {suppliers.map((sup: any) => <option key={sup.id} value={sup.id}>{sup.name}</option>)}
                     </select>
                   )}
                 </label>
                 <div className="sys-form-grid">
-                  <label>Valor total (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={contractForm.total} onChange={(e) => setContractForm({ ...contractForm, total: e.target.value })} /></label>
-                  <label>Parcelas<input required type="number" min="1" max="60" className="mono" value={contractForm.installments} onChange={(e) => setContractForm({ ...contractForm, installments: e.target.value })} /></label>
+                  <label>总金额（¥）<input required type="number" min="0.01" step="0.01" className="mono" value={contractForm.total} onChange={(e) => setContractForm({ ...contractForm, total: e.target.value })} /></label>
+                  <label>分期数<input required type="number" min="1" max="60" className="mono" value={contractForm.installments} onChange={(e) => setContractForm({ ...contractForm, installments: e.target.value })} /></label>
                 </div>
                 <div className="sys-form-grid">
-                  <label>Início<input required type="date" className="mono" value={contractForm.start_date} onChange={(e) => setContractForm({ ...contractForm, start_date: e.target.value })} /></label>
-                  <label>Dia de vencimento<input type="number" min="1" max="28" className="mono" value={contractForm.due_day} onChange={(e) => setContractForm({ ...contractForm, due_day: e.target.value })} /></label>
+                  <label>开始日期<input required type="date" className="mono" value={contractForm.start_date} onChange={(e) => setContractForm({ ...contractForm, start_date: e.target.value })} /></label>
+                  <label>到期日<input type="number" min="1" max="28" className="mono" value={contractForm.due_day} onChange={(e) => setContractForm({ ...contractForm, due_day: e.target.value })} /></label>
                 </div>
-                <label className="trk-check-row"><input type="checkbox" checked={contractForm.generate_entries} onChange={(e) => setContractForm({ ...contractForm, generate_entries: e.target.checked })} /> Gerar contas a receber/pagar automaticamente</label>
+                <label className="trk-check-row"><input type="checkbox" checked={contractForm.generate_entries} onChange={(e) => setContractForm({ ...contractForm, generate_entries: e.target.checked })} /> 自动生成应收/应付款项</label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar contrato</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">保存合同</button>
                 </div>
               </form>
             )}
@@ -2375,13 +2375,13 @@ export function FinanceModule({
             {drawer === 'contract_detail' && targetContract && (
               <div className="proposal-fields">
                 <ul className="trk-cov-list">
-                  <li><span>Contraparte</span><strong>{targetContract.counterpartyName}</strong></li>
-                  <li><span>Vigência</span><strong className="mono">{fmtDate(targetContract.start_date)} → {fmtDate(targetContract.end_date)}</strong></li>
-                  <li><span>Valor total / recorrente</span><strong className="mono">{fmtMoney(targetContract.totalBrl)} · {fmtMoney(targetContract.recurringBrl)}</strong></li>
-                  <li><span>Liquidado / Em aberto</span><strong className="mono">{fmtMoney(targetContract.paidBrl)} / {fmtMoney(targetContract.openBrl)}</strong></li>
-                  <li><span>Renovação automática</span><strong>{targetContract.auto_renew ? 'Sim' : 'Manual'}</strong></li>
+                  <li><span>对方</span><strong>{targetContract.counterpartyName}</strong></li>
+                  <li><span>有效期</span><strong className="mono">{fmtDate(targetContract.start_date)} → {fmtDate(targetContract.end_date)}</strong></li>
+                  <li><span>总金额 / 经常性金额</span><strong className="mono">{fmtMoney(targetContract.totalBrl)} · {fmtMoney(targetContract.recurringBrl)}</strong></li>
+                  <li><span>已结清 / 未结</span><strong className="mono">{fmtMoney(targetContract.paidBrl)} / {fmtMoney(targetContract.openBrl)}</strong></li>
+                  <li><span>自动续约</span><strong>{targetContract.auto_renew ? '是' : '手动'}</strong></li>
                 </ul>
-                <h4 className="fin-subhead">Obrigações financeiras vinculadas</h4>
+                <h4 className="fin-subhead">关联财务义务</h4>
                 <div className="trk-flat-list">
                   {(ov?.entries || []).filter((e: any) => e.contract_id === targetContract.id).map((e: any) => (
                     <div key={e.id} className="trk-flat-item">
@@ -2399,12 +2399,12 @@ export function FinanceModule({
                     className="btn"
                     onClick={() => {
                       setDrawer(null);
-                      openConsult(`Analise o contrato "${targetContract.title}" (${targetContract.counterpartyName}): valores, parcelas em aberto e renovação.`);
+                      openConsult(`请分析合同“${targetContract.title}”（${targetContract.counterpartyName}）：金额、未结分期和续约。`);
                     }}
                   >
-                    <Bot size={13} /> Investigar contrato
+                    <Bot size={13} /> 分析合同
                   </button>
-                  <button type="button" className="btn btn-quieto" onClick={() => setDrawer(null)}>Fechar</button>
+                  <button type="button" className="btn btn-quieto" onClick={() => setDrawer(null)}>关闭</button>
                 </div>
               </div>
             )}
@@ -2421,22 +2421,22 @@ export function FinanceModule({
                     body: JSON.stringify({ ...projectForm, budget: Number(projectForm.budget || 0), contact_id: projectForm.contact_id || null }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao criar projeto.');
-                  toast('Projeto criado.');
+                  if (!r.ok || !out.ok) return toast(out.error || '创建项目失败。');
+                  toast('项目已创建。');
                   setDrawer(null);
                   setProjectForm({ ...projectForm, name: '', budget: '', notes: '' });
                   await loadAll(true);
                 }}
               >
-                <label>Nome<input required value={projectForm.name} onChange={(e) => setProjectForm({ ...projectForm, name: e.target.value })} placeholder="Ex.: Implantação Clínica Costa" /></label>
+                <label>名称<input required value={projectForm.name} onChange={(e) => setProjectForm({ ...projectForm, name: e.target.value })} placeholder="例如：某诊所实施项目" /></label>
                 <div className="sys-form-grid">
-                  <label>Tipo<select value={projectForm.kind} onChange={(e) => setProjectForm({ ...projectForm, kind: e.target.value })}><option value="project">Projeto</option><option value="cost_center">Centro de custo</option><option value="department">Operação</option></select></label>
-                  <label>Rateio<select value={projectForm.allocation_rule} onChange={(e) => setProjectForm({ ...projectForm, allocation_rule: e.target.value })}><option value="direct">Somente diretos</option><option value="equal">Rateio igualitário</option></select></label>
+                  <label>类型<select value={projectForm.kind} onChange={(e) => setProjectForm({ ...projectForm, kind: e.target.value })}><option value="project">项目</option><option value="cost_center">成本中心</option><option value="department">运营</option></select></label>
+                  <label>分摊<select value={projectForm.allocation_rule} onChange={(e) => setProjectForm({ ...projectForm, allocation_rule: e.target.value })}><option value="direct">仅直接</option><option value="equal">平均分摊</option></select></label>
                 </div>
-                <label>Orçamento previsto (R$)<input type="number" min="0" step="0.01" className="mono" value={projectForm.budget} onChange={(e) => setProjectForm({ ...projectForm, budget: e.target.value })} /></label>
+                <label>预计预算（¥）<input type="number" min="0" step="0.01" className="mono" value={projectForm.budget} onChange={(e) => setProjectForm({ ...projectForm, budget: e.target.value })} /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar projeto</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">保存项目</button>
                 </div>
               </form>
             )}
@@ -2454,38 +2454,38 @@ export function FinanceModule({
                       body: JSON.stringify({ ...budgetForm, limitBrl: Number(budgetForm.limitBrl) }),
                     });
                     if (r.ok) {
-                      toast('Orçamento salvo.');
+                      toast('预算已保存。');
                       await loadAll(true);
                     }
                   }}
                 >
-                  <label>Nome<input required value={budgetForm.scope_label} onChange={(e) => setBudgetForm({ ...budgetForm, scope_label: e.target.value })} /></label>
+                  <label>名称<input required value={budgetForm.scope_label} onChange={(e) => setBudgetForm({ ...budgetForm, scope_label: e.target.value })} /></label>
                   <div className="sys-form-grid">
                     <label>
-                      Escopo
+                      范围
                       <select value={budgetForm.scope_type} onChange={(e) => setBudgetForm({ ...budgetForm, scope_type: e.target.value })}>
-                        <option value="ai">Toda IA</option>
-                        <option value="global">Toda operação</option>
+                        <option value="ai">全部 AI</option>
+                        <option value="global">全部运营</option>
                         <option value="consult">Consulta</option>
-                        <option value="agent">Agente</option>
-                        <option value="provider">Provedor</option>
-                        <option value="model">Modelo</option>
-                        <option value="project">Projeto</option>
+                        <option value="agent">智能体</option>
+                        <option value="provider">提供商</option>
+                        <option value="model">模型</option>
+                        <option value="project">项目</option>
                       </select>
                     </label>
-                    <label>Período<select value={budgetForm.period} onChange={(e) => setBudgetForm({ ...budgetForm, period: e.target.value })}><option value="monthly">Mensal</option><option value="weekly">Semanal</option><option value="daily">Diário</option></select></label>
+                    <label>期间<select value={budgetForm.period} onChange={(e) => setBudgetForm({ ...budgetForm, period: e.target.value })}><option value="monthly">按月</option><option value="weekly">按周</option><option value="daily">按天</option></select></label>
                   </div>
                   <div className="sys-form-grid">
-                    <label>Identificador (* = todos)<input className="mono" value={budgetForm.scope_id} onChange={(e) => setBudgetForm({ ...budgetForm, scope_id: e.target.value })} /></label>
-                    <label>Teto (R$)<input required type="number" min="1" step="0.01" className="mono" value={budgetForm.limitBrl} onChange={(e) => setBudgetForm({ ...budgetForm, limitBrl: e.target.value })} /></label>
+                    <label>标识符（* = 全部）<input className="mono" value={budgetForm.scope_id} onChange={(e) => setBudgetForm({ ...budgetForm, scope_id: e.target.value })} /></label>
+                    <label>上限（¥）<input required type="number" min="1" step="0.01" className="mono" value={budgetForm.limitBrl} onChange={(e) => setBudgetForm({ ...budgetForm, limitBrl: e.target.value })} /></label>
                   </div>
-                  <label className="trk-check-row"><input type="checkbox" checked={budgetForm.enforce_block} onChange={(e) => setBudgetForm({ ...budgetForm, enforce_block: e.target.checked })} /> Bloquear novas chamadas de IA ao atingir 100%</label>
-                  <button type="submit" className="btn btn-acao">Salvar orçamento</button>
+                  <label className="trk-check-row"><input type="checkbox" checked={budgetForm.enforce_block} onChange={(e) => setBudgetForm({ ...budgetForm, enforce_block: e.target.checked })} /> 达到 100% 时阻止新的 AI 调用</label>
+                  <button type="submit" className="btn btn-acao">保存预算</button>
                 </form>
 
                 {(ov?.budgets || []).length > 0 && (
                   <div className="trk-flat-list">
-                    <h4 className="fin-subhead">Ativos</h4>
+                    <h4 className="fin-subhead">生效中</h4>
                     {(ov.budgets || []).map((b: any) => (
                       <div key={b.id} className="trk-flat-item">
                         <div className="trk-flat-main">
@@ -2495,7 +2495,7 @@ export function FinanceModule({
                         <button
                           type="button"
                           className="trk-icon-btn danger"
-                          aria-label={`Remover ${b.scope_label}`}
+                          aria-label={`删除 ${b.scope_label}`}
                           onClick={async () => {
                             await fetch(`/api/finance/v3/ai/budgets/${b.id}`, { method: 'DELETE' });
                             await loadAll(true);
@@ -2514,12 +2514,12 @@ export function FinanceModule({
             {drawer === 'prices' && (
               <div className="proposal-fields">
                 <div className="trk-panel-head">
-                  <p className="trk-subcopy">Versões históricas são preservadas. Modelos locais (Ollama) usam custo de infraestrutura separado.</p>
-                  <button type="button" className="btn btn-acao" onClick={() => setDrawer('price_add')}><Plus size={13} /> Nova tarifa</button>
+                  <p className="trk-subcopy">历史版本会保留。本地模型（Ollama）使用单独的基础设施成本。</p>
+                  <button type="button" className="btn btn-acao" onClick={() => setDrawer('price_add')}><Plus size={13} /> 新建费率</button>
                 </div>
                 <div className="trk-table-wrap">
                   <table className="trk-tbl">
-                    <thead><tr><th>Modelo</th><th>Modo</th><th className="r">In / 1M</th><th className="r">Out / 1M</th><th>Versão</th></tr></thead>
+                    <thead><tr><th>模型</th><th>模式</th><th className="r">输入 / 1M</th><th className="r">输出 / 1M</th><th>版本</th></tr></thead>
                     <tbody>
                       {aiPrices.map((p: any) => (
                         <tr key={p.id}>
@@ -2547,23 +2547,23 @@ export function FinanceModule({
                     body: JSON.stringify(priceForm),
                   });
                   if (r.ok) {
-                    toast('Tarifa versionada salva.');
+                    toast('版本化费率已保存。');
                     setDrawer('prices');
                     await loadAll(true);
                   }
                 }}
               >
                 <div className="sys-form-grid">
-                  <label>Provedor<select value={priceForm.provider} onChange={(e) => setPriceForm({ ...priceForm, provider: e.target.value })}><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option><option value="grok">Grok</option><option value="ollama">Ollama</option></select></label>
-                  <label>Modelo<input required className="mono" value={priceForm.model_pattern} onChange={(e) => setPriceForm({ ...priceForm, model_pattern: e.target.value })} placeholder="gpt-4o-mini" /></label>
+                  <label>提供商<select value={priceForm.provider} onChange={(e) => setPriceForm({ ...priceForm, provider: e.target.value })}><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option><option value="grok">Grok</option><option value="ollama">Ollama</option></select></label>
+                  <label>模型<input required className="mono" value={priceForm.model_pattern} onChange={(e) => setPriceForm({ ...priceForm, model_pattern: e.target.value })} placeholder="gpt-4o-mini" /></label>
                 </div>
                 <div className="sys-form-grid">
-                  <label>Entrada / 1M<input type="number" step="0.0001" className="mono" value={priceForm.input_per_1m} onChange={(e) => setPriceForm({ ...priceForm, input_per_1m: e.target.value })} /></label>
-                  <label>Saída / 1M<input type="number" step="0.0001" className="mono" value={priceForm.output_per_1m} onChange={(e) => setPriceForm({ ...priceForm, output_per_1m: e.target.value })} /></label>
+                  <label>输入 / 1M<input type="number" step="0.0001" className="mono" value={priceForm.input_per_1m} onChange={(e) => setPriceForm({ ...priceForm, input_per_1m: e.target.value })} /></label>
+                  <label>输出 / 1M<input type="number" step="0.0001" className="mono" value={priceForm.output_per_1m} onChange={(e) => setPriceForm({ ...priceForm, output_per_1m: e.target.value })} /></label>
                 </div>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer('prices')}>Voltar</button>
-                  <button type="submit" className="btn btn-acao">Salvar tarifa</button>
+                  <button type="button" className="btn" onClick={() => setDrawer('prices')}>返回</button>
+                  <button type="submit" className="btn btn-acao">保存费率</button>
                 </div>
               </form>
             )}
@@ -2572,12 +2572,12 @@ export function FinanceModule({
             {drawer === 'ai_call_detail' && selectedAiCall && (
               <div className="proposal-fields">
                 <ul className="trk-cov-list">
-                  <li><span>Módulo / Recurso</span><strong>{selectedAiCall.module} · {selectedAiCall.feature}</strong></li>
-                  <li><span>Provedor / Modelo</span><strong className="mono">{selectedAiCall.provider} / {selectedAiCall.usedModel}</strong></li>
-                  <li><span>Tokens (Entrada / Saída / Cache)</span><strong className="mono">{selectedAiCall.inputTokens} / {selectedAiCall.outputTokens} / {selectedAiCall.cacheReadTokens}</strong></li>
-                  <li><span>Latência / Retries</span><strong className="mono">{selectedAiCall.latencyMs} ms · {selectedAiCall.retryCount} retry(s)</strong></li>
-                  <li><span>Custo ({selectedAiCall.costStatus})</span><strong className="mono">{selectedAiCall.costBrl != null ? fmtMoney(selectedAiCall.costBrl, 5) : 'Indisponível'}</strong></li>
-                  <li><span>Tabela / Câmbio</span><strong className="mono">{selectedAiCall.priceVersion} · {selectedAiCall.fxRate ?? '—'}</strong></li>
+                  <li><span>模块 / 功能</span><strong>{selectedAiCall.module} · {selectedAiCall.feature}</strong></li>
+                  <li><span>提供商 / 模型</span><strong className="mono">{selectedAiCall.provider} / {selectedAiCall.usedModel}</strong></li>
+                  <li><span>Token（输入 / 输出 / 缓存）</span><strong className="mono">{selectedAiCall.inputTokens} / {selectedAiCall.outputTokens} / {selectedAiCall.cacheReadTokens}</strong></li>
+                  <li><span>延迟 / 重试</span><strong className="mono">{selectedAiCall.latencyMs} ms · {selectedAiCall.retryCount} 次重试</strong></li>
+                  <li><span>成本（{selectedAiCall.costStatus}）</span><strong className="mono">{selectedAiCall.costBrl != null ? fmtMoney(selectedAiCall.costBrl, 5) : '不可用'}</strong></li>
+                  <li><span>价格表 / 汇率</span><strong className="mono">{selectedAiCall.priceVersion} · {selectedAiCall.fxRate ?? '—'}</strong></li>
                 </ul>
               </div>
             )}
@@ -2588,32 +2588,32 @@ export function FinanceModule({
                 <ul className="trk-cov-list">
                   {selectedProfEntity.kind === 'client' && (
                     <>
-                      <li><span>Cliente</span><strong>{selectedProfEntity.item.name}</strong></li>
-                      <li><span>Receita / Recebido</span><strong className="mono">{fmtMoney(selectedProfEntity.item.revenueBrl)} / {fmtMoney(selectedProfEntity.item.receivedBrl)}</strong></li>
-                      <li><span>Custos diretos + IA</span><strong className="mono">{fmtMoney(selectedProfEntity.item.totalCostBrl)} ({selectedProfEntity.item.aiCalls} chamadas IA)</strong></li>
-                      <li><span>Margem</span><strong className="mono">{selectedProfEntity.item.marginPct != null ? `${selectedProfEntity.item.marginPct}%` : 'Indisponível'}</strong></li>
+                      <li><span>客户</span><strong>{selectedProfEntity.item.name}</strong></li>
+                      <li><span>收入 / 已收</span><strong className="mono">{fmtMoney(selectedProfEntity.item.revenueBrl)} / {fmtMoney(selectedProfEntity.item.receivedBrl)}</strong></li>
+                      <li><span>直接成本 + AI</span><strong className="mono">{fmtMoney(selectedProfEntity.item.totalCostBrl)} （{selectedProfEntity.item.aiCalls} 次 AI 调用）</strong></li>
+                      <li><span>利润率</span><strong className="mono">{selectedProfEntity.item.marginPct != null ? `${selectedProfEntity.item.marginPct}%` : '不可用'}</strong></li>
                     </>
                   )}
                   {selectedProfEntity.kind === 'agent' && (
                     <>
-                      <li><span>Agente</span><strong>{selectedProfEntity.item.agentName}</strong></li>
-                      <li><span>Atendimentos / Qualificados</span><strong className="mono">{selectedProfEntity.item.attendances} / {selectedProfEntity.item.qualifiedLeads}</strong></li>
-                      <li><span>Custo de IA / Tokens</span><strong className="mono">{fmtMoney(selectedProfEntity.item.costBrl, 4)} · {(selectedProfEntity.item.tokens || 0).toLocaleString('pt-BR')}</strong></li>
-                      <li><span>Receita associada</span><strong className="mono">{fmtMoney(selectedProfEntity.item.associatedRevenueBrl)}</strong></li>
+                      <li><span>智能体</span><strong>{selectedProfEntity.item.agentName}</strong></li>
+                      <li><span>接待 / 已筛选</span><strong className="mono">{selectedProfEntity.item.attendances} / {selectedProfEntity.item.qualifiedLeads}</strong></li>
+                      <li><span>AI 成本 / Token</span><strong className="mono">{fmtMoney(selectedProfEntity.item.costBrl, 4)} · {(selectedProfEntity.item.tokens || 0).toLocaleString('zh-CN')}</strong></li>
+                      <li><span>关联收入</span><strong className="mono">{fmtMoney(selectedProfEntity.item.associatedRevenueBrl)}</strong></li>
                     </>
                   )}
                   {selectedProfEntity.kind === 'campaign' && (
                     <>
-                      <li><span>Campanha</span><strong>{selectedProfEntity.item.name}</strong></li>
-                      <li><span>Mídia + IA</span><strong className="mono">{fmtMoney(selectedProfEntity.item.mediaSpendBrl)} + {fmtMoney(selectedProfEntity.item.aiCostBrl, 4)}</strong></li>
-                      <li><span>ROAS / Margem de contribuição</span><strong className="mono">{selectedProfEntity.item.roas != null ? `${selectedProfEntity.item.roas}x` : '—'} · {fmtMoney(selectedProfEntity.item.contributionMarginBrl)}</strong></li>
+                      <li><span>活动</span><strong>{selectedProfEntity.item.name}</strong></li>
+                      <li><span>媒体 + AI</span><strong className="mono">{fmtMoney(selectedProfEntity.item.mediaSpendBrl)} + {fmtMoney(selectedProfEntity.item.aiCostBrl, 4)}</strong></li>
+                      <li><span>ROAS / 贡献利润率</span><strong className="mono">{selectedProfEntity.item.roas != null ? `${selectedProfEntity.item.roas}x` : '—'} · {fmtMoney(selectedProfEntity.item.contributionMarginBrl)}</strong></li>
                     </>
                   )}
                   {selectedProfEntity.kind === 'project' && (
                     <>
-                      <li><span>Projeto</span><strong>{selectedProfEntity.item.name}</strong></li>
-                      <li><span>Receita / Custos totais</span><strong className="mono">{fmtMoney(selectedProfEntity.item.revenueBrl)} / {fmtMoney(selectedProfEntity.item.totalCostBrl)}</strong></li>
-                      <li><span>Resultado / Margem</span><strong className="mono">{fmtMoney(selectedProfEntity.item.profitBrl)} ({selectedProfEntity.item.marginPct != null ? `${selectedProfEntity.item.marginPct}%` : 'Indisponível'})</strong></li>
+                      <li><span>项目</span><strong>{selectedProfEntity.item.name}</strong></li>
+                      <li><span>收入 / 总成本</span><strong className="mono">{fmtMoney(selectedProfEntity.item.revenueBrl)} / {fmtMoney(selectedProfEntity.item.totalCostBrl)}</strong></li>
+                      <li><span>结果 / 利润率</span><strong className="mono">{fmtMoney(selectedProfEntity.item.profitBrl)} ({selectedProfEntity.item.marginPct != null ? `${selectedProfEntity.item.marginPct}%` : '不可用'})</strong></li>
                     </>
                   )}
                 </ul>
@@ -2627,16 +2627,16 @@ export function FinanceModule({
                       setDrawer(null);
                       openConsult(
                         k === 'agent'
-                          ? `Investigue o consumo de IA e o retorno associado do agente ${nm} nos últimos ${days} dias.`
+                          ? `请分析智能体 ${nm} 最近 ${days} 天的 AI 消耗及关联回报。`
                           : k === 'client'
-                            ? `Analise a rentabilidade real do cliente ${nm} cruzando receita, atendimento e custos de IA.`
+                            ? `请交叉分析客户 ${nm} 的收入、接待和 AI 成本，评估真实盈利能力。`
                             : k === 'campaign'
-                              ? `Quanto custa adquirir e atender um cliente da campanha "${nm}" comparando ROAS e margem real?`
-                              : `Analise a rentabilidade do projeto "${nm}" e aponte oportunidades de ganho de margem.`
+                              ? `比较 ROAS 和实际利润率，分析活动“${nm}”获取并服务一个客户的成本。`
+                              : `请分析项目“${nm}”的盈利能力，并指出提升利润率的机会。`
                       );
                     }}
                   >
-                    <Bot size={14} /> Investigar na Consulta
+                    <Bot size={14} /> 在 Consulta 中分析
                   </button>
                 </div>
               </div>
@@ -2650,18 +2650,18 @@ export function FinanceModule({
                   e.preventDefault();
                   await fetch('/api/settings/pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pixCfg) });
                   await reloadBootstrap();
-                  toast('Chave Pix EMVCo salva.');
+                  toast('Pix 收款码 EMVCo 已保存。');
                   setDrawer(null);
                 }}
               >
-                <label>Chave Pix<input required className="mono" value={pixCfg.key} onChange={(e) => setPixCfg({ ...pixCfg, key: e.target.value })} /></label>
+                <label>Pix 收款码<input required className="mono" value={pixCfg.key} onChange={(e) => setPixCfg({ ...pixCfg, key: e.target.value })} /></label>
                 <div className="sys-form-grid">
-                  <label>Recebedor<input value={pixCfg.merchantName} onChange={(e) => setPixCfg({ ...pixCfg, merchantName: e.target.value })} /></label>
-                  <label>Cidade<input value={pixCfg.city} onChange={(e) => setPixCfg({ ...pixCfg, city: e.target.value })} /></label>
+                  <label>收款方<input value={pixCfg.merchantName} onChange={(e) => setPixCfg({ ...pixCfg, merchantName: e.target.value })} /></label>
+                  <label>城市<input value={pixCfg.city} onChange={(e) => setPixCfg({ ...pixCfg, city: e.target.value })} /></label>
                 </div>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar chave</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">保存收款码</button>
                 </div>
               </form>
             )}
@@ -2677,19 +2677,19 @@ export function FinanceModule({
                     body: JSON.stringify({ ...pixChargeForm, amount: Number(pixChargeForm.amount), contact_id: pixChargeForm.contact_id || null }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao gerar cobrança Pix.');
+                  if (!r.ok || !out.ok) return toast(out.error || '生成 Pix 收款失败。');
                   setLastGeneratedPix(out.pix);
-                  toast('Cobrança Pix gerada como pendente.');
+                  toast('Pix 收款已生成，状态为待处理。');
                   setDrawer(null);
                   await loadAll(true);
                 }}
               >
-                <label>Valor (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={pixChargeForm.amount} onChange={(e) => setPixChargeForm({ ...pixChargeForm, amount: e.target.value })} /></label>
-                <label>Descrição<input required value={pixChargeForm.description} onChange={(e) => setPixChargeForm({ ...pixChargeForm, description: e.target.value })} /></label>
-                <label>Cliente<BuscaCliente clientes={contacts} valor={pixChargeForm.contact_id} rotuloVazio="Nenhum (opcional)" onChange={(id) => setPixChargeForm({ ...pixChargeForm, contact_id: id })} /></label>
+                <label>金额（¥）<input required type="number" min="0.01" step="0.01" className="mono" value={pixChargeForm.amount} onChange={(e) => setPixChargeForm({ ...pixChargeForm, amount: e.target.value })} /></label>
+                <label>描述<input required value={pixChargeForm.description} onChange={(e) => setPixChargeForm({ ...pixChargeForm, description: e.target.value })} /></label>
+                <label>客户<BuscaCliente clientes={contacts} valor={pixChargeForm.contact_id} rotuloVazio="暂无（可选）" onChange={(id) => setPixChargeForm({ ...pixChargeForm, contact_id: id })} /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Gerar cobrança</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">生成收款</button>
                 </div>
               </form>
             )}
@@ -2700,18 +2700,18 @@ export function FinanceModule({
                 onSubmit={async (e) => {
                   e.preventDefault();
                   await fetch('/api/suppliers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(supForm) });
-                  setSupForm({ name: '', phone: '', category: 'Insumos' });
+                  setSupForm({ name: '', phone: '', category: '耗材' });
                   await reloadBootstrap();
-                  toast('Fornecedor cadastrado.');
+                  toast('供应商已登记。');
                   setDrawer(null);
                 }}
               >
-                <label>Nome<input required value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} /></label>
+                <label>名称<input required value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} /></label>
                 <label>WhatsApp<input required className="mono" value={supForm.phone} onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })} /></label>
-                <label>Categoria<input value={supForm.category} onChange={(e) => setSupForm({ ...supForm, category: e.target.value })} /></label>
+                <label>类别<input value={supForm.category} onChange={(e) => setSupForm({ ...supForm, category: e.target.value })} /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Salvar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">保存</button>
                 </div>
               </form>
             )}
@@ -2727,21 +2727,21 @@ export function FinanceModule({
                     body: JSON.stringify({ amount: Number(payAmount), method: payMethod, note: payNote }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao liquidar.');
-                  toast(out.entry.status === 'paid' ? 'Liquidado.' : 'Pagamento parcial registrado.');
+                  if (!r.ok || !out.ok) return toast(out.error || '结算失败。');
+                  toast(out.entry.status === 'paid' ? '已结清。' : '已登记部分付款。');
                   setDrawer(null);
                   await loadAll(true);
                 }}
               >
-                <p className="trk-subcopy">Saldo em aberto: <b className="mono">{fmtMoney(targetEntry.openBrl)}</b></p>
+                <p className="trk-subcopy">未结余额：<b className="mono">{fmtMoney(targetEntry.openBrl)}</b></p>
                 <div className="sys-form-grid">
-                  <label>Valor (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
-                  <label>Meio<select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}><option value="pix">Pix</option><option value="transfer">Transferência</option><option value="card">Cartão</option><option value="boleto">Boleto</option><option value="cash">Dinheiro</option></select></label>
+                  <label>金额（¥）<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
+                  <label>方式<select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}><option value="pix">Pix</option><option value="transfer">转账</option><option value="card">银行卡</option><option value="boleto">账单</option><option value="cash">现金</option></select></label>
                 </div>
-                <label>Observação<input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="Opcional" /></label>
+                <label>备注<input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="可选" /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Confirmar</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">确认</button>
                 </div>
               </form>
             )}
@@ -2757,17 +2757,17 @@ export function FinanceModule({
                     body: JSON.stringify({ amount: Number(payAmount), note: payNote }),
                   });
                   const out = await r.json();
-                  if (!r.ok || !out.ok) return toast(out.error || 'Erro ao estornar.');
-                  toast('Estorno registrado.');
+                  if (!r.ok || !out.ok) return toast(out.error || '退款失败。');
+                  toast('退款已登记。');
                   setDrawer(null);
                   await loadAll(true);
                 }}
               >
-                <label>Valor do estorno (R$)<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
-                <label>Motivo<input required value={payNote} onChange={(e) => setPayNote(e.target.value)} /></label>
+                <label>退款金额（¥）<input required type="number" min="0.01" step="0.01" className="mono" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></label>
+                <label>原因<input required value={payNote} onChange={(e) => setPayNote(e.target.value)} /></label>
                 <div className="proposal-drawer-actions">
-                  <button type="button" className="btn" onClick={() => setDrawer(null)}>Cancelar</button>
-                  <button type="submit" className="btn btn-acao">Confirmar estorno</button>
+                  <button type="button" className="btn" onClick={() => setDrawer(null)}>取消</button>
+                  <button type="submit" className="btn btn-acao">确认退款</button>
                 </div>
               </form>
             )}

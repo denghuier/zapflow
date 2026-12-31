@@ -27,7 +27,7 @@ redeDb.exec(`
   CREATE INDEX IF NOT EXISTS idx_rateios_empresa ON rede_rateios(empresa_id);
 `);
 
-export const CRITERIOS = { igual: 'Dividir igual', receita: 'Pelo que cada uma recebeu', percentual: 'Percentual fixo' };
+export const CRITERIOS = { igual: '平均分摊', receita: '按各单位收入比例', percentual: '固定百分比' };
 const erro = (status, msg) => Object.assign(new Error(msg), { status });
 const agora = () => new Date().toISOString();
 const jsonOu = (v, f) => {
@@ -94,41 +94,41 @@ export function dividirRateios(empresaIds, dias, recebido) {
 
 function lerCorpo(body, empresaId, atual = null) {
   const nome = String(body?.nome ?? atual?.nome ?? '').trim().slice(0, 80);
-  if (nome.length < 2) throw erro(400, 'Dê um nome ao custo (ex.: Aluguel da matriz).');
+  if (nome.length < 2) throw erro(400, '请为成本填写名称（例如：总部房租）。');
   const valor = Number(String(body?.valorMensal ?? atual?.valorMensal ?? '').toString().replace(',', '.'));
-  if (!Number.isFinite(valor) || valor <= 0 || valor > 100_000_000) throw erro(400, 'Informe o valor por mês.');
+  if (!Number.isFinite(valor) || valor <= 0 || valor > 100_000_000) throw erro(400, '请填写每月金额。');
   const criterio = String(body?.criterio ?? atual?.criterio ?? 'igual');
-  if (!CRITERIOS[criterio]) throw erro(400, 'Critério inválido.');
+  if (!CRITERIOS[criterio]) throw erro(400, '分摊方式无效。');
   const ativas = unidadesAtivasDa(empresaId).map((u) => u.id);
   const unidades = [...new Set((Array.isArray(body?.unidades) ? body.unidades : atual?.unidades || []).map(String))];
-  if (unidades.some((u) => !ativas.includes(u))) throw erro(400, 'Só unidades ativas desta empresa entram no rateio.');
+  if (unidades.some((u) => !ativas.includes(u))) throw erro(400, '只有该企业下已启用的门店可参与分摊。');
   const us = unidades.length ? unidades : ativas;
-  if (us.length < 1) throw erro(400, 'A empresa não tem unidade ativa.');
+  if (us.length < 1) throw erro(400, '该企业没有已启用的门店。');
   let percentuais = {};
   if (criterio === 'percentual') {
     const p = body?.percentuais ?? atual?.percentuais ?? {};
     percentuais = Object.fromEntries(us.map((u) => [u, Math.round((Number(p[u]) || 0) * 100) / 100]));
-    if (Object.values(percentuais).some((x) => x < 0)) throw erro(400, 'Percentual não pode ser negativo.');
+    if (Object.values(percentuais).some((x) => x < 0)) throw erro(400, '百分比不能为负数。');
     const soma = Object.values(percentuais).reduce((a, b) => a + b, 0);
-    if (Math.abs(soma - 100) > 0.01) throw erro(400, `Os percentuais precisam somar 100% (estão em ${soma.toLocaleString('pt-BR')}%).`);
+    if (Math.abs(soma - 100) > 0.01) throw erro(400, `百分比合计必须为 100%（当前为 ${soma.toLocaleString('zh-CN')}%）。`);
   }
   return { nome, valorCents: Math.round(valor * 100), criterio, unidades, percentuais };
 }
 
 export function registerRateiosRoutes(app) {
   const so = (req) => {
-    if (req.authType !== 'session' || !req.authUser) throw erro(403, 'Disponível só para quem está logado.');
+    if (req.authType !== 'session' || !req.authUser) throw erro(403, '仅登录用户可用。');
   };
   const responder = (res, fn) => {
     try {
       res.json({ ok: true, ...fn() });
     } catch (e) {
-      res.status(e.status || 500).json({ error: e.message || 'Falha no rateio.' });
+      res.status(e.status || 500).json({ error: e.message || '分摊操作失败。' });
     }
   };
   const exigirEmpresa = (req, empresaId) => {
-    if (!redeDb.prepare("SELECT 1 FROM rede_empresas WHERE id = ? AND status = 'ativa'").get(empresaId)) throw erro(404, 'Empresa não encontrada.');
-    if (!podeEditarPadroes(req.authUser, empresaId)) throw erro(403, 'Só o dono ou quem cuida da empresa inteira define os rateios.');
+    if (!redeDb.prepare("SELECT 1 FROM rede_empresas WHERE id = ? AND status = 'ativa'").get(empresaId)) throw erro(404, '未找到企业。');
+    if (!podeEditarPadroes(req.authUser, empresaId)) throw erro(403, '仅所有者或企业管理员可设置分摊。');
   };
 
   // As empresas cujos rateios a pessoa define, com as unidades de cada uma.
@@ -161,7 +161,7 @@ export function registerRateiosRoutes(app) {
     responder(res, () => {
       so(req);
       const atual = lerRateio(req.params.id);
-      if (!atual || !atual.ativo) throw erro(404, 'Rateio não encontrado.');
+      if (!atual || !atual.ativo) throw erro(404, '未找到分摊规则。');
       exigirEmpresa(req, atual.empresaId);
       const c = lerCorpo(req.body, atual.empresaId, atual);
       redeDb
@@ -175,7 +175,7 @@ export function registerRateiosRoutes(app) {
     responder(res, () => {
       so(req);
       const atual = lerRateio(req.params.id);
-      if (!atual || !atual.ativo) throw erro(404, 'Rateio não encontrado.');
+      if (!atual || !atual.ativo) throw erro(404, '未找到分摊规则。');
       exigirEmpresa(req, atual.empresaId);
       redeDb.prepare('UPDATE rede_rateios SET ativo = 0, atualizado_em = ? WHERE id = ?').run(agora(), atual.id);
       return {};

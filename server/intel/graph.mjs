@@ -31,17 +31,17 @@ db.exec(`
 `);
 
 const REL_LABELS = {
-  gerou_lead: 'gerou lead',
-  comprou: 'comprou',
-  interagiu: 'atendeu',
-  precisa: 'relatou necessidade',
-  resultado: 'fechou venda',
-  proposta: 'recebeu proposta',
-  reuniao: 'agendou reunião',
-  aprendizado_de: 'evidência de aprendizado',
-  conhece: 'marca registrada',
-  aprendeu: 'padrão aprendido',
-  tem_contato: 'contato na base',
+  gerou_lead: '产生线索',
+  comprou: '已购买',
+  interagiu: '已接待',
+  precisa: '说明了需求',
+  resultado: '成交',
+  proposta: '收到提案',
+  reuniao: '预约了会议',
+  aprendizado_de: '学习证据',
+  conhece: '品牌登记',
+  aprendeu: '学到的模式',
+  tem_contato: '库中联系人',
 };
 
 const ROUTE_BY_TYPE = {
@@ -112,7 +112,7 @@ export function rebuildKnowledgeGraph() {
       id: `contact:${c.id}`,
       type: 'contact',
       label: c.name,
-      blurb: [c.stage, c.origin_campaign || c.origin_source || null, c.deal_value ? `R$ ${Number(c.deal_value).toFixed(0)}` : null]
+      blurb: [c.stage, c.origin_campaign || c.origin_source || null, c.deal_value ? `¥ ${Number(c.deal_value).toFixed(0)}` : null]
         .filter(Boolean)
         .join(' · '),
       refTable: 'contacts',
@@ -134,7 +134,7 @@ export function rebuildKnowledgeGraph() {
         id: `campaign:${originName}`,
         type: 'campaign',
         label: originName,
-        blurb: [c.origin_source, c.origin_medium].filter(Boolean).join(' / ') || 'Origem registrada',
+        blurb: [c.origin_source, c.origin_medium].filter(Boolean).join(' / ') || '已记录来源',
         refTable: 'contacts',
         refId: originName,
         meta: { source: c.origin_source || '', medium: c.origin_medium || '', routeTab: 'tracking' },
@@ -143,7 +143,7 @@ export function rebuildKnowledgeGraph() {
         src: campId,
         dst: cid,
         rel: 'gerou_lead',
-        meta: { evidence: `Origem salva no contato ${c.name}` },
+        meta: { evidence: `来源已保存在联系人 ${c.name}` },
       });
     }
 
@@ -151,8 +151,8 @@ export function rebuildKnowledgeGraph() {
       const resId = upsertNode({
         id: `result:won:${c.id}`,
         type: 'result',
-        label: `Venda · ${c.name}`,
-        blurb: `R$ ${Number(c.deal_value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        label: `成交 · ${c.name}`,
+        blurb: `¥ ${Number(c.deal_value || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
         refTable: 'contacts',
         refId: c.id,
         meta: { value: Number(c.deal_value || 0), routeTab: 'cash' },
@@ -162,7 +162,7 @@ export function rebuildKnowledgeGraph() {
         dst: resId,
         rel: 'resultado',
         weight: Number(c.deal_value || 1),
-        meta: { evidence: `Contato no estágio fechado (R$ ${Number(c.deal_value || 0).toFixed(2)})` },
+        meta: { evidence: `联系人处于已成交阶段（¥ ${Number(c.deal_value || 0).toFixed(2)}）` },
       });
     }
   }
@@ -174,7 +174,7 @@ export function rebuildKnowledgeGraph() {
       id: `product:${o.product_id || o.item_name}`,
       type: 'product',
       label: o.item_name,
-      blurb: `R$ ${Number(o.total_amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} · ${o.status || 'pedido'}`,
+      blurb: `¥ ${Number(o.total_amount || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 })} · ${o.status || '订单'}`,
       refTable: o.product_id ? 'products' : 'orders',
       refId: o.product_id || o.id,
       meta: { orderId: o.id, status: o.status, total: Number(o.total_amount || 0), routeTab: 'catalog' },
@@ -186,7 +186,7 @@ export function rebuildKnowledgeGraph() {
         dst: pid,
         rel: 'comprou',
         weight: Number(o.total_amount) || 1,
-        meta: { evidence: `Pedido ${o.id} (${o.status || 'ativo'})` },
+        meta: { evidence: `订单 ${o.id}（${o.status || '启用'}）` },
       });
     }
   }
@@ -198,8 +198,8 @@ export function rebuildKnowledgeGraph() {
       const prid = upsertNode({
         id: `proposal:${p.id}`,
         type: 'proposal',
-        label: p.title || 'Proposta',
-        blurb: `${p.status || 'draft'} · R$ ${Number(p.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        label: p.title || '提案',
+        blurb: `${p.status || '草稿'} · ¥ ${Number(p.amount || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
         refTable: 'proposals',
         refId: p.id,
         meta: { status: p.status, amount: Number(p.amount || 0), createdAt: p.created_at, routeTab: 'proposals' },
@@ -211,7 +211,7 @@ export function rebuildKnowledgeGraph() {
           dst: prid,
           rel: 'proposta',
           weight: Number(p.amount || 1),
-          meta: { evidence: `Proposta ${p.status} em ${String(p.created_at || '').slice(0, 10)}` },
+          meta: { evidence: `提案 ${p.status} 于 ${String(p.created_at || '').slice(0, 10)}` },
         });
       }
     }
@@ -224,7 +224,7 @@ export function rebuildKnowledgeGraph() {
       const mid = upsertNode({
         id: `meeting:${m.id}`,
         type: 'meeting',
-        label: m.title || 'Reunião',
+        label: m.title || '会议',
         blurb: `${m.status || 'scheduled'} · ${String(m.scheduled_at || '').slice(0, 16).replace('T', ' ')}`,
         refTable: 'meetings',
         refId: m.id,
@@ -236,7 +236,7 @@ export function rebuildKnowledgeGraph() {
           src: cid,
           dst: mid,
           rel: 'reuniao',
-          meta: { evidence: `Reunião agendada para ${String(m.scheduled_at || '').slice(0, 10)}` },
+          meta: { evidence: `会议预约于 ${String(m.scheduled_at || '').slice(0, 10)}` },
         });
       }
     }
@@ -257,7 +257,7 @@ export function rebuildKnowledgeGraph() {
       id: `agent:${m.agent_name}`,
       type: 'agent',
       label: m.agent_name,
-      blurb: 'Agente operacional',
+      blurb: '运营智能体',
       refTable: 'agents',
       refId: m.agent_name,
       meta: { routeTab: 'agents' },
@@ -267,7 +267,7 @@ export function rebuildKnowledgeGraph() {
       dst: cid,
       rel: 'interagiu',
       weight: m.c,
-      meta: { evidence: `${m.c} mensagem(ns) trocada(s)` },
+      meta: { evidence: `往来消息 ${m.c} 条` },
     });
   }
 
@@ -299,7 +299,7 @@ export function rebuildKnowledgeGraph() {
       src: cid,
       dst: needId,
       rel: 'precisa',
-      meta: { evidence: `1ª mensagem em ${String(m.created_at || '').slice(0, 10)}` },
+      meta: { evidence: `首条消息于 ${String(m.created_at || '').slice(0, 10)}` },
     });
   }
 
@@ -341,7 +341,7 @@ export function rebuildKnowledgeGraph() {
         src: `contact:${L.contactId}`,
         dst: lid,
         rel: 'aprendizado_de',
-        meta: { evidence: `Aprendizado registrado (${L.origin})` },
+        meta: { evidence: `已登记的学习（${L.origin}）` },
       });
     }
     for (const ref of L.sourceRefs || []) {
@@ -351,7 +351,7 @@ export function rebuildKnowledgeGraph() {
           src: `contact:${refCid}`,
           dst: lid,
           rel: 'aprendizado_de',
-          meta: { evidence: `Evidência ${ref.type || 'crm'}:${ref.id || refCid}` },
+          meta: { evidence: `证据 ${ref.type || 'crm'}:${ref.id || refCid}` },
         });
       }
     }
@@ -404,7 +404,7 @@ export function getLiveMindMap({ q = '', types = null, limit = 140 } = {}) {
   for (const n of nodes) byType[n.type] = (byType[n.type] || 0) + 1;
 
   return {
-    title: 'Mapa operacional ao vivo',
+    title: '实时运营地图',
     live: true,
     nodes: nodes.map((n) => {
       const meta = parseMeta(n.meta_json);
@@ -438,14 +438,14 @@ export function getLiveMindMap({ q = '', types = null, limit = 140 } = {}) {
     branches: Object.entries(byType).map(([type, count]) => ({
       id: type,
       label: type,
-      use: `${count} registro(s) reais`,
+      use: `${count} 条真实记录`,
       apis: [],
       crm: [],
     })),
     legend: [
-      'Entidades e vínculos gerados exclusivamente dos registros reais do CRM',
-      'Sem conexões decorativas ou fictícias',
-      `Entidades: ${nodes.length} · Vínculos reais: ${rawEdges.length}`,
+      '实体与关联完全来自 CRM 的真实记录',
+      '没有装饰性或虚构的连接',
+      `实体：${nodes.length} · 真实关联：${rawEdges.length}`,
     ],
     stats: { nodes: nodes.length, edges: rawEdges.length, byType },
   };

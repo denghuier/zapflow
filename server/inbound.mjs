@@ -5,7 +5,7 @@ import { db, getSetting, setSetting, uid, unidadeAtualId, naUnidade } from './db
 import { processIncomingMessage } from './ai.mjs';
 import { contatoPorTelefone } from './telefone.mjs';
 
-const FUSO = 'America/Sao_Paulo';
+const FUSO = 'Asia/Shanghai';
 
 // Busca rápida pelo id da mensagem no WhatsApp, para ignorar reentregas.
 db.exec("CREATE INDEX IF NOT EXISTS idx_messages_wa_id ON messages (json_extract(meta_json, '$.waId'))");
@@ -25,21 +25,21 @@ export const AUTO_REPLY_DEFAULTS = {
   aiDebounceSec: 8,
   welcome: {
     enabled: true,
-    text: 'Oi, {nome}! 👋 Recebemos sua mensagem e já vamos te atender. Enquanto isso, me conta: como posso te ajudar?',
+    text: '你好，{nome}！👋 我们已收到你的消息，马上为你服务。在此之前，请告诉我：有什么可以帮你？',
   },
   away: {
     enabled: false,
     start: '08:00',
     end: '18:00',
     days: [1, 2, 3, 4, 5],
-    text: 'Oi, {nome}! Nosso horário é de seg a sex, 08h às 18h. Deixa sua mensagem que respondemos assim que abrir. 🙏',
+    text: '你好，{nome}！我们的服务时间为周一至周五 08:00–18:00。请留言，我们会在营业后尽快回复。🙏',
   },
   // Modelo do botão "Follow-up" da conversa. Com chave de IA, ele serve de base para a IA escrever.
   followup: {
-    text: 'Oi, {nome}! Lembrei do que conversamos sobre {assunto}. Consegui separar um horário rápido essa semana para te mostrar como resolvemos isso. Faz sentido para você?',
+    text: '你好，{nome}！我想起了我们聊过的{assunto}。这周我能抽出一个简短的时间，向你展示我们是如何解决这个问题的。你觉得方便吗？',
   },
   keywords: [
-    { id: 'kw_preco', words: 'preço, valor, quanto custa', reply: 'Oi, {nome}! Já te passo os valores. Qual produto/serviço você quer saber?', enabled: true },
+    { id: 'kw_preco', words: 'preço, valor, quanto custa', reply: '你好，{nome}！我这就把价格发给你。你想了解哪个商品/服务？', enabled: true },
   ],
 };
 
@@ -132,8 +132,8 @@ async function sendSafely(send, text) {
   try {
     return (await send(text)) || {};
   } catch (err) {
-    console.error('[inbound] falha ao enviar resposta:', err?.message || err);
-    return { sent: false, reason: err?.message || 'Erro ao enviar.' };
+    console.error('[inbound] 发送回复失败:', err?.message || err);
+    return { sent: false, reason: err?.message || '发送失败。' };
   }
 }
 
@@ -144,7 +144,7 @@ function recordSendResult(messageId, result) {
   const sent = Boolean(result.sent ?? result.sentViaWhatsApp);
   db.prepare("UPDATE messages SET meta_json = json_set(meta_json, '$.sent', json(?), '$.reason', ?, '$.waId', ?) WHERE id = ?").run(
     sent ? 'true' : 'false',
-    sent ? null : result.reason || 'Não enviada pelo WhatsApp.',
+    sent ? null : result.reason || '未通过 WhatsApp 发送。',
     result.waId || null,
     messageId
   );
@@ -231,7 +231,7 @@ function scheduleAiReply(contactId, text, send, waitMs) {
     try {
       await replyWithAi(contactId, text, send);
     } catch (err) {
-      console.error('[inbound] falha na resposta da IA:', err?.message || err);
+      console.error('[inbound] AI 回复失败:', err?.message || err);
     }
   }, waitMs);
 }
@@ -301,7 +301,7 @@ export async function handleInboundMessage({ phone, name, text, waId, send, meta
     const cid = uid('cnt');
     db.prepare(
       "INSERT INTO contacts (id, name, phone, stage, niche, deal_value, dossier_json, last_message_at, created_at) VALUES (?, ?, ?, 'novo', 'geral', 0, '{}', ?, ?)"
-    ).run(cid, name || `Lead ${clean.slice(-4)}`, clean, now, now);
+    ).run(cid, name || `线索 ${clean.slice(-4)}`, clean, now, now);
     contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(cid);
   } else {
     db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
@@ -313,7 +313,7 @@ export async function handleInboundMessage({ phone, name, text, waId, send, meta
     } catch {}
     if (dossie.nomeNaoConferido) {
       const { nomeNaoConferido: _x, ...resto } = dossie;
-      const nomeReal = String(name || '').trim().slice(0, 80) || `Lead ${clean.slice(-4)}`;
+      const nomeReal = String(name || '').trim().slice(0, 80) || `线索 ${clean.slice(-4)}`;
       db.prepare('UPDATE contacts SET name = ?, dossier_json = ? WHERE id = ?').run(nomeReal, JSON.stringify(resto), contact.id);
       contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(contact.id);
     }
@@ -328,7 +328,7 @@ export async function handleInboundMessage({ phone, name, text, waId, send, meta
     try {
       fn(contact.id);
     } catch (err) {
-      console.error('[inbound] aviso de mensagem nova:', err?.message || err);
+      console.error('[inbound] 新消息通知:', err?.message || err);
     }
   }
 
@@ -339,7 +339,7 @@ export async function handleInboundMessage({ phone, name, text, waId, send, meta
     try {
       r = await fn({ contactId: contact.id, texto: body });
     } catch (err) {
-      console.error('[inbound] resposta do cliente:', err?.message || err);
+      console.error('[inbound] 客户回复:', err?.message || err);
     }
     if (!r) continue;
     if (r.resposta && respostaAutomatica && !skipAutomation) {
@@ -366,7 +366,7 @@ export async function handleInboundMessage({ phone, name, text, waId, send, meta
     if (rule.kind === 'fora-do-horario') lastAuto.set(`${unidadeAtualId()}:${contact.id}`, Date.now());
     const ruleMsgId = uid('msg');
     db.prepare(
-      "INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, 'ai', 'Resposta automática', ?, ?, ?)"
+      "INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, 'ai', '自动回复', ?, ?, ?)"
     ).run(ruleMsgId, contact.id, rule.text, JSON.stringify({ automatica: true, regra: rule.kind }), new Date().toISOString());
     recordSendResult(ruleMsgId, await sendSafely(send, rule.text));
     // Boas-vindas não bloqueia a IA; palavra-chave e fora do horário sim.

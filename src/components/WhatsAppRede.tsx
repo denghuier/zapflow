@@ -27,10 +27,10 @@ type Unidade = {
 };
 
 const STATUS: Record<string, [string, string]> = {
-  connected: ['No ar', 'is-ok'],
-  connecting: ['Conectando…', 'is-aviso'],
-  qr: ['Esperando o QR', 'is-aviso'],
-  disconnected: ['Fora do ar', 'is-off'],
+  connected: ['在线', 'is-ok'],
+  connecting: ['连接中…', 'is-aviso'],
+  qr: ['等待扫码', 'is-aviso'],
+  disconnected: ['离线', 'is-off'],
 };
 
 export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
@@ -63,8 +63,8 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
     .filter((u) => so === 'todas' || caida(u))
     .sort((a, b) => Number(caida(b)) - Number(caida(a)) || b.esperando - a.esperando);
 
-  if (!unidades) return <div className="pg-vazio">Carregando o WhatsApp das unidades…</div>;
-  if (!unidades.length) return <div className="pg-vazio">Seu cargo não vê as conversas de nenhuma unidade.</div>;
+  if (!unidades) return <div className="pg-vazio">正在加载各门店的 WhatsApp…</div>;
+  if (!unidades.length) return <div className="pg-vazio">您的职位无法查看任何门店的对话。</div>;
 
   const todos = unidades.flatMap((u) => u.numeros);
   const noAr = todos.filter((n) => n.status === 'connected').length;
@@ -79,28 +79,28 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
           <dd className="num">
             {noAr}
             <small>/{todos.length}</small>
-            {semNumero > 0 && <em className="ct-tag is-grave">{semNumero} sem número</em>}
+            {semNumero > 0 && <em className="ct-tag is-grave">{semNumero} 个未配置号码</em>}
           </dd>
-          <dt>números no ar</dt>
+          <dt>在线号码</dt>
         </div>
         <div>
           <dd className="num">{soma('esperando')}</dd>
-          <dt>clientes esperando</dt>
+          <dt>等待中的客户</dt>
         </div>
         <div>
           <dd className="num">{soma('emAtendimento')}</dd>
-          <dt>em atendimento</dt>
+          <dt>接待中</dt>
         </div>
         <div>
           <dd className="num">{online}</dd>
-          <dt>pessoas online</dt>
+          <dt>在线人员</dt>
         </div>
       </dl>
 
       <div className="ct-barra">
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Empresa">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="企业">
           <button type="button" role="radio" aria-checked={!empresa} className={!empresa ? 'is-on' : ''} onClick={() => setEmpresa('')}>
-            Todas
+            全部
           </button>
           {empresas.map((e) => (
             <button key={e.id} type="button" role="radio" aria-checked={empresa === e.id} className={empresa === e.id ? 'is-on' : ''} onClick={() => setEmpresa(e.id)}>
@@ -108,17 +108,17 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
             </button>
           ))}
         </div>
-        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="Mostrar">
+        <div className="ct-pilulas is-filtro" role="radiogroup" aria-label="显示">
           <button type="button" role="radio" aria-checked={so === 'todas'} className={so === 'todas' ? 'is-on' : ''} onClick={() => setSo('todas')}>
-            Todas as unidades
+            全部门店
           </button>
           <button type="button" role="radio" aria-checked={so === 'problema'} className={so === 'problema' ? 'is-on' : ''} onClick={() => setSo('problema')}>
-            Só com número fora do ar
+            仅显示有离线号码的门店
           </button>
         </div>
       </div>
 
-      {!lista.length && <div className="pg-vazio">Todos os números destas unidades estão no ar. 🎉</div>}
+      {!lista.length && <div className="pg-vazio">这些门店的所有号码均在线。🎉</div>}
       <div className="wr-grade">
         {lista.map((u) => {
           const maior = minutosDesde(u.maiorEspera);
@@ -133,7 +133,7 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
                   <strong>{u.nome}</strong>
                   {u.cidade && <small>{[u.cidade, u.uf].filter(Boolean).join(' · ')}</small>}
                 </div>
-                <button type="button" className="ct-redondo" title="Abrir as conversas desta unidade" aria-label={`Abrir as conversas de ${u.nome}`} onClick={() => abrirUnidade(u.id, 'inbox').catch((e) => onToast((e as Error).message))}>
+                <button type="button" className="ct-redondo" title="打开此门店的对话" aria-label={`打开 ${u.nome} 的对话`} onClick={() => abrirUnidade(u.id, 'inbox').catch((e) => onToast((e as Error).message))}>
                   <ArrowUpRight size={16} />
                 </button>
               </header>
@@ -150,10 +150,10 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
                         <div>
                           <strong>
                             {n.nome}
-                            {n.padrao && <em>principal</em>}
+                            {n.padrao && <em>默认</em>}
                           </strong>
                           <small>
-                            {n.telefone || 'sem telefone'} · {n.provedor}
+                            {n.telefone || '无电话'} · {n.provedor}
                           </small>
                         </div>
                         <span className={`wr-status ${tom}`}>
@@ -164,9 +164,9 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
                   })
                 ) : (
                   <li className="wr-sem">
-                    Nenhum número nesta unidade.
+                    此门店暂无号码。
                     <button type="button" className="ct-tag" onClick={() => abrirUnidade(u.id, 'connections').catch((e) => onToast((e as Error).message))}>
-                      Conectar
+                      连接
                     </button>
                   </li>
                 )}
@@ -175,19 +175,19 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
               <div className="wr-fila">
                 <div className={u.esperando ? 'is-quente' : ''}>
                   <b>{u.esperando}</b>
-                  <small>esperando</small>
+                  <small>等待中</small>
                 </div>
                 <div>
                   <b>{u.emAtendimento}</b>
-                  <small>em atendimento</small>
+                  <small>接待中</small>
                 </div>
                 <div>
                   <b>{u.finalizadasHoje}</b>
-                  <small>finalizadas hoje</small>
+                  <small>今日已完成</small>
                 </div>
               </div>
               <p className={`wr-dist ${u.distribuicao ? 'on' : ''}`}>
-                <Shuffle size={13} /> {u.distribuicao ? 'Distribuição automática ligada' : 'Fila manual (cada um assume)'}
+                <Shuffle size={13} /> {u.distribuicao ? '自动分配已开启' : '手动排队（各自认领）'}
               </p>
               {u.setores.length > 1 && (
                 <div className="wr-setores">
@@ -201,10 +201,10 @@ export function WhatsAppRede({ onToast }: { onToast: (m: string) => void }) {
               )}
               <footer>
                 <span>
-                  <i className={`wr-ponto ${on.length ? 'is-on' : ''}`} aria-hidden /> {on.length} de {u.equipe.length} online
+                  <i className={`wr-ponto ${on.length ? 'is-on' : ''}`} aria-hidden /> {on.length} / {u.equipe.length} 在线
                   {on.length > 0 && <small> · {on.slice(0, 3).map((p) => p.nome.split(' ')[0]).join(', ')}</small>}
                 </span>
-                {maior !== null && u.esperando > 0 && <span className={maior >= 30 ? 'is-atraso' : maior >= 10 ? 'is-aviso' : ''}>espera {tempoDeEspera(maior)}</span>}
+                {maior !== null && u.esperando > 0 && <span className={maior >= 30 ? 'is-atraso' : maior >= 10 ? 'is-aviso' : ''}>等待 {tempoDeEspera(maior)}</span>}
               </footer>
             </section>
           );

@@ -36,7 +36,7 @@ export function CabineCliente({ clienteId, abrirConversa, abrirProcessoId, onCli
       await onClienteMudou?.();
       emitZapFlowSync(['kanban', 'customers']);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível trocar de funil.');
+      setErro(e instanceof Error ? e.message : '无法切换漏斗。');
     }
   };
 
@@ -45,7 +45,7 @@ export function CabineCliente({ clienteId, abrirConversa, abrirProcessoId, onCli
       setCab(await chamar<Cabine>(`/api/contacts/${clienteId}/cabine`));
       setErro('');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha ao carregar.');
+      setErro(e instanceof Error ? e.message : '加载失败。');
     }
   }, [clienteId]);
 
@@ -53,7 +53,7 @@ export function CabineCliente({ clienteId, abrirConversa, abrirProcessoId, onCli
     void carregar();
   }, [carregar]);
 
-  if (!cab) return <p className="cab-vazio">{erro || 'Carregando a operação do cliente…'}</p>;
+  if (!cab) return <p className="cab-vazio">{erro || '正在加载客户业务…'}</p>;
 
   const processos = cab.processos || [];
   const abertos = processos.filter((p) => p.status !== 'concluido' && p.status !== 'cancelado');
@@ -79,19 +79,19 @@ export function CabineCliente({ clienteId, abrirConversa, abrirProcessoId, onCli
         <div className={`cab-travado ${t.tipo === 'atraso' ? 'atraso' : 'trava'}`} role="status">
           <span className="cab-travado-icone">{t.tipo === 'atraso' ? <AlertTriangle size={18} /> : <Lock size={17} />}</span>
           <div className="cab-travado-texto">
-            <strong>{t.tipo === 'atraso' ? 'Atrasado' : 'Travado'} · {t.processo} › {t.etapa}</strong>
+            <strong>{t.tipo === 'atraso' ? '已逾期' : '已卡住'} · {t.processo} › {t.etapa}</strong>
             <span>
-              {t.tipo === 'atraso' ? `${t.dias} dia(s) depois do previsto (${t.motivo})` : `${t.tipoNome}${t.dias ? ` há ${t.dias} dia(s)` : ' desde hoje'}: ${t.motivo}`}
+              {t.tipo === 'atraso' ? `超出预计 ${t.dias} 天（${t.motivo}）` : `${t.tipoNome}${t.dias ? ` 已持续 ${t.dias} 天` : ' 自今天起'}: ${t.motivo}`}
             </span>
           </div>
           {t.tipo === 'cliente' && abrirConversa && (
-            <button type="button" className="btn" onClick={abrirConversa}><MessageCircle size={14} /> Falar com o cliente</button>
+            <button type="button" className="btn" onClick={abrirConversa}><MessageCircle size={14} /> 联系客户</button>
           )}
-          <button type="button" className="btn btn-acao" onClick={() => setAberto(t.processoId)}>Abrir</button>
+          <button type="button" className="btn btn-acao" onClick={() => setAberto(t.processoId)}>打开</button>
         </div>
       )}
 
-      <section className="cab-bloco cab-jornada" aria-label="Jornada">
+      <section className="cab-bloco cab-jornada" aria-label="客户旅程">
         <div className="cab-jornada-trilha">
           {cab.jornada.etapas.map((e, i) => (
             <span key={e.id} className={`cab-passo${i < idxJornada ? ' feito' : ''}${i === idxJornada ? ' atual' : ''}${e.id === 'execucao' ? ' exec' : ''}`}>
@@ -102,8 +102,8 @@ export function CabineCliente({ clienteId, abrirConversa, abrirProcessoId, onCli
         </div>
         <div className="cab-jornada-lado">
           {funis.length > 1 && (
-            <label className="cab-funil" title="Cada cliente pode andar num funil diferente">
-              <span>Funil</span>
+            <label className="cab-funil" title="每个客户可以处于不同的漏斗中">
+              <span>漏斗</span>
               <select className="input" value={cab.funil?.id || 'principal'} onChange={(e) => mudarFunil(e.target.value)}>
                 {funis.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
               </select>
@@ -116,37 +116,37 @@ export function CabineCliente({ clienteId, abrirConversa, abrirProcessoId, onCli
 
       <Combinados clienteId={clienteId} />
 
-      <section className="cab-falta" aria-label="O que falta">
+      <section className="cab-falta" aria-label="缺失项">
         {cab.falta && (
           <>
-            <div><ClipboardList size={16} /><strong>{cab.falta.etapas}</strong><small>etapa(s) faltando</small></div>
-            <div><CheckCircle2 size={16} /><strong>{cab.falta.entregaveis}</strong><small>entrega(s) pendente(s)</small></div>
-            <div><CalendarDays size={16} /><strong>{cab.falta.reunioes}</strong><small>reunião(ões) marcada(s)</small></div>
+            <div><ClipboardList size={16} /><strong>{cab.falta.etapas}</strong><small>个阶段未完成</small></div>
+            <div><CheckCircle2 size={16} /><strong>{cab.falta.entregaveis}</strong><small>个交付待完成</small></div>
+            <div><CalendarDays size={16} /><strong>{cab.falta.reunioes}</strong><small>个已安排会议</small></div>
           </>
         )}
         {cab.dinheiro && cab.dinheiro.contratadoCents > 0 && (
           <div className={cab.dinheiro.vencidoCents ? 'alerta' : ''}>
             <Wallet size={16} />
             <strong>{reais(cab.dinheiro.aReceberCents)}</strong>
-            <small>a receber{cab.dinheiro.vencidoCents ? ` · ${reais(cab.dinheiro.vencidoCents)} vencido` : ''} · {reais(cab.dinheiro.contratadoCents)} contratado</small>
+            <small>待收款{cab.dinheiro.vencidoCents ? ` · ${reais(cab.dinheiro.vencidoCents)} 已逾期` : ''} · 已签约 {reais(cab.dinheiro.contratadoCents)}</small>
           </div>
         )}
       </section>
 
       {cab.processos !== null && (
-        <section className="cab-bloco" aria-label="Cronograma">
+        <section className="cab-bloco" aria-label="进度计划">
           <div className="cab-cabeca">
-            <h3>Cronograma</h3>
-            <button type="button" className="btn btn-acao" onClick={() => setCriando(true)}><Plus size={14} /> Novo processo</button>
+            <h3>进度计划</h3>
+            <button type="button" className="btn btn-acao" onClick={() => setCriando(true)}><Plus size={14} /> 新建流程</button>
           </div>
           {abertos.length ? (
             <Gantt processos={abertos} abrir={setAberto} semCliente />
           ) : (
-            <p className="cab-vazio">Nenhum processo em andamento. Quando um contrato com item ligado a um modelo é aceito, o processo abre sozinho; ou crie um aqui.</p>
+            <p className="cab-vazio">暂无进行中的流程。当含有关联模板项目的合同被接受时，流程会自动创建；也可以在此手动创建。</p>
           )}
           {encerrados.length > 0 && (
             <button type="button" className="btn btn-quieto cab-mais" onClick={() => setVerConcluidos((v) => !v)}>
-              {verConcluidos ? 'Esconder' : 'Ver'} {encerrados.length} processo(s) encerrado(s)
+              {verConcluidos ? '隐藏' : '查看'} {encerrados.length} 个已结束流程
             </button>
           )}
           {verConcluidos && (
@@ -165,11 +165,11 @@ export function CabineCliente({ clienteId, abrirConversa, abrirProcessoId, onCli
       )}
 
       {cab.reunioes.length > 0 && (
-        <section className="cab-bloco" aria-label="Próximas reuniões">
-          <h3>Próximas reuniões</h3>
+        <section className="cab-bloco" aria-label="即将到来的会议">
+          <h3>即将到来的会议</h3>
           <ul className="cab-reunioes">
             {cab.reunioes.map((r) => (
-              <li key={r.id}><CalendarDays size={14} /> {r.title} <span>{new Date(r.scheduled_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span></li>
+              <li key={r.id}><CalendarDays size={14} /> {r.title} <span>{new Date(r.scheduled_at).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' })}</span></li>
             ))}
           </ul>
         </section>
@@ -224,17 +224,17 @@ export function Gantt({ processos, abrir, semCliente = false }: { processos: Pro
     for (let t = primeiro.getTime(); t < fim; t += passo * diaMs) if (t > ini) out.push(t);
     return out;
   }, [ini, fim]);
-  const rot = (t: number) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).replace('.', '');
+  const rot = (t: number) => new Date(t).toLocaleDateString('zh-CN', { day: '2-digit', month: 'short', timeZone: 'UTC' }).replace('.', '');
 
   return (
     <div className="gtt">
       <div className="gtt-linha is-cab" aria-hidden>
-        <span className="gtt-rot">Processo</span>
+        <span className="gtt-rot">流程</span>
         <span className="gtt-trilho">
           {marcas.filter((t) => Math.abs(pct(t) - pct(emMs(hoje))) > 5).map((t) => (
             <span key={t} className="gtt-marca" style={{ left: `${pct(t)}%` }}>{rot(t)}</span>
           ))}
-          <span className="gtt-hoje-tag" style={{ left: pos(hoje) }}>hoje</span>
+          <span className="gtt-hoje-tag" style={{ left: pos(hoje) }}>今天</span>
         </span>
         <span className="gtt-pct">%</span>
       </div>
@@ -263,7 +263,7 @@ export function Gantt({ processos, abrir, semCliente = false }: { processos: Pro
                 />
               ) : null
             )}
-            {p.prometido && <i className="gtt-promessa" style={{ left: pos(p.prometido) }} title={`Prometido: ${dataBr(p.prometido)}`} aria-hidden />}
+            {p.prometido && <i className="gtt-promessa" style={{ left: pos(p.prometido) }} title={`承诺日期：${dataBr(p.prometido)}`} aria-hidden />}
           </span>
           <span className="gtt-pct">
             <span className="gtt-anel" style={{ ['--p' as string]: p.progresso }} aria-hidden />
@@ -272,12 +272,12 @@ export function Gantt({ processos, abrir, semCliente = false }: { processos: Pro
         </button>
       ))}
       <p className="gtt-legenda">
-        <span><i className="gtt-barra s-concluida" /> concluída</span>
-        <span><i className="gtt-barra s-andamento" /> em andamento</span>
-        <span><i className="gtt-barra s-nao_iniciada" /> a fazer</span>
-        <span><i className="gtt-barra s-bloqueada" /> travada</span>
-        <span><i className="gtt-barra atrasada" /> atrasada</span>
-        <span><i className="gtt-promessa" /> prometido ao cliente</span>
+        <span><i className="gtt-barra s-concluida" /> 已完成</span>
+        <span><i className="gtt-barra s-andamento" /> 进行中</span>
+        <span><i className="gtt-barra s-nao_iniciada" /> 待开始</span>
+        <span><i className="gtt-barra s-bloqueada" /> 已阻塞</span>
+        <span><i className="gtt-barra atrasada" /> 已逾期</span>
+        <span><i className="gtt-promessa" /> 对客户的承诺</span>
       </p>
     </div>
   );
@@ -317,55 +317,55 @@ function NovoProcesso({ clienteId, onFechar, onCriado }: { clienteId: string; on
             });
             onCriado(p.id);
           } catch (err) {
-            setErro(err instanceof Error ? err.message : 'Não foi possível criar.');
+            setErro(err instanceof Error ? err.message : '无法创建。');
           } finally {
             setOcupado(false);
           }
         }}
       >
         <div className="pn-modal-topo">
-          <h3 id="np-titulo">Novo processo</h3>
-          <button type="button" className="btn pn-icone" aria-label="Fechar" onClick={onFechar}><X size={16} /></button>
+          <h3 id="np-titulo">新建流程</h3>
+          <button type="button" className="btn pn-icone" aria-label="关闭" onClick={onFechar}><X size={16} /></button>
         </div>
         <label className="pn-campo">
-          <span>Modelo</span>
+          <span>模板</span>
           <select className="input" value={f.modelo_id} onChange={(e) => setF({ ...f, modelo_id: e.target.value })}>
-            <option value="">Em branco (monto as etapas deste cliente)</option>
-            {modelos.map((m) => <option key={m.id} value={m.id}>{m.nome} · {m.etapas.length} etapa(s)</option>)}
+            <option value="">空白（为这位客户自定义阶段）</option>
+            {modelos.map((m) => <option key={m.id} value={m.id}>{m.nome} · {m.etapas.length} 个阶段</option>)}
           </select>
-          {modelo && <small>{modelo.etapas.map((e) => `${e.nome} (${e.duracao_dias}d)`).join(' → ')} · {modelo.dias_uteis ? 'dias úteis' : 'dias corridos'}</small>}
+          {modelo && <small>{modelo.etapas.map((e) => `${e.nome} (${e.duracao_dias}d)`).join(' → ')} · {modelo.dias_uteis ? '工作日' : '自然日'}</small>}
         </label>
         <label className="pn-campo">
-          <span>Nome</span>
-          <input className="input" value={f.titulo} required={!f.modelo_id} placeholder={modelo?.nome || 'Ex.: Reforma da cozinha'} onChange={(e) => setF({ ...f, titulo: e.target.value })} />
+          <span>名称</span>
+          <input className="input" value={f.titulo} required={!f.modelo_id} placeholder={modelo?.nome || '例如：厨房翻新'} onChange={(e) => setF({ ...f, titulo: e.target.value })} />
         </label>
         <div className="pp-dupla">
-          <label className="pn-campo"><span>Começa em</span><input className="input" type="date" required value={f.inicio} onChange={(e) => setF({ ...f, inicio: e.target.value })} /></label>
-          <label className="pn-campo"><span>Prometido ao cliente</span><input className="input" type="date" value={f.prometido} onChange={(e) => setF({ ...f, prometido: e.target.value })} /></label>
+          <label className="pn-campo"><span>开始日期</span><input className="input" type="date" required value={f.inicio} onChange={(e) => setF({ ...f, inicio: e.target.value })} /></label>
+          <label className="pn-campo"><span>对客户承诺日期</span><input className="input" type="date" value={f.prometido} onChange={(e) => setF({ ...f, prometido: e.target.value })} /></label>
         </div>
         <label className="pn-campo">
-          <span>Responsável</span>
+          <span>负责人</span>
           <select className="input" value={f.responsavel_id} onChange={(e) => setF({ ...f, responsavel_id: e.target.value })}>
-            <option value="">Ninguém por enquanto</option>
+            <option value="">暂不指定</option>
             {equipe.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
           </select>
         </label>
         {contratos.length > 0 && (
           <label className="pn-campo">
-            <span>Contrato</span>
+            <span>合同</span>
             <select className="input" value={f.contrato_id} onChange={(e) => setF({ ...f, contrato_id: e.target.value })}>
-              <option value="">Sem contrato</option>
+              <option value="">无合同</option>
               {contratos.map((c) => <option key={c.id} value={c.id}>{c.numero || '—'} · {c.title}</option>)}
             </select>
           </label>
         )}
         {!f.modelo_id && (
-          <label className="pp-check"><input type="checkbox" checked={f.dias_uteis} onChange={(e) => setF({ ...f, dias_uteis: e.target.checked })} /> Contar prazos em dias úteis (pula fim de semana e feriado)</label>
+          <label className="pp-check"><input type="checkbox" checked={f.dias_uteis} onChange={(e) => setF({ ...f, dias_uteis: e.target.checked })} /> 按工作日计算期限（跳过周末和节假日）</label>
         )}
         {erro && <p className="proposal-error" role="alert">{erro}</p>}
         <div className="pn-acoes">
-          <button type="button" className="btn" onClick={onFechar}>Cancelar</button>
-          <button type="submit" className="btn btn-acao" disabled={ocupado}>Criar processo</button>
+          <button type="button" className="btn" onClick={onFechar}>取消</button>
+          <button type="submit" className="btn btn-acao" disabled={ocupado}>创建流程</button>
         </div>
       </form>
     </div>

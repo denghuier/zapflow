@@ -15,7 +15,7 @@ const ok = async (p, init, c = api) => {
   return r.json;
 };
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 const diasDe = (iso, n) => {
   const d = new Date(`${iso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);

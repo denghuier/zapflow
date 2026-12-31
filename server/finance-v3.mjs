@@ -27,7 +27,7 @@ export function initFinanceV3Schema() {
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
       kind TEXT NOT NULL DEFAULT 'checking', -- 'checking' | 'cash' | 'card' | 'wallet' | 'pix'
-      currency TEXT NOT NULL DEFAULT 'BRL',
+      currency TEXT NOT NULL DEFAULT 'CNY',
       initial_balance_cents INTEGER NOT NULL DEFAULT 0,
       active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL
@@ -109,7 +109,7 @@ export function initFinanceV3Schema() {
       fee_cents INTEGER NOT NULL DEFAULT 0,
       tax_cents INTEGER NOT NULL DEFAULT 0,
       refunded_cents INTEGER NOT NULL DEFAULT 0,
-      currency TEXT NOT NULL DEFAULT 'BRL',
+      currency TEXT NOT NULL DEFAULT 'CNY',
       fx_rate REAL NOT NULL DEFAULT 1,
       competence_date TEXT NOT NULL,
       due_date TEXT NOT NULL,
@@ -211,35 +211,35 @@ function seedFinanceDefaults() {
   if ((db.prepare('SELECT COUNT(*) as n FROM fin_accounts').get()?.n || 0) === 0) {
     db.prepare('INSERT INTO fin_accounts (id, name, kind, currency, initial_balance_cents, active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)').run(
       'acc_main',
-      'Conta Principal',
+      '主账户',
       'checking',
-      'BRL',
+      'CNY',
       0,
       now
     );
     db.prepare('INSERT INTO fin_accounts (id, name, kind, currency, initial_balance_cents, active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)').run(
       'acc_cash',
-      'Caixa Operacional',
+      '运营现金',
       'cash',
-      'BRL',
+      'CNY',
       0,
       now
     );
   }
   if ((db.prepare('SELECT COUNT(*) as n FROM fin_categories').get()?.n || 0) === 0) {
     const cats = [
-      ['cat_sales', 'Vendas & Pedidos', 'income', 'revenue'],
-      ['cat_contracts', 'Contratos & Recorrências', 'income', 'revenue'],
-      ['cat_services', 'Serviços & Projetos', 'income', 'revenue'],
-      ['cat_ai', 'Inteligência Artificial & Tokens', 'expense', 'direct'],
-      ['cat_ads', 'Tráfego Pago & Mídia', 'expense', 'variable'],
-      ['cat_apis', 'APIs Externas & Dados', 'expense', 'variable'],
-      ['cat_infra', 'Hospedagem & Infraestrutura', 'expense', 'fixed'],
-      ['cat_suppliers', 'Fornecedores & Reposição', 'expense', 'direct'],
-      ['cat_subs', 'Assinaturas & Ferramentas', 'expense', 'fixed'],
-      ['cat_comm', 'Comissões', 'expense', 'variable'],
-      ['cat_tax', 'Impostos & Taxas', 'expense', 'tax'],
-      ['cat_admin', 'Administrativo & Operacional', 'expense', 'fixed'],
+      ['cat_sales', '销售与订单', 'income', 'revenue'],
+      ['cat_contracts', '合同与订阅', 'income', 'revenue'],
+      ['cat_services', '服务与项目', 'income', 'revenue'],
+      ['cat_ai', '人工智能与令牌', 'expense', 'direct'],
+      ['cat_ads', '付费流量与媒体', 'expense', 'variable'],
+      ['cat_apis', '外部 API 与数据', 'expense', 'variable'],
+      ['cat_infra', '托管与基础设施', 'expense', 'fixed'],
+      ['cat_suppliers', '供应商与补货', 'expense', 'direct'],
+      ['cat_subs', '订阅与工具', 'expense', 'fixed'],
+      ['cat_comm', '提成', 'expense', 'variable'],
+      ['cat_tax', '税费', 'expense', 'tax'],
+      ['cat_admin', '行政与运营', 'expense', 'fixed'],
     ];
     const ins = db.prepare('INSERT INTO fin_categories (id, name, kind, cost_type, active) VALUES (?, ?, ?, ?, 1)');
     for (const c of cats) ins.run(...c);
@@ -263,11 +263,11 @@ export function migrateLegacyFinanceToV3() {
       `INSERT INTO fin_entries
        (id, entry_type, status, title, description, category_id, category_name, cost_type, account_id, contact_id, order_id, origin_type, origin_ref_id,
         amount_cents, paid_cents, refunded_cents, currency, fx_rate, competence_date, due_date, paid_at, created_by, created_at, updated_at)
-       VALUES (?, 'income', ?, ?, ?, 'cat_sales', 'Vendas & Pedidos', 'revenue', 'acc_main', ?, ?, 'order', ?, ?, ?, ?, 'BRL', 1, ?, ?, ?, 'migration', ?, ?)`
+       VALUES (?, 'income', ?, ?, ?, 'cat_sales', '销售与订单', 'revenue', 'acc_main', ?, ?, 'order', ?, ?, ?, ?, 'CNY', 1, ?, ?, ?, 'migration', ?, ?)`
     ).run(
       uid('fent'),
       status,
-      `Pedido: ${o.item_name || 'Venda'} (${o.customer_name || 'Cliente'})`,
+      `订单：${o.item_name || '销售'}（${o.customer_name || '客户'}）`,
       String(o.notes || ''),
       o.contact_id || null,
       o.id,
@@ -294,8 +294,8 @@ export function migrateLegacyFinanceToV3() {
       `INSERT INTO fin_entries
        (id, entry_type, status, title, description, category_name, cost_type, account_id, origin_type, origin_ref_id,
         amount_cents, paid_cents, currency, fx_rate, competence_date, due_date, paid_at, created_by, created_at, updated_at)
-       VALUES (?, 'expense', 'paid', ?, '', ?, 'operational', 'acc_main', 'legacy_expense', ?, ?, ?, 'BRL', 1, ?, ?, ?, 'migration', ?, ?)`
-    ).run(uid('fent'), e.title, e.category || 'Operacional', e.id, amountCents, amountCents, dt, dt, e.created_at || now, e.created_at || now, now);
+       VALUES (?, 'expense', 'paid', ?, '', ?, 'operational', 'acc_main', 'legacy_expense', ?, ?, ?, 'CNY', 1, ?, ?, ?, 'migration', ?, ?)`
+    ).run(uid('fent'), e.title, e.category || '运营', e.id, amountCents, amountCents, dt, dt, e.created_at || now, e.created_at || now, now);
   }
 }
 
@@ -334,11 +334,11 @@ export function syncOrderToFinance(order) {
     `INSERT INTO fin_entries
      (id, entry_type, status, title, description, category_id, category_name, cost_type, account_id, contact_id, order_id, origin_type, origin_ref_id,
       amount_cents, paid_cents, refunded_cents, currency, fx_rate, competence_date, due_date, paid_at, created_by, created_at, updated_at)
-     VALUES (?, 'income', ?, ?, ?, 'cat_sales', 'Vendas & Pedidos', 'revenue', 'acc_main', ?, ?, 'order', ?, ?, ?, ?, 'BRL', 1, ?, ?, ?, 'order_sync', ?, ?)`
+     VALUES (?, 'income', ?, ?, ?, 'cat_sales', '销售与订单', 'revenue', 'acc_main', ?, ?, 'order', ?, ?, ?, ?, 'CNY', 1, ?, ?, ?, 'order_sync', ?, ?)`
   ).run(
     id,
     isPaid ? 'paid' : 'pending',
-    `Pedido: ${order.item_name || 'Venda'} (${order.customer_name || 'Cliente'})`,
+    `订单：${order.item_name || '销售'}（${order.customer_name || '客户'}）`,
     String(order.notes || ''),
     order.contact_id || null,
     order.id,
@@ -367,8 +367,8 @@ export function syncLegacyExpenseToFinance(exp) {
     `INSERT INTO fin_entries
      (id, entry_type, status, title, description, category_name, cost_type, account_id, origin_type, origin_ref_id,
       amount_cents, paid_cents, currency, fx_rate, competence_date, due_date, paid_at, created_by, created_at, updated_at)
-     VALUES (?, 'expense', 'paid', ?, '', ?, 'operational', 'acc_main', 'legacy_expense', ?, ?, ?, 'BRL', 1, ?, ?, ?, 'expense_sync', ?, ?)`
-  ).run(id, exp.title, exp.category || 'Operacional', exp.id, amountCents, amountCents, dt, dt, exp.created_at || now, exp.created_at || now, now);
+     VALUES (?, 'expense', 'paid', ?, '', ?, 'operational', 'acc_main', 'legacy_expense', ?, ?, ?, 'CNY', 1, ?, ?, ?, 'expense_sync', ?, ?)`
+  ).run(id, exp.title, exp.category || '运营', exp.id, amountCents, amountCents, dt, dt, exp.created_at || now, exp.created_at || now, now);
   return id;
 }
 
@@ -398,21 +398,21 @@ function addMonths(dateStr, months, fixedDay = null) {
 export function createFinancialEntry(payload = {}, { actor = 'owner' } = {}) {
   const entryType = ['income', 'expense'].includes(payload.entry_type || payload.entryType) ? payload.entry_type || payload.entryType : 'expense';
   const title = String(payload.title || '').trim();
-  if (!title) throw new Error('Informe a descrição do lançamento.');
+  if (!title) throw new Error('请填写财务记录标题。');
 
-  const currency = String(payload.currency || 'BRL').toUpperCase();
+  const currency = String(payload.currency || 'CNY').toUpperCase();
   const fx = payload.fx_rate ? Number(payload.fx_rate) : getFxRate(currency)?.rate || 1;
   const origCents = payload.amount_cents !== undefined ? Math.round(Number(payload.amount_cents)) : toCents(payload.amount || 0);
-  if (!(origCents > 0)) throw new Error('O valor do lançamento deve ser maior que zero.');
-  const amountCents = currency === 'BRL' ? origCents : Math.round(origCents * fx);
+  if (!(origCents > 0)) throw new Error('财务记录金额必须大于 0。');
+  const amountCents = currency === 'CNY' ? origCents : Math.round(origCents * fx);
 
   const discountCents = payload.discount_cents !== undefined ? Math.round(Number(payload.discount_cents)) : toCents(payload.discount || 0);
   const feeCents = payload.fee_cents !== undefined ? Math.round(Number(payload.fee_cents)) : toCents(payload.fee || 0);
   const taxCents = payload.tax_cents !== undefined ? Math.round(Number(payload.tax_cents)) : toCents(payload.tax || 0);
-  for (const [label, cents] of [['Desconto', discountCents], ['Taxa', feeCents], ['Imposto', taxCents]]) {
-    if (!(cents >= 0)) throw new Error(`${label} não pode ter valor negativo.`);
+  for (const [label, cents] of [['折扣', discountCents], ['手续费', feeCents], ['税费', taxCents]]) {
+    if (!(cents >= 0)) throw new Error(`${label}不能为负数。`);
   }
-  if (discountCents > amountCents) throw new Error('O desconto não pode ser maior que o valor do lançamento.');
+  if (discountCents > amountCents) throw new Error('折扣不能大于财务记录金额。');
 
   const installments = Math.max(1, Math.min(60, Math.round(Number(payload.installments || 1))));
   const recurrenceRule = ['none', 'weekly', 'monthly', 'quarterly', 'yearly'].includes(payload.recurrence_rule) ? payload.recurrence_rule : 'none';
@@ -483,7 +483,7 @@ export function createFinancialEntry(payload = {}, { actor = 'owner' } = {}) {
       itemTitle,
       String(payload.description || ''),
       payload.category_id || null,
-      String(payload.category_name || (entryType === 'income' ? 'Receita' : 'Operacional')),
+      String(payload.category_name || (entryType === 'income' ? '收入' : '运营')),
       String(payload.cost_type || (entryType === 'income' ? 'revenue' : 'operational')),
       accountId,
       payload.cost_center_id || payload.project_id || null,
@@ -524,7 +524,7 @@ export function createFinancialEntry(payload = {}, { actor = 'owner' } = {}) {
     if (markPaid && paidCents > 0) {
       db.prepare(
         `INSERT INTO fin_entry_payments (id, entry_id, kind, amount_cents, account_id, method, paid_at, note, created_by, created_at)
-         VALUES (?, ?, 'payment', ?, ?, ?, ?, 'Liquidação inicial', ?, ?)`
+         VALUES (?, ?, 'payment', ?, ?, ?, ?, '初始结算', ?, ?)`
       ).run(uid('fpay'), id, paidCents, accountId, String(payload.method || 'pix'), payload.paid_at || now, actor, now);
     }
 
@@ -538,16 +538,16 @@ export function createFinancialEntry(payload = {}, { actor = 'owner' } = {}) {
 
 export function registerEntryPayment(entryId, { amount, amount_cents, account_id, method = 'pix', paid_at = null, note = '', actor = 'owner' } = {}) {
   const cur = db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(entryId);
-  if (!cur) throw new Error('Lançamento não encontrado.');
-  if (['canceled', 'refunded'].includes(cur.status)) throw new Error('Não é possível liquidar lançamento cancelado ou estornado.');
+  if (!cur) throw new Error('未找到财务记录。');
+  if (['canceled', 'refunded'].includes(cur.status)) throw new Error('已取消或已退款的记录无法结算。');
 
   const netTarget = Math.max(0, Number(cur.amount_cents) - Number(cur.discount_cents));
   const remaining = Math.max(0, netTarget - Number(cur.paid_cents));
   const payCents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : amount !== undefined && amount !== '' ? toCents(amount) : remaining;
-  if (remaining === 0) throw new Error('Este lançamento já está quitado.');
-  if (!(payCents > 0)) throw new Error('Informe um valor de pagamento maior que zero.');
+  if (remaining === 0) throw new Error('该记录已结清。');
+  if (!(payCents > 0)) throw new Error('请填写大于 0 的付款金额。');
   if (payCents > remaining) {
-    throw new Error(`Valor (R$ ${(payCents / 100).toFixed(2)}) excede o saldo em aberto (R$ ${(remaining / 100).toFixed(2)}).`);
+    throw new Error(`金额（¥ ${(payCents / 100).toFixed(2)}）超过未结余额（¥ ${(remaining / 100).toFixed(2)}）。`);
   }
 
   const now = new Date().toISOString();
@@ -583,11 +583,11 @@ export function registerEntryPayment(entryId, { amount, amount_cents, account_id
 
 export function registerEntryRefund(entryId, { amount, amount_cents, note = '', actor = 'owner' } = {}) {
   const cur = db.prepare('SELECT * FROM fin_entries WHERE id = ?').get(entryId);
-  if (!cur) throw new Error('Lançamento não encontrado.');
+  if (!cur) throw new Error('未找到财务记录。');
   const maxRefundable = Math.max(0, Number(cur.paid_cents) - Number(cur.refunded_cents));
   const refCents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : amount !== undefined && amount !== '' ? toCents(amount) : maxRefundable;
-  if (refCents <= 0) throw new Error('Não há valor pago disponível para estorno.');
-  if (refCents > maxRefundable) throw new Error('Estorno excede o valor efetivamente recebido/pago.');
+  if (refCents <= 0) throw new Error('没有可退款的已付金额。');
+  if (refCents > maxRefundable) throw new Error('退款金额超过实际收款/付款金额。');
 
   const now = new Date().toISOString();
   const nextRefunded = Number(cur.refunded_cents) + refCents;
@@ -596,7 +596,7 @@ export function registerEntryRefund(entryId, { amount, amount_cents, note = '', 
   db.prepare(
     `INSERT INTO fin_entry_payments (id, entry_id, kind, amount_cents, account_id, method, paid_at, note, created_by, created_at)
      VALUES (?, ?, 'refund', ?, ?, 'estorno', ?, ?, ?, ?)`
-  ).run(uid('fref'), cur.id, refCents, cur.account_id || 'acc_main', now, String(note || 'Estorno auditável'), actor, now);
+  ).run(uid('fref'), cur.id, refCents, cur.account_id || 'acc_main', now, String(note || '可审计退款'), actor, now);
 
   db.prepare('UPDATE fin_entries SET refunded_cents = ?, status = ?, updated_at = ? WHERE id = ?').run(nextRefunded, nextStatus, now, cur.id);
 
@@ -617,14 +617,14 @@ export function registerEntryRefund(entryId, { amount, amount_cents, note = '', 
 
 export function createAccountTransfer({ fromAccountId, toAccountId, amount, amount_cents, date, note = '', actor = 'owner' } = {}) {
   if (!fromAccountId || !toAccountId || fromAccountId === toAccountId) {
-    throw new Error('Selecione duas contas financeiras diferentes para transferir.');
+    throw new Error('请选择两个不同的财务账户进行转账。');
   }
   const fromAcc = db.prepare('SELECT * FROM fin_accounts WHERE id = ?').get(fromAccountId);
   const toAcc = db.prepare('SELECT * FROM fin_accounts WHERE id = ?').get(toAccountId);
-  if (!fromAcc || !toAcc) throw new Error('Conta financeira não encontrada.');
+  if (!fromAcc || !toAcc) throw new Error('未找到财务账户。');
 
   const cents = amount_cents !== undefined ? Math.round(Number(amount_cents)) : toCents(amount || 0);
-  if (cents <= 0) throw new Error('Valor da transferência deve ser maior que zero.');
+  if (cents <= 0) throw new Error('转账金额必须大于 0。');
 
   const now = new Date().toISOString();
   const dt = diaDaOperacao(date || now);
@@ -636,10 +636,10 @@ export function createAccountTransfer({ fromAccountId, toAccountId, amount, amou
     `INSERT INTO fin_entries
      (id, entry_type, status, title, description, category_name, cost_type, account_id, transfer_group_id, origin_type, origin_ref_id,
       amount_cents, paid_cents, currency, fx_rate, competence_date, due_date, paid_at, created_by, created_at, updated_at)
-     VALUES (?, ?, 'paid', ?, ?, 'Transferência entre contas', 'transfer', ?, ?, 'transfer', ?, ?, ?, 'BRL', 1, ?, ?, ?, ?, ?, ?)`
+     VALUES (?, ?, 'paid', ?, ?, '账户间转账', 'transfer', ?, ?, 'transfer', ?, ?, ?, 'CNY', 1, ?, ?, ?, ?, ?, ?)`
   );
-  ins.run(outId, 'transfer_out', `Transferência para ${toAcc.name}`, note, fromAcc.id, groupId, groupId, cents, cents, dt, dt, now, actor, now, now);
-  ins.run(inId, 'transfer_in', `Transferência de ${fromAcc.name}`, note, toAcc.id, groupId, groupId, cents, cents, dt, dt, now, actor, now, now);
+  ins.run(outId, 'transfer_out', `转账至 ${toAcc.name}`, note, fromAcc.id, groupId, groupId, cents, cents, dt, dt, now, actor, now, now);
+  ins.run(inId, 'transfer_in', `来自 ${fromAcc.name} 的转账`, note, toAcc.id, groupId, groupId, cents, cents, dt, dt, now, actor, now, now);
 
   logFinanceAudit('transfer', groupId, 'create', { actor, after: { fromAccountId, toAccountId, amountCents: cents } });
   return { ok: true, transferGroupId: groupId, outId, inId, amountBrl: fromCents(cents) };
@@ -671,7 +671,7 @@ export function getAccountBalances() {
 // ============================================================================
 export function createContract(payload = {}, { actor = 'owner' } = {}) {
   const title = String(payload.title || '').trim();
-  if (!title) throw new Error('Informe o título do contrato.');
+  if (!title) throw new Error('请填写合同标题。');
   const kind = payload.kind === 'supplier' ? 'supplier' : 'client';
   const periodicity = ['once', 'monthly', 'quarterly', 'yearly'].includes(payload.periodicity) ? payload.periodicity : 'monthly';
   const installments = Math.max(1, Math.min(60, Math.round(Number(payload.installments || 1))));
@@ -748,14 +748,14 @@ export function createContract(payload = {}, { actor = 'owner' } = {}) {
 
 export function generateContractEntries(contractId, { actor = 'owner' } = {}) {
   const ctr = db.prepare('SELECT * FROM fin_contracts WHERE id = ?').get(contractId);
-  if (!ctr) throw new Error('Contrato não encontrado.');
+  if (!ctr) throw new Error('未找到合同。');
   if (ctr.linked_order_id) {
     const ordEntry = db.prepare("SELECT id FROM fin_entries WHERE origin_type = 'order' AND origin_ref_id = ?").get(ctr.linked_order_id);
-    if (ordEntry) return { ok: true, entries: [], skippedReason: 'Receita já contabilizada no pedido vinculado.' };
+    if (ordEntry) return { ok: true, entries: [], skippedReason: '收入已计入关联订单。' };
   }
   const existing = db.prepare("SELECT id FROM fin_entries WHERE origin_type = 'contract' AND origin_ref_id = ? AND status != 'canceled'").all(ctr.id);
   if (existing.length > 0) {
-    return { ok: true, entries: [], skippedReason: 'Parcelas deste contrato já foram geradas.' };
+    return { ok: true, entries: [], skippedReason: '该合同的分期已生成。' };
   }
 
   const entryType = ctr.kind === 'supplier' ? 'expense' : 'income';
@@ -778,7 +778,7 @@ export function generateContractEntries(contractId, { actor = 'owner' } = {}) {
       `INSERT INTO fin_entries
        (id, entry_type, status, title, description, category_id, category_name, cost_type, account_id, cost_center_id, project_id, contact_id, supplier_id, contract_id,
         origin_type, origin_ref_id, amount_cents, paid_cents, currency, fx_rate, competence_date, due_date, installment_no, installment_total, recurrence_rule, recurrence_group_id, created_by, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'acc_main', ?, ?, ?, ?, ?, 'contract', ?, ?, 0, 'BRL', 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'acc_main', ?, ?, ?, ?, ?, 'contract', ?, ?, 0, 'CNY', 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       id,
       entryType,
@@ -786,7 +786,7 @@ export function generateContractEntries(contractId, { actor = 'owner' } = {}) {
       n > 1 ? `${ctr.title} (${i + 1}/${n})` : ctr.title,
       ctr.object || '',
       entryType === 'income' ? 'cat_contracts' : 'cat_suppliers',
-      entryType === 'income' ? 'Contratos & Recorrências' : 'Fornecedores & Reposição',
+      entryType === 'income' ? '合同与订阅' : '供应商与补货',
       entryType === 'income' ? 'revenue' : 'fixed',
       ctr.project_id || null,
       ctr.project_id || null,
@@ -829,7 +829,7 @@ export function listContracts() {
 
     return {
       ...c,
-      counterpartyName: c.kind === 'supplier' ? suppliers.get(c.supplier_id) || 'Fornecedor' : contacts.get(c.contact_id) || 'Cliente',
+      counterpartyName: c.kind === 'supplier' ? suppliers.get(c.supplier_id) || '供应商' : contacts.get(c.contact_id) || '客户',
       projectName: c.project_id ? projects.get(c.project_id) || null : null,
       totalBrl: fromCents(c.total_cents),
       recurringBrl: fromCents(c.recurring_cents),
@@ -848,7 +848,7 @@ export function listContracts() {
 // ============================================================================
 export function createProjectOrCostCenter(payload = {}, { actor = 'owner' } = {}) {
   const name = String(payload.name || '').trim();
-  if (!name) throw new Error('Informe o nome do projeto ou centro de custo.');
+  if (!name) throw new Error('请填写项目或成本中心名称。');
   const id = uid('prj');
   const now = new Date().toISOString();
   db.prepare(
@@ -1011,7 +1011,7 @@ export function getCampaignProfitability({ days = 30, model = 'last_non_direct' 
       contributionMarginBrl,
       cashProfitBrl,
       marginPct,
-      note: 'ROAS mede apenas receita/mídia; Margem de Contribuição desconta mídia + custo de IA no atendimento.',
+      note: 'ROAS 仅衡量收入/媒体投放；贡献毛利会扣除媒体费用 + 接待中的 AI 成本。',
     };
   });
 }
@@ -1232,8 +1232,8 @@ function computeFinancialOverviewAgora({ days = 30, period = 'monthly' } = {}) {
     const v = Math.max(0, Number(e.amount_cents || 0) - Number(e.discount_cents || 0) - Number(e.refunded_cents || 0));
     expByCat.set(k, (expByCat.get(k) || 0) + v);
   }
-  if (extraAiCents > 0) expByCat.set('Inteligência Artificial (telemetria)', (expByCat.get('Inteligência Artificial (telemetria)') || 0) + extraAiCents);
-  if (unbookedMediaCents > 0) expByCat.set('Tráfego Pago (importado)', (expByCat.get('Tráfego Pago (importado)') || 0) + unbookedMediaCents);
+  if (extraAiCents > 0) expByCat.set('人工智能（遥测）', (expByCat.get('人工智能（遥测）') || 0) + extraAiCents);
+  if (unbookedMediaCents > 0) expByCat.set('付费流量（导入）', (expByCat.get('付费流量（导入）') || 0) + unbookedMediaCents);
 
   const accounts = getAccountBalances();
   const totalAccountsBalanceCents = accounts.reduce((s, a) => s + a.balanceCents, 0);
@@ -1274,7 +1274,7 @@ function computeFinancialOverviewAgora({ days = 30, period = 'monthly' } = {}) {
       unbookedMediaBrl: fromCents(unbookedMediaCents),
     },
     dre: {
-      disclaimer: 'Demonstrativo gerencial interno baseado nos registros do CRM — não substitui contabilidade fiscal oficial.',
+      disclaimer: '基于 CRM 记录的内部管理报表——不替代官方财务会计。',
       grossRevenueBrl: fromCents(billedCents),
       deductionsBrl: fromCents(discountsCents + refundsCents + taxCostCents),
       netRevenueBrl: fromCents(netRevenueCents),
@@ -1312,7 +1312,7 @@ function computeFinancialOverviewAgora({ days = 30, period = 'monthly' } = {}) {
 // IMPORTADOR FINANCEIRO (CSV / XLSX / OFX) + CONCILIAÇÃO SEM AUTO-ASSUMIR AMBÍGUOS
 // ============================================================================
 function parseBrMoney(raw) {
-  const s = String(raw || '').trim().replace(/[R$\s]/g, '');
+  const s = String(raw || '').trim().replace(/[¥\s]/g, '');
   if (!s) return null;
   const neg = s.startsWith('-') || (s.startsWith('(') && s.endsWith(')'));
   const clean = s.replace(/[()+-]/g, '');
@@ -1350,11 +1350,11 @@ function parseOfxTransactions(text) {
     if (amt === null || amt === 0) continue;
     rows.push({
       date: parseDateIso(pick('DTPOSTED')),
-      title: pick('MEMO') || pick('NAME') || 'Lançamento OFX',
+      title: pick('MEMO') || pick('NAME') || 'OFX 记录',
       amount: Math.abs(amt),
       entry_type: amt >= 0 ? 'income' : 'expense',
       external_id: pick('FITID') || '',
-      category_name: amt >= 0 ? 'Receita (OFX)' : 'Despesa (OFX)',
+      category_name: amt >= 0 ? '收入（OFX）' : '支出（OFX）',
     });
   }
   return rows;
@@ -1437,7 +1437,7 @@ export function previewFinanceImport({ filename = 'extrato.csv', contentBase64 =
         title,
         amount: Math.abs(amt),
         entry_type: isIncome ? 'income' : 'expense',
-        category_name: String(r[detectedMapping.category] || (isIncome ? 'Receita importada' : 'Despesa importada')).trim(),
+        category_name: String(r[detectedMapping.category] || (isIncome ? '导入收入' : '导入支出')).trim(),
         external_id: '',
       });
     }
@@ -1475,7 +1475,7 @@ export function previewFinanceImport({ filename = 'extrato.csv', contentBase64 =
         candidates.length === 1
           ? { status: 'suggested_match', entryId: candidates[0].id, title: candidates[0].title }
           : candidates.length > 1
-            ? { status: 'ambiguous', count: candidates.length, note: 'Múltiplos lançamentos compatíveis — requer confirmação manual.' }
+            ? { status: 'ambiguous', count: candidates.length, note: '存在多条匹配的财务记录——需手动确认。' }
             : { status: 'new' },
     };
   });
@@ -1503,7 +1503,7 @@ export function previewFinanceImport({ filename = 'extrato.csv', contentBase64 =
 export function commitFinanceImport({ filename = 'extrato.csv', contentBase64 = '', rawText = '', mapping = null, accountId = 'acc_main', allowDuplicateFile = false, actor = 'owner' } = {}) {
   const prev = previewFinanceImport({ filename, contentBase64, rawText, mapping });
   if (prev.alreadyImportedFile && !allowDuplicateFile) {
-    throw new Error('Este arquivo financeiro já foi importado anteriormente (bloqueado para evitar duplicação).');
+    throw new Error('该财务文件此前已导入过（已阻止重复导入）。');
   }
   const importId = uid('fimp');
   const now = new Date().toISOString();
@@ -1543,7 +1543,7 @@ export function commitFinanceImport({ filename = 'extrato.csv', contentBase64 = 
 
 export function revertFinanceImport(importId, { actor = 'owner' } = {}) {
   const imp = db.prepare('SELECT * FROM fin_imports WHERE id = ?').get(importId);
-  if (!imp) throw new Error('Importação não encontrada.');
+  if (!imp) throw new Error('未找到导入记录。');
   const deleted = db.prepare('DELETE FROM fin_entries WHERE import_id = ?').run(importId).changes;
   db.prepare("UPDATE fin_imports SET status = 'reverted' WHERE id = ?").run(importId);
   logFinanceAudit('import', importId, 'revert', { actor, after: { deletedEntries: deleted } });
@@ -1585,7 +1585,7 @@ export function getFinancialForecast({ horizonDays = 30 } = {}) {
     scheduledPayablesBrl: fromCents(scheduledOutCents),
     projectedAiCostBrl: projectedAiBrl,
     projectedEndBalanceBrl: fromCents(projectedEndBalanceCents),
-    basis: 'Baseado apenas em contas a receber/pagar já cadastradas e no ritmo real de consumo de IA dos últimos 14 dias. Não inclui vendas futuras não contratadas.',
+    basis: '仅基于已登记的应收/应付款项以及最近 14 天的实际 AI 消耗速度，不包含尚未签约的未来销售。',
   };
 }
 
@@ -1611,17 +1611,17 @@ export function getCostOptimization({ days = 30 } = {}) {
       recommendations.push({
         area: 'campanhas',
         severity: 'high',
-        title: `Campanha "${c.name}" gastou R$ ${c.mediaSpendBrl.toFixed(2)} sem receita atribuída`,
-        evidence: `Leads: ${c.leads} · Vendas: ${c.sales} · Custo de IA nos leads: R$ ${c.aiCostBrl.toFixed(2)}.`,
-        action: 'Revisar segmentação, criativos ou gargalo de atendimento antes de manter a verba.',
+        title: `广告活动“${c.name}”已花费 ¥ ${c.mediaSpendBrl.toFixed(2)}，但无归因收入`,
+        evidence: `线索：${c.leads} · 销售：${c.sales} · 线索 AI 成本：¥ ${c.aiCostBrl.toFixed(2)}。`,
+        action: '在继续投入预算前，请检查定向、创意素材或接待环节的瓶颈。',
       });
     } else if (c.contributionMarginBrl < 0 && c.totalCostBrl > 0) {
       recommendations.push({
         area: 'campanhas',
         severity: 'medium',
-        title: `Margem negativa em "${c.name}" (R$ ${c.contributionMarginBrl.toFixed(2)})`,
-        evidence: `Receita R$ ${c.attributedRevenueBrl.toFixed(2)} vs Mídia+IA R$ ${c.totalCostBrl.toFixed(2)}.`,
-        action: 'Comparar ROAS aparente contra margem líquida considerando custo de atendimento.',
+        title: `广告活动“${c.name}”为负毛利（¥ ${c.contributionMarginBrl.toFixed(2)}）`,
+        evidence: `收入 ¥ ${c.attributedRevenueBrl.toFixed(2)}，媒体+AI 成本 ¥ ${c.totalCostBrl.toFixed(2)}。`,
+        action: '结合接待成本，对比表面 ROAS 与净利润率。',
       });
     }
   }
@@ -1631,9 +1631,9 @@ export function getCostOptimization({ days = 30 } = {}) {
       recommendations.push({
         area: 'projetos',
         severity: 'medium',
-        title: `Projeto "${p.name}" com margem baixa (${p.marginPct}%)`,
-        evidence: `Receita R$ ${p.revenueBrl.toFixed(2)} · Custos diretos + IA R$ ${p.totalCostBrl.toFixed(2)}.`,
-        action: 'Revisar escopo, horas/fornecedores e consumo de IA alocado ao projeto.',
+        title: `项目“${p.name}”利润率偏低（${p.marginPct}%）`,
+        evidence: `收入 ¥ ${p.revenueBrl.toFixed(2)} · 直接成本 + AI ¥ ${p.totalCostBrl.toFixed(2)}。`,
+        action: '请检查项目范围、工时/供应商及分摊到此项目的 AI 消耗。',
       });
     }
   }
@@ -1642,9 +1642,9 @@ export function getCostOptimization({ days = 30 } = {}) {
     recommendations.push({
       area: 'caixa',
       severity: 'high',
-      title: `R$ ${overview.summary.apOverdueBrl.toFixed(2)} em contas a pagar vencidas`,
-      evidence: `Total a pagar em aberto: R$ ${overview.summary.apOpenBrl.toFixed(2)}.`,
-      action: 'Regularizar títulos vencidos para evitar juros e multas.',
+      title: `逾期应付款 ¥ ${overview.summary.apOverdueBrl.toFixed(2)}`,
+      evidence: `未结应付总额：¥ ${overview.summary.apOpenBrl.toFixed(2)}。`,
+      action: '请尽快结清逾期款项，避免利息和罚款。',
     });
   }
 

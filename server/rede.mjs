@@ -81,7 +81,7 @@ function abrirBancoDaUnidade(unidadeId) {
   const aberta = conexoes.get(unidadeId);
   if (aberta) return aberta;
   const u = redeDb.prepare('SELECT * FROM rede_unidades WHERE id = ?').get(unidadeId);
-  if (!u) throw Object.assign(new Error('Unidade não encontrada.'), { status: 404 });
+  if (!u) throw Object.assign(new Error('未找到该门店。'), { status: 404 });
   if (u.principal) return bancoPrincipal;
   let arquivo = ':memory:';
   if (!BANCO_EM_MEMORIA) {
@@ -122,7 +122,7 @@ function garantirUnidadePrincipal() {
     .run(empresaId, nome, String(perfil.segment || '').slice(0, 120), t, t);
   redeDb
     .prepare(
-      "INSERT INTO rede_unidades (id, empresa_id, nome, principal, arquivo, criado_em, atualizado_em) VALUES (?, ?, 'Unidade principal', 1, 'crm.sqlite', ?, ?)"
+      "INSERT INTO rede_unidades (id, empresa_id, nome, principal, arquivo, criado_em, atualizado_em) VALUES (?, ?, '主门店', 1, 'crm.sqlite', ?, ?)"
     )
     .run(unidadeId, empresaId, t, t);
   return redeDb.prepare('SELECT * FROM rede_unidades WHERE id = ?').get(unidadeId);
@@ -243,7 +243,7 @@ export function escolherUnidadeMiddleware(req, res, next) {
   let origem = 'padrao';
   if (explicita) {
     const u = obterUnidade(explicita);
-    if (!u || u.status !== 'ativa') return res.status(404).json({ error: 'Unidade não encontrada ou arquivada.' });
+    if (!u || u.status !== 'ativa') return res.status(404).json({ error: '未找到该门店或该门店已归档。' });
     unidadeId = u.id;
     origem = 'explicita';
   } else if (doCookie) {
@@ -277,8 +277,8 @@ export function conferirAcessoAUnidade(req, res, next) {
   if (user && req.authType === 'session') {
     const permitidas = unidadesPermitidas(user);
     if (!permitidas.includes(store.unidadeId)) {
-      if (store.origem === 'explicita') return res.status(403).json({ error: 'Você não tem acesso a esta unidade.', code: 'UNIDADE_SEM_ACESSO' });
-      if (!permitidas.length) return res.status(403).json({ error: 'Sua conta ainda não tem acesso a nenhuma unidade.', code: 'SEM_UNIDADE' });
+      if (store.origem === 'explicita') return res.status(403).json({ error: '您无权访问此门店。', code: 'UNIDADE_SEM_ACESSO' });
+      if (!permitidas.length) return res.status(403).json({ error: '您的账号尚未获得任何门店的访问权限。', code: 'SEM_UNIDADE' });
       store.unidadeId = permitidas[0];
       store.origem = 'acesso';
     }

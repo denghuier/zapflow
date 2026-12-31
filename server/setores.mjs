@@ -124,7 +124,7 @@ export function lerDistribuicao() {
 
 // Mensagem de encerramento: ao finalizar um atendimento, o cliente recebe um recado.
 // {nome} vira o primeiro nome do cliente e {atendente} o de quem atendeu.
-export const ENCERRAMENTO_PADRAO_TEXTO = 'Obrigado pelo contato, {nome}! Seu atendimento foi finalizado. Se precisar de algo, é só mandar mensagem aqui.';
+export const ENCERRAMENTO_PADRAO_TEXTO = '感谢您的联系，{nome}！本次会话已结束。如有需要，请在这里发送消息即可。';
 export function lerEncerramento() {
   const c = getSetting('atendimento_encerramento', {}) || {};
   const texto = String(c.texto ?? '').trim();
@@ -241,7 +241,7 @@ export function centralDaUnidade(unidadeId, userId, veTodas) {
         nome: c.name,
         trecho: String(c.body || '').replace(/\s+/g, ' ').slice(0, 90),
         desde: c.created_at,
-        atendente: c.atendente_id === userId ? 'você' : c.atendente_nome || null,
+        atendente: c.atendente_id === userId ? '您' : c.atendente_nome || null,
       })),
     };
   };
@@ -250,7 +250,7 @@ export function centralDaUnidade(unidadeId, userId, veTodas) {
     return { id: s.id, nome: s.nome, cor: s.cor, todos: s.membros.length === 0, membros, ...grupo(visiveis.filter((c) => c.setor_id === s.id)) };
   });
   const sem = visiveis.filter((c) => !c.setor_id || !existe.has(c.setor_id));
-  if (sem.length || !setores.length) cartoes.push({ id: null, nome: 'Sem setor', cor: '#94a3b8', todos: true, membros: equipe.map((e) => pessoa(e.id)), ...grupo(sem) });
+  if (sem.length || !setores.length) cartoes.push({ id: null, nome: '未分组', cor: '#94a3b8', todos: true, membros: equipe.map((e) => pessoa(e.id)), ...grupo(sem) });
   const geral = grupo(visiveis);
   return {
     ...geral,
@@ -276,12 +276,12 @@ function veTodas(req) {
 
 function corpoDoSetor(req, res, unidadeId) {
   const nome = String(req.body?.nome || '').trim().slice(0, 40);
-  if (!nome) return res.status(400).json({ error: 'Dê um nome ao setor.' }), null;
+  if (!nome) return res.status(400).json({ error: '请填写分组名称。' }), null;
   const cor = CORES_SETOR.includes(req.body?.cor) ? req.body.cor : CORES_SETOR[db.prepare('SELECT COUNT(*) n FROM wa_setores').get().n % CORES_SETOR.length];
   const pode = new Set(atendentesDaUnidade(unidadeId).map((a) => a.id));
   const membros = [...new Set((Array.isArray(req.body?.membros) ? req.body.membros : []).map(String))];
   const fora = membros.find((m) => !pode.has(m));
-  if (fora) return res.status(400).json({ error: 'Só entra no setor quem atende nesta unidade.' }), null;
+  if (fora) return res.status(400).json({ error: '只有在本门店接待的人员才能加入分组。' }), null;
   return { nome, cor, membros };
 }
 
@@ -294,13 +294,13 @@ function gravarMembros(setorId, membros) {
 export function registerSetoresRoutes(app) {
   const logado = (req, res) => {
     if (req.authType === 'session' && req.authUser) return true;
-    res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    res.status(403).json({ error: '仅登录用户可用。' });
     return false;
   };
   const gestor = (req, res) => {
     if (!logado(req, res)) return false;
     if (veTodas(req)) return true;
-    res.status(403).json({ error: 'Só quem vê as conversas de todos organiza os setores.', code: 'SEM_PERMISSAO' });
+    res.status(403).json({ error: '只有能查看所有人对话的人员可以管理分组。', code: 'SEM_PERMISSAO' });
     return false;
   };
 
@@ -350,7 +350,7 @@ export function registerSetoresRoutes(app) {
     const atual = lerEncerramento();
     const b = req.body || {};
     const texto = b.texto !== undefined ? String(b.texto).trim() : atual.texto;
-    if (texto.length > 1000) return res.status(400).json({ error: 'A mensagem passa de 1000 caracteres.' });
+    if (texto.length > 1000) return res.status(400).json({ error: '消息超过 1000 个字符。' });
     const nova = { ligada: b.ligada !== undefined ? Boolean(b.ligada) : atual.ligada, texto: texto || ENCERRAMENTO_PADRAO_TEXTO };
     setSetting('atendimento_encerramento', nova);
     res.json({ ok: true, encerramento: nova });
@@ -375,7 +375,7 @@ export function registerSetoresRoutes(app) {
   app.patch('/api/conversas/setores/:id', (req, res) => {
     if (!gestor(req, res)) return;
     const atual = db.prepare('SELECT * FROM wa_setores WHERE id = ?').get(req.params.id);
-    if (!atual) return res.status(404).json({ error: 'Setor não encontrado.' });
+    if (!atual) return res.status(404).json({ error: '未找到该分组。' });
     const c = corpoDoSetor(req, res, req.unidadeId);
     if (!c) return;
     db.prepare('UPDATE wa_setores SET nome = ?, cor = ? WHERE id = ?').run(c.nome, c.cor, atual.id);

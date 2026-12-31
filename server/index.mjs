@@ -129,7 +129,7 @@ app.use((req, res, next) => {
   const enc = String(req.headers['content-encoding'] || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
   if (enc.some((e) => !['identity', 'gzip', 'x-gzip', 'deflate'].includes(e))) {
     res.setHeader('Connection', 'close');
-    return res.status(415).json({ ok: false, error: 'Codificação de corpo não aceita.' });
+    return res.status(415).json({ ok: false, error: '不支持该请求体编码。' });
   }
   next();
 });
@@ -149,7 +149,7 @@ app.use(conferirAcessoAUnidade);
 // Auditoria (registra ao terminar a resposta) e permissões do cargo.
 app.use(auditoriaMiddleware);
 app.use(exigirPermissaoMiddleware);
-// Alcance do cargo (meus / equipe / unidade) e valores em R$, aplicados na saída da API.
+// Alcance do cargo (meus / equipe / unidade) e valores em ¥, aplicados na saída da API.
 app.use(alcanceMiddleware);
 // Padrões da empresa: ?nivel=empresa nas Conexões lê e grava o padrão (não a unidade).
 app.use(nivelEmpresaMiddleware);
@@ -325,28 +325,28 @@ function computeDailyClose() {
     .all();
 
   const lines = [
-    `FECHAMENTO DO DIA (${today})`,
-    `• Pedidos hoje: ${todayOrders.length}`,
-    `• Receita recebida (caixa): R$ ${totalReceivedToday.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Faturado (competência): R$ ${totalSales.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Despesas pagas: R$ ${totalExpenses.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Fluxo líquido hoje (caixa): R$ ${netProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Saldo em contas (30d): R$ ${Number(fin30d.summary?.accountsBalanceBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• A receber em aberto: R$ ${Number(fin30d.summary?.arOpenBrl ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    `日结（${today}）`,
+    `• 今日订单：${todayOrders.length}`,
+    `• 已收收入（现金）：¥ ${totalReceivedToday.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
+    `• 营业额（权责发生）：¥ ${totalSales.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
+    `• 已付支出：¥ ${totalExpenses.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
+    `• 今日净现金流（现金）：¥ ${netProfit.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
+    `• 账户余额（30 天）：¥ ${Number(fin30d.summary?.accountsBalanceBrl ?? 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
+    `• 待收款：¥ ${Number(fin30d.summary?.arOpenBrl ?? 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
   ];
   if (todayExpenses.length > 0) {
-    lines.push('', 'Custos lançados:');
+    lines.push('', '已登记成本：');
     for (const e of todayExpenses) {
-      lines.push(`- ${e.title} (${e.category}): R$ ${Number(e.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`);
+      lines.push(`- ${e.title}（${e.category}）：¥ ${Number(e.amount).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`);
     }
   }
   if (lowStock.length > 0) {
-    lines.push('', 'LISTA DE REPOSIÇÃO (estoque baixo):');
+    lines.push('', '补货清单（库存不足）：');
     for (const p of lowStock) {
-      lines.push(`- ${p.name}: restam ${p.stock} un. (mínimo ${p.min_stock})${p.supplier_name ? ` · Fornecedor: ${p.supplier_name}` : ''}`);
+      lines.push(`- ${p.name}：剩余 ${p.stock} 件（最低 ${p.min_stock}）${p.supplier_name ? ` · 供应商：${p.supplier_name}` : ''}`);
     }
   } else {
-    lines.push('', 'Estoque: nenhum item abaixo do mínimo hoje.');
+    lines.push('', '库存：今日没有低于最低库存的商品。');
   }
 
   return {
@@ -501,7 +501,7 @@ app.post('/api/settings/voice', (req, res) => {
   const incoming = req.body || {};
   const next = {
     engine: String(incoming.engine || cur.engine || 'builtin'),
-    defaultVoice: String(incoming.defaultVoice || cur.defaultVoice || 'pt-BR-FranciscaNeural').trim(),
+    defaultVoice: String(incoming.defaultVoice || cur.defaultVoice || 'zh-CN-XiaoxiaoNeural').trim(),
     elevenLabsKey:
       typeof incoming.elevenLabsKey === 'string' && !incoming.elevenLabsKey.startsWith('••••')
         ? incoming.elevenLabsKey.trim()
@@ -589,7 +589,7 @@ app.get('/api/settings/auto-reply', (_req, res) => res.json(getAutoReplyConfig()
 app.post('/api/settings/auto-reply', (req, res) => res.json({ ok: true, config: saveAutoReplyConfig(req.body || {}) }));
 app.post('/api/settings/auto-reply/test', (req, res) => {
   const text = String(req.body?.text || '');
-  res.json({ reply: pickRuleReply({ text, name: String(req.body?.name || 'Cliente'), isNew: Boolean(req.body?.isNew), lastAutoAt: null }) });
+  res.json({ reply: pickRuleReply({ text, name: String(req.body?.name || '客户'), isNew: Boolean(req.body?.isNew), lastAutoAt: null }) });
 });
 
 // --- Settings / BYOK / Packs ---
@@ -609,7 +609,7 @@ app.post('/api/settings/ai', (req, res) => {
   // A chave foi dada para um endereço. Trocou o endereço sem dar a chave de novo: não leva a
   // chave salva junto (senão quem só mexe nas configurações mandava a chave para outro servidor).
   if (!chaveNova && cur.apiKey && String(next.baseUrl || '').trim() !== String(cur.baseUrl || '').trim()) {
-    return res.status(400).json({ ok: false, error: 'Você trocou o endereço da IA: informe a chave de novo.', code: 'CHAVE_DE_NOVO' });
+    return res.status(400).json({ ok: false, error: '您更改了 AI 的地址：请重新填写密钥。', code: 'CHAVE_DE_NOVO' });
   }
   setSetting('ai_config', next);
   res.json({ ok: true, hasKey: Boolean(next.apiKey) });
@@ -617,8 +617,8 @@ app.post('/api/settings/ai', (req, res) => {
 
 app.post('/api/settings/ai/test', async (_req, res) => {
   const r = await callBYOK({
-    system: 'Responda apenas: OK ZapFlow conectado!',
-    messages: [{ role: 'user', content: 'Teste de conexão' }],
+    system: '只回复：OK ZapFlow 已连接！',
+    messages: [{ role: 'user', content: '连接测试' }],
     maxTokens: 30,
     telemetry: { module: 'settings', feature: 'connection_test' },
   });
@@ -653,7 +653,7 @@ app.post('/api/custom-tools', (req, res) => {
     sample_input = '',
     sampleInput = '',
   } = req.body || {};
-  if (!name || !url) return res.status(400).json({ error: 'Nome e URL da API são obrigatórios.' });
+  if (!name || !url) return res.status(400).json({ error: 'API 名称和 URL 为必填项。' });
   const id = uid('tool');
   const now = new Date().toISOString();
   const sample = String(sample_input || sampleInput || '').trim();
@@ -767,7 +767,7 @@ app.post('/api/consult/ai/test', async (req, res) => {
     });
     res.json(out);
   } catch (err) {
-    res.status(500).json({ ok: false, error: err?.message || 'Falha ao testar conexão de IA.' });
+    res.status(500).json({ ok: false, error: err?.message || 'AI 连接测试失败。' });
   }
 });
 
@@ -826,7 +826,7 @@ app.get('/api/consult/chats/:id', async (req, res) => {
   try {
     const { getConsultChat } = await import('./consult-history.mjs');
     const chat = getConsultChat(req.params.id, quemConsulta(req));
-    if (!chat) return res.status(404).json({ ok: false, error: 'Não achei.' });
+    if (!chat) return res.status(404).json({ ok: false, error: '未找到。' });
     res.json({ ok: true, chat });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -1038,28 +1038,28 @@ app.get('/api/consult/tools', async (req, res) => {
 
 app.post('/api/consult', async (req, res) => {
   const question = String(req.body?.question || req.body?.q || '').trim();
-  if (!question) return res.status(400).json({ ok: false, error: 'Digite uma pergunta.' });
+  if (!question) return res.status(400).json({ ok: false, error: '请输入问题。' });
   if (!consultaLiberada(req)) {
-    return res.json({ ok: true, bloqueada: true, answer: 'A Consulta lê os clientes da unidade inteira, e o seu cargo vê só parte deles. Para usar, o gestor libera "Clientes: a unidade toda" no seu cargo.', sources: [] });
+    return res.json({ ok: true, bloqueada: true, answer: '查询功能会读取整个门店的客户，而您的职位只能查看其中一部分。如需使用，请让管理者在您的职位中开启“客户：整个门店”。', sources: [] });
   }
   try {
     const out = await consultQuery(question, req.body?.context || null);
     res.json(veValores(req) ? out : semReais(out));
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message || 'Falha na consulta.' });
+    res.status(500).json({ ok: false, error: err.message || '查询失败。' });
   }
 });
 
 app.post('/api/consult/action', (req, res) => {
   try {
-    if (req.body?.confirmed !== true) return res.status(409).json({ok:false,error:'Confirme a ação na Consulta.'});
-    const motivo = !consultaLiberada(req) ? 'Seu cargo não usa a Consulta.' : motivoContraAcaoDaConsulta(req, String(req.body?.action || req.body?.id || ''), req.body?.payload || {});
+    if (req.body?.confirmed !== true) return res.status(409).json({ok:false,error:'请在查询中确认该操作。'});
+    const motivo = !consultaLiberada(req) ? '您的职位无法使用查询功能。' : motivoContraAcaoDaConsulta(req, String(req.body?.action || req.body?.id || ''), req.body?.payload || {});
     if (motivo) return res.status(403).json({ ok: false, error: motivo, code: 'SEM_PERMISSAO' });
     const out = applyConsultAction(req.body || {});
     if (!out.ok) return res.status(400).json(out);
     res.json(out);
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message || 'Falha na ação.' });
+    res.status(500).json({ ok: false, error: err.message || '操作失败。' });
   }
 });
 
@@ -1067,7 +1067,7 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
   const tool =
     db.prepare('SELECT * FROM custom_tools WHERE id = ?').get(req.params.id) ||
     PUBLIC_API_CATALOG.find((c) => c.id === req.params.id);
-  if (!tool) return res.status(404).json({ ok: false, error: 'Ferramenta não encontrada.' });
+  if (!tool) return res.status(404).json({ ok: false, error: '未找到工具。' });
 
   const raw = req.body?.input;
   const hasTyped = raw !== undefined && raw !== null && String(raw).trim() !== '';
@@ -1078,7 +1078,7 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
   if (String(tool.url).includes('{{input}}') && !param) {
     return res.json({
       ok: false,
-      error: 'Informe o parâmetro {{input}} para testar esta API (ex: CNPJ, CEP, domínio).',
+      error: '请提供用于测试此 API 的参数 {{input}}（例如：统一社会信用代码、邮编、域名）。',
     });
   }
 
@@ -1106,7 +1106,7 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
         status: r.status,
         ms,
         url: finalUrl,
-        preview: valid.ok ? `Imagem válida (${contentType.split(';')[0]}, ${buf.byteLength} bytes)` : valid.error,
+        preview: valid.ok ? `图片有效（${contentType.split(';')[0]}，${buf.byteLength} 字节）` : valid.error,
         error: valid.ok ? undefined : valid.error,
       });
     }
@@ -1119,9 +1119,9 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
     }
     const hint =
       r.status === 429
-        ? ' · limite de taxa do provedor (tente de novo em 1 min)'
+        ? ' · 服务商限流（请 1 分钟后再试）'
         : r.status >= 500
-          ? ' · falha no servidor externo'
+          ? ' · 外部服务器故障'
           : '';
     const valid = r.ok
       ? validateCatalogPayload(tool, contentType, txt, parsedJson, txt.length)
@@ -1131,13 +1131,13 @@ app.post('/api/custom-tools/:id/test', async (req, res) => {
       status: r.status,
       ms,
       url: finalUrl,
-      preview: (txt.slice(0, 700) || `(sem corpo)${hint}`),
+      preview: (txt.slice(0, 700) || `（无响应体）${hint}`),
       error: valid.ok ? undefined : valid.error,
     });
   } catch (err) {
     const msg = String(err.message || err);
     const friendly = /aborted|timeout/i.test(msg)
-      ? 'Timeout: o provedor externo não respondeu a tempo (comum no CNJ DataJud).'
+      ? '超时：外部服务商未及时响应（CNJ DataJud 常见）。'
       : msg;
     res.json({ ok: false, url: finalUrl, error: friendly });
   }
@@ -1152,12 +1152,12 @@ app.get('/api/consult/contacts', (req, res) => {
 });
 app.post('/api/contacts', (req, res) => {
   const { name, phone, niche = 'geral', stage = 'novo', deal_value = 0 } = req.body || {};
-  if (!name || !phone || !String(name).trim()) return res.status(400).json({ error: 'Nome e telefone são obrigatórios.' });
+  if (!name || !phone || !String(name).trim()) return res.status(400).json({ error: '姓名和电话为必填项。' });
   const cleanPhone = telefoneParaGuardar(phone);
   // Mesmo telefone com ou sem 55, com ou sem o 9: é a mesma pessoa. (Esta rota é a das integrações:
   // telefone curto continua aceito aqui; o cadastro da tela, /api/customers, recusa.)
   const jaExiste = contatoPorTelefone(db, cleanPhone, 'id, name');
-  if (jaExiste) return res.status(409).json({ error: `Já existe um contato com esse telefone: ${jaExiste.name}.`, contactId: jaExiste.id });
+  if (jaExiste) return res.status(409).json({ error: `已存在使用该电话号码的联系人：${jaExiste.name}。`, contactId: jaExiste.id });
   const id = uid('cnt');
   const now = new Date().toISOString();
   try {
@@ -1177,7 +1177,7 @@ app.post('/api/contacts', (req, res) => {
 
 app.patch('/api/contacts/:id', (req, res) => {
   const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!cur) return res.status(404).json({ ok: false, error: 'Contato não encontrado' });
+  if (!cur) return res.status(404).json({ ok: false, error: '未找到联系人' });
   const { stage, deal_value, niche, dossier, recommended_product_id, note = '' } = req.body || {};
 
   if (stage !== undefined && stage !== cur.stage) {
@@ -1224,10 +1224,10 @@ app.get('/api/contacts/:id/messages', (req, res) => {
 
 app.post('/api/contacts/:id/send-audio', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: '未找到联系人' });
   const text = String(req.body?.text || '').trim();
   const voiceId = req.body?.voiceId || undefined;
-  if (!text) return res.status(400).json({ error: 'Digite o texto para transformar em áudio.' });
+  if (!text) return res.status(400).json({ error: '请输入要转换为语音的文本。' });
 
   const synth = await synthesizeSpeech({ text, voiceId });
   if (!synth.ok) return res.status(400).json(synth);
@@ -1241,7 +1241,7 @@ app.post('/api/contacts/:id/send-audio', async (req, res) => {
     mid,
     contact.id,
     'ai',
-    `Áudio (${synth.provider} · ${synth.voice})`,
+    `语音（${synth.provider} · ${synth.voice}）`,
     text,
     JSON.stringify({ audioUrl: synth.audioUrl, transcription: text, voiceProvider: synth.provider, ...wa }),
     now
@@ -1252,11 +1252,11 @@ app.post('/api/contacts/:id/send-audio', async (req, res) => {
 
 app.post('/api/contacts/:id/pix', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: '未找到联系人' });
   const pixCfg = getSetting('pix_config', { key: '', merchantName: 'ZAPFLOW', city: 'SAO PAULO' });
   const key = String(req.body?.key || pixCfg.key || '').trim();
   const amount = Number(req.body?.amount ?? contact.deal_value ?? 0);
-  const description = String(req.body?.description || `Cobrança ${contact.name}`).trim();
+  const description = String(req.body?.description || `收款 ${contact.name}`).trim();
 
   const pix = await generatePixCharge({
     key,
@@ -1267,13 +1267,13 @@ app.post('/api/contacts/:id/pix', async (req, res) => {
   });
   if (!pix.ok) return res.status(400).json(pix);
 
-  const msgBody = `Cobrança Pix gerada — R$ ${pix.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n${pix.description}\n\nCopia e Cola:\n${pix.brCode}`;
+  const msgBody = `已生成收款码 — ¥ ${pix.amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}\n${pix.description}\n\n复制粘贴码：\n${pix.brCode}`;
   const wa = await sendWhatsAppText(contact.phone, msgBody);
   const now = new Date().toISOString();
   const mid = uid('msg');
   db.prepare(
     'INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-  ).run(mid, contact.id, 'human', 'Cobrança Pix', msgBody, JSON.stringify({ pix, ...wa }), now);
+  ).run(mid, contact.id, 'human', '收款码', msgBody, JSON.stringify({ pix, ...wa }), now);
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
   // Cobrança mandada pelo atendente: ele está na conversa, a IA não responde por cima.
   const aiPausedUntil = pauseAutomation(contact.id);
@@ -1284,10 +1284,10 @@ const ENVIOS_RECENTES = new Map();
 const JANELA_ENVIO_REPETIDO_MS = 5000;
 app.post('/api/contacts/:id/send', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: '未找到联系人' });
   const text = String(req.body?.text || '').trim();
   const mode = req.body?.mode || 'human'; // 'human' | 'simulate_client'
-  if (!text) return res.status(400).json({ error: 'Mensagem vazia' });
+  if (!text) return res.status(400).json({ error: '消息不能为空' });
 
   const now = new Date().toISOString();
   if (mode === 'simulate_client') {
@@ -1318,7 +1318,7 @@ app.post('/api/contacts/:id/send', async (req, res) => {
   const wa = await sendWhatsAppText(contact.phone, saida, { typing: false }); // escrita pelo atendente: sai na hora
   const mid = uid('msg');
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-    mid, contact.id, 'human', autor.autorNome || 'Você', text, JSON.stringify({ ...wa, ...autor }), now
+    mid, contact.id, 'human', autor.autorNome || '您', text, JSON.stringify({ ...wa, ...autor }), now
   );
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
   assumirSeLivre(contact.id, req);
@@ -1330,7 +1330,7 @@ app.post('/api/contacts/:id/send', async (req, res) => {
 // Pausar ou devolver a conversa para a automação (botão na conversa).
 app.post('/api/contacts/:id/automation', (req, res) => {
   const contact = db.prepare('SELECT id FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ ok: false, error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ ok: false, error: '未找到联系人' });
   if (req.body?.paused) {
     const until = pauseAutomation(contact.id, req.body?.hours ?? (getAutoReplyConfig().humanPauseHours || 12));
     return res.json({ ok: true, aiPausedUntil: until });
@@ -1342,17 +1342,17 @@ app.post('/api/contacts/:id/automation', (req, res) => {
 // --- Upload de áudio gravado pelo microfone do usuário ---
 app.post('/api/contacts/:id/audio-upload', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: '未找到联系人' });
   const { dataUrl, mode = 'human' } = req.body || {};
-  if (!dataUrl || typeof dataUrl !== 'string') return res.status(400).json({ error: 'Áudio inválido.' });
+  if (!dataUrl || typeof dataUrl !== 'string') return res.status(400).json({ error: '语音无效。' });
   const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
-  if (!m) return res.status(400).json({ error: 'Formato base64 inválido.' });
+  if (!m) return res.status(400).json({ error: 'base64 格式无效。' });
   const mime = m[1];
   const ext = mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'm4a' : 'webm';
   const buf = Buffer.from(m[2], 'base64');
   // Áudio de verdade: OggS, WebM/Matroska (1A 45 DF A3) ou MP4 (ftyp no byte 4).
   const ehAudio = buf.length > 12 && (buf.toString('ascii', 0, 4) === 'OggS' || (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) || buf.toString('ascii', 4, 8) === 'ftyp');
-  if (!ehAudio) return res.status(400).json({ error: 'O arquivo não é um áudio gravado de verdade.' });
+  if (!ehAudio) return res.status(400).json({ error: '该文件不是真实的录音。' });
   const file = `${uid('mic')}.${ext}`;
   const full = path.join(AUDIO_DIR, file);
   fs.writeFileSync(full, buf);
@@ -1363,9 +1363,9 @@ app.post('/api/contacts/:id/audio-upload', async (req, res) => {
   const wa = sender === 'human' ? await sendWhatsAppAudio(contact.phone, full) : { sent: false };
   const mid = uid('msg');
   const autor = sender === 'human' ? autorDaMensagem(req) : {};
-  const meta = { audioUrl, provider: 'microfone', voice: 'Sua voz', transcription: 'Áudio gravado no microfone', wa, ...autor };
+  const meta = { audioUrl, provider: 'microfone', voice: '您的声音', transcription: '通过麦克风录制的语音', wa, ...autor };
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-    mid, contact.id, sender, sender === 'human' ? `${autor.autorNome || 'Sua voz'} (microfone)` : contact.name, 'Áudio gravado no microfone', JSON.stringify(meta), now
+    mid, contact.id, sender, sender === 'human' ? `${autor.autorNome || '您的声音'}（麦克风）` : contact.name, '通过麦克风录制的语音', JSON.stringify(meta), now
   );
   if (sender === 'human') assumirSeLivre(contact.id, req);
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
@@ -1375,7 +1375,7 @@ app.post('/api/contacts/:id/audio-upload', async (req, res) => {
 // --- Upload e reconhecimento de FOTO (Visão IA) ---
 async function analyzeImageWithVision(dataUrl, caption = '') {
   const aiCfg = getSetting('ai_config', {});
-  const prompt = `Analise esta imagem enviada em um atendimento comercial no WhatsApp (pode ser comprovante Pix, produto, documento, print de erro ou orçamento). Responda em português de forma objetiva em 2 a 4 linhas: o que aparece na imagem e qual ação sugerida.${caption ? `\nLegenda do cliente: ${caption}` : ''}`;
+  const prompt = `分析这张在 WhatsApp 商务接待中发来的图片（可能是收款凭证、商品、证件、报错截图或报价单）。用简体中文客观回答 2 到 4 行：图片里有什么，以及建议的下一步操作。${caption ? `\n客户附言：${caption}` : ''}`;
 
   if (aiCfg.provider === 'openai' && aiCfg.apiKey) {
     try {
@@ -1431,22 +1431,22 @@ async function analyzeImageWithVision(dataUrl, caption = '') {
 
   return {
     ok: false,
-    summary: 'Foto recebida e salva na conversa. Para a IA ler comprovantes, produtos e documentos automaticamente nas fotos, cole sua chave OpenAI ou Gemini em Conexões → Chave IA (BYOK).',
+    summary: '已收到照片并保存到对话中。如需让 AI 自动识别照片中的凭证、商品和证件，请在 连接 → AI 密钥（BYOK）中填写您的 OpenAI 或 Gemini 密钥。',
     provider: 'local',
   };
 }
 
 app.post('/api/contacts/:id/image-upload', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: '未找到联系人' });
   const { dataUrl, caption = '', mode = 'simulate_client' } = req.body || {};
-  if (!dataUrl || typeof dataUrl !== 'string') return res.status(400).json({ error: 'Imagem inválida.' });
+  if (!dataUrl || typeof dataUrl !== 'string') return res.status(400).json({ error: '图片无效。' });
   const m = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
-  if (!m) return res.status(400).json({ error: 'Envie PNG, JPG ou WEBP.' });
+  if (!m) return res.status(400).json({ error: '请上传 PNG、JPG 或 WEBP 图片。' });
   const buf = Buffer.from(m[2], 'base64');
   // Confere pelo conteúdo (não pelo nome): SVG, HTML ou outra coisa com cara de imagem não entra.
   const tipo = detectImageTypeFromMagic(buf);
-  if (!tipo) return res.status(400).json({ error: 'O arquivo não é uma imagem PNG, JPEG ou WebP de verdade.' });
+  if (!tipo) return res.status(400).json({ error: '该文件不是真正的 PNG、JPEG 或 WebP 图片。' });
   const ext = tipo.ext;
   const file = `${uid('img')}.${ext}`;
   const pastaMidia = pastaDeMidia(unidadeAtualId());
@@ -1462,14 +1462,14 @@ app.post('/api/contacts/:id/image-upload', async (req, res) => {
   const mid = uid('msg');
   const meta = { imageUrl, caption, visionSummary: vision.summary, visionProvider: vision.provider };
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-    mid, contact.id, sender, sender === 'human' ? 'Você' : contact.name, caption || 'Foto enviada', JSON.stringify(meta), now
+    mid, contact.id, sender, sender === 'human' ? '您' : contact.name, caption || '已发送照片', JSON.stringify(meta), now
   );
 
   // Se o cliente mandou a foto, a IA já responde automaticamente com a leitura da imagem
   if (sender === 'client') {
     const aiTime = new Date(Date.now() + 300).toISOString();
     db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
-      uid('msg'), contact.id, 'ai', 'Visão IA · Leitura de Foto', vision.summary, aiTime
+      uid('msg'), contact.id, 'ai', 'AI 视觉 · 图片识别', vision.summary, aiTime
     );
   }
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
@@ -1481,16 +1481,16 @@ app.post('/api/contacts/:id/image-upload', async (req, res) => {
 async function buildFollowupText(contact) {
   const dossier = JSON.parse(contact.dossier_json || '{}');
   const primeiro = String(contact.name || '').split(' ')[0] || '';
-  const assunto = dossier.pain && dossier.pain !== 'Em levantamento' ? dossier.pain : 'seu projeto';
+  const assunto = dossier.pain && dossier.pain !== 'Em levantamento' ? dossier.pain : '您的项目';
   const modelo = getAutoReplyConfig().followup.text;
   const aiRes = await callBYOK({
-    system: `Escreva um follow-up curto (2-3 linhas) e inteligente para WhatsApp baseado no dossiê do cliente. Nunca diga "oi sumiu". Use este modelo do usuário como base de tom e conteúdo: ${modelo}`,
-    messages: [{ role: 'user', content: `Cliente: ${contact.name}\nEstágio: ${contact.stage}\nDossiê: ${JSON.stringify(dossier)}` }],
+    system: `请根据客户档案写一条简短（2-3 行）、聪明的 WhatsApp 跟进消息。绝不说“你怎么不回了”。以用户提供的模板作为语气和内容基础：${modelo}`,
+    messages: [{ role: 'user', content: `客户：${contact.name}\n阶段：${contact.stage}\n档案：${JSON.stringify(dossier)}` }],
     maxTokens: 180,
     telemetry: {
       module: 'agents',
       feature: 'followup',
-      agentName: 'Lia · Follow-up & Marketing',
+      agentName: 'Lia · 跟进与营销',
       contactId: contact.id,
       contextParts: { crm: JSON.stringify(dossier) },
     },
@@ -1502,19 +1502,19 @@ async function buildFollowupText(contact) {
 // Rascunho: não envia nada. A tela coloca o texto no campo para o atendente ajustar e enviar.
 app.post('/api/contacts/:id/followup/draft', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: '未找到联系人' });
   res.json({ ok: true, ...(await buildFollowupText(contact)) });
 });
 
 // Envio direto (API/integrações). Aceita um texto pronto em body.text.
 app.post('/api/contacts/:id/followup', async (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: '未找到联系人' });
   const text = String(req.body?.text || '').trim() || (await buildFollowupText(contact)).text;
   const wa = await sendWhatsAppText(contact.phone, text);
   const now = new Date().toISOString();
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-    uid('msg'), contact.id, 'ai', 'Lia · Follow-up & Marketing', text, JSON.stringify(wa), now
+    uid('msg'), contact.id, 'ai', 'Lia · 跟进与营销', text, JSON.stringify(wa), now
   );
   db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
   res.json({ ok: true, text, ...wa });
@@ -1533,7 +1533,7 @@ app.put('/api/workflows/:id', (req, res) => {
 // --- Agents ---
 app.post('/api/agents', (req, res) => {
   const { name, role = 'sdr', niche = 'geral', system_prompt, tools = [], skills = [] } = req.body || {};
-  if (!name || !system_prompt) return res.status(400).json({ error: 'Nome e prompt são obrigatórios.' });
+  if (!name || !system_prompt) return res.status(400).json({ error: '名称和提示词为必填项。' });
   const id = uid('ag');
   const now = new Date().toISOString();
   db.prepare('INSERT INTO agents (id, name, role, niche, system_prompt, tools_json, skills_json, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)').run(
@@ -1547,7 +1547,7 @@ app.put('/api/agents/:id', createAgentUpdateHandler(db));
 
 app.post('/api/agent-skills/preview-github', async (req, res) => {
   try { res.json(await fetchGitHubSkill(req.body?.url)); }
-  catch (error) { res.status(400).json({ error: error.message || 'Não foi possível importar do GitHub.' }); }
+  catch (error) { res.status(400).json({ error: error.message || '无法从 GitHub 导入。' }); }
 });
 
 app.post('/api/agent-skills/import-github', async (req, res) => {
@@ -1558,11 +1558,11 @@ app.post('/api/agent-skills/import-github', async (req, res) => {
     const current = Array.isArray(stored) ? stored : [];
     // Reimportar a mesma skill de outra pessoa não troca a dela.
     const ja = current.find((item) => item.id === skill.id);
-    if (ja && !podeMexerNoDele(req, ja.criadoPor)) return res.status(409).json({ error: `Essa skill já foi importada por ${ja.criadoPorNome || 'outra pessoa'}. Use a que já está aí.` });
+    if (ja && !podeMexerNoDele(req, ja.criadoPor)) return res.status(409).json({ error: `该技能已被 ${ja.criadoPorNome || '其他人'} 导入。请使用已有的版本。` });
     const next = [skill, ...current.filter((item) => item.id !== skill.id)];
     setSetting('agent_skills_imported', next);
     res.json({ ok: true, skill });
-  } catch (error) { res.status(400).json({ error: error.message || 'Não foi possível importar do GitHub.' }); }
+  } catch (error) { res.status(400).json({ error: error.message || '无法从 GitHub 导入。' }); }
 });
 
 app.delete('/api/agent-skills/imported/:id', (req, res) => {
@@ -1638,8 +1638,8 @@ app.post('/api/products', (req, res) => {
 
 // --- Suppliers (Fornecedores & Reposição) ---
 app.post('/api/suppliers', (req, res) => {
-  const { name, phone, category = 'Insumos', notes = '' } = req.body || {};
-  if (!name || !phone) return res.status(400).json({ error: 'Nome e WhatsApp do fornecedor são obrigatórios.' });
+  const { name, phone, category = '原料', notes = '' } = req.body || {};
+  if (!name || !phone) return res.status(400).json({ error: '供应商名称和 WhatsApp 号码为必填项。' });
   const id = uid('sup');
   const now = new Date().toISOString();
   db.prepare('INSERT INTO suppliers (id, name, phone, category, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
@@ -1655,16 +1655,16 @@ app.delete('/api/suppliers/:id', (req, res) => {
 
 app.post('/api/suppliers/:id/order-restock', async (req, res) => {
   const sup = db.prepare('SELECT * FROM suppliers WHERE id = ?').get(req.params.id);
-  if (!sup) return res.status(404).json({ error: 'Fornecedor não encontrado.' });
+  if (!sup) return res.status(404).json({ error: '未找到供应商。' });
   const items = db
     .prepare('SELECT * FROM products WHERE supplier_id = ? AND stock >= 0 AND stock <= min_stock')
     .all(sup.id);
   const customNote = String(req.body?.note || '').trim();
   const listText =
     items.length > 0
-      ? items.map((p) => `- ${p.name}: estoque atual ${p.stock} un. (repor para ${Math.max(p.min_stock * 3, 15)} un.)`).join('\n')
-      : customNote || '- Reposição padrão de insumos';
-  const msg = `Olá ${sup.name}! Pedido automático de reposição de estoque:\n\n${listText}\n\nPode confirmar disponibilidade e prazo de entrega?`;
+      ? items.map((p) => `- ${p.name}：当前库存 ${p.stock} 件（建议补货至 ${Math.max(p.min_stock * 3, 15)} 件）`).join('\n')
+      : customNote || '- 常规原料补货';
+  const msg = `您好 ${sup.name}！这是自动补货订单：\n\n${listText}\n\n请确认是否有货及预计交货时间？`;
   const wa = await sendWhatsAppText(sup.phone, msg);
   res.json({ ok: true, supplier: sup.name, message: msg, ...wa });
 });
@@ -1674,12 +1674,12 @@ app.post('/api/orders', (req, res) => {
   const { contact_id = null, customer_name, product_id = null, variant_id = null, item_name, quantity = 1, total_amount, notes = '' } = req.body || {};
   const qty = Math.max(1, Number(quantity) || 1);
   let prod = product_id ? db.prepare('SELECT * FROM products WHERE id = ?').get(product_id) : null;
-  const finalItem = item_name || prod?.name || 'Pedido';
+  const finalItem = item_name || prod?.name || '订单';
   const finalAmount = total_amount !== undefined && total_amount !== '' ? Number(total_amount) : (prod ? Number(prod.price) * qty : 0);
   if (!Number.isFinite(finalAmount) || finalAmount < 0) {
-    return res.status(400).json({ ok: false, error: 'Valor do pedido inválido: informe um número maior ou igual a zero.' });
+    return res.status(400).json({ ok: false, error: '订单金额无效：请输入大于或等于零的数字。' });
   }
-  const finalCustomer = customer_name || (contact_id ? db.prepare('SELECT name FROM contacts WHERE id = ?').get(contact_id)?.name : '') || 'Cliente avulso';
+  const finalCustomer = customer_name || (contact_id ? db.prepare('SELECT name FROM contacts WHERE id = ?').get(contact_id)?.name : '') || '散客';
 
   const id = uid('ord');
   const now = new Date().toISOString();
@@ -1710,7 +1710,7 @@ app.post('/api/orders', (req, res) => {
         fromStage: contactBefore.stage,
         toStage: 'fechado',
         actor: 'system',
-        note: `Pedido #${id} criado — título a receber lançado no Financeiro (pagamento pendente).`,
+        note: `订单 #${id} 已创建 — 已在财务中登记应收款（待付款）。`,
         meta: { orderId: id, totalAmount: finalAmount },
       });
     } else if (contactBefore) {
@@ -1726,7 +1726,7 @@ app.post('/api/orders', (req, res) => {
     fromStage: null,
     toStage: 'recebido',
     actor: 'owner',
-    note: 'Pedido registrado na esteira operacional.',
+    note: '已在运营流程中登记订单。',
     meta: { totalAmount: finalAmount, quantity: qty, stockState: stockResult?.stockState || 'none' },
   });
   res.json({ ok: true, order: savedOrder, stockState: stockResult?.stockState || 'none', lowStockAlert, lowStockAlerts: stockResult?.lowStockAlerts || [] });
@@ -1734,11 +1734,11 @@ app.post('/api/orders', (req, res) => {
 
 app.patch('/api/orders/:id', (req, res) => {
   const cur = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id);
-  if (!cur) return res.status(404).json({ ok: false, error: 'Pedido não encontrado' });
+  if (!cur) return res.status(404).json({ ok: false, error: '未找到订单' });
   const { op_stage, notes, quantity, total_amount, toIndex } = req.body || {};
   // Valida antes de mexer em etapa/estoque, para não aplicar metade do PATCH.
   if (total_amount !== undefined && !(Number.isFinite(Number(total_amount)) && Number(total_amount) >= 0)) {
-    return res.status(400).json({ ok: false, error: 'Valor do pedido inválido: informe um número maior ou igual a zero.' });
+    return res.status(400).json({ ok: false, error: '订单金额无效：请输入大于或等于零的数字。' });
   }
 
   let moveResult = null;
@@ -1804,8 +1804,8 @@ app.patch('/api/orders/:id', (req, res) => {
 
 // --- Expenses (Motoboys, Insumos, Custos do Dia) ---
 app.post('/api/expenses', (req, res) => {
-  const { title, category = 'Motoboy', amount = 0 } = req.body || {};
-  if (!title) return res.status(400).json({ error: 'Descrição do custo é obrigatória.' });
+  const { title, category = '配送员', amount = 0 } = req.body || {};
+  if (!title) return res.status(400).json({ error: '成本描述为必填项。' });
   const id = uid('exp');
   const now = new Date().toISOString();
   db.prepare('INSERT INTO expenses (id, title, category, amount, created_at) VALUES (?, ?, ?, ?, ?)').run(
@@ -1825,7 +1825,7 @@ app.delete('/api/expenses/:id', (req, res) => {
 app.get('/api/daily-close', (_req, res) => res.json(computeDailyClose()));
 app.post('/api/daily-close/send', async (req, res) => {
   const phone = String(req.body?.phone || '').replace(/\D/g, '');
-  if (!phone) return res.status(400).json({ error: 'Informe o seu número de WhatsApp para receber o fechamento.' });
+  if (!phone) return res.status(400).json({ error: '请填写用于接收日结的 WhatsApp 号码。' });
   const close = computeDailyClose();
   const wa = await sendWhatsAppText(phone, close.summaryText);
   res.json({ ok: true, close, ...wa });
@@ -1848,14 +1848,14 @@ app.post('/api/proposals/generate', async (req, res) => {
 app.post('/api/proposals', (req, res) => {
   const body = req.body || {};
   const contact = db.prepare('SELECT id FROM contacts WHERE id = ?').get(String(body.contact_id || ''));
-  if (!contact) return res.status(400).json({ ok: false, error: 'Escolha um cliente válido.' });
+  if (!contact) return res.status(400).json({ ok: false, error: '请选择有效的客户。' });
   const productId = body.product_id ? String(body.product_id) : null;
-  if (productId && !db.prepare('SELECT id FROM products WHERE id = ?').get(productId)) return res.status(400).json({ ok: false, error: 'Produto não encontrado.' });
+  if (productId && !db.prepare('SELECT id FROM products WHERE id = ?').get(productId)) return res.status(400).json({ ok: false, error: '未找到商品。' });
   const title = String(body.title || '').trim().slice(0, 200);
   const content = String(body.content_md || '').trim().slice(0, 20000);
   const docType = ['proposta', 'contrato', 'aviso'].includes(String(body.doc_type)) ? String(body.doc_type) : 'proposta';
   const amount = body.amount === undefined || body.amount === '' ? 0 : Number(body.amount);
-  if (!title || !content || !Number.isFinite(amount) || amount < 0) return res.status(400).json({ ok: false, error: 'Preencha título, texto e valor válido.' });
+  if (!title || !content || !Number.isFinite(amount) || amount < 0) return res.status(400).json({ ok: false, error: '请填写标题、正文和有效金额。' });
   const id = uid('prop');
   db.prepare('INSERT INTO proposals (id, contact_id, product_id, doc_type, title, amount, content_md, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(id, contact.id, productId, docType, title, amount, content, 'draft', new Date().toISOString());
@@ -1868,17 +1868,17 @@ app.post('/api/proposals', (req, res) => {
 
 app.patch('/api/proposals/:id', (req, res) => {
   const current = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
-  if (!current) return res.status(404).json({ ok: false, error: 'Proposta não encontrada.' });
+  if (!current) return res.status(404).json({ ok: false, error: '未找到提案。' });
   const body = req.body || {};
   const title = body.title === undefined ? current.title : String(body.title).trim().slice(0, 200);
   const content = body.content_md === undefined ? current.content_md : String(body.content_md).trim().slice(0, 20000);
   const docType = body.doc_type === undefined ? (current.doc_type || 'proposta') : (['proposta', 'contrato', 'aviso'].includes(String(body.doc_type)) ? String(body.doc_type) : current.doc_type || 'proposta');
   const amount = body.amount === undefined ? current.amount : Number(body.amount);
   const status = body.status === undefined ? current.status : String(body.status);
-  if (!title || !content || !Number.isFinite(amount) || amount < 0) return res.status(400).json({ ok: false, error: 'Preencha título, texto e valor válido.' });
-  if (!['draft','sent','accepted','rejected'].includes(status) || (body.status !== undefined && status === 'sent')) return res.status(400).json({ ok: false, error: 'Estado inválido. O envio só pode ser registrado pelo WhatsApp.' });
-  if (body.status !== undefined && status !== current.status && !(current.status === 'sent' && ['accepted','rejected'].includes(status)) && !(current.status === 'rejected' && status === 'draft')) return res.status(400).json({ ok: false, error: 'Transição de estado inválida.' });
-  if (current.status !== 'draft' && (body.title !== undefined || body.content_md !== undefined || body.amount !== undefined)) return res.status(400).json({ ok: false, error: 'Só rascunhos podem ser editados.' });
+  if (!title || !content || !Number.isFinite(amount) || amount < 0) return res.status(400).json({ ok: false, error: '请填写标题、正文和有效金额。' });
+  if (!['draft','sent','accepted','rejected'].includes(status) || (body.status !== undefined && status === 'sent')) return res.status(400).json({ ok: false, error: '状态无效。发送状态只能通过 WhatsApp 记录。' });
+  if (body.status !== undefined && status !== current.status && !(current.status === 'sent' && ['accepted','rejected'].includes(status)) && !(current.status === 'rejected' && status === 'draft')) return res.status(400).json({ ok: false, error: '状态流转无效。' });
+  if (current.status !== 'draft' && (body.title !== undefined || body.content_md !== undefined || body.amount !== undefined)) return res.status(400).json({ ok: false, error: '只有草稿可以编辑。' });
   // Aceitar e recusar passam pelo mesmo caminho das rotas da V2: aceite gera o contrato; recusa fica na linha do tempo.
   if (body.status !== undefined && status !== current.status && (status === 'accepted' || status === 'rejected')) {
     try {
@@ -1886,7 +1886,7 @@ app.patch('/api/proposals/:id', (req, res) => {
       if (status === 'accepted') aceitarProposta(current.id, { canal: 'manual' }, autor);
       else recusarProposta(current.id, { motivo: body.motivo || '' }, autor);
     } catch (err) {
-      return res.status(err.statusCode || 500).json({ ok: false, error: err.statusCode ? err.message : 'Erro ao mudar o estado.' });
+      return res.status(err.statusCode || 500).json({ ok: false, error: err.statusCode ? err.message : '更改状态时出错。' });
     }
     if (body.title === undefined && body.content_md === undefined && body.amount === undefined && body.doc_type === undefined) {
       return res.json({ ok: true, proposal: db.prepare('SELECT * FROM proposals WHERE id = ?').get(current.id) });
@@ -1898,26 +1898,26 @@ app.patch('/api/proposals/:id', (req, res) => {
 
 app.post('/api/proposals/:id/send', async (req, res) => {
   const prop = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
-  if (!prop) return res.status(404).json({ error: 'Proposta não encontrada' });
-  if (prop.status !== 'draft') return res.status(409).json({ ok: false, error: 'Esta proposta já saiu do estado de rascunho.' });
+  if (!prop) return res.status(404).json({ error: '未找到提案' });
+  if (prop.status !== 'draft') return res.status(409).json({ ok: false, error: '该提案已不再是草稿状态。' });
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(prop.contact_id);
-  if (!contact) return res.status(404).json({ error: 'Contato não encontrado' });
+  if (!contact) return res.status(404).json({ error: '未找到联系人' });
   const wa = await sendWhatsAppText(contact.phone, prop.content_md);
-  if (!wa.sentViaWhatsApp) return res.status(409).json({ ok: false, error: wa.reason || 'WhatsApp não conectado.', ...wa });
+  if (!wa.sentViaWhatsApp) return res.status(409).json({ ok: false, error: wa.reason || 'WhatsApp 未连接。', ...wa });
   const now = new Date().toISOString();
   db.prepare("UPDATE proposals SET status = 'sent' WHERE id = ?").run(prop.id);
   aoEnviarProposta(prop.id, autorDaRequisicao(req));
   db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-    uid('msg'), contact.id, 'ai', 'Marcos · Oferta & Proposta', prop.content_md, JSON.stringify({ proposalId: prop.id, ...wa }), now
+    uid('msg'), contact.id, 'ai', 'Marcos · 报价与提案', prop.content_md, JSON.stringify({ proposalId: prop.id, ...wa }), now
   );
   res.json({ ok: true, ...wa });
 });
 
 app.post('/api/proposals/:id/duplicate', (req, res) => {
   const current = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
-  if (!current) return res.status(404).json({ ok: false, error: 'Proposta não encontrada.' });
+  if (!current) return res.status(404).json({ ok: false, error: '未找到提案。' });
   const id = uid('prop');
-  const title = `${current.title} (cópia)`.slice(0, 200);
+  const title = `${current.title}（副本）`.slice(0, 200);
   db.prepare('INSERT INTO proposals (id, contact_id, product_id, title, amount, content_md, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .run(id, current.contact_id, current.product_id || null, title, current.amount, current.content_md, 'draft', new Date().toISOString());
   copiarDetalhes(current.id, id);
@@ -1926,9 +1926,9 @@ app.post('/api/proposals/:id/duplicate', (req, res) => {
 
 app.delete('/api/proposals/:id', (req, res) => {
   const current = db.prepare('SELECT * FROM proposals WHERE id = ?').get(req.params.id);
-  if (!current) return res.status(404).json({ ok: false, error: 'Proposta não encontrada.' });
+  if (!current) return res.status(404).json({ ok: false, error: '未找到提案。' });
   if (current.status === 'sent' || current.status === 'accepted') {
-    return res.status(409).json({ ok: false, error: 'Propostas enviadas ou aceitas não podem ser apagadas.' });
+    return res.status(409).json({ ok: false, error: '已发送或已接受的提案无法删除。' });
   }
   db.prepare('DELETE FROM proposals WHERE id = ?').run(current.id);
   res.json({ ok: true });
@@ -1945,11 +1945,11 @@ app.post('/api/packs/nutri', (req, res) => res.json(runNutriAssessment(req.body 
 // Unknown API routes must never fall through to the SPA's HTML document.
 // O roteador diferencia maiúscula: /API/... também tem de dar 404 em JSON, não a página.
 const ehApi = (req) => /^\/api(\/|$)/i.test(req.path);
-app.use((req, res, next) => (ehApi(req) ? res.status(404).json({ error: 'Rota de API não encontrada. Reinicie o servidor do ZapFlow e atualize a página.' }) : next()));
+app.use((req, res, next) => (ehApi(req) ? res.status(404).json({ error: '未找到 API 路由。请重启 ZapFlow 服务器并刷新页面。' }) : next()));
 app.use((error, req, res, next) => {
   if (!ehApi(req)) return next(error);
   console.error('[ZapFlow API]', error.message);
-  res.status(error.status || 500).json({ error: error.status === 400 ? 'Dados inválidos na solicitação.' : 'Não foi possível salvar. Consulte o terminal do servidor.' });
+  res.status(error.status || 500).json({ error: error.status === 400 ? '请求数据无效。' : '无法保存。请查看服务器终端。' });
 });
 if (fs.existsSync(DIST_DIR)) {
   app.use(manterUnidade(express.static(DIST_DIR)));
@@ -1963,14 +1963,14 @@ app.use((error, _req, res, _next) => {
   const status = Number(error?.status || error?.statusCode) || 500;
   if (status >= 500) console.error('[ZapFlow]', error?.message || error);
   if (res.headersSent) return res.end();
-  res.status(status >= 400 && status < 600 ? status : 500).type('text/plain').send(status < 500 ? 'Requisição inválida.' : 'Erro no servidor.');
+  res.status(status >= 400 && status < 600 ? status : 500).type('text/plain').send(status < 500 ? '请求无效。' : '服务器错误。');
 });
 
 const HOST = process.env.HOST || '0.0.0.0';
 fecharBoot();
 app.listen(PORT, HOST, () => {
-  console.log(`[ZapFlow OS] rodando em http://127.0.0.1:${PORT} (bind ${HOST})`);
-  console.log(`[ZapFlow OS] MCP server em http://127.0.0.1:${PORT}/mcp`);
+  console.log(`[ZapFlow OS] 运行于 http://127.0.0.1:${PORT}（绑定 ${HOST}）`);
+  console.log(`[ZapFlow OS] MCP 服务器位于 http://127.0.0.1:${PORT}/mcp`);
   // Depois de reiniciar (deploy, queda de energia), o WhatsApp por QR volta sozinho.
   // O número por QR é da unidade principal: a reconexão roda dentro dela.
   // Cada número por QR de cada unidade volta no próprio processo.
@@ -1979,7 +1979,7 @@ app.listen(PORT, HOST, () => {
       try {
         retomarNumerosDaUnidade(unidadeId);
       } catch (err) {
-        console.error('[whatsapp] não reconectou os números da unidade', unidadeId, err?.message || err);
+        console.error('[whatsapp] 未重新连接门店号码', unidadeId, err?.message || err);
       }
     }
   }
@@ -1997,6 +1997,6 @@ if (process.env.TRACKING_PUBLIC_PORT) {
   });
   collector.use(express.json({ limit: '16kb',verify:captureTrackingBody }));
   collector.use((req, res) => req.body?.is_test ? res.sendStatus(403) : app(req, res));
-  collector.use((error, _req, res, _next) => res.status(Number(error?.status) === 400 ? 400 : 500).type('text/plain').send('Requisição inválida.'));
+  collector.use((error, _req, res, _next) => res.status(Number(error?.status) === 400 ? 400 : 500).type('text/plain').send('请求无效。'));
   collector.listen(Number(process.env.TRACKING_PUBLIC_PORT), process.env.TRACKING_PUBLIC_HOST || '127.0.0.1');
 }

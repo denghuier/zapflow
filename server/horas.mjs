@@ -65,7 +65,7 @@ redeDb.exec(`
 `);
 
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
-const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const DIAS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const MAX_CRONOMETRO_MIN = 16 * 60;
 const diaDaSemana = (iso) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 const hhmm = (min) => `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}`;
@@ -101,21 +101,21 @@ export function esperadoNoDia(userId, iso) {
 }
 
 export function salvarJornada(userId, { jornada, custo_hora_cents } = {}, autor = {}) {
-  if (!redeDb.prepare('SELECT 1 FROM auth_users WHERE id = ?').get(userId)) throw erro(404, 'Pessoa não encontrada.');
+  if (!redeDb.prepare('SELECT 1 FROM auth_users WHERE id = ?').get(userId)) throw erro(404, '未找到该人员。');
   const atual = jornadaDe(userId);
   let j = atual.propria;
   if (jornada !== undefined) {
     if (jornada === null) j = null;
     else {
-      if (!Array.isArray(jornada) || jornada.length !== 7) throw erro(400, 'A jornada tem os 7 dias (domingo a sábado), em minutos.');
+      if (!Array.isArray(jornada) || jornada.length !== 7) throw erro(400, '工时安排须包含 7 天（周日至周六），以分钟为单位。');
       j = jornada.map((m) => Math.round(Number(m)));
-      if (j.some((m) => !Number.isInteger(m) || m < 0 || m > 1440)) throw erro(400, 'Cada dia: de 0 a 24 horas.');
+      if (j.some((m) => !Number.isInteger(m) || m < 0 || m > 1440)) throw erro(400, '每天：0 至 24 小时。');
     }
   }
   let custo = atual.custoHoraCents;
   if (custo_hora_cents !== undefined) {
     custo = custo_hora_cents === null || custo_hora_cents === '' ? null : Math.round(Number(custo_hora_cents));
-    if (custo !== null && (!Number.isInteger(custo) || custo < 0 || custo > 10_000_000)) throw erro(400, 'Custo da hora inválido.');
+    if (custo !== null && (!Number.isInteger(custo) || custo < 0 || custo > 10_000_000)) throw erro(400, '每小时成本无效。');
   }
   redeDb
     .prepare('INSERT INTO rede_jornadas (user_id, jornada_json, custo_hora_cents, atualizado_em, atualizado_por) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET jornada_json = excluded.jornada_json, custo_hora_cents = excluded.custo_hora_cents, atualizado_em = excluded.atualizado_em, atualizado_por = excluded.atualizado_por')
@@ -171,7 +171,7 @@ function conferirLimiteDaSemana(userId, nome, data) {
       extra += naUnidade(u, () => db.prepare("SELECT COALESCE(SUM(extra_minutos), 0) v FROM apontamentos WHERE pessoa_id = ? AND data BETWEEN ? AND ? AND status = 'ok'").get(userId, ini, fim).v);
     } catch {}
   }
-  if (extra > limite) criarAviso({ chave: `horas-extra:${userId}:${ini}`, tipo: 'horas_extras', titulo: `Horas extras: ${nome}`, texto: `${hhmm(extra)} de extras na semana de ${ini.split('-').reverse().join('/')} (limite ${hhmm(limite)}).`, responsavelId: null });
+  if (extra > limite) criarAviso({ chave: `horas-extra:${userId}:${ini}`, tipo: 'horas_extras', titulo: `加班：${nome}`, texto: `${ini.split('-').reverse().join('/')} 当周加班 ${hhmm(extra)}（上限 ${hhmm(limite)}）。`, responsavelId: null });
 }
 
 // ── lançamentos ──────────────────────────────────────────────────────────
@@ -182,8 +182,8 @@ function nomeDe(userId) {
 function ligacao(processoId, etapaId) {
   if (!processoId) return { processo_id: null, etapa_id: null, cliente_id: null };
   const p = db.prepare('SELECT id, cliente_id FROM processos WHERE id = ?').get(String(processoId));
-  if (!p) throw erro(400, 'Processo não encontrado.');
-  if (etapaId && !db.prepare('SELECT 1 FROM processo_etapas WHERE id = ? AND processo_id = ?').get(String(etapaId), p.id)) throw erro(400, 'Essa etapa não é deste processo.');
+  if (!p) throw erro(400, '未找到该流程。');
+  if (etapaId && !db.prepare('SELECT 1 FROM processo_etapas WHERE id = ? AND processo_id = ?').get(String(etapaId), p.id)) throw erro(400, '该阶段不属于此流程。');
   return { processo_id: p.id, etapa_id: etapaId ? String(etapaId) : null, cliente_id: p.cliente_id };
 }
 
@@ -202,19 +202,19 @@ function daUnidade(userId) {
 }
 
 export function lancarHoras(userId, { data, minutos, inicio = null, fim = null, processo_id = null, etapa_id = null, descricao = '', origem = 'manual' } = {}, autor = {}) {
-  if (!daUnidade(userId)) throw erro(403, 'Essa pessoa não trabalha nesta unidade.');
-  if (!dataValida(data)) throw erro(400, 'Data inválida.');
-  if (data > localDate()) throw erro(400, 'Não dá para lançar horas no futuro.');
+  if (!daUnidade(userId)) throw erro(403, '该人员不属于此门店。');
+  if (!dataValida(data)) throw erro(400, '日期无效。');
+  if (data > localDate()) throw erro(400, '不能登记未来的工时。');
   let min = minutos !== undefined && minutos !== null && minutos !== '' ? Math.round(Number(minutos)) : null;
   if (inicio && fim) {
     const a = minutosDe(inicio);
     const b = minutosDe(fim);
-    if (a === null || b === null) throw erro(400, 'Hora no formato HH:MM.');
-    if (b <= a) throw erro(400, 'O fim tem de ser depois do início (no mesmo dia).');
+    if (a === null || b === null) throw erro(400, '时间格式为 HH:MM。');
+    if (b <= a) throw erro(400, '结束时间须晚于开始时间（同一天内）。');
     min = b - a;
-  } else if (inicio && minutosDe(inicio) === null) throw erro(400, 'Hora no formato HH:MM.');
-  else if (fim) throw erro(400, 'Com a hora de fim, informe também a de início.');
-  if (!Number.isInteger(min) || min < 1 || min > 1440) throw erro(400, 'Informe o tempo (de 1 minuto a 24 horas).');
+  } else if (inicio && minutosDe(inicio) === null) throw erro(400, '时间格式为 HH:MM。');
+  else if (fim) throw erro(400, '填写结束时间时，也请填写开始时间。');
+  if (!Number.isInteger(min) || min < 1 || min > 1440) throw erro(400, '请填写时长（1 分钟至 24 小时）。');
   const jaNoDia = idsDasUnidadesAtivas().reduce((s, u) => {
     try {
       return s + naUnidade(u, () => db.prepare("SELECT COALESCE(SUM(minutos), 0) v FROM apontamentos WHERE pessoa_id = ? AND data = ? AND status = 'ok'").get(userId, data).v);
@@ -222,7 +222,7 @@ export function lancarHoras(userId, { data, minutos, inicio = null, fim = null, 
       return s;
     }
   }, 0);
-  if (jaNoDia + min > 1440) throw erro(400, `Passa de 24 horas no dia (já tem ${hhmm(jaNoDia)}).`);
+  if (jaNoDia + min > 1440) throw erro(400, `当天累计超过 24 小时（已有 ${hhmm(jaNoDia)}）。`);
   const l = ligacao(processo_id, etapa_id);
   const id = uid('hr');
   db.prepare('INSERT INTO apontamentos (id, pessoa_id, pessoa_nome, data, inicio, fim, minutos, processo_id, etapa_id, cliente_id, descricao, origem, criado_por, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
@@ -232,21 +232,21 @@ export function lancarHoras(userId, { data, minutos, inicio = null, fim = null, 
   conferirLimiteDaSemana(userId, nomeDe(userId), data);
   if (l.processo_id) {
     const p = db.prepare('SELECT numero, titulo FROM processos WHERE id = ?').get(l.processo_id);
-    registrarEvento({ clienteId: l.cliente_id, entidade: { tipo: 'processo', id: l.processo_id }, tipo: 'horas.lancadas', resumo: `${p.numero} · ${hhmm(min)} de ${nomeDe(userId)}${descricao ? `: ${String(descricao).slice(0, 120)}` : ''}`, autor });
+    registrarEvento({ clienteId: l.cliente_id, entidade: { tipo: 'processo', id: l.processo_id }, tipo: 'horas.lancadas', resumo: `${p.numero} · ${nomeDe(userId)} 登记 ${hhmm(min)}${descricao ? `：${String(descricao).slice(0, 120)}` : ''}`, autor });
   }
   return { apontamento: formatar(db.prepare('SELECT * FROM apontamentos WHERE id = ?').get(id)), dia: r };
 }
 
 export function cancelarHoras(id, { motivo = '' } = {}, autor = {}, { podeDeOutros = false, userId = null } = {}) {
   const a = db.prepare('SELECT * FROM apontamentos WHERE id = ?').get(String(id || ''));
-  if (!a) throw erro(404, 'Lançamento não encontrado.');
-  if (a.status !== 'ok') throw erro(409, 'Já cancelado.');
-  if (!podeDeOutros && a.pessoa_id !== userId) throw erro(403, 'Só quem lançou (ou o gestor) cancela.');
+  if (!a) throw erro(404, '未找到该工时记录。');
+  if (a.status !== 'ok') throw erro(409, '已取消。');
+  if (!podeDeOutros && a.pessoa_id !== userId) throw erro(403, '只有登记人（或管理者）可以取消。');
   const m = String(motivo || '').trim();
-  if (!m) throw erro(400, 'Diga o motivo (fica guardado).');
+  if (!m) throw erro(400, '请填写原因（会被记录保存）。');
   db.prepare("UPDATE apontamentos SET status = 'cancelado', cancelado_motivo = ?, extra_minutos = 0, custo_cents = 0 WHERE id = ?").run(m.slice(0, 300), a.id);
   recalcularDia(a.pessoa_id, a.data);
-  if (a.processo_id) registrarEvento({ clienteId: a.cliente_id, entidade: { tipo: 'processo', id: a.processo_id }, tipo: 'horas.canceladas', resumo: `Horas canceladas: ${hhmm(a.minutos)} de ${a.pessoa_nome} (${a.data.split('-').reverse().join('/')})`, motivo: m, autor });
+  if (a.processo_id) registrarEvento({ clienteId: a.cliente_id, entidade: { tipo: 'processo', id: a.processo_id }, tipo: 'horas.canceladas', resumo: `取消工时：${a.pessoa_nome} ${hhmm(a.minutos)}（${a.data.split('-').reverse().join('/')}）`, motivo: m, autor });
   return formatar(db.prepare('SELECT * FROM apontamentos WHERE id = ?').get(a.id));
 }
 
@@ -271,21 +271,21 @@ export function iniciarCronometro(userId, { processo_id = null, etapa_id = null,
 
 export function pararCronometro(userId, autor = {}) {
   const c = redeDb.prepare('SELECT * FROM rede_cronometros WHERE user_id = ?').get(userId);
-  if (!c) throw erro(409, 'Nenhum cronômetro rodando.');
+  if (!c) throw erro(409, '没有正在运行的计时器。');
   redeDb.prepare('DELETE FROM rede_cronometros WHERE user_id = ?').run(userId);
   const ini = new Date(c.inicio);
   let min = Math.round((Date.now() - ini.getTime()) / 60000);
-  if (min < 1) return { apontamento: null, aviso: 'Menos de 1 minuto: não lancei.' };
+  if (min < 1) return { apontamento: null, aviso: '不足 1 分钟：未登记。' };
   const capado = min > MAX_CRONOMETRO_MIN;
   if (capado) min = MAX_CRONOMETRO_MIN;
   const data = localDate(ini);
-  const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  const hora = (d) => d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
   // Passou da meia-noite: fica no dia em que começou, sem hora de fim (o dia não fecha).
   const fimMesmoDia = localDate(new Date(ini.getTime() + min * 60000)) === data;
   const r = naUnidade(c.unidade_id, () =>
     lancarHoras(userId, { data, minutos: Math.min(min, 1440 - minutosDe(hora(ini))), inicio: hora(ini), fim: fimMesmoDia ? hora(new Date(ini.getTime() + min * 60000)) : null, processo_id: c.processo_id, etapa_id: c.etapa_id, descricao: c.descricao, origem: 'cronometro' }, autor)
   );
-  return { ...r, aviso: capado ? `O cronômetro ficou ligado mais de ${MAX_CRONOMETRO_MIN / 60}h: lancei ${MAX_CRONOMETRO_MIN / 60}h. Confira.` : null };
+  return { ...r, aviso: capado ? `计时器运行超过 ${MAX_CRONOMETRO_MIN / 60} 小时：已登记 ${MAX_CRONOMETRO_MIN / 60} 小时，请核对。` : null };
 }
 
 // ── leitura ──────────────────────────────────────────────────────────────
@@ -333,7 +333,7 @@ export function horasDaPessoa(userId, { de, ate, verCusto = false }) {
     totais: { feito: ok.reduce((s, x) => s + x.minutos, 0), extra: ok.reduce((s, x) => s + x.extraMinutos, 0), esperado: dias.reduce((s, d) => s + d.esperado, 0), ...(verCusto ? { custoCents: ok.reduce((s, x) => s + x.custoCents, 0) } : {}) },
     lancamentos: verCusto ? lista : lista.map(({ custoCents, ...x }) => (void custoCents, x)),
     jornada: { propria: j.propria, padraoMinutos: Number(lerAjuste('horas.jornada_minutos')), ...(verCusto ? { custoHoraCents: j.custoHoraCents } : {}) },
-    nota: 'Extras somam as horas desta pessoa em todas as unidades; aqui aparecem só os lançamentos desta unidade.',
+    nota: '加班时长汇总该人员在所有门店的工时；此处仅显示本门店的记录。',
   };
 }
 
@@ -389,19 +389,19 @@ export function registerHorasRoutes(app) {
     try {
       res.status(status).json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha nas horas.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '工时操作失败。' });
     }
   };
   const eu = (req) => {
-    if (req.authType !== 'session' || !req.authUser?.id) throw erro(403, 'Horas são de quem está logado.');
+    if (req.authType !== 'session' || !req.authUser?.id) throw erro(403, '工时仅属于当前登录用户。');
     return req.authUser.id;
   };
   // Quem lança: a própria pessoa; o gestor pode lançar por outra (pessoa_id).
   const alvo = (req, pedido) => {
     const id = eu(req);
     if (!pedido || pedido === id) return id;
-    if (!ehGestorDeHoras(req)) throw erro(403, 'Só o gestor vê e lança horas de outra pessoa.');
-    if (!daUnidade(pedido)) throw erro(403, 'Essa pessoa não trabalha nesta unidade.');
+    if (!ehGestorDeHoras(req)) throw erro(403, '只有管理者可以查看并登记他人的工时。');
+    if (!daUnidade(pedido)) throw erro(403, '该人员不属于此门店。');
     return String(pedido);
   };
 
@@ -410,7 +410,7 @@ export function registerHorasRoutes(app) {
       const pessoa = alvo(req, req.query.pessoa ? String(req.query.pessoa) : null);
       const de = dataValida(String(req.query.de || '')) ? String(req.query.de) : inicioDaSemana();
       const ate = dataValida(String(req.query.ate || '')) ? String(req.query.ate) : somarCorridos(de, 6);
-      if (ate < de || somarCorridos(de, 62) < ate) throw erro(400, 'Período de até 62 dias.');
+      if (ate < de || somarCorridos(de, 62) < ate) throw erro(400, '时间段最多 62 天。');
       const gestor = ehGestorDeHoras(req);
       return { ...horasDaPessoa(pessoa, { de, ate, verCusto: gestor }), gestor, equipe: gestor ? equipeDaUnidade() : [], cronometro: cronometroDe(pessoa) };
     })
@@ -422,15 +422,15 @@ export function registerHorasRoutes(app) {
   app.post('/api/horas/cronometro/parar', (req, res) => responder(res, () => pararCronometro(eu(req), autorDaRequisicao(req))));
   app.get('/api/horas/jornada/:pessoa', (req, res) =>
     responder(res, () => {
-      if (!ehGestorDeHoras(req)) throw erro(403, 'Só o gestor vê a jornada e o custo da hora.');
-      if (!daUnidade(req.params.pessoa)) throw erro(403, 'Essa pessoa não trabalha nesta unidade.');
+      if (!ehGestorDeHoras(req)) throw erro(403, '只有管理者可以查看工时安排和每小时成本。');
+      if (!daUnidade(req.params.pessoa)) throw erro(403, '该人员不属于此门店。');
       return { ...jornadaDe(req.params.pessoa), padraoMinutos: Number(lerAjuste('horas.jornada_minutos')) };
     })
   );
   app.put('/api/horas/jornada/:pessoa', (req, res) =>
     responder(res, () => {
-      if (!ehGestorDeHoras(req)) throw erro(403, 'Só o gestor muda a jornada e o custo da hora.');
-      if (!daUnidade(req.params.pessoa)) throw erro(403, 'Essa pessoa não trabalha nesta unidade.');
+      if (!ehGestorDeHoras(req)) throw erro(403, '只有管理者可以修改工时安排和每小时成本。');
+      if (!daUnidade(req.params.pessoa)) throw erro(403, '该人员不属于此门店。');
       return salvarJornada(req.params.pessoa, req.body || {}, autorDaRequisicao(req));
     })
   );

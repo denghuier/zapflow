@@ -52,8 +52,8 @@ const falso = (respostas = []) => {
 }
 // Unidade recusada: esquece e repete sem o cabeçalho.
 for (const recusa of [
-  { status: 403, corpo: { error: 'Você não tem acesso a esta unidade.', code: 'UNIDADE_SEM_ACESSO' } },
-  { status: 404, corpo: { error: 'Unidade não encontrada ou arquivada.' } },
+  { status: 403, corpo: { error: '您无权访问此门店。', code: 'UNIDADE_SEM_ACESSO' } },
+  { status: 404, corpo: { error: '未找到该门店或该门店已归档。' } },
 ]) {
   const g = guardado();
   aba.guardarUnidadeDaAba('uni_velha', g);
@@ -91,7 +91,7 @@ try {
   const filialId = filial.unidade?.id || filial.id;
   assert.ok(filialId, JSON.stringify(filial));
   assert.equal((await api('/api/rede/unidade-atual', { method: 'POST', body: { unidadeId: filialId } })).status, 200);
-  const r = await api('/api/customers', { method: 'POST', body: { name: 'Cliente da aba A', phone: '31 93333-4444' }, headers: { 'x-zapflow-unidade': principal } });
+  const r = await api('/api/customers', { method: 'POST', body: { name: 'Cliente da aba A', phone: '138 0000 0044' }, headers: { 'x-zapflow-unidade': principal } });
   assert.equal(r.status, 200, r.text);
   const lista = async (u) => {
     const j = (await api('/api/contacts', { headers: { 'x-zapflow-unidade': u } })).json;

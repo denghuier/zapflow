@@ -55,8 +55,8 @@ function situacao(d) {
 
 function textoDoAlvo(d) {
   const { processo, etapa } = descreverAlvo(d);
-  if (!processo) return 'processo removido';
-  return `${processo.numero}${etapa ? ` › ${etapa.nome}` : ''} (${processo.cliente || 'sem cliente'})`;
+  if (!processo) return '流程已删除';
+  return `${processo.numero}${etapa ? ` › ${etapa.nome}` : ''} (${processo.cliente || '无客户'})`;
 }
 
 /** A etapa já chegou a vez? Em andamento/bloqueada, ou é a primeira aberta do processo. */
@@ -74,9 +74,9 @@ export function sincronizarDependencias() {
   for (const d of ativas) {
     const s = situacao(d);
     if (s === 'caiu') {
-      db.prepare("UPDATE processo_dependencias SET status = 'removida', removida_motivo = ?, resolvida_em = ? WHERE id = ?").run('o processo esperado foi cancelado', new Date().toISOString(), d.id);
+      db.prepare("UPDATE processo_dependencias SET status = 'removida', removida_motivo = ?, resolvida_em = ? WHERE id = ?").run('所等待的流程已取消', new Date().toISOString(), d.id);
       const p = db.prepare('SELECT cliente_id FROM processos WHERE id = ?').get(d.processo_id);
-      registrarEvento({ clienteId: p?.cliente_id, entidade: { tipo: 'processo', id: d.processo_id }, tipo: 'dependencia.caiu', resumo: `Dependência de ${textoDoAlvo(d)} caiu: o processo esperado foi cancelado`, autor: SISTEMA });
+      registrarEvento({ clienteId: p?.cliente_id, entidade: { tipo: 'processo', id: d.processo_id }, tipo: 'dependencia.caiu', resumo: `对 ${textoDoAlvo(d)} 的依赖失效：所等待的流程已取消`, autor: SISTEMA });
       mudou += 1;
       continue;
     }
@@ -133,35 +133,35 @@ function criaCiclo(processoId, alvoId) {
 
 export function criarDependencia(processoId, etapaId, { depende_processo_id, depende_etapa_id = null } = {}, autor = {}) {
   const p = db.prepare('SELECT * FROM processos WHERE id = ?').get(String(processoId || ''));
-  if (!p) throw erro(404, 'Processo não encontrado.');
-  if (['concluido', 'cancelado'].includes(p.status)) throw erro(409, 'Processo encerrado.');
+  if (!p) throw erro(404, '未找到该流程。');
+  if (['concluido', 'cancelado'].includes(p.status)) throw erro(409, '流程已结束。');
   const e = db.prepare('SELECT * FROM processo_etapas WHERE id = ? AND processo_id = ?').get(String(etapaId || ''), p.id);
-  if (!e) throw erro(404, 'Etapa não encontrada.');
-  if (!ABERTAS.includes(e.status)) throw erro(409, 'Essa etapa já foi encerrada.');
+  if (!e) throw erro(404, '未找到该阶段。');
+  if (!ABERTAS.includes(e.status)) throw erro(409, '该阶段已结束。');
   const alvo = db.prepare('SELECT * FROM processos WHERE id = ?').get(String(depende_processo_id || ''));
-  if (!alvo) throw erro(400, 'Escolha o processo esperado.');
-  if (alvo.id === p.id) throw erro(400, 'Para esperar uma etapa do mesmo processo, use a ordem das etapas.');
-  if (alvo.status === 'cancelado') throw erro(409, 'Esse processo foi cancelado.');
-  if (depende_etapa_id && !db.prepare('SELECT 1 FROM processo_etapas WHERE id = ? AND processo_id = ?').get(String(depende_etapa_id), alvo.id)) throw erro(400, 'Essa etapa não é do processo escolhido.');
+  if (!alvo) throw erro(400, '请选择所等待的流程。');
+  if (alvo.id === p.id) throw erro(400, '若要等待同一流程的阶段，请使用阶段顺序。');
+  if (alvo.status === 'cancelado') throw erro(409, '该流程已取消。');
+  if (depende_etapa_id && !db.prepare('SELECT 1 FROM processo_etapas WHERE id = ? AND processo_id = ?').get(String(depende_etapa_id), alvo.id)) throw erro(400, '该阶段不属于所选的流程。');
   // O ciclo é procurado do lado do alvo: alguém na cadeia de quem espera P (inclusive o próprio P) é o alvo?
-  if (criaCiclo(p.id, alvo.id)) throw erro(409, `Ciclo: ${alvo.numero} já espera (direta ou indiretamente) ${p.numero}.`);
-  if (db.prepare("SELECT 1 FROM processo_dependencias WHERE etapa_id = ? AND depende_processo_id = ? AND COALESCE(depende_etapa_id, '') = ? AND status = 'ativa'").get(e.id, alvo.id, depende_etapa_id || '')) throw erro(409, 'Essa dependência já existe.');
+  if (criaCiclo(p.id, alvo.id)) throw erro(409, `循环依赖：${alvo.numero} 已（直接或间接）等待 ${p.numero}。`);
+  if (db.prepare("SELECT 1 FROM processo_dependencias WHERE etapa_id = ? AND depende_processo_id = ? AND COALESCE(depende_etapa_id, '') = ? AND status = 'ativa'").get(e.id, alvo.id, depende_etapa_id || '')) throw erro(409, '该依赖已存在。');
   const id = uid('dep');
   db.prepare('INSERT INTO processo_dependencias (id, processo_id, etapa_id, depende_processo_id, depende_etapa_id, criado_por, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, p.id, e.id, alvo.id, depende_etapa_id || null, autor.autorNome || '', new Date().toISOString());
   const d = db.prepare('SELECT * FROM processo_dependencias WHERE id = ?').get(id);
-  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'dependencia.criada', resumo: `"${e.nome}" espera ${textoDoAlvo(d)}`, autor });
+  registrarEvento({ clienteId: p.cliente_id, entidade: { tipo: 'processo', id: p.id }, tipo: 'dependencia.criada', resumo: `"${e.nome}" 等待 ${textoDoAlvo(d)}`, autor });
   sincronizarDependencias();
   return dependenciasDoProcesso(p.id);
 }
 
 export function removerDependencia(processoId, depId, { motivo = '' } = {}, autor = {}) {
   const d = db.prepare("SELECT * FROM processo_dependencias WHERE id = ? AND processo_id = ? AND status = 'ativa'").get(String(depId || ''), String(processoId || ''));
-  if (!d) throw erro(404, 'Dependência não encontrada.');
+  if (!d) throw erro(404, '未找到该依赖。');
   const m = String(motivo || '').trim();
-  if (!m) throw erro(400, 'Diga o motivo (fica guardado).');
+  if (!m) throw erro(400, '请填写原因（会被记录保存）。');
   db.prepare("UPDATE processo_dependencias SET status = 'removida', removida_motivo = ?, resolvida_em = ? WHERE id = ?").run(m.slice(0, 300), new Date().toISOString(), d.id);
   const p = db.prepare('SELECT cliente_id FROM processos WHERE id = ?').get(d.processo_id);
-  registrarEvento({ clienteId: p?.cliente_id, entidade: { tipo: 'processo', id: d.processo_id }, tipo: 'dependencia.removida', resumo: `Não espera mais ${textoDoAlvo(d)}`, motivo: m, autor });
+  registrarEvento({ clienteId: p?.cliente_id, entidade: { tipo: 'processo', id: d.processo_id }, tipo: 'dependencia.removida', resumo: `不再等待 ${textoDoAlvo(d)}`, motivo: m, autor });
   sincronizarDependencias();
   return dependenciasDoProcesso(d.processo_id);
 }
@@ -210,7 +210,7 @@ aoRegistrarEvento((ev) => {
 // Segurança extra: não conclui etapa com dependência pendente (caso tenha sido destravada por fora).
 antesDeConcluirEtapa(({ etapa }) => {
   const pend = db.prepare("SELECT * FROM processo_dependencias WHERE etapa_id = ? AND status = 'ativa'").all(etapa.id).filter((d) => situacao(d) === 'pendente');
-  return pend.length ? `Esta etapa espera ${pend.map(textoDoAlvo).join(' e ')}.` : null;
+  return pend.length ? `该阶段正在等待 ${pend.map(textoDoAlvo).join('、')}。` : null;
 });
 
 export function registerDependenciasRoutes(app) {
@@ -218,7 +218,7 @@ export function registerDependenciasRoutes(app) {
     try {
       res.status(status).json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : 'Falha nas dependências.' });
+      res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : '依赖操作失败。' });
       if (!e.statusCode) console.error('[dependencias]', e);
     }
   };

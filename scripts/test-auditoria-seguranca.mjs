@@ -63,7 +63,7 @@ try {
   assert.equal(r.status, 200, r.text);
   const bloqueado = await editar(gil);
   assert.equal(bloqueado.status, 403, 'agora mudaria o poder de gente da Filial');
-  assert.match(bloqueado.json.error, /não gerencia/);
+  assert.match(bloqueado.json.error, /未管理/);
   assert.equal((await editar(api)).status, 200, 'o dono continua editando');
 
   // ── 3. Fila da rede respeita setores ──────────────────────────────────

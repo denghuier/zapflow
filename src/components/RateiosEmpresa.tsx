@@ -10,9 +10,9 @@ type Empresa = { id: string; nome: string; cor: string; unidades: { id: string; 
 type Form = { id?: string; empresaId: string; nome: string; valorMensal: string; criterio: Rateio['criterio']; unidades: string[]; percentuais: Record<string, string> };
 
 const CRITERIOS: { id: Rateio['criterio']; nome: string; ajuda: string }[] = [
-  { id: 'igual', nome: 'Igual', ajuda: 'cada unidade paga a mesma parte' },
-  { id: 'receita', nome: 'Pelo que recebeu', ajuda: 'quem recebeu mais no período paga mais' },
-  { id: 'percentual', nome: 'Percentual fixo', ajuda: 'você define a parte de cada uma' },
+  { id: 'igual', nome: '平均分摊', ajuda: '每个门店支付相同份额' },
+  { id: 'receita', nome: '按收入分摊', ajuda: '期间收款更多的门店支付更多' },
+  { id: 'percentual', nome: '固定比例', ajuda: '由你设定每个门店的份额' },
 ];
 
 export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: string; onMudou: () => void }) {
@@ -61,7 +61,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
       await carregar();
       onMudou();
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para salvar.');
+      setErro(e instanceof Error ? e.message : '保存失败。');
     } finally {
       setOcupado(false);
     }
@@ -74,7 +74,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
       await carregar();
       onMudou();
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para remover.');
+      setErro(e instanceof Error ? e.message : '删除失败。');
     } finally {
       setOcupado(false);
     }
@@ -85,16 +85,16 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
   const somaPct = participam.reduce((a, u) => a + (Number(String(form?.percentuais[u] ?? '').replace(',', '.')) || 0), 0);
 
   return (
-    <section className="ct-painel rt" aria-label="Custos da empresa divididos entre as unidades">
+    <section className="ct-painel rt" aria-label="企业成本在各门店间的分摊">
       <button type="button" className="rt-cab" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
         <span className="ci-redondo ci-redondo-claro" aria-hidden>
           <Split size={15} />
         </span>
         <span className="rt-tit">
-          <strong>Custos da empresa (rateio)</strong>
-          <small>{todos.length ? `${todos.length} ${todos.length === 1 ? 'custo' : 'custos'} · ${reais(porMes)} por mês, já descontados no "Sobrou" de cada unidade` : 'Aluguel da matriz, contador, sistema… divididos entre as unidades'}</small>
+          <strong>企业成本（分摊）</strong>
+          <small>{todos.length ? `${todos.length} ${todos.length === 1 ? '项成本' : '项成本'} · ${reais(porMes)} 每月，已从各门店的“结余”中扣除` : '总部租金、会计、系统… 按门店分摊'}</small>
         </span>
-        <span className="rt-abrir">{aberto ? 'Fechar' : todos.length ? 'Ver e mudar' : 'Cadastrar'}</span>
+        <span className="rt-abrir">{aberto ? '关闭' : todos.length ? '查看并修改' : '登记'}</span>
       </button>
 
       {aberto && (
@@ -120,25 +120,25 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
                               .join(', ')
                           : r.unidades.length
                             ? r.unidades.map((u) => nomeUn(e, u)).join(', ')
-                            : 'todas as unidades'}
+                            : '全部门店'}
                       </small>
                     </span>
-                    <b className="num">{reais(r.valorMensal)}/mês</b>
+                    <b className="num">{reais(r.valorMensal)}/月</b>
                     {remover === r.id ? (
                       <span className="rt-acoes">
                         <button type="button" className="pg-btn" onClick={() => setRemover(null)}>
-                          Manter
+                          保留
                         </button>
                         <button type="button" className="pg-btn is-perigo" disabled={ocupado} onClick={() => apagar(r.id)}>
-                          Remover
+                          删除
                         </button>
                       </span>
                     ) : (
                       <span className="rt-acoes">
-                        <button type="button" className="pg-icone" aria-label={`Editar ${r.nome}`} onClick={() => (setForm(editar(r)), setErro(''))}>
+                        <button type="button" className="pg-icone" aria-label={`编辑 ${r.nome}`} onClick={() => (setForm(editar(r)), setErro(''))}>
                           <Pencil size={14} />
                         </button>
-                        <button type="button" className="pg-icone" aria-label={`Remover ${r.nome}`} onClick={() => setRemover(r.id)}>
+                        <button type="button" className="pg-icone" aria-label={`删除 ${r.nome}`} onClick={() => setRemover(r.id)}>
                           <Trash2 size={14} />
                         </button>
                       </span>
@@ -148,7 +148,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
               )}
               {!form && (
                 <button type="button" className="pg-btn is-quieto rt-novo" onClick={() => (setForm(novo(e)), setErro(''))}>
-                  <Plus size={14} /> Novo custo{visiveis.length > 1 ? ` em ${e.nome}` : ''}
+                  <Plus size={14} /> 新建成本{visiveis.length > 1 ? `（${e.nome}）` : ''}
                 </button>
               )}
             </div>
@@ -158,15 +158,15 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
             <form className="rt-form" onSubmit={salvar}>
               <div className="rt-campos">
                 <label>
-                  <span>O que é</span>
-                  <input className="input" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="Aluguel da matriz" maxLength={80} autoFocus />
+                  <span>成本名称</span>
+                  <input className="input" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="总部租金" maxLength={80} autoFocus />
                 </label>
                 <label>
-                  <span>Valor por mês (R$)</span>
-                  <input className="input num" inputMode="decimal" value={form.valorMensal} onChange={(e) => setForm({ ...form, valorMensal: e.target.value })} placeholder="3.000,00" />
+                  <span>每月金额（¥）</span>
+                  <input className="input num" inputMode="decimal" value={form.valorMensal} onChange={(e) => setForm({ ...form, valorMensal: e.target.value })} placeholder="3,000.00" />
                 </label>
               </div>
-              <div className="rt-criterio" role="radiogroup" aria-label="Como dividir">
+              <div className="rt-criterio" role="radiogroup" aria-label="分摊方式">
                 {CRITERIOS.map((c) => (
                   <button key={c.id} type="button" role="radio" aria-checked={form.criterio === c.id} className={form.criterio === c.id ? 'is-on' : ''} onClick={() => setForm({ ...form, criterio: c.id })}>
                     <strong>{c.nome}</strong>
@@ -175,7 +175,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
                 ))}
               </div>
               <fieldset className="rt-unidades">
-                <legend>Quem entra {form.unidades.length ? '' : '(todas, se nenhuma marcada)'}</legend>
+                <legend>参与门店{form.unidades.length ? '' : '（未勾选则全部参与）'}</legend>
                 {empresaDoForm.unidades.map((u) => {
                   const marcada = form.unidades.includes(u.id);
                   return (
@@ -186,7 +186,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
                         <input
                           className="input num rt-pct"
                           inputMode="decimal"
-                          aria-label={`Percentual de ${u.nome}`}
+                          aria-label={`${u.nome} 的比例`}
                           value={form.percentuais[u.id] ?? ''}
                           onChange={(e) => setForm({ ...form, percentuais: { ...form.percentuais, [u.id]: e.target.value } })}
                           placeholder="%"
@@ -195,7 +195,7 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
                     </label>
                   );
                 })}
-                {form.criterio === 'percentual' && <small className={`rt-soma ${Math.abs(somaPct - 100) > 0.01 ? 'is-erro' : ''}`}>Soma: {somaPct.toLocaleString('pt-BR')}% de 100%</small>}
+                {form.criterio === 'percentual' && <small className={`rt-soma ${Math.abs(somaPct - 100) > 0.01 ? 'is-erro' : ''}`}>合计：{somaPct.toLocaleString('zh-CN')}%（共 100%）</small>}
               </fieldset>
               {erro && (
                 <p className="proposal-error" role="alert">
@@ -204,10 +204,10 @@ export function RateiosEmpresa({ empresaFiltro, onMudou }: { empresaFiltro: stri
               )}
               <div className="pg-form-acoes">
                 <button type="button" className="pg-btn" onClick={() => setForm(null)}>
-                  Cancelar
+                  取消
                 </button>
                 <button type="submit" className="pg-btn is-primario" disabled={ocupado}>
-                  {form.id ? 'Salvar' : 'Cadastrar custo'}
+                  {form.id ? '保存' : '登记成本'}
                 </button>
               </div>
             </form>

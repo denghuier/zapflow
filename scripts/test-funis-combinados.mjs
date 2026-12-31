@@ -51,7 +51,7 @@ try {
 
   // Linha do tempo e cabine.
   const tl = (await ok(`/api/contacts/${ana.id}/linha-do-tempo?limite=100`)).itens;
-  assert.ok(tl.some((x) => x.tipo === 'cliente.funil' && /Principal para o Corporativo/.test(x.resumo) && x.motivo === 'Cliente grande'));
+  assert.ok(tl.some((x) => x.tipo === 'cliente.funil' && /主漏斗.*Corporativo/.test(x.resumo) && x.motivo === 'Cliente grande'));
   const cab = await ok(`/api/contacts/${ana.id}/cabine`);
   assert.equal(cab.funil.nome, 'Corporativo');
   assert.deepEqual(cab.jornada.etapas.map((e) => e.nome), corp.etapas.map((e) => e.label), 'a jornada usa o funil do cliente');
@@ -73,7 +73,7 @@ try {
   await ok('/api/construtor/regras-rodar', { method: 'POST', body: {} });
   const b = (await ok('/api/bootstrap')).contacts.find((c) => c.id === bia.id);
   assert.equal(b.funil_id, corp.id, 'a regra levou para o outro funil');
-  assert.match((await ok(`/api/construtor/regras/${regra.id}/execucoes`)).execucoes[0].resultado[0].detalhe, /funil Corporativo/);
+  assert.match((await ok(`/api/construtor/regras/${regra.id}/execucoes`)).execucoes[0].resultado[0].detalhe, /漏斗 Corporativo/);
   // Esvazia e arquiva.
   await ok(`/api/contacts/${ana.id}/funil`, { method: 'POST', body: { funil_id: 'principal' } });
   await ok(`/api/contacts/${bia.id}/funil`, { method: 'POST', body: { funil_id: 'principal' } });

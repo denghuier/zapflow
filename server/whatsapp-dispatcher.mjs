@@ -50,7 +50,7 @@ export function getActiveWhatsAppProvider() {
 
 export async function sendWhatsAppTextUnified(phone, text, opts = {}) {
   const digits = cleanDigits(phone);
-  if (!digits || !text) return { sent: false, reason: 'Telefone ou mensagem vazios.' };
+  if (!digits || !text) return { sent: false, reason: '电话或消息为空。' };
 
   // Unidade com números cadastrados: sai pelo número da conversa (ou o padrão).
   if (temNumeros()) {
@@ -60,7 +60,7 @@ export async function sendWhatsAppTextUnified(phone, text, opts = {}) {
 
   // Configuração antiga (um provedor só, em Conexões).
   const provider = getActiveWhatsAppProvider();
-  if (provider === 'baileys') return { sent: false, provider: 'baileys', official: false, reason: 'WhatsApp não conectado (salvo na inbox local).' };
+  if (provider === 'baileys') return { sent: false, provider: 'baileys', official: false, reason: 'WhatsApp 未连接（已保存到本地收件箱）。' };
   return enviarPorApi(provider, getDecryptedConnectionConfig('whatsapp', provider), digits, text);
 }
 
@@ -101,7 +101,7 @@ export function registerWhatsAppWebhookRoutes(app, { onIncomingMessage }) {
     if (mode === 'subscribe' && cfg.verifyToken && token === cfg.verifyToken) {
       return res.status(200).send(String(challenge || ''));
     }
-    return res.status(403).json({ error: 'Verify token inválido para o webhook da Meta.' });
+    return res.status(403).json({ error: 'Meta Webhook 的 Verify token 无效。' });
   });
 
   // URL do webhook com o token, para o painel (rota autenticada: só a /api/whatsapp/webhook é pública).
@@ -120,11 +120,11 @@ export function registerWhatsAppWebhookRoutes(app, { onIncomingMessage }) {
         numero = numeroDoWebhook(req.query?.n ? String(req.query.n) : null, tokenDado);
         if (!numero && sig) {
           numero = numeroMetaAssinado(req.rawBody || Buffer.from(JSON.stringify(req.body || {})), String(sig));
-          if (!numero) return res.status(401).json({ error: 'Assinatura X-Hub-Signature-256 inválida.' });
+          if (!numero) return res.status(401).json({ error: 'X-Hub-Signature-256 签名无效。' });
         }
         // URL antiga (token da unidade): entra pelo número padrão.
         if (!numero && !req.query?.n && hasValidWebhookToken(req)) numero = numeroPadrao();
-        if (!numero) return res.status(401).json({ error: 'Webhook sem token válido para este número. Use a URL mostrada em Conexões → WhatsApp.' });
+        if (!numero) return res.status(401).json({ error: '此号码的 Webhook 缺少有效令牌。请使用"连接 → WhatsApp"中显示的 URL。' });
       }
       const entrar = (dados) => onIncomingMessage({ ...dados, numero, provider: numero?.provedor || dados.provider });
       const cfg = getDecryptedConnectionConfig('whatsapp', 'meta');
@@ -134,12 +134,12 @@ export function registerWhatsAppWebhookRoutes(app, { onIncomingMessage }) {
       if (!numero && cfg.appSecret && sig && req.body) {
         const expected = 'sha256=' + crypto.createHmac('sha256', cfg.appSecret).update(req.rawBody || Buffer.from(JSON.stringify(req.body))).digest('hex');
         if (String(sig).length !== expected.length || !crypto.timingSafeEqual(Buffer.from(String(sig)), Buffer.from(expected))) {
-          return res.status(401).json({ error: 'Assinatura X-Hub-Signature-256 inválida.' });
+          return res.status(401).json({ error: 'X-Hub-Signature-256 签名无效。' });
         }
         signedByMeta = true;
       }
       if (!numero && !signedByMeta && !hasValidWebhookToken(req)) {
-        return res.status(401).json({ error: 'Webhook sem assinatura da Meta e sem token válido. Use a URL mostrada em Conexões → WhatsApp.' });
+        return res.status(401).json({ error: 'Webhook 既没有 Meta 签名，也没有有效令牌。请使用"连接 → WhatsApp"中显示的 URL。' });
       }
 
       const body = req.body || {};
@@ -209,7 +209,7 @@ export function registerWhatsAppWebhookRoutes(app, { onIncomingMessage }) {
       }
       return res.status(200).json({ ok: true });
     } catch (err) {
-      return res.status(500).json({ error: err?.message || 'Erro ao processar webhook do WhatsApp.' });
+      return res.status(500).json({ error: err?.message || '处理 WhatsApp Webhook 时出错。' });
     }
   });
 }

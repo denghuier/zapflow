@@ -47,16 +47,16 @@ type MindMapData = {
 };
 
 const TYPE_META: Record<string, { label: string; colorVar: string; softVar: string; routeLabel: string }> = {
-  contact: { label: 'Contatos', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'Abrir em Clientes' },
-  campaign: { label: 'Origens', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'Abrir em Rastreamento' },
-  product: { label: 'Produtos', colorVar: 'var(--lilas)', softVar: 'var(--pastel-lilas-soft)', routeLabel: 'Abrir em Catálogo' },
-  proposal: { label: 'Propostas', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'Abrir em Propostas' },
-  meeting: { label: 'Agenda', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: 'Abrir em Agenda' },
-  agent: { label: 'Agentes', colorVar: 'var(--tinta-1)', softVar: 'var(--rebaixo)', routeLabel: 'Abrir em Agentes' },
-  result: { label: 'Vendas', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: 'Abrir no Financeiro' },
-  need: { label: 'Mensagens', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: 'Abrir em Conversas' },
-  learning: { label: 'Aprendizados', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: 'Investigar na Consulta' },
-  knowledge: { label: 'Marcas', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: 'Investigar na Consulta' },
+  contact: { label: '联系人', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: '在客户中打开' },
+  campaign: { label: '来源', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: '在追踪中打开' },
+  product: { label: '商品', colorVar: 'var(--lilas)', softVar: 'var(--pastel-lilas-soft)', routeLabel: '在商品目录中打开' },
+  proposal: { label: '提案', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: '在提案中打开' },
+  meeting: { label: '日程', colorVar: 'var(--azul-eletrico)', softVar: 'var(--pastel-azul-soft)', routeLabel: '在日程中打开' },
+  agent: { label: '智能体', colorVar: 'var(--tinta-1)', softVar: 'var(--rebaixo)', routeLabel: '在智能体中打开' },
+  result: { label: '销售', colorVar: 'var(--ok)', softVar: 'var(--pastel-menta-soft)', routeLabel: '在财务中打开' },
+  need: { label: '消息', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: '在对话中打开' },
+  learning: { label: '学习记录', colorVar: 'var(--alerta)', softVar: 'var(--pastel-sol-soft)', routeLabel: '在查询中调查' },
+  knowledge: { label: '品牌', colorVar: 'var(--tinta-2)', softVar: 'var(--rebaixo)', routeLabel: '在查询中调查' },
 };
 
 function cleanNodeLabel(raw?: string) {
@@ -72,10 +72,10 @@ const TYPE_ORDER = ['campaign', 'contact', 'agent', 'need', 'proposal', 'meeting
 function typeInfo(type?: string) {
   return (
     TYPE_META[type || ''] || {
-      label: type || 'Registro',
+      label: type || '记录',
       colorVar: 'var(--tinta-2)',
       softVar: 'var(--rebaixo)',
-      routeLabel: 'Abrir módulo',
+      routeLabel: '打开模块',
     }
   );
 }
@@ -246,7 +246,7 @@ export function ConsultMindMap({
       src: e[0],
       dst: e[1],
       rel: e[2] || 'vinculo',
-      label: (e[2] || 'vínculo').replace(/_/g, ' '),
+      label: (e[2] || '关联').replace(/_/g, ' '),
     }));
   }, [map]);
 
@@ -334,17 +334,17 @@ export function ConsultMindMap({
     <section
       className={`zf-mindmap-panel ${expanded ? 'expanded' : ''}`}
       role="dialog"
-      aria-label="Mapa operacional ao vivo"
+      aria-label="实时运营地图"
     >
       <div className="zf-mindmap-head">
         <div className="zf-mindmap-title-wrap">
           <Compass size={16} />
           <div>
-            <strong>{map?.title || 'Mapa operacional ao vivo'}</strong>
+            <strong>{map?.title || '实时运营地图'}</strong>
             <span className="zf-mindmap-sub">
               {busy
-                ? 'Sincronizando registros reais do CRM…'
-                : `${visibleNodes.length} entidade(s) · ${visibleEdges.length} vínculo(s) real(is)`}
+                ? '正在同步 CRM 中的真实记录…'
+                : `${visibleNodes.length} 个实体 · ${visibleEdges.length} 条真实关联`}
             </span>
           </div>
         </div>
@@ -354,29 +354,29 @@ export function ConsultMindMap({
             <Search size={13} />
             <input
               className="zf-mindmap-filter"
-              placeholder="Buscar entidade ou origem…"
+              placeholder="搜索实体或来源…"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
           </label>
-          <div className="zf-mindmap-zoom-group" role="group" aria-label="Controles de zoom">
+          <div className="zf-mindmap-zoom-group" role="group" aria-label="缩放控制">
             <button
               type="button"
               className="zf-mm-icon-btn"
-              title="Diminuir zoom"
-              aria-label="Diminuir zoom"
+              title="缩小"
+              aria-label="缩小"
               onClick={() => setZoom((z) => Math.max(0.55, Number((z - 0.15).toFixed(2))))}
             >
               <ZoomOut size={14} />
             </button>
-            <button type="button" className="zf-mm-zoom-readout mono" onClick={resetView} title="Ajustar visualização">
+            <button type="button" className="zf-mm-zoom-readout mono" onClick={resetView} title="重置视图">
               {Math.round(zoom * 100)}%
             </button>
             <button
               type="button"
               className="zf-mm-icon-btn"
-              title="Aumentar zoom"
-              aria-label="Aumentar zoom"
+              title="放大"
+              aria-label="放大"
               onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))))}
             >
               <ZoomIn size={14} />
@@ -385,8 +385,8 @@ export function ConsultMindMap({
           <button
             type="button"
             className="zf-mm-icon-btn"
-            title="Reconstruir a partir do CRM"
-            aria-label="Atualizar mapa"
+            title="从 CRM 重建"
+            aria-label="刷新地图"
             onClick={() => load(true)}
             disabled={busy}
           >
@@ -395,19 +395,19 @@ export function ConsultMindMap({
           <button
             type="button"
             className="zf-mm-icon-btn"
-            title={expanded ? 'Restaurar tamanho' : 'Expandir mapa'}
-            aria-label={expanded ? 'Restaurar tamanho' : 'Expandir mapa'}
+            title={expanded ? '还原大小' : '展开地图'}
+            aria-label={expanded ? '还原大小' : '展开地图'}
             onClick={() => setExpanded((v) => !v)}
           >
             {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
-          <button type="button" className="zf-mm-icon-btn" title="Fechar mapa" aria-label="Fechar mapa" onClick={onClose}>
+          <button type="button" className="zf-mm-icon-btn" title="关闭地图" aria-label="关闭地图" onClick={onClose}>
             <X size={14} />
           </button>
         </div>
       </div>
 
-      <div className="zf-mindmap-types" role="tablist" aria-label="Filtrar por tipo de entidade">
+      <div className="zf-mindmap-types" role="tablist" aria-label="按实体类型筛选">
         <button
           type="button"
           className={`zf-mm-chip ${activeType === 'all' ? 'active' : ''}`}
@@ -416,7 +416,7 @@ export function ConsultMindMap({
             setFocusNeighborhood(false);
           }}
         >
-          Todos ({allNodes.length})
+          全部 ({allNodes.length})
         </button>
         {TYPE_ORDER.filter((t) => typeCounts[t] > 0).map((t) => (
           <button
@@ -438,7 +438,7 @@ export function ConsultMindMap({
             className={`zf-mm-chip ${focusNeighborhood ? 'active' : ''}`}
             onClick={() => setFocusNeighborhood((v) => !v)}
           >
-            {focusNeighborhood ? 'Mostrando vizinhança' : 'Focar conexões deste nó'}
+            {focusNeighborhood ? '正在显示邻近节点' : '聚焦此节点的连接'}
           </button>
         )}
       </div>
@@ -469,7 +469,7 @@ export function ConsultMindMap({
         >
           {visibleNodes.length === 0 ? (
             <div className="zf-mindmap-empty">
-              Nenhuma entidade corresponde ao filtro atual.
+              当前筛选条件下没有匹配的实体。
             </div>
           ) : (
             <svg
@@ -530,10 +530,10 @@ export function ConsultMindMap({
               </g>
             </svg>
           )}
-          <div className="zf-mindmap-hint">Arraste para mover · Clique em um nó para destacar conexões reais</div>
+          <div className="zf-mindmap-hint">拖动以移动 · 点击节点以高亮真实关联</div>
         </div>
 
-        <aside className="zf-mindmap-inspector" aria-label="Detalhes do registro selecionado">
+        <aside className="zf-mindmap-inspector" aria-label="所选记录详情">
           {selectedNode ? (
             <>
               <div className="zf-mm-insp-head">
@@ -572,15 +572,15 @@ export function ConsultMindMap({
                       onClose();
                     }}
                   >
-                    <Sparkles size={13} /> Investigar na Consulta
+                    <Sparkles size={13} /> 在查询中调查
                   </button>
                 )}
               </div>
 
               <div className="zf-mm-insp-links">
-                <span className="zf-mm-insp-k">Vínculos reais ({selectedLinks.length})</span>
+                <span className="zf-mm-insp-k">真实关联 ({selectedLinks.length})</span>
                 {selectedLinks.length === 0 ? (
-                  <p className="zf-mm-insp-empty">Sem outros vínculos diretos registrados no banco.</p>
+                  <p className="zf-mm-insp-empty">数据库中没有登记其他直接关联。</p>
                 ) : (
                   <ul>
                     {selectedLinks.slice(0, 14).map((l) => (
@@ -602,9 +602,9 @@ export function ConsultMindMap({
             </>
           ) : (
             <div className="zf-mm-insp-idle">
-              <strong>Selecione um nó no mapa</strong>
+              <strong>请在地图中选择一个节点</strong>
               <p>
-                Clique em qualquer contato, origem, produto, proposta, reunião, agente ou aprendizado para inspecionar seus vínculos reais e abrir o registro correspondente no CRM.
+                点击任意联系人、来源、商品、提案、会议、智能体或学习记录，即可查看其真实关联并在 CRM 中打开对应记录。
               </p>
               {map?.legend && (
                 <ul className="zf-mm-legend">

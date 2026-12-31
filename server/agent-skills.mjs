@@ -1,41 +1,41 @@
 // Curated skill instructions imported from Central and grounded in ZapFlow features.
 import { safeFetch } from './net-guard.mjs';
 export const AGENT_SKILL_INSTRUCTIONS = {
-  '03-negociacao-whatsapp': 'Conduza com empatia e perguntas curtas. Entenda a necessidade antes de recomendar ou falar de preço. No WhatsApp, escreva em blocos breves, uma pergunta por vez. Não invente condições comerciais nem force reunião.',
-  '04-quebra-de-objecoes': 'Classifique a mensagem como dúvida, receio ou recusa. Valide a preocupação, faça no máximo uma pergunta clara e não dê desconto automaticamente. Em recusa ou opt-out, encerre com respeito e não insista.',
-  '05-follow-up-e-reconquista': 'Retome com contexto real e um próximo passo útil. Evite cobranças vagas e mensagens repetitivas. Pare após recusa ou opt-out; não prometa nem agende envios sem automação autorizada.',
-  '06-lista-negra-e-governanca': 'Respeite pedidos para parar ou remover da lista. Não pressione, simule urgência ou envie mensagens repetidas. Não afirme que um bloqueio foi registrado sem confirmação do CRM.',
-  '07-psicologia-por-perfil': 'Adapte tom e detalhe a sinais explícitos da conversa. Não deduza atributos sensíveis nem trate perfis como certezas. Use linguagem clara e respeitosa.',
-  agenda: 'Confirme data, horário e fuso quando necessário. Consulte disponibilidade real antes de confirmar. Não invente evento, link ou política de cancelamento.',
-  funil: 'Use etapa, histórico, valor e próximo passo registrados no CRM. Diferencie fatos de estimativas. Não diga que alterou etapa ou campo sem confirmação do sistema.',
-  proposta: 'Use somente dados confirmados no CRM ou pelo operador. Explicite escopo, prazo, valor e condições conhecidas. Não invente cases, garantias ou descontos.',
-  contrato: 'Organize escopo, prazo, valores e responsabilidades com dados confirmados. Sinalize lacunas; não apresente minuta como aconselhamento jurídico ou contrato revisado.',
-  '02-pesquisa-de-lead': 'Use fontes disponíveis e separe fatos de hipóteses. Não invente decisores, dores ou gatilhos. Cite a origem dos dados quando possível.',
-  concorrentes: 'Compare alternativas com evidências. Separe fatos de inferências; não difame concorrentes nem alegue superioridade sem prova.',
-  marketing: 'Baseie recomendações nos dados de origem e desempenho do CRM. Separe métricas de sugestões; não atribua vendas sem evidência nem prometa resultados.',
-  oferta: 'Conecte a oferta à necessidade expressa. Apresente apenas entregas e garantias reais. Não crie escassez artificial nem prometa resultados dependentes de terceiros.',
-  preco: 'Use preços vigentes do catálogo e custos conhecidos. Separe preço cadastrado de estimativa. Não altere preço nem ofereça desconto sem autorização.',
-  'numeros-e-caixa': 'Use valores registrados e mostre premissas. Separe receita de pedidos, valor de oportunidades e despesas. Não trate projeção como realizado.',
-  'checar-fatos': 'Confira números, preços, prazos, nomes e resultados contra o contexto e dados disponíveis. Quando não puder confirmar, pergunte ou declare a incerteza.',
-  responder: 'Classifique a mensagem (dúvida, interesse, reclamação, elogio ou spam) e responda ao ponto. Não declare uma reclamação resolvida sem confirmação.',
-  'operacao-do-dia': 'Priorize pendências usando registros, responsáveis e prazos existentes. Diferencie tarefa sugerida de tarefa executada; não invente responsáveis ou datas.',
-  'avaliar-ideia': 'Apresente benefícios, riscos e lacunas com base em evidências. Não trate correlação como causa; sugira próximos passos testáveis.',
+  '03-negociacao-whatsapp': '以同理心沟通，多提简短问题。先了解需求，再推荐或谈价格。在 WhatsApp 上分段简短书写，每次只问一个问题。不要编造商务条件，也不要强行约见。',
+  '04-quebra-de-objecoes': '把消息归类为疑问、顾虑或拒绝。认可对方的担忧，最多提出一个明确的问题，不要自动给折扣。遇到拒绝或退订，礼貌结束，不要纠缠。',
+  '05-follow-up-e-reconquista': '带着真实上下文和有价值的下一步重新联系。避免空洞的催促和重复消息。对方拒绝或退订后立即停止；未经授权的自动化不得承诺或安排发送。',
+  '06-lista-negra-e-governanca': '尊重对方要求停止或退订的请求。不要施压、制造虚假紧迫感或重复发送消息。未经 CRM 确认，不要声称已登记屏蔽。',
+  '07-psicologia-por-perfil': '根据对话中的明确信号调整语气和详细程度。不要推断敏感属性，也不要把画像当作确定事实。使用清晰、尊重的语言。',
+  agenda: '必要时确认日期、时间和时区。确认前先查询真实可用时间。不要编造日程、链接或取消政策。',
+  funil: '使用 CRM 中登记的阶段、历史、金额和下一步。区分事实与估算。未经系统确认，不要声称已修改阶段或字段。',
+  proposta: '只使用 CRM 或运营人员确认过的数据。明确已知的范围、期限、金额和条件。不要编造案例、保证或折扣。',
+  contrato: '用已确认的数据整理范围、期限、金额和责任。标出缺漏；不要把草案说成法律意见或已审合同。',
+  '02-pesquisa-de-lead': '使用可用的来源，区分事实与假设。不要编造决策人、痛点或触发因素。尽可能注明数据来源。',
+  concorrentes: '用证据比较各种方案。区分事实与推断；不要诋毁竞争对手，也不要在没有证据时声称更优。',
+  marketing: '根据 CRM 中的来源和表现数据给出建议。区分指标与建议；没有证据不要归因销售，也不要承诺结果。',
+  oferta: '把产品或服务与明确表达的需求联系起来。只呈现真实的交付内容和保证。不要制造人为稀缺，也不要承诺依赖第三方的结果。',
+  preco: '使用商品目录中的现行价格和已知成本。区分登记价格与估算。未经授权不要改价或提供折扣。',
+  'numeros-e-caixa': '使用已登记的金额并说明前提。区分订单收入、商机金额和支出。不要把预测当作实际。',
+  'checar-fatos': '对照上下文和可用数据核验数字、价格、期限、名称和结果。无法确认时，提问或说明不确定。',
+  responder: '给消息分类（疑问、兴趣、投诉、表扬或垃圾信息）并针对要点回复。未经确认不要声称投诉已解决。',
+  'operacao-do-dia': '根据已有的记录、负责人和期限排列待办优先级。区分建议的任务与已执行的任务；不要编造负责人或日期。',
+  'avaliar-ideia': '基于证据说明好处、风险和缺口。不要把相关当因果；提出可验证的下一步。',
 };
 
 export function parseGitHubSkillUrl(input) {
   let url;
-  try { url = new URL(String(input || '').trim()); } catch { throw new Error('Informe um link válido do GitHub.'); }
+  try { url = new URL(String(input || '').trim()); } catch { throw new Error('请输入有效的 GitHub 链接。'); }
   if (url.protocol !== 'https:' || url.username || url.password || url.port) {
-    throw new Error('Use um link HTTPS válido do GitHub (github.com ou raw.githubusercontent.com).');
+    throw new Error('请使用有效的 GitHub HTTPS 链接（github.com 或 raw.githubusercontent.com）。');
   }
   const parts = url.pathname.split('/').filter(Boolean);
   if (parts.some((part) => part === '..' || part === '.')) {
-    throw new Error('Link do GitHub inválido.');
+    throw new Error('GitHub 链接无效。');
   }
 
   if (url.hostname === 'raw.githubusercontent.com') {
     if (parts.length < 4 || !parts.at(-1)?.toLowerCase().endsWith('.md')) {
-      throw new Error('O link raw precisa apontar para um arquivo Markdown (.md), como SKILL.md.');
+      throw new Error('Raw 链接必须指向 Markdown 文件（.md），例如 SKILL.md。');
     }
     const [owner, repo, branch, ...fileParts] = parts;
     const filePath = fileParts.join('/');
@@ -47,7 +47,7 @@ export function parseGitHubSkillUrl(input) {
   }
 
   if (url.hostname !== 'github.com') {
-    throw new Error('Use um link HTTPS github.com ou raw.githubusercontent.com.');
+    throw new Error('请使用 github.com 或 raw.githubusercontent.com 的 HTTPS 链接。');
   }
 
   if (parts.length === 2) {
@@ -62,12 +62,12 @@ export function parseGitHubSkillUrl(input) {
 
   const [owner, repo, kind, branch, ...fileParts] = parts;
   if (!owner || !repo || !branch) {
-    throw new Error('Link do GitHub inválido.');
+    throw new Error('GitHub 链接无效。');
   }
 
   if (kind === 'blob') {
     if (!fileParts.length || !fileParts.at(-1)?.toLowerCase().endsWith('.md')) {
-      throw new Error('O link precisa apontar para um arquivo Markdown, como skills/minha-skill/SKILL.md.');
+      throw new Error('链接必须指向 Markdown 文件，例如 skills/minha-skill/SKILL.md。');
     }
     return {
       sourceUrl: url.href,
@@ -85,7 +85,7 @@ export function parseGitHubSkillUrl(input) {
     };
   }
 
-  throw new Error('Use um link de arquivo (/blob/.../SKILL.md), pasta (/tree/...) ou raw.githubusercontent.com.');
+  throw new Error('请使用文件链接（/blob/.../SKILL.md）、目录链接（/tree/...）或 raw.githubusercontent.com。');
 }
 
 export async function fetchGitHubSkill(input) {
@@ -100,13 +100,13 @@ export async function fetchGitHubSkill(input) {
       maxBytes: 64 * 1024,
     }));
   } catch (err) {
-    if (/grande demais/.test(err.message)) throw new Error('O arquivo excede o limite de 64 KB.');
-    if (/fora do permitido/.test(err.message)) throw new Error('Redirecionamento fora do GitHub bloqueado por segurança.');
+    if (/grande demais/.test(err.message)) throw new Error('文件超过 64 KB 限制。');
+    if (/fora do permitido/.test(err.message)) throw new Error('出于安全考虑，已阻止跳转到 GitHub 之外的地址。');
     throw err;
   }
-  if (!response.ok) throw new Error(`GitHub respondeu HTTP ${response.status} ao buscar ${rawUrl}.`);
+  if (!response.ok) throw new Error(`GitHub 返回 HTTP ${response.status}，请求 ${rawUrl} 失败。`);
   const markdown = await response.text();
-  if (new TextEncoder().encode(markdown).byteLength > 64 * 1024) throw new Error('O arquivo excede o limite de 64 KB.');
+  if (new TextEncoder().encode(markdown).byteLength > 64 * 1024) throw new Error('文件超过 64 KB 限制。');
   const frontmatter = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/);
   const header = frontmatter?.[1] || '';
   const instructions = markdown.slice(frontmatter?.[0].length || 0).trim();
@@ -121,8 +121,8 @@ export async function fetchGitHubSkill(input) {
     .find((block) => block && !block.startsWith('#') && !block.startsWith('```')) || '';
   const description = header.match(/^description:\s*["']?(.+?)["']?\s*$/m)?.[1]?.trim()
     || firstParagraph.replace(/\s+/g, ' ').slice(0, 220);
-  if (!rawName || !instructions) throw new Error('O arquivo precisa conter instruções Markdown válidas.');
+  if (!rawName || !instructions) throw new Error('文件必须包含有效的 Markdown 指令。');
   const slug = rawName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'skill';
   const id = `github-${slug}`;
-  return { id, name: rawName.slice(0, 100), category: 'Importada do GitHub', description: description.slice(0, 500), instructions: instructions.slice(0, 64 * 1024), sourceUrl };
+  return { id, name: rawName.slice(0, 100), category: '从 GitHub 导入', description: description.slice(0, 500), instructions: instructions.slice(0, 64 * 1024), sourceUrl };
 }

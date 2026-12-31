@@ -29,8 +29,8 @@ export type A4LayoutTheme = {
 export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   {
     id: 'executivo',
-    name: 'Executivo',
-    tagline: 'Faixa carvão + acento teal',
+    name: '商务',
+    tagline: '炭黑条带 + 青色点缀',
     swatchBg: '#ffffff',
     swatchHeader: '#0f172a',
     swatchAccent: '#0d9488',
@@ -47,8 +47,8 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'suico',
-    name: 'Suíço Minimal',
-    tagline: 'Grid limpo 1px + tipografia forte',
+    name: '瑞士极简',
+    tagline: '1px 简洁网格 + 醒目字体',
     swatchBg: '#ffffff',
     swatchHeader: '#f8fafc',
     swatchAccent: '#111827',
@@ -65,8 +65,8 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'pitch',
-    name: 'Pitch Lateral',
-    tagline: 'Faixa lateral estilo deck',
+    name: '侧栏演示',
+    tagline: '演示文稿风格侧边条带',
     swatchBg: '#ffffff',
     swatchHeader: '#1e293b',
     swatchAccent: '#2563eb',
@@ -84,8 +84,8 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'juridico',
-    name: 'Jurídico Clássico',
-    tagline: 'Papel marfim + serifada formal',
+    name: '法律经典',
+    tagline: '象牙纸张 + 正式衬线字体',
     swatchBg: '#fcfbf8',
     swatchHeader: '#f4f1ea',
     swatchAccent: '#334155',
@@ -102,8 +102,8 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'tech',
-    name: 'Moderno SaaS',
-    tagline: 'Cabeçalho azul + blocos limpos',
+    name: '现代 SaaS',
+    tagline: '蓝色页眉 + 简洁区块',
     swatchBg: '#ffffff',
     swatchHeader: '#1d4ed8',
     swatchAccent: '#0ea5e9',
@@ -120,8 +120,8 @@ export const A4_LAYOUT_THEMES: A4LayoutTheme[] = [
   },
   {
     id: 'luxo',
-    name: 'Noir & Ouro',
-    tagline: 'Preto fosco + filete dourado',
+    name: '黑金',
+    tagline: '哑光黑 + 金色细线',
     swatchBg: '#fffdfa',
     swatchHeader: '#111215',
     swatchAccent: '#b45309',

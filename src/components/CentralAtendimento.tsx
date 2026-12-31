@@ -75,11 +75,11 @@ export function minutosDesde(iso: string | null | undefined) {
 }
 export function tempoDeEspera(min: number | null) {
   if (min === null) return '';
-  if (min < 1) return 'agora';
-  if (min < 60) return `${min} min`;
+  if (min < 1) return '刚刚';
+  if (min < 60) return `${min} 分钟`;
   const h = Math.floor(min / 60);
-  if (h < 24) return `${h}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
-  return `${Math.floor(h / 24)}d`;
+  if (h < 24) return `${h}小时${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
+  return `${Math.floor(h / 24)} 天`;
 }
 const tomDaEspera = (min: number | null) => (min === null ? '' : min >= ESPERA_ATRASO ? 'is-atraso' : min >= ESPERA_AVISO ? 'is-aviso' : '');
 const iniciais = (nome: string) =>
@@ -113,14 +113,14 @@ function Rostos({ pessoas, max = 4 }: { pessoas: Pessoa[]; max?: number }) {
     <div className="ca-rostos">
       <span className="ca-rostos-pilha">
         {ordem.slice(0, max).map((p) => (
-          <span key={p.id} className={`ca-rosto ${p.online ? 'is-online' : ''}`} title={`${p.nome}${p.online ? ' · online' : ''}`}>
+          <span key={p.id} className={`ca-rosto ${p.online ? 'is-online' : ''}`} title={`${p.nome}${p.online ? ' · 在线' : ''}`}>
             {iniciais(p.nome)}
           </span>
         ))}
         {ordem.length > max && <span className="ca-rosto is-mais">+{ordem.length - max}</span>}
       </span>
       <span>
-        {online} de {pessoas.length} online
+        {online} / {pessoas.length} 在线
       </span>
     </div>
   );
@@ -144,13 +144,13 @@ export function TrilhoDeSetores({
 }) {
   const setores = central?.setores || [];
   return (
-    <nav className="ca-trilho" aria-label="Setores">
+    <nav className="ca-trilho" aria-label="部门">
       <button type="button" className={`ca-trilho-item ${filtro === 'all' ? 'on' : ''}`} onClick={() => (mudar('all'), abrirCentral())} aria-pressed={filtro === 'all' && centralAberta}>
         <span className={`ca-trilho-icone ${centralAberta ? 'is-central' : ''}`}>
           <LayoutGrid size={17} />
           {central && central.esperando > 0 && <b className="ca-badge">{central.esperando}</b>}
         </span>
-        <small>Central</small>
+        <small>中心</small>
       </button>
       {setores.map((s) => {
         const I = iconeDoSetor(s.nome, s.id === null);
@@ -170,7 +170,7 @@ export function TrilhoDeSetores({
           <span className="ca-trilho-icone">
             <Settings2 size={16} />
           </span>
-          <small>Setores</small>
+          <small>部门</small>
         </button>
       )}
     </nav>
@@ -189,39 +189,39 @@ export function PainelCentral({
   mudarDisponivel: (v: boolean) => void;
   abrirSetores: () => void;
 }) {
-  if (!central) return <div className="ca-painel ca-carregando">Carregando a central…</div>;
+  if (!central) return <div className="ca-painel ca-carregando">正在加载中心…</div>;
   const maior = minutosDesde(central.maiorEspera);
   const souOnline = central.eu.disponivel;
   return (
     <div className="ca-painel">
       <header className="ca-topo">
         <div>
-          <span className="ca-olho">Central de atendimento</span>
-          <h2>{central.esperando ? `${central.esperando} ${central.esperando === 1 ? 'cliente esperando' : 'clientes esperando'} resposta` : 'Ninguém esperando resposta 👌'}</h2>
+          <span className="ca-olho">客服中心</span>
+          <h2>{central.esperando ? `${central.esperando} ${central.esperando === 1 ? '位客户等待回复' : '位客户等待回复'}` : '当前无人等待回复 👌'}</h2>
           <p>
-            {central.emAtendimento} em atendimento · {central.naFila} na fila · {central.finalizadasHoje} finalizadas hoje
-            {maior !== null && central.esperando > 0 && <span className={tomDaEspera(maior)}> · maior espera {tempoDeEspera(maior)}</span>}
+            {central.emAtendimento} 接待中 · {central.naFila} 排队中 · 今日已完成 {central.finalizadasHoje}
+            {maior !== null && central.esperando > 0 && <span className={tomDaEspera(maior)}> · 最长等待 {tempoDeEspera(maior)}</span>}
           </p>
           {central.distribuicao.ligada && (
-            <button type="button" className="ca-selo-auto" onClick={central.podeOrganizar ? abrirSetores : undefined} disabled={!central.podeOrganizar} title="As conversas novas vão sozinhas para quem está online e com menos conversas.">
-              <Shuffle size={13} /> Distribuição automática
-              {central.distribuicao.limite ? ` · até ${central.distribuicao.limite} por pessoa` : ''}
+            <button type="button" className="ca-selo-auto" onClick={central.podeOrganizar ? abrirSetores : undefined} disabled={!central.podeOrganizar} title="新对话会自动分配给在线且当前对话最少的成员。">
+              <Shuffle size={13} /> 自动分配
+              {central.distribuicao.limite ? ` · 每人最多 ${central.distribuicao.limite} 个` : ''}
             </button>
           )}
         </div>
         <div className="ca-topo-acoes">
           <button type="button" className={`ca-disponivel ${souOnline ? 'on' : ''}`} onClick={() => mudarDisponivel(!souOnline)} aria-pressed={souOnline}>
             <i aria-hidden="true" />
-            {souOnline ? 'Disponível' : 'Ausente'}
+            {souOnline ? '在线' : '离开'}
           </button>
           <Rostos pessoas={central.equipe} max={6} />
         </div>
       </header>
       {central.setores.length <= 1 && central.podeOrganizar && (
         <div className="ca-dica">
-          <span>Separe as conversas por setor (Vendas, Financeiro, Pós-venda…). Cada setor tem a própria fila e só quem atende nele pega dela.</span>
+          <span>按部门划分对话（销售、财务、售后…）。每个部门有独立的队列，只有该部门的接待人员会从中接单。</span>
           <button type="button" className="btn btn-acao" onClick={abrirSetores}>
-            Criar setores
+            创建部门
           </button>
         </div>
       )}
@@ -239,15 +239,15 @@ export function PainelCentral({
               <div className="ca-numeros">
                 <div className={s.esperando ? 'is-quente' : ''}>
                   <b>{s.esperando}</b>
-                  <small>esperando</small>
+                  <small>等待中</small>
                 </div>
                 <div>
                   <b>{s.emAtendimento}</b>
-                  <small>em atendimento</small>
+                  <small>接待中</small>
                 </div>
                 <div>
                   <b>{s.naFila}</b>
-                  <small>na fila</small>
+                  <small>排队中</small>
                 </div>
               </div>
               <ul className="ca-lista">
@@ -265,12 +265,12 @@ export function PainelCentral({
                     );
                   })
                 ) : (
-                  <li className="ca-vazio">Ninguém esperando. 👌</li>
+                  <li className="ca-vazio">暂无等待。👌</li>
                 )}
               </ul>
               <footer>
                 <Rostos pessoas={s.membros} />
-                {s.todos && s.id !== null && <small className="ca-todos">qualquer pessoa</small>}
+                {s.todos && s.id !== null && <small className="ca-todos">任何人</small>}
               </footer>
             </section>
           );
@@ -314,7 +314,7 @@ export function GerenciarSetores({
   async function mudarEnc(parte: Partial<{ ligada: boolean; texto: string }>, aviso: string) {
     const r = await fetch('/api/conversas/encerramento', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parte) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return onToast(j.error || 'Não foi possível salvar a mensagem de encerramento.');
+    if (!r.ok) return onToast(j.error || '保存结束语失败。');
     setEnc(j.encerramento);
     setEncTexto(j.encerramento.texto);
     onToast(aviso);
@@ -328,10 +328,10 @@ export function GerenciarSetores({
   async function mudarDist(parte: Partial<Distribuicao>) {
     const r = await fetch('/api/conversas/distribuicao', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parte) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return onToast(j.error || 'Não foi possível mudar a distribuição.');
+    if (!r.ok) return onToast(j.error || '修改分配设置失败。');
     setDist(j.distribuicao);
     if (parte.ligada !== undefined)
-      onToast(parte.ligada ? `Distribuição automática ligada${j.entregues ? `: ${j.entregues} conversa(s) da fila já entregues` : ''}.` : 'Distribuição automática desligada. As conversas novas ficam na fila.');
+      onToast(parte.ligada ? `已开启自动分配${j.entregues ? `：${j.entregues} 个排队中的对话已分配` : ''}。` : '已关闭自动分配。新对话将留在队列中。');
     mudou();
   }
   const carregar = useCallback(async () => {
@@ -355,30 +355,30 @@ export function GerenciarSetores({
       body: JSON.stringify({ nome: rasc.nome, cor: rasc.cor, membros: rasc.membros }),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return onToast(j.error || 'Não foi possível salvar o setor.');
-    onToast(rasc.id ? 'Setor salvo.' : `Setor ${rasc.nome} criado.`);
+    if (!r.ok) return onToast(j.error || '保存部门失败。');
+    onToast(rasc.id ? '部门已保存。' : `部门 ${rasc.nome} 已创建。`);
     setRasc(null);
     await carregar();
     mudou();
   }
   async function apagar(s: SetorCru) {
     const r = await fetch(`/api/conversas/setores/${s.id}`, { method: 'DELETE' });
-    if (!r.ok) return onToast('Não foi possível apagar o setor.');
-    onToast(`Setor ${s.nome} apagado. As conversas dele foram para "Sem setor".`);
+    if (!r.ok) return onToast('删除部门失败。');
+    onToast(`部门 ${s.nome} 已删除。其对话已移至“未分配部门”。`);
     await carregar();
     mudou();
   }
-  const sugestoes = ['Vendas', 'Financeiro', 'Pós-venda', 'Agendamento', 'Suporte'].filter((n) => !setores.some((s) => s.nome.toLowerCase() === n.toLowerCase()));
+  const sugestoes = ['销售', '财务', '售后', '预约', '支持'].filter((n) => !setores.some((s) => s.nome.toLowerCase() === n.toLowerCase()));
 
   return (
     <div className="ca-modal-fundo" onClick={fechar}>
-      <div className="ca-modal" role="dialog" aria-modal="true" aria-label="Setores do atendimento" onClick={(e) => e.stopPropagation()}>
+      <div className="ca-modal" role="dialog" aria-modal="true" aria-label="接待部门" onClick={(e) => e.stopPropagation()}>
         <header>
           <div>
-            <h3>Setores e distribuição</h3>
-            <p>Cada setor tem a própria fila. Sem ninguém marcado, qualquer pessoa da unidade atende.</p>
+            <h3>部门与分配</h3>
+            <p>每个部门有独立的队列。若未指定人员，门店内任何成员都可以接待。</p>
           </div>
-          <button type="button" className="bento-arrow" onClick={fechar} aria-label="Fechar">
+          <button type="button" className="bento-arrow" onClick={fechar} aria-label="关闭">
             <X size={16} />
           </button>
         </header>
@@ -389,17 +389,17 @@ export function GerenciarSetores({
                 <Shuffle size={16} />
               </span>
               <div>
-                <strong>Distribuição automática</strong>
-                <small>Cada conversa nova vai sozinha para quem do setor está disponível e com menos conversas abertas. Ninguém online: fica na fila até alguém entrar.</small>
+                <strong>自动分配</strong>
+                <small>每个新对话会自动分配给该部门内在线且当前对话最少的成员。若无人在线，则留在队列中直到有人上线。</small>
               </div>
-              <input type="checkbox" role="switch" className="ca-chave" checked={dist.ligada} onChange={(e) => mudarDist({ ligada: e.target.checked })} aria-label="Distribuição automática" />
+              <input type="checkbox" role="switch" className="ca-chave" checked={dist.ligada} onChange={(e) => mudarDist({ ligada: e.target.checked })} aria-label="自动分配" />
             </label>
             {dist.ligada && (
               <div className="ca-dist-opcoes">
                 <label>
-                  <span>Máximo de conversas abertas por pessoa</span>
+                  <span>每人最多同时进行的对话数</span>
                   <select className="input" value={dist.limite} onChange={(e) => mudarDist({ limite: Number(e.target.value) })}>
-                    <option value={0}>Sem limite</option>
+                    <option value={0}>不限</option>
                     {[3, 5, 8, 10, 15, 20].map((n) => (
                       <option key={n} value={n}>
                         {n}
@@ -409,7 +409,7 @@ export function GerenciarSetores({
                 </label>
                 <label className="ca-dist-check">
                   <input type="checkbox" checked={dist.voltaParaQuem} onChange={(e) => mudarDist({ voltaParaQuem: e.target.checked })} />
-                  <span>Cliente que volta a escrever cai com quem já atendia ele (se estiver online)</span>
+                  <span>客户再次发消息时，优先分配给之前接待过他的成员（若其在线）</span>
                 </label>
               </div>
             )}
@@ -422,27 +422,27 @@ export function GerenciarSetores({
                 <MessageSquareText size={16} />
               </span>
               <div>
-                <strong>Mensagem de encerramento</strong>
-                <small>Ao clicar em Finalizar, o cliente recebe este recado pelo WhatsApp da conversa. Só na primeira vez que a conversa é finalizada.</small>
+                <strong>结束语</strong>
+                <small>点击“完成”后，客户会通过该对话的 WhatsApp 收到这条消息。仅在对话首次完成时发送。</small>
               </div>
               <input
                 type="checkbox"
                 role="switch"
                 className="ca-chave"
                 checked={enc.ligada}
-                onChange={(e) => mudarEnc({ ligada: e.target.checked }, e.target.checked ? 'Mensagem de encerramento ligada.' : 'Mensagem de encerramento desligada.')}
-                aria-label="Mensagem de encerramento"
+                onChange={(e) => mudarEnc({ ligada: e.target.checked }, e.target.checked ? '已开启结束语。' : '已关闭结束语。')}
+                aria-label="结束语"
               />
             </label>
             {enc.ligada && (
               <div className="ca-dist-opcoes">
-                <textarea className="input ca-enc-texto" rows={3} maxLength={1000} value={encTexto} onChange={(e) => setEncTexto(e.target.value)} aria-label="Texto da mensagem de encerramento" />
+                <textarea className="input ca-enc-texto" rows={3} maxLength={1000} value={encTexto} onChange={(e) => setEncTexto(e.target.value)} aria-label="结束语内容" />
                 <div className="ca-enc-rodape">
                   <small>
-                    <code>{'{nome}'}</code> vira o primeiro nome do cliente e <code>{'{atendente}'}</code> o de quem atendeu.
+                    <code>{'{nome}'}</code> 会替换为客户的名字，<code>{'{atendente}'}</code> 会替换为接待人员的名字。
                   </small>
-                  <button type="button" className="btn" disabled={encTexto.trim() === enc.texto} onClick={() => mudarEnc({ texto: encTexto }, 'Mensagem de encerramento salva.')}>
-                    Salvar texto
+                  <button type="button" className="btn" disabled={encTexto.trim() === enc.texto} onClick={() => mudarEnc({ texto: encTexto }, '结束语已保存。')}>
+                    保存文本
                   </button>
                 </div>
               </div>
@@ -452,19 +452,19 @@ export function GerenciarSetores({
         {rasc ? (
           <div className="ca-form">
             <label className="rede-campo">
-              <span>Nome</span>
-              <input className="input" autoFocus value={rasc.nome} maxLength={40} placeholder="Ex.: Financeiro" onChange={(e) => setRasc({ ...rasc, nome: e.target.value })} />
+              <span>名称</span>
+              <input className="input" autoFocus value={rasc.nome} maxLength={40} placeholder="例如：财务" onChange={(e) => setRasc({ ...rasc, nome: e.target.value })} />
             </label>
             <div className="rede-campo">
-              <span>Cor</span>
+              <span>颜色</span>
               <div className="ca-cores">
                 {cores.map((c) => (
-                  <button key={c} type="button" className={rasc.cor === c ? 'on' : ''} style={{ background: c }} onClick={() => setRasc({ ...rasc, cor: c })} aria-label={`Cor ${c}`} aria-pressed={rasc.cor === c} />
+                  <button key={c} type="button" className={rasc.cor === c ? 'on' : ''} style={{ background: c }} onClick={() => setRasc({ ...rasc, cor: c })} aria-label={`颜色 ${c}`} aria-pressed={rasc.cor === c} />
                 ))}
               </div>
             </div>
             <div className="rede-campo">
-              <span>Quem atende neste setor</span>
+              <span>该部门的接待人员</span>
               <div className="ca-membros">
                 {atendentes.map((a) => {
                   const on = rasc.membros.includes(a.id);
@@ -477,14 +477,14 @@ export function GerenciarSetores({
                   );
                 })}
               </div>
-              <small className="ca-ajuda">{rasc.membros.length ? `${rasc.membros.length} pessoa(s). Só elas pegam a fila deste setor.` : 'Ninguém marcado: qualquer pessoa da unidade pega a fila.'}</small>
+              <small className="ca-ajuda">{rasc.membros.length ? `已选 ${rasc.membros.length} 人。只有他们会接手该部门的队列。` : '未指定人员：门店内任何人都可以接手该队列。'}</small>
             </div>
             <div className="ca-form-acoes">
               <button type="button" className="btn btn-quieto" onClick={() => setRasc(null)}>
-                Cancelar
+                取消
               </button>
               <button type="button" className="btn btn-acao" disabled={!rasc.nome.trim()} onClick={salvar}>
-                {rasc.id ? 'Salvar' : 'Criar setor'}
+                {rasc.id ? '保存' : '创建部门'}
               </button>
             </div>
           </div>
@@ -501,18 +501,18 @@ export function GerenciarSetores({
                     </span>
                     <div>
                       <strong>{s.nome}</strong>
-                      <small>{nomes.length ? nomes.join(', ') : 'Qualquer pessoa da unidade'}</small>
+                      <small>{nomes.length ? nomes.join(', ') : '门店内任何人'}</small>
                     </div>
                     <button type="button" className="btn btn-quieto" onClick={() => setRasc({ id: s.id, nome: s.nome, cor: s.cor, membros: s.membros })}>
-                      Editar
+                      编辑
                     </button>
-                    <button type="button" className="bento-arrow" aria-label={`Apagar ${s.nome}`} onClick={() => apagar(s)}>
+                    <button type="button" className="bento-arrow" aria-label={`删除 ${s.nome}`} onClick={() => apagar(s)}>
                       <Trash2 size={14} />
                     </button>
                   </li>
                 );
               })}
-              {!setores.length && <li className="ca-vazio">Nenhum setor ainda. Todas as conversas ficam numa fila só.</li>}
+              {!setores.length && <li className="ca-vazio">暂无部门。所有对话都在同一个队列中。</li>}
             </ul>
             <div className="ca-form-acoes">
               {sugestoes.slice(0, 3).map((n) => (
@@ -521,7 +521,7 @@ export function GerenciarSetores({
                 </button>
               ))}
               <button type="button" className="btn btn-acao" onClick={() => setRasc({ nome: '', cor: cores[(setores.length + 1) % cores.length], membros: [] })}>
-                Novo setor
+                新建部门
               </button>
             </div>
           </>

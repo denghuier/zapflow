@@ -54,18 +54,18 @@ db.exec(`
 `);
 
 export const TIPOS_DE_NEGOCIACAO = {
-  servico_extra: 'Serviço a mais',
-  mudanca_escopo: 'Mudança de escopo',
-  prazo: 'Novo prazo',
-  desconto: 'Desconto',
-  cancelamento_parcial: 'Cancelamento parcial',
-  outro: 'Outro',
+  servico_extra: '追加服务',
+  mudanca_escopo: '范围变更',
+  prazo: '新期限',
+  desconto: '折扣',
+  cancelamento_parcial: '部分取消',
+  outro: '其他',
 };
-const STATUS = { rascunho: 'Rascunho', enviada: 'Esperando o cliente', aceita: 'Aceita', recusada: 'Recusada', cancelada: 'Cancelada' };
-const CANAIS = { whatsapp: 'WhatsApp', link: 'link', equipe: 'registrado pela equipe' };
+const STATUS = { rascunho: '草稿', enviada: '等待客户', aceita: '已接受', recusada: '已拒绝', cancelada: '已取消' };
+const CANAIS = { whatsapp: 'WhatsApp', link: '链接', equipe: '由团队登记' };
 
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
-const reais = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = (c) => (Number(c || 0) / 100).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 const dataBr = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
 const parse = (t, p) => {
   try {
@@ -87,7 +87,7 @@ function formatar(r) {
     processo: r.processo_id ? { id: r.processo_id, numero: proc?.numero, titulo: proc?.titulo } : null,
     contrato: r.contrato_id ? { id: r.contrato_id, numero: ctr?.numero || ctr?.title } : null,
     tipo: r.tipo,
-    tipoNome: TIPOS_DE_NEGOCIACAO[r.tipo] || 'Outro',
+    tipoNome: TIPOS_DE_NEGOCIACAO[r.tipo] || '其他',
     titulo: r.titulo,
     descricao: r.descricao,
     valorCents: r.valor_cents,
@@ -112,7 +112,7 @@ function formatar(r) {
 
 function ler(id) {
   const r = db.prepare('SELECT * FROM negociacoes WHERE id = ?').get(String(id || ''));
-  if (!r) throw erro(404, 'Negociação não encontrada.');
+  if (!r) throw erro(404, '未找到商机。');
   return r;
 }
 export const lerNegociacao = (id) => formatar(ler(id));
@@ -128,12 +128,12 @@ export function listarNegociacoes({ clienteId = null, status = null } = {}) {
 /** O que a negociação faz, em frases (para a equipe e para o cliente). */
 export function efeitosEmTexto(n) {
   const out = [];
-  if (n.valorCents > 0) out.push(`${reais(n.valorCents)} a mais${n.vencimento ? `, vencendo em ${dataBr(n.vencimento)}` : ''}`);
-  if (n.valorCents < 0) out.push(`desconto de ${reais(-n.valorCents)}`);
-  if (n.novaEtapa) out.push(`etapa nova no cronograma: "${n.novaEtapa.nome}" (${n.novaEtapa.dias} dia(s))`);
-  if (n.diasExtra > 0) out.push(`mais ${n.diasExtra} dia(s) de prazo`);
-  if (n.novoPrometido) out.push(`nova data de entrega: ${dataBr(n.novoPrometido)}`);
-  if (n.tirarEtapas.length) out.push(`sai do cronograma: ${n.tirarEtapas.map((e) => e.nome).join(', ')}`);
+  if (n.valorCents > 0) out.push(`追加 ${reais(n.valorCents)}${n.vencimento ? `，到期日 ${dataBr(n.vencimento)}` : ''}`);
+  if (n.valorCents < 0) out.push(`折扣 ${reais(-n.valorCents)}`);
+  if (n.novaEtapa) out.push(`计划中新增阶段：“${n.novaEtapa.nome}”（${n.novaEtapa.dias} 天）`);
+  if (n.diasExtra > 0) out.push(`期限增加 ${n.diasExtra} 天`);
+  if (n.novoPrometido) out.push(`新交付日期：${dataBr(n.novoPrometido)}`);
+  if (n.tirarEtapas.length) out.push(`移出计划：${n.tirarEtapas.map((e) => e.nome).join('、')}`);
   return out;
 }
 
@@ -141,40 +141,40 @@ function limpar(corpo, atual = null) {
   const v = (k, d) => (corpo?.[k] !== undefined ? corpo[k] : d);
   const tipo = TIPOS_DE_NEGOCIACAO[v('tipo', atual?.tipo)] ? v('tipo', atual?.tipo) : 'outro';
   const titulo = String(v('titulo', atual?.titulo) || '').trim().slice(0, 160);
-  if (!titulo) throw erro(400, 'Dê um título (ex.: "Tradução do site para inglês").');
+  if (!titulo) throw erro(400, '请填写标题（例如：“网站英文翻译”）。');
   const clienteId = atual?.cliente_id || String(corpo?.cliente_id || '');
-  if (!db.prepare('SELECT 1 FROM contacts WHERE id = ?').get(clienteId)) throw erro(400, 'Escolha o cliente.');
+  if (!db.prepare('SELECT 1 FROM contacts WHERE id = ?').get(clienteId)) throw erro(400, '请选择客户。');
   const processoId = v('processo_id', atual?.processo_id) || null;
   if (processoId) {
     const p = db.prepare('SELECT cliente_id, status FROM processos WHERE id = ?').get(processoId);
-    if (!p || p.cliente_id !== clienteId) throw erro(400, 'Processo não é deste cliente.');
+    if (!p || p.cliente_id !== clienteId) throw erro(400, '该流程不属于此客户。');
   }
   let contratoId = v('contrato_id', atual?.contrato_id) || null;
   if (!contratoId && processoId) contratoId = db.prepare('SELECT contrato_id FROM processos WHERE id = ?').get(processoId)?.contrato_id || null;
-  if (contratoId && db.prepare('SELECT contact_id FROM fin_contracts WHERE id = ?').get(contratoId)?.contact_id !== clienteId) throw erro(400, 'Contrato não é deste cliente.');
+  if (contratoId && db.prepare('SELECT contact_id FROM fin_contracts WHERE id = ?').get(contratoId)?.contact_id !== clienteId) throw erro(400, '该合同不属于此客户。');
   const valor = Math.round(Number(v('valor_cents', atual?.valor_cents) || 0));
-  if (!Number.isFinite(valor) || Math.abs(valor) > 1e11) throw erro(400, 'Valor inválido.');
+  if (!Number.isFinite(valor) || Math.abs(valor) > 1e11) throw erro(400, '金额无效。');
   const vencimento = v('vencimento', atual?.vencimento) || null;
-  if (vencimento && !dataValida(vencimento)) throw erro(400, 'Vencimento inválido.');
+  if (vencimento && !dataValida(vencimento)) throw erro(400, '到期日无效。');
   const ne = v('nova_etapa', parse(atual?.nova_etapa_json, null));
   let novaEtapa = null;
   if (ne && String(ne.nome || '').trim()) {
     const dias = Math.round(Number(ne.dias));
-    if (!Number.isInteger(dias) || dias < 0 || dias > 3650) throw erro(400, 'Dias da etapa nova: 0 a 3650.');
+    if (!Number.isInteger(dias) || dias < 0 || dias > 3650) throw erro(400, '新阶段天数：0 到 3650。');
     novaEtapa = { nome: String(ne.nome).trim().slice(0, 120), dias };
   }
   const diasExtra = Math.round(Number(v('dias_extra', atual?.dias_extra) || 0));
-  if (!Number.isInteger(diasExtra) || diasExtra < 0 || diasExtra > 3650) throw erro(400, 'Dias a mais: 0 a 3650.');
+  if (!Number.isInteger(diasExtra) || diasExtra < 0 || diasExtra > 3650) throw erro(400, '增加天数：0 到 3650。');
   const novoPrometido = v('novo_prometido', atual?.novo_prometido) || null;
-  if (novoPrometido && !dataValida(novoPrometido)) throw erro(400, 'Nova data prometida inválida.');
+  if (novoPrometido && !dataValida(novoPrometido)) throw erro(400, '新承诺日期无效。');
   const tirar = [...new Set((v('tirar_etapas', parse(atual?.tirar_etapas_json, [])) || []).map(String))].slice(0, 50);
-  if ((novaEtapa || diasExtra || novoPrometido || tirar.length) && !processoId) throw erro(400, 'Para mexer no cronograma, escolha o processo.');
+  if ((novaEtapa || diasExtra || novoPrometido || tirar.length) && !processoId) throw erro(400, '要调整计划，请先选择流程。');
   for (const id of tirar) {
     const e = db.prepare('SELECT status FROM processo_etapas WHERE id = ? AND processo_id = ?').get(id, processoId);
-    if (!e) throw erro(400, 'Etapa para tirar não é deste processo.');
-    if (['concluida', 'pulada'].includes(e.status)) throw erro(400, 'Só sai do cronograma etapa que ainda não terminou.');
+    if (!e) throw erro(400, '要移除的阶段不属于此流程。');
+    if (['concluida', 'pulada'].includes(e.status)) throw erro(400, '只有尚未结束的阶段才能移出计划。');
   }
-  if (!valor && !novaEtapa && !diasExtra && !novoPrometido && !tirar.length) throw erro(400, 'A negociação precisa mudar algo: valor, prazo ou cronograma.');
+  if (!valor && !novaEtapa && !diasExtra && !novoPrometido && !tirar.length) throw erro(400, '商机必须包含变更：金额、期限或计划。');
   return {
     tipo, titulo, clienteId, processoId, contratoId, valor, vencimento, novaEtapa, diasExtra, novoPrometido, tirar,
     descricao: String(v('descricao', atual?.descricao) || '').trim().slice(0, 2000),
@@ -190,14 +190,14 @@ export function criarNegociacao(corpo, autor = {}, { origem = 'equipe' } = {}) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'rascunho', ?, ?, ?)`
   ).run(id, numero, d.clienteId, d.processoId, d.contratoId, d.tipo, d.titulo, d.descricao, d.valor, d.vencimento, d.novaEtapa ? JSON.stringify(d.novaEtapa) : null, d.diasExtra, d.novoPrometido, JSON.stringify(d.tirar), origem, autor.autorNome || '', new Date().toISOString());
   const n = lerNegociacao(id);
-  registrarEvento({ clienteId: d.clienteId, entidade: { tipo: 'negociacao', id }, tipo: 'negociacao.criada', resumo: `Negociação ${numero} (${n.tipoNome}): ${n.titulo} · ${efeitosEmTexto(n).join('; ')}`, autor });
+  registrarEvento({ clienteId: d.clienteId, entidade: { tipo: 'negociacao', id }, tipo: 'negociacao.criada', resumo: `商机 ${numero}（${n.tipoNome}）：${n.titulo} · ${efeitosEmTexto(n).join('；')}`, autor });
   if (d.processoId) ligar({ origem: { tipo: 'processo', id: d.processoId }, destino: { tipo: 'negociacao', id }, relacao: 'gerou', autor });
   return n;
 }
 
 export function editarNegociacao(id, corpo) {
   const atual = ler(id);
-  if (atual.status !== 'rascunho') throw erro(409, 'Só um rascunho muda. Se já foi enviada, cancele e faça outra.');
+  if (atual.status !== 'rascunho') throw erro(409, '只有草稿可以修改。已发送的请取消后重新创建。');
   const d = limpar({ ...corpo, cliente_id: atual.cliente_id }, atual);
   db.prepare(
     'UPDATE negociacoes SET tipo = ?, titulo = ?, descricao = ?, processo_id = ?, contrato_id = ?, valor_cents = ?, vencimento = ?, nova_etapa_json = ?, dias_extra = ?, novo_prometido = ?, tirar_etapas_json = ? WHERE id = ?'
@@ -208,11 +208,11 @@ export function editarNegociacao(id, corpo) {
 export function mensagemDaNegociacao(n, cliente, url) {
   const nome = String(cliente.name || '').split(/\s+/)[0];
   return [
-    `Oi ${nome}! Segue a proposta de ajuste ${n.numero}${n.processo ? ` (${n.processo.numero} · ${n.processo.titulo})` : ''}:`,
+    `您好 ${nome}！以下是调整提案 ${n.numero}${n.processo ? `（${n.processo.numero} · ${n.processo.titulo}）` : ''}：`,
     `*${n.titulo}*${n.descricao ? `\n${n.descricao}` : ''}`,
     ...efeitosEmTexto(n).map((e) => `• ${e}`),
-    url ? `\nVeja e responda por aqui: ${url}` : '',
-    `Ou responda *ACEITO* ou *RECUSO* nesta conversa.`,
+    url ? `\n点击查看并回复：${url}` : '',
+    `或在此对话中回复 *ACEITO*（接受）或 *RECUSO*（拒绝）。`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -220,27 +220,27 @@ export function mensagemDaNegociacao(n, cliente, url) {
 
 export async function enviarNegociacao(id, req) {
   const r = ler(id);
-  if (!['rascunho', 'enviada'].includes(r.status)) throw erro(409, 'Esta negociação já foi decidida.');
+  if (!['rascunho', 'enviada'].includes(r.status)) throw erro(409, '该商机已作出决定。');
   const n = formatar(r);
   const cliente = db.prepare('SELECT id, name, phone FROM contacts WHERE id = ?').get(r.cliente_id);
   const token = criarLink({ tipo: 'negociacao', refId: id, clienteId: r.cliente_id });
   const url = urlDoLink(token, req);
   const autor = autorDaRequisicao(req);
-  const wa = await mandarAoCliente(cliente, mensagemDaNegociacao(n, cliente, url), { quem: `Negociação · ${autor.autorNome || 'Equipe'}`, meta: { negociacaoId: id } });
+  const wa = await mandarAoCliente(cliente, mensagemDaNegociacao(n, cliente, url), { quem: `商机 · ${autor.autorNome || '团队'}`, meta: { negociacaoId: id } });
   db.prepare("UPDATE negociacoes SET status = 'enviada', enviada_em = ? WHERE id = ?").run(new Date().toISOString(), id);
-  registrarEvento({ clienteId: r.cliente_id, entidade: { tipo: 'negociacao', id }, tipo: 'negociacao.enviada', resumo: `Negociação ${r.numero} enviada ao cliente${wa?.sent ? '' : ' (WhatsApp não enviou: ficou na conversa)'}`, autor });
+  registrarEvento({ clienteId: r.cliente_id, entidade: { tipo: 'negociacao', id }, tipo: 'negociacao.enviada', resumo: `商机 ${r.numero} 已发送给客户${wa?.sent ? '' : '（WhatsApp 未发送：已留在对话中）'}`, autor });
   return { negociacao: lerNegociacao(id), enviado: Boolean(wa?.sent), link: url, motivo: wa?.reason || null };
 }
 
 /** Aplica os efeitos de uma negociação aceita. Roda dentro da transação de decidir. */
 function aplicar(r, autor) {
   const efeitos = [];
-  const motivo = `Negociação ${r.numero} aceita pelo cliente: ${r.titulo}`;
+  const motivo = `客户已接受商机 ${r.numero}：${r.titulo}`;
   if (r.valor_cents > 0) {
     const criado = createFinancialEntry(
       {
         entry_type: 'income',
-        title: `Aditivo ${r.numero}: ${r.titulo}`.slice(0, 200),
+        title: `补充协议 ${r.numero}：${r.titulo}`.slice(0, 200),
         description: motivo,
         amount_cents: r.valor_cents,
         due_date: r.vencimento || somarCorridos(localDate(), 7),
@@ -261,7 +261,7 @@ function aplicar(r, autor) {
         } catch {}
       }
       ligar({ origem: { tipo: 'negociacao', id: r.id }, destino: { tipo: 'parcela', id: e.id }, relacao: 'gerou', autor });
-      efeitos.push({ tipo: 'parcela', id: e.id, texto: `parcela de ${reais(r.valor_cents)} a receber` });
+      efeitos.push({ tipo: 'parcela', id: e.id, texto: `应收分期 ${reais(r.valor_cents)}` });
     }
   }
   if (r.valor_cents < 0) {
@@ -274,30 +274,30 @@ function aplicar(r, autor) {
       )
       .all(...[r.cliente_id, ...(r.contrato_id ? [r.contrato_id] : [])])
       .find((e) => Number(e.amount_cents) - Number(e.discount_cents || 0) - Number(e.paid_cents || 0) >= desconto);
-    if (!alvo) throw erro(409, `Nenhuma parcela em aberto comporta o desconto de ${reais(desconto)}. Lance o desconto no Financeiro e registre a negociação sem valor.`);
+    if (!alvo) throw erro(409, `没有可容纳 ${reais(desconto)} 折扣的未结分期。请在财务中登记折扣，并按无金额方式记录商机。`);
     db.prepare('UPDATE fin_entries SET discount_cents = discount_cents + ?, updated_at = ? WHERE id = ?').run(desconto, new Date().toISOString(), alvo.id);
     ligar({ origem: { tipo: 'negociacao', id: r.id }, destino: { tipo: 'parcela', id: alvo.id }, relacao: 'descontou', autor });
-    efeitos.push({ tipo: 'desconto', id: alvo.id, texto: `desconto de ${reais(desconto)} na parcela de ${dataBr(alvo.due_date)}` });
+    efeitos.push({ tipo: 'desconto', id: alvo.id, texto: `${dataBr(alvo.due_date)} 分期折扣 ${reais(desconto)}` });
   }
   if (r.processo_id) {
     const novaEtapa = parse(r.nova_etapa_json, null);
     if (novaEtapa) {
       adicionarEtapa(r.processo_id, { nome: novaEtapa.nome, duracao_dias: novaEtapa.dias, motivo }, autor);
-      efeitos.push({ tipo: 'etapa', texto: `etapa "${novaEtapa.nome}" no cronograma` });
+      efeitos.push({ tipo: 'etapa', texto: `计划中新增阶段“${novaEtapa.nome}”` });
     }
     for (const etapaId of parse(r.tirar_etapas_json, [])) {
       const e = db.prepare('SELECT nome, status FROM processo_etapas WHERE id = ?').get(etapaId);
       if (!e || ['concluida', 'pulada'].includes(e.status)) continue;
       acaoNaEtapa(r.processo_id, etapaId, { acao: 'pular', motivo }, autor);
-      efeitos.push({ tipo: 'etapa_fora', texto: `"${e.nome}" saiu do cronograma` });
+      efeitos.push({ tipo: 'etapa_fora', texto: `“${e.nome}”已移出计划` });
     }
     if (r.dias_extra > 0) {
       const alvo = estenderPorNegociacao(r.processo_id, r.dias_extra, motivo, autor);
-      efeitos.push({ tipo: 'prazo', texto: `"${alvo.nome}" ganhou ${r.dias_extra} dia(s)` });
+      efeitos.push({ tipo: 'prazo', texto: `“${alvo.nome}”顺延 ${r.dias_extra} 天` });
     }
     if (r.novo_prometido) {
       prometerPorNegociacao(r.processo_id, r.novo_prometido, motivo, autor);
-      efeitos.push({ tipo: 'prometido', texto: `nova data prometida: ${dataBr(r.novo_prometido)}` });
+      efeitos.push({ tipo: 'prometido', texto: `新承诺日期：${dataBr(r.novo_prometido)}` });
     }
   }
   // Contrato: versão nova do escopo (a anterior fica guardada).
@@ -315,7 +315,7 @@ function aplicar(r, autor) {
       ult?.limite_ajustes ?? null, r.novo_prometido || ult?.prazo_comprometido || '', motivo, autor.autorId || null, autor.autorNome || '', new Date().toISOString()
     );
     if (r.novo_prometido) db.prepare('UPDATE fin_contracts SET prazo_comprometido = ? WHERE id = ?').run(r.novo_prometido, r.contrato_id);
-    efeitos.push({ tipo: 'escopo', texto: `escopo do contrato na versão ${(ult?.versao || 0) + 1}` });
+    efeitos.push({ tipo: 'escopo', texto: `合同范围版本 ${(ult?.versao || 0) + 1}` });
   }
   return efeitos;
 }
@@ -326,14 +326,14 @@ export function decidirNegociacao(id, { decisao, canal = 'equipe', quem = '', mo
   // A equipe registrando o "sim" no lugar do cliente: quem registra precisa poder fazer o que o
   // aceite faz. Sem isto, o financeiro mudava a data prometida sem "mudar prazo prometido".
   if (decisao === 'aceita' && canal === 'equipe') {
-    if (r.novo_prometido && !podePrometido) throw erro(403, 'Registrar o aceite de uma nova data prometida pede a permissão "mudar prazo prometido".');
+    if (r.novo_prometido && !podePrometido) throw erro(403, '登记新承诺日期的接受需要“修改承诺期限”权限。');
     const mexeNoCronograma = r.nova_etapa_json || Number(r.dias_extra) > 0 || (() => { try { return JSON.parse(r.tirar_etapas_json || '[]').length > 0; } catch { return false; } })();
-    if (mexeNoCronograma && !podeProcesso) throw erro(403, 'Registrar o aceite que mexe no cronograma pede editar Processos.');
+    if (mexeNoCronograma && !podeProcesso) throw erro(403, '登记涉及计划变更的接受需要流程编辑权限。');
   }
-  if (!['rascunho', 'enviada'].includes(r.status)) throw erro(409, `Esta negociação já está ${STATUS[r.status].toLowerCase()}.`);
-  if (!['aceita', 'recusada', 'cancelada'].includes(decisao)) throw erro(400, 'Decisão inválida.');
-  if (decisao === 'cancelada' && canal !== 'equipe') throw erro(400, 'Só a equipe cancela.');
-  if (decisao === 'aceita' && r.status === 'rascunho' && canal !== 'equipe') throw erro(409, 'A negociação ainda não foi enviada.');
+  if (!['rascunho', 'enviada'].includes(r.status)) throw erro(409, `该商机当前状态为${STATUS[r.status]}。`);
+  if (!['aceita', 'recusada', 'cancelada'].includes(decisao)) throw erro(400, '决定无效。');
+  if (decisao === 'cancelada' && canal !== 'equipe') throw erro(400, '只有团队可以取消。');
+  if (decisao === 'aceita' && r.status === 'rascunho' && canal !== 'equipe') throw erro(409, '该商机尚未发送。');
   const t = new Date().toISOString();
   const quemDecidiu = String(quem || autor.autorNome || '').slice(0, 120);
   db.exec('BEGIN IMMEDIATE');
@@ -343,12 +343,12 @@ export function decidirNegociacao(id, { decisao, canal = 'equipe', quem = '', mo
     db.prepare('UPDATE negociacoes SET status = ?, decidida_em = ?, canal_decisao = ?, decidido_por = ?, motivo_recusa = ?, efeitos_json = ? WHERE id = ?').run(
       decisao, t, canal, quemDecidiu, decisao === 'aceita' ? null : String(motivo || '').slice(0, 500) || null, JSON.stringify(efeitos), id
     );
-    const verbo = { aceita: 'aceita', recusada: 'recusada', cancelada: 'cancelada pela equipe' }[decisao];
+    const verbo = { aceita: '已接受', recusada: '已拒绝', cancelada: '已由团队取消' }[decisao];
     registrarEvento({
       clienteId: r.cliente_id,
       entidade: { tipo: 'negociacao', id },
       tipo: `negociacao.${decisao}`,
-      resumo: `Negociação ${r.numero} ${verbo}${canal !== 'equipe' ? ` pelo cliente (${CANAIS[canal]})` : quemDecidiu && decisao !== 'cancelada' ? ` (${CANAIS.equipe}: ${quemDecidiu})` : ''}${efeitos.length ? `: ${efeitos.map((e) => e.texto).join('; ')}` : ''}`,
+      resumo: `商机 ${r.numero} ${verbo}${canal !== 'equipe' ? `（客户，渠道：${CANAIS[canal]}）` : quemDecidiu && decisao !== 'cancelada' ? `（${CANAIS.equipe}：${quemDecidiu}）` : ''}${efeitos.length ? `：${efeitos.map((e) => e.texto).join('；')}` : ''}`,
       motivo: motivo || null,
       depois: { efeitos },
       autor,
@@ -362,7 +362,7 @@ export function decidirNegociacao(id, { decisao, canal = 'equipe', quem = '', mo
   if (decisao !== 'cancelada') {
     const proc = r.processo_id ? db.prepare('SELECT responsavel_id FROM processos WHERE id = ?').get(r.processo_id) : null;
     const cliente = db.prepare('SELECT name FROM contacts WHERE id = ?').get(r.cliente_id);
-    criarAviso({ chave: `negociacao:${id}:${decisao}`, tipo: 'negociacao', titulo: `${decisao === 'aceita' ? 'Aceitou' : 'Recusou'}: ${cliente?.name} › ${r.titulo}`, texto: `${r.numero}${efeitos.length ? ` · ${efeitos.map((e) => e.texto).join('; ')}` : ''}${motivo ? ` · ${motivo}` : ''}`, clienteId: r.cliente_id, processoId: r.processo_id, responsavelId: proc?.responsavel_id || null });
+    criarAviso({ chave: `negociacao:${id}:${decisao}`, tipo: 'negociacao', titulo: `${decisao === 'aceita' ? '已接受' : '已拒绝'}：${cliente?.name} › ${r.titulo}`, texto: `${r.numero}${efeitos.length ? ` · ${efeitos.map((e) => e.texto).join('；')}` : ''}${motivo ? ` · ${motivo}` : ''}`, clienteId: r.cliente_id, processoId: r.processo_id, responsavelId: proc?.responsavel_id || null });
   }
   return lerNegociacao(id);
 }
@@ -383,13 +383,13 @@ aoResponderAoSistema(({ contactId, texto }) => {
   if (!r) return null;
   try {
     const motivo = recusa ? String(texto).replace(/^\s*(recuso|recusamos|n[ãa]o aceito)[\s,.:;!-]*/i, '').trim().slice(0, 300) : '';
-    const n = decidirNegociacao(r.id, { decisao: aceita ? 'aceita' : 'recusada', canal: 'whatsapp', quem: 'cliente', motivo }, { autorNome: 'Cliente (WhatsApp)', origem: 'cliente' });
+    const n = decidirNegociacao(r.id, { decisao: aceita ? 'aceita' : 'recusada', canal: 'whatsapp', quem: 'cliente', motivo }, { autorNome: '客户（WhatsApp）', origem: 'cliente' });
     return {
       tipo: `negociacao.${n.status}`,
-      resposta: aceita ? `Combinado! Registramos o aceite de "${r.titulo}" (${r.numero}). ✅` : `Tudo bem, registramos que você não aceitou "${r.titulo}" (${r.numero}). A equipe vai falar com você.`,
+      resposta: aceita ? `好的！已登记您接受“${r.titulo}”（${r.numero}）。✅` : `好的，已登记您未接受“${r.titulo}”（${r.numero}）。团队会与您联系。`,
     };
   } catch (e) {
-    return { tipo: 'negociacao.erro', resposta: `Recebemos sua resposta sobre ${r.numero}, mas não deu para registrar sozinho (${e.message}). A equipe vai confirmar com você.` };
+    return { tipo: 'negociacao.erro', resposta: `已收到您关于 ${r.numero} 的回复，但未能自动登记（${e.message}）。团队会与您确认。` };
   }
 });
 
@@ -398,7 +398,7 @@ export function registerNegociacoesRoutes(app) {
     try {
       res.status(status).json(await fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha na negociação.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '商机操作失败。' });
     }
   };
   app.get('/api/negociacoes', (req, res) => responder(res, () => ({ negociacoes: listarNegociacoes({ clienteId: req.query.cliente || null, status: req.query.status || null }), tipos: TIPOS_DE_NEGOCIACAO })));

@@ -15,34 +15,34 @@ import { db, uid, aoAbrirUnidade } from './db.mjs';
 
 export const CONSULT_METHOD = {
   version: 1,
-  name: 'Consulta · método operacional',
+  name: '咨询 · 运营方法',
   steps: [
-    { id: 'entender', label: 'Entender', do: 'Corrige typo, extrai assunto, decide intent.' },
-    { id: 'lembrar', label: 'Lembrar', do: 'Olha conhecimento salvo, CRM e marcas locais.' },
-    { id: 'rotear', label: 'Rotear', do: 'Atalho duro (CNPJ/CEP/processo) ou who_is/site.' },
-    { id: 'buscar', label: 'Buscar', do: 'Camadas: local → wiki → DNS/site → GitHub → web.' },
-    { id: 'montar', label: 'Montar', do: 'Board com entidade; senão resposta curta.' },
-    { id: 'agir', label: 'Agir', do: 'Lead, esteira, copiar, abrir ficha.' },
-    { id: 'falhar', label: 'Falhar bem', do: 'Zero achado → frase zoada + reformula.' },
-    { id: 'aprender', label: 'Aprender', do: 'Usuário salva o que a busca descobriu.' },
+    { id: 'entender', label: '理解', do: '纠正拼写、提取主题、判断意图。' },
+    { id: 'lembrar', label: '回忆', do: '查看已保存的知识、CRM 和本地品牌。' },
+    { id: 'rotear', label: '路由', do: '直达捷径（统一社会信用代码/邮编/案件）或 who_is/网站。' },
+    { id: 'buscar', label: '搜索', do: '分层：本地 → wiki → DNS/网站 → GitHub → 网络。' },
+    { id: 'montar', label: '组装', do: '有实体时生成看板，否则简短回答。' },
+    { id: 'agir', label: '执行', do: '线索、推进漏斗、复制、打开档案。' },
+    { id: 'falhar', label: '优雅失败', do: '毫无结果 → 俏皮话 + 请换个问法。' },
+    { id: 'aprender', label: '学习', do: '用户保存搜索发现的结果。' },
   ],
 };
 
 const MISS_LINES = [
-  'Lá ele. Não achei isso.',
-  'Chefe… isso aí não pingou em lugar nenhum.',
-  'Zero. Formule melhor essa pergunta ae.',
-  'Não encontrei. Joga de novo com CNPJ, domínio ou nome mais seco.',
-  'Caiu no vazio. Reformula pra mim.',
-  'Não rolou. Me dá um gancho: site, CNPJ, processo…',
-  'Busquei e deu mole. Tenta outra formulação.',
-  'Oxe, não achei ficha. Manda o domínio ou o CNPJ.',
+  '哎哟，这个没找到。',
+  '老板……这个哪儿都没搜到。',
+  '零结果。把问题问得更好一点吧。',
+  '没找到。试试带上统一社会信用代码、域名或更精确的名称再问。',
+  '落空了。帮我换个说法吧。',
+  '没成功。给我个线索：网站、统一社会信用代码、案件……',
+  '搜了也没搜到。换个说法试试。',
+  '咦，没找到档案。发个域名或统一社会信用代码吧。',
 ];
 
 const MISS_NUDGES = [
-  'Ex: `quem é a Korely` · `domínio notholy.com` · `CNPJ 00.000.000/0001-91`.',
-  'Nome sozinho às vezes não basta. Site ou CNPJ fecha.',
-  'Pergunta torta eu engulo; pergunta vazia eu devolvo.',
+  '例：`quem é a Korely` · `domínio notholy.com` · `CNPJ 00.000.000/0001-91`。',
+  '只有名称有时不够。带上网站或统一社会信用代码会更准。',
+  '问得歪我能咽下，问得空我只能退回。',
 ];
 
 function fold(s) {
@@ -132,7 +132,7 @@ export function listKnowledge(limit = 40) {
 export function saveKnowledge({ name, blurb = '', site = '', tags = [], payload = {} }) {
   const key = knowledgeKey(name);
   if (!key || !String(name || '').trim()) {
-    return { ok: false, error: 'Falta o nome pra salvar.' };
+    return { ok: false, error: '缺少要保存的名称。' };
   }
   const now = new Date().toISOString();
   const existing = db.prepare('SELECT id, hits FROM consult_knowledge WHERE key = ?').get(key);
@@ -190,18 +190,18 @@ export function deleteKnowledge(idOrKey) {
 
 /** Frase zoada + pedido de reformular — método passo 7 */
 export function missAnswer(subject = '', { tried = [] } = {}) {
-  const who = subject ? `**${subject}**` : 'isso';
+  const who = subject ? `**${subject}**` : '这个';
   return {
     ok: true,
-    title: 'Não achei',
-    answer: [pick(MISS_LINES), `Sobre ${who}.`, tried.length ? `Tentei: ${tried.join(' · ')}.` : null, pick(MISS_NUDGES)]
+    title: '没找到',
+    answer: [pick(MISS_LINES), `关于 ${who}。`, tried.length ? `已尝试：${tried.join(' · ')}。` : null, pick(MISS_NUDGES)]
       .filter(Boolean)
       .join('\n'),
     intent: 'miss',
     suggestions: subject
-      ? [`domínio ${knowledgeKey(subject) || 'empresa'}.com`, `CNPJ de ${subject}`, 'ajuda']
+      ? [`域名 ${knowledgeKey(subject) || '企业'}.com`, `${subject} 的统一社会信用代码`, '帮助']
       : ['ajuda'],
-    followUps: subject ? [`domínio ${knowledgeKey(subject)}.com`, 'Formule com CNPJ'] : ['ajuda'],
+    followUps: subject ? [`域名 ${knowledgeKey(subject)}.com`, '带上统一社会信用代码再问'] : ['帮助'],
     methodStep: 'falhar',
   };
 }
@@ -210,10 +210,10 @@ export function missAnswer(subject = '', { tried = [] } = {}) {
 export function methodRefuse(question, { corrected, from, nudge } = {}) {
   return {
     ok: true,
-    title: 'Lá ele',
+    title: '哎呀',
     answer: [
       pick(MISS_LINES),
-      corrected && from ? `Li como: ${question}` : null,
+      corrected && from ? `我理解为：${question}` : null,
       nudge || pick(MISS_NUDGES),
     ]
       .filter(Boolean)

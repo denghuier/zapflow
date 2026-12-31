@@ -19,35 +19,35 @@ export type Cargo = {
 };
 
 const CORES = ['#16a34a', '#2563eb', '#9333ea', '#ea580c', '#db2777', '#0891b2', '#ca8a04', '#475569', '#dc2626', '#0f766e'];
-const NOME_ACAO: Record<Acao, string> = { ver: 'Ver', criar: 'Criar', editar: 'Editar', apagar: 'Apagar' };
+const NOME_ACAO: Record<Acao, string> = { ver: '查看', criar: '新建', editar: '编辑', apagar: '删除' };
 
 type Rascunho = Omit<Cargo, 'id' | 'criadoPor' | 'pessoas' | 'empresa'> & { id?: string };
 // Os blocos da Minha mesa (mesmos ids de server/mesa.mjs).
 const BLOCOS_MESA: { id: string; nome: string; exige?: string }[] = [
-  { id: 'recepcao', nome: 'Recepção: quem vem hoje', exige: 'agenda' },
-  { id: 'agenda', nome: 'Minha agenda de hoje' },
-  { id: 'conversas', nome: 'Conversas esperando', exige: 'conversas' },
-  { id: 'etapas', nome: 'Minhas etapas e prazos', exige: 'processos' },
-  { id: 'propostas', nome: 'Propostas esperando o cliente', exige: 'propostas' },
-  { id: 'comissoes', nome: 'Minhas comissões' },
-  { id: 'caixa', nome: 'Caixa do dia', exige: 'financeiro' },
-  { id: 'equipe', nome: 'Equipe hoje (precisa gerenciar equipe)' },
-  { id: 'gargalos', nome: 'O que está travando a unidade', exige: 'processos' },
-  { id: 'mural', nome: 'Mural de avisos' },
-  { id: 'horas', nome: 'Minhas horas', exige: 'processos' },
-  { id: 'vendas', nome: 'Vendas do mês e funil', exige: 'funil' },
-  { id: 'cobranca', nome: 'Cobrança: quem deve e o que entra', exige: 'financeiro' },
-  { id: 'atendimento', nome: 'Meu atendimento hoje', exige: 'conversas' },
+  { id: 'recepcao', nome: '前台：今天来访人员', exige: 'agenda' },
+  { id: 'agenda', nome: '我今天的日程' },
+  { id: 'conversas', nome: '等待中的对话', exige: 'conversas' },
+  { id: 'etapas', nome: '我的阶段与期限', exige: 'processos' },
+  { id: 'propostas', nome: '等待客户的提案', exige: 'propostas' },
+  { id: 'comissoes', nome: '我的提成' },
+  { id: 'caixa', nome: '今日现金', exige: 'financeiro' },
+  { id: 'equipe', nome: '今日团队（需要管理团队权限）' },
+  { id: 'gargalos', nome: '门店的阻塞事项', exige: 'processos' },
+  { id: 'mural', nome: '通知公告栏' },
+  { id: 'horas', nome: '我的工时', exige: 'processos' },
+  { id: 'vendas', nome: '本月销售与销售漏斗', exige: 'funil' },
+  { id: 'cobranca', nome: '收款：谁欠款及待收款项', exige: 'financeiro' },
+  { id: 'atendimento', nome: '我今天的接待', exige: 'conversas' },
 ];
 
 const vazio = (empresaId: string | null, nivel = 5): Rascunho => ({ nome: '', icone: 'briefcase', cor: CORES[1], descricao: '', empresaId, permissoes: { modulos: { painel: ['ver'] }, especiais: [], cards: [], alcance: {}, nivel, verValores: true } });
 
 const ALCANCES: { id: Alcance; nome: string; ajuda: string }[] = [
-  { id: 'meus', nome: 'Só os meus', ajuda: 'Só o que é da pessoa: clientes da carteira dela, conversas que ela atende, processos que ela toca.' },
-  { id: 'equipe', nome: 'Minha equipe', ajuda: 'O dela e o de quem está abaixo dela na hierarquia, nesta unidade.' },
-  { id: 'unidade', nome: 'Unidade toda', ajuda: 'Tudo da unidade.' },
+  { id: 'meus', nome: '仅本人', ajuda: '仅该人员自己的内容：客户池中的客户、她接待的对话、她跟进的流程。' },
+  { id: 'equipe', nome: '我的团队', ajuda: '她本人及本门店中她直属下级的内容。' },
+  { id: 'unidade', nome: '整个门店', ajuda: '门店的全部内容。' },
 ];
-const NOME_ALCANCE: Record<Alcance, string> = { meus: 'Só os meus', equipe: 'Equipe', unidade: 'Unidade' };
+const NOME_ALCANCE: Record<Alcance, string> = { meus: '仅本人', equipe: '团队', unidade: '门店' };
 /** Alcance que vale de fato (as ações especiais antigas ainda abrem a unidade). */
 function alcanceEfetivo(p: Permissoes, mod: string): Alcance {
   if (mod === 'conversas') return p.especiais.includes('ver_todas_conversas') ? 'unidade' : p.alcance?.conversas === 'equipe' ? 'equipe' : 'meus';
@@ -78,9 +78,9 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
   const padraoEmpresa = soDaUnidade || !eu.dono ? empresasDoCargo[0]?.id || null : null;
   // Grupos: os da rede primeiro, depois cada empresa.
   const grupos = [
-    { id: '', titulo: 'Da rede', sub: 'Valem em todas as empresas. Só o dono cria e muda.', itens: cargos.filter((c) => !c.empresaId) },
+    { id: '', titulo: '连锁网络', sub: '适用于所有企业。仅所有者可创建和修改。', itens: cargos.filter((c) => !c.empresaId) },
     ...rede.empresas
-      .map((e) => ({ id: e.id, titulo: e.nome, sub: 'Valem só nas unidades desta empresa.', itens: cargos.filter((c) => c.empresaId === e.id) }))
+      .map((e) => ({ id: e.id, titulo: e.nome, sub: '仅适用于该企业的门店。', itens: cargos.filter((c) => c.empresaId === e.id) }))
       .filter((g) => g.itens.length),
   ];
   const cat = eu.catalogo;
@@ -147,7 +147,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
       if (editando.id) await chamarRede(`/api/rede/cargos/${editando.id}`, 'PATCH', corpo);
       else await chamarRede('/api/rede/cargos', 'POST', corpo);
       await recarregar();
-      onToast(editando.id ? 'Cargo atualizado.' : 'Cargo criado.');
+      onToast(editando.id ? '职位已更新。' : '职位已创建。');
       setEditando(null);
     } catch (err) {
       setErro((err as Error).message);
@@ -163,7 +163,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
       const r = await fetch('/api/rede/pessoas');
       const pessoas: { id: string; ativo: boolean; dono: boolean; editavel: boolean; acessos: { cargoId: string }[] }[] = (await r.json()).pessoas || [];
       const p = pessoas.find((x) => x.ativo && !x.dono && x.editavel && x.acessos.some((a) => a.cargoId === c.id));
-      if (!p) throw new Error(`Ninguém com o cargo "${c.nome}" que você possa ver.`);
+      if (!p) throw new Error(`没有你能查看的职位“${c.nome}”的人员。`);
       await iniciarVerComo(p.id);
     } catch (err) {
       setErro((err as Error).message);
@@ -175,7 +175,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
     try {
       await chamarRede(`/api/rede/cargos/${c.id}`, 'DELETE');
       await recarregar();
-      onToast(`Cargo "${c.nome}" apagado.`);
+      onToast(`职位“${c.nome}”已删除。`);
     } catch (err) {
       setErro((err as Error).message);
     }
@@ -184,14 +184,14 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
   return (
     <div className="pg-corpo">
       <div className="pg-barra">
-        <span className="cg-legenda" aria-label="Legenda">
-          <span className="cg-perm n-1"><i aria-hidden><b /><b /><b /></i>só vê</span>
-          <span className="cg-perm n-2"><i aria-hidden><b /><b /><b /></i>cria e edita</span>
-          <span className="cg-perm n-3"><i aria-hidden><b /><b /><b /></i>também apaga</span>
+        <span className="cg-legenda" aria-label="图例">
+          <span className="cg-perm n-1"><i aria-hidden><b /><b /><b /></i>仅查看</span>
+          <span className="cg-perm n-2"><i aria-hidden><b /><b /><b /></i>可新建和编辑</span>
+          <span className="cg-perm n-3"><i aria-hidden><b /><b /><b /></i>也可删除</span>
         </span>
         {!editando && (
           <button className="pg-btn is-primario" type="button" onClick={() => setEditando(vazio(padraoEmpresa, Math.min(nivelMax, Math.max(5, meuNivel + 1))))}>
-            <Plus size={15} /> Novo cargo
+            <Plus size={15} /> 新建职位
           </button>
         )}
       </div>
@@ -207,34 +207,34 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
             <IconeCargo icone={editando.icone} cor={editando.cor} tamanho={48} />
             <div className="rede-form-grade" style={{ flex: 1 }}>
               <label className="rede-campo rede-campo-2">
-                <span>Nome do cargo</span>
-                <input className="input" autoFocus value={editando.nome} placeholder="Ex.: Recepção" onChange={(e) => setEditando({ ...editando, nome: e.target.value })} />
+                <span>职位名称</span>
+                <input className="input" autoFocus value={editando.nome} placeholder="例如：前台" onChange={(e) => setEditando({ ...editando, nome: e.target.value })} />
               </label>
               <label className="rede-campo rede-campo-2">
-                <span>Vale para</span>
+                <span>适用范围</span>
                 {editando.id ? (
-                  <input className="input" disabled value={editando.empresaId ? rede.empresas.find((e) => e.id === editando.empresaId)?.nome || 'Empresa' : 'Toda a rede'} />
+                  <input className="input" disabled value={editando.empresaId ? rede.empresas.find((e) => e.id === editando.empresaId)?.nome || '企业' : '整个连锁网络'} />
                 ) : (
                   <select className="input" value={editando.empresaId || ''} onChange={(e) => setEditando({ ...editando, empresaId: e.target.value || null })}>
-                    {eu.dono && <option value="">Toda a rede (todas as empresas)</option>}
+                    {eu.dono && <option value="">整个连锁网络（所有企业）</option>}
                     {empresasDoCargo.map((e) => (
                       <option key={e.id} value={e.id}>
-                        Só {e.nome}
+                        仅 {e.nome}
                       </option>
                     ))}
                   </select>
                 )}
               </label>
               <label className="rede-campo rede-campo-2">
-                <span>Descrição</span>
-                <input className="input" value={editando.descricao} placeholder="O que essa pessoa faz" onChange={(e) => setEditando({ ...editando, descricao: e.target.value })} />
+                <span>描述</span>
+                <input className="input" value={editando.descricao} placeholder="该人员的职责" onChange={(e) => setEditando({ ...editando, descricao: e.target.value })} />
               </label>
             </div>
           </div>
 
           <div className="rede-campo rede-campo-largo">
-            <span>Ícone</span>
-            <div className="cargo-icones" role="radiogroup" aria-label="Ícone do cargo">
+            <span>图标</span>
+            <div className="cargo-icones" role="radiogroup" aria-label="职位图标">
               {cat.icones.map((nome) => {
                 const Icone = ICONES_DE_CARGO[nome];
                 if (!Icone) return null;
@@ -255,51 +255,51 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
             </div>
           </div>
           <div className="rede-campo rede-campo-largo">
-            <span>Cor</span>
-            <div className="rede-cores" role="radiogroup" aria-label="Cor do cargo">
+            <span>颜色</span>
+            <div className="rede-cores" role="radiogroup" aria-label="职位颜色">
               {CORES.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={editando.cor === c} aria-label={c} className={`rede-cor ${editando.cor === c ? 'on' : ''}`} style={{ background: c }} onClick={() => setEditando({ ...editando, cor: c })} />
               ))}
             </div>
           </div>
 
-          <h4>Hierarquia e valores</h4>
+          <h4>层级与金额</h4>
           <div className="cg-hier">
             <label className="cg-hier-nivel">
-              <span>Nível</span>
+              <span>层级</span>
               <select className="input" value={editando.permissoes.nivel ?? 5} onChange={(e) => setEditando({ ...editando, permissoes: { ...editando.permissoes, nivel: Number(e.target.value) } })}>
                 {Array.from({ length: nivelMax }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n} disabled={n <= meuNivel}>
                     {n}
-                    {n === 1 ? ' · topo' : n === nivelMax ? ' · base' : ''}
-                    {n <= meuNivel ? ' (acima de você)' : ''}
+                    {n === 1 ? ' · 最高' : n === nivelMax ? ' · 最低' : ''}
+                    {n <= meuNivel ? '（高于你）' : ''}
                   </option>
                 ))}
               </select>
-              <small>1 é o topo. Quem tem este cargo só gerencia pessoas e cargos de nível abaixo, e "Minha equipe" é quem está abaixo dele.</small>
+              <small>1 为最高层级。拥有此职位的人只能管理层级更低的人员和职位，“我的团队”即其下级。</small>
             </label>
             <label className="cg-hier-valor">
               <input type="checkbox" checked={editando.permissoes.verValores !== false} onChange={(e) => setEditando({ ...editando, permissoes: { ...editando.permissoes, verValores: e.target.checked } })} />
               <span>
-                <b>Vê valores em R$</b>
-                <small>Desligado: vê pedidos, propostas e contratos, mas os valores saem em branco (também na API).</small>
+                <b>可查看 ¥ 金额</b>
+                <small>关闭后：可查看订单、提案和合同，但金额为空（API 中也一样）。</small>
               </span>
             </label>
           </div>
 
-          <h4>O que este cargo pode fazer, e de quem</h4>
+          <h4>该职位的操作权限及数据范围</h4>
           <div className="cargo-matriz-rolagem">
             <table className="cargo-matriz">
               <thead>
                 <tr>
-                  <th scope="col">Módulo</th>
+                  <th scope="col">模块</th>
                   {cat.acoes.map((a) => (
                     <th key={a} scope="col">
                       {NOME_ACAO[a]}
                     </th>
                   ))}
                   <th scope="col" className="cg-th-alc" title={ALCANCES.map((a) => `${a.nome}: ${a.ajuda}`).join('\n')}>
-                    Vê de quem
+                    可见范围
                   </th>
                 </tr>
               </thead>
@@ -311,7 +311,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
                       <td key={a}>
                         <input
                           type="checkbox"
-                          aria-label={`${NOME_ACAO[a]} em ${m.nome}`}
+                          aria-label={`${NOME_ACAO[a]}：${m.nome}`}
                           checked={Boolean(editando.permissoes.modulos[m.id]?.includes(a))}
                           onChange={() => alternarAcao(m.id, a)}
                         />
@@ -319,7 +319,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
                     ))}
                     <td className="cg-td-alc">
                       {comAlcance.has(m.id) && editando.permissoes.modulos[m.id]?.includes('ver') ? (
-                        <span className="cg-seg" role="radiogroup" aria-label={`De quem vê em ${m.nome}`}>
+                        <span className="cg-seg" role="radiogroup" aria-label={`查看范围 · ${m.nome}`}>
                           {ALCANCES.map((a) => (
                             <button
                               key={a.id}
@@ -335,7 +335,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
                           ))}
                         </span>
                       ) : (
-                        <span className="cg-alc-fixo">{editando.permissoes.modulos[m.id]?.includes('ver') ? 'Unidade' : ''}</span>
+                        <span className="cg-alc-fixo">{editando.permissoes.modulos[m.id]?.includes('ver') ? '门店' : ''}</span>
                       )}
                     </td>
                   </tr>
@@ -344,7 +344,7 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
             </table>
           </div>
 
-          <h4>Ações sensíveis</h4>
+          <h4>敏感操作</h4>
           <div className="cargo-checks">
             {cat.especiais.map((e) => (
               <label key={e.id} className="rede-check">
@@ -354,36 +354,36 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
             ))}
           </div>
 
-          <h4>Cards do painel</h4>
+          <h4>面板卡片</h4>
           <div className="cargo-checks">
             {cat.cards.map((c) => {
               const semModulo = c.exige && !editando.permissoes.modulos[c.exige]?.includes('ver');
               return (
-                <label key={c.id} className="rede-check" title={semModulo ? 'Este card só aparece se o cargo também puder ver o módulo dele.' : undefined}>
+                <label key={c.id} className="rede-check" title={semModulo ? '仅当该职位也能查看对应模块时，此卡片才会显示。' : undefined}>
                   <input type="checkbox" checked={editando.permissoes.cards.includes(c.id)} onChange={() => alternarLista('cards', c.id)} />
                   <span>
                     {c.nome}
-                    {semModulo && <small className="cargo-aviso"> (precisa ver {cat.modulos.find((m) => m.id === c.exige)?.nome})</small>}
+                    {semModulo && <small className="cargo-aviso">（需要查看 {cat.modulos.find((m) => m.id === c.exige)?.nome}）</small>}
                   </span>
                 </label>
               );
             })}
           </div>
 
-          <h4>Minha mesa (tela inicial)</h4>
-          <p className="cargo-ajuda">O que aparece primeiro para quem tem este cargo, nesta ordem. Nada marcado: o ZapFlow escolhe pelo que o cargo faz (recepção, vendas, financeiro, gestão…).</p>
+          <h4>我的工作台（首页）</h4>
+          <p className="cargo-ajuda">拥有此职位的人首先看到的内容，按此顺序排列。未勾选时：ZapFlow 会根据职位职责（前台、销售、财务、管理……）自动选择。</p>
           <div className="cargo-checks cargo-mesa">
             {BLOCOS_MESA.map((b) => {
               const lista = editando.permissoes.mesa || [];
               const pos = lista.indexOf(b.id);
               const semModulo = b.exige && !editando.permissoes.modulos[b.exige]?.includes('ver');
               return (
-                <label key={b.id} className="rede-check" title={semModulo ? 'Só aparece se o cargo também puder ver o módulo.' : undefined}>
+                <label key={b.id} className="rede-check" title={semModulo ? '仅当该职位也能查看该模块时才会显示。' : undefined}>
                   <input type="checkbox" checked={pos >= 0} onChange={() => alternarMesa(b.id)} />
                   <span>
                     {pos >= 0 && <b className="cargo-ordem">{pos + 1}</b>}
                     {b.nome}
-                    {semModulo && <small className="cargo-aviso"> (precisa ver {cat.modulos.find((m) => m.id === b.exige)?.nome})</small>}
+                    {semModulo && <small className="cargo-aviso">（需要查看 {cat.modulos.find((m) => m.id === b.exige)?.nome}）</small>}
                   </span>
                 </label>
               );
@@ -392,10 +392,10 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
 
           <div className="pg-form-acoes">
             <button className="pg-btn" type="button" onClick={() => setEditando(null)}>
-              Cancelar
+              取消
             </button>
             <button className="pg-btn is-primario" type="submit" disabled={ocupado}>
-              {editando.id ? 'Salvar cargo' : 'Criar cargo'}
+              {editando.id ? '保存职位' : '创建职位'}
             </button>
           </div>
         </form>
@@ -403,10 +403,10 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
 
       {!editando && (
         <KpiGrade>
-          <Kpi destaque icon={BriefcaseBusiness} rotulo="Cargos" valor={cargos.length} sub={`${cargos.filter((c) => !c.empresaId).length} da rede · ${cargos.filter((c) => c.empresaId).length} de empresa`} />
-          <Kpi icon={Users} rotulo="Pessoas com cargo" valor={cargos.reduce((t, c) => t + c.pessoas, 0)} />
-          <Kpi icon={ShieldCheck} rotulo="Podem apagar algo" valor={cargos.filter((c) => Object.values(c.permissoes.modulos).some((a) => a.includes('apagar'))).length} sub="cargo(s) com permissão de apagar" />
-          <Kpi icon={UserX} rotulo="Sem ninguém" valor={cargos.filter((c) => !c.pessoas).length} sub="cargo(s) sem pessoa" />
+          <Kpi destaque icon={BriefcaseBusiness} rotulo="职位" valor={cargos.length} sub={`${cargos.filter((c) => !c.empresaId).length} 个连锁网络 · ${cargos.filter((c) => c.empresaId).length} 个企业`} />
+          <Kpi icon={Users} rotulo="有职位的人员" valor={cargos.reduce((t, c) => t + c.pessoas, 0)} />
+          <Kpi icon={ShieldCheck} rotulo="可删除数据" valor={cargos.filter((c) => Object.values(c.permissoes.modulos).some((a) => a.includes('apagar'))).length} sub="有删除权限的职位" />
+          <Kpi icon={UserX} rotulo="无人任职" valor={cargos.filter((c) => !c.pessoas).length} sub="无人员的职位" />
         </KpiGrade>
       )}
 
@@ -426,23 +426,23 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
                     <IconeCargo icone={c.icone} cor={c.cor} tamanho={40} />
                     <span className="cg-card-tit">
                       <strong>{c.nome}</strong>
-                      <small>{c.descricao || 'Sem descrição'}</small>
+                      <small>{c.descricao || '无描述'}</small>
                     </span>
-                    <span className="cg-nivel" title="Nível na hierarquia (1 é o topo)">N{c.permissoes.nivel ?? 5}</span>
+                    <span className="cg-nivel" title="层级（1 为最高）">N{c.permissoes.nivel ?? 5}</span>
                   </header>
                   <div className="cg-como">
                     {(() => {
                       const restritos = mods.filter(([m]) => comAlcance.has(m) && alcanceEfetivo(c.permissoes, m) !== 'unidade');
                       return restritos.length ? (
                         <span>
-                          Vê só {restritos.every(([m]) => alcanceEfetivo(c.permissoes, m) === 'meus') ? 'o seu' : 'o seu e da equipe'} em{' '}
+                          仅可见{restritos.every(([m]) => alcanceEfetivo(c.permissoes, m) === 'meus') ? '本人' : '本人及团队'}的{' '}
                           {restritos.map(([m]) => cat.modulos.find((x) => x.id === m)?.nome || m).join(', ')}
                         </span>
                       ) : (
-                        <span>Vê a unidade toda</span>
+                        <span>可见整个门店</span>
                       );
                     })()}
-                    {c.permissoes.verValores === false && <span className="cg-sem-rs">sem R$</span>}
+                    {c.permissoes.verValores === false && <span className="cg-sem-rs">无 ¥</span>}
                   </div>
                   <div className="cg-perms" title={mods.map(([m, a]) => `${cat.modulos.find((x) => x.id === m)?.nome || m}: ${a.map((x) => NOME_ACAO[x]).join(', ')}`).join('\n')}>
                     {mods.slice(0, 8).map(([m, a]) => (
@@ -452,30 +452,30 @@ export function EquipeCargos({ cargos, recarregar, onToast, soDaUnidade = false 
                       </span>
                     ))}
                     {mods.length > 8 && <span className="cg-perm is-mais">+{mods.length - 8}</span>}
-                    {!mods.length && <span className="cg-vazio">Nenhum módulo liberado</span>}
+                    {!mods.length && <span className="cg-vazio">未开放任何模块</span>}
                   </div>
                   <footer className="cg-card-pe">
                     <span className="cg-meta">
-                      <Users size={13} aria-hidden /> <b className="num">{c.pessoas}</b> {c.pessoas === 1 ? 'pessoa' : 'pessoas'}
+                      <Users size={13} aria-hidden /> <b className="num">{c.pessoas}</b> 人
                       {c.permissoes.especiais.length > 0 && (
                         <>
-                          <KeyRound size={13} aria-hidden /> <b className="num">{c.permissoes.especiais.length}</b> especiais
+                          <KeyRound size={13} aria-hidden /> <b className="num">{c.permissoes.especiais.length}</b> 项特殊权限
                         </>
                       )}
                     </span>
                     {(podeMexer(c) || c.pessoas > 0) && (
                       <span className="cg-acoes">
                         {c.pessoas > 0 && (eu.dono || eu.gerenciaEquipe) && (
-                          <button className="pg-icone" type="button" aria-label={`Ver como ${c.nome}`} title="Ver como alguém deste cargo (só leitura)" onClick={() => verComoCargo(c)}>
+                          <button className="pg-icone" type="button" aria-label={`以 ${c.nome} 身份查看`} title="以该职位人员身份查看（只读）" onClick={() => verComoCargo(c)}>
                             <Eye size={15} />
                           </button>
                         )}
                         {podeMexer(c) && (
                           <>
-                        <button className="pg-icone" type="button" aria-label={`Editar ${c.nome}`} title="Editar cargo" onClick={() => setEditando({ id: c.id, nome: c.nome, icone: c.icone, cor: c.cor, descricao: c.descricao, empresaId: c.empresaId, permissoes: { alcance: {}, nivel: 5, verValores: true, ...c.permissoes } })}>
+                        <button className="pg-icone" type="button" aria-label={`编辑 ${c.nome}`} title="编辑职位" onClick={() => setEditando({ id: c.id, nome: c.nome, icone: c.icone, cor: c.cor, descricao: c.descricao, empresaId: c.empresaId, permissoes: { alcance: {}, nivel: 5, verValores: true, ...c.permissoes } })}>
                           <Pencil size={15} />
                         </button>
-                        <button className="pg-icone" type="button" aria-label={`Apagar ${c.nome}`} disabled={c.pessoas > 0} title={c.pessoas > 0 ? 'Em uso: troque o cargo dessas pessoas antes.' : 'Apagar cargo'} onClick={() => apagar(c)}>
+                        <button className="pg-icone" type="button" aria-label={`删除 ${c.nome}`} disabled={c.pessoas > 0} title={c.pessoas > 0 ? '使用中：请先更换这些人员的职位。' : '删除职位'} onClick={() => apagar(c)}>
                           <Trash2 size={15} />
                         </button>
                           </>

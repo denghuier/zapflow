@@ -256,39 +256,39 @@ export function topBuyers(limit = 15) {
 }
 
 export function formatClientDossier(ctx) {
-  if (!ctx?.contact) return 'Cliente não encontrado na base.';
+  if (!ctx?.contact) return '数据库中未找到该客户。';
   const c = ctx.contact;
   const o = c.origin;
   return lines(
     `**${c.name}** · ${c.stage}${c.niche && c.niche !== 'geral' ? ` · ${c.niche}` : ''}`,
-    c.phone ? `Zap: ${c.phone}` : null,
-    c.email ? `E-mail: ${c.email}` : null,
-    c.doc ? `Doc: ${c.doc}` : null,
-    c.city ? `Cidade: ${c.city}` : null,
-    c.dealValue ? `Negócio: R$ ${c.dealValue.toFixed(2)}` : null,
+    c.phone ? `WhatsApp：${c.phone}` : null,
+    c.email ? `邮箱：${c.email}` : null,
+    c.doc ? `证件：${c.doc}` : null,
+    c.city ? `城市：${c.city}` : null,
+    c.dealValue ? `商机：¥ ${c.dealValue.toFixed(2)}` : null,
     o.source || o.campaign
-      ? `Origem: ${[o.source, o.medium, o.campaign].filter(Boolean).join(' / ') || '—'}`
-      : 'Origem: não atribuída',
-    o.ref ? `Ref rastreio: ${o.ref}` : null,
-    ctx.firstAsk ? `Primeiro pedido: “${String(ctx.firstAsk).slice(0, 140)}”` : null,
-    ctx.agentsTouched.length ? `Agentes: ${ctx.agentsTouched.join(', ')}` : null,
+      ? `来源：${[o.source, o.medium, o.campaign].filter(Boolean).join(' / ') || '—'}`
+      : '来源：未归属',
+    o.ref ? `追踪引用：${o.ref}` : null,
+    ctx.firstAsk ? `首次咨询：“${String(ctx.firstAsk).slice(0, 140)}”` : null,
+    ctx.agentsTouched.length ? `智能体：${ctx.agentsTouched.join(', ')}` : null,
     ctx.stats.messageCount
-      ? `Conversas: ${ctx.stats.messageCount} msgs · última ${c.lastMessageAt || '—'}`
-      : 'Sem mensagens no Inbox',
+      ? `对话：${ctx.stats.messageCount} 条消息 · 最后 ${c.lastMessageAt || '—'}`
+      : '收件箱中暂无消息',
     ctx.orders.length
-      ? `Pedidos: ${ctx.orders
+      ? `订单：${ctx.orders
           .slice(0, 5)
-          .map((x) => `${x.item_name} R$ ${Number(x.total_amount || 0).toFixed(0)} (${x.op_stage})`)
+          .map((x) => `${x.item_name} ¥ ${Number(x.total_amount || 0).toFixed(0)} (${x.op_stage})`)
           .join(' · ')}`
       : null,
-    ctx.revenue ? `Receita em pedidos: R$ ${ctx.revenue.toFixed(2)}` : null,
+    ctx.revenue ? `订单收入：¥ ${ctx.revenue.toFixed(2)}` : null,
     ctx.proposals.length
-      ? `Propostas: ${ctx.proposals.map((p) => `${p.title} (${p.status})`).join(' · ')}`
+      ? `提案：${ctx.proposals.map((p) => `${p.title} (${p.status})`).join(' · ')}`
       : null,
     ctx.meetings.length
-      ? `Agenda: ${ctx.meetings.map((m) => `${m.title} ${m.scheduled_at}`).join(' · ')}`
+      ? `日程：${ctx.meetings.map((m) => `${m.title} ${m.scheduled_at}`).join(' · ')}`
       : null,
-    c.notes ? `Notas: ${String(c.notes).slice(0, 200)}` : null
+    c.notes ? `备注：${String(c.notes).slice(0, 200)}` : null
   );
 }
 
@@ -308,14 +308,14 @@ export function answerCrmIntel(question) {
     intent: 'crm_intel',
     sources: [{ name: 'CRM ZapFlow', note: 'sqlite' }],
     suggestions: extra.suggestions || [
-      'Leads sem resposta',
-      'Campanhas que mais converteram',
-      'Quem comprou mais',
+      '未回复的线索',
+      '转化最多的活动',
+      '购买最多的客户',
     ],
     followUps: extra.followUps || [
-      'Leads sem resposta há 7 dias',
-      'Campanhas x compradores',
-      'Visão geral do funil',
+      '7 天未回复的线索',
+      '活动 x 购买者',
+      '销售漏斗总览',
     ],
     ...extra,
   });
@@ -332,17 +332,17 @@ export function answerCrmIntel(question) {
       .map(([k, v]) => `· ${k}: ${v}`)
       .join('\n');
     return pack(
-      'CRM · visão geral',
+      'CRM · 总览',
       lines(
-        `${snap.totalContacts} contatos na base`,
-        stages || '· (sem estágios)',
-        `${snap.msgCount} mensagens · ${snap.orderCount} pedidos · R$ ${Number(snap.orderSum).toFixed(0)} em pedidos`,
+        `${snap.totalContacts} 个联系人`,
+        stages || '·（无阶段）',
+        `${snap.msgCount} 条消息 · ${snap.orderCount} 笔订单 · 订单合计 ¥ ${Number(snap.orderSum).toFixed(0)}`,
         snap.staleCount
-          ? `${snap.staleCount} leads parados há 7+ dias sem resposta`
-          : 'Nenhum lead parado há 7+ dias (pelo last_message_at)',
+          ? `${snap.staleCount} 个线索已停滞 7+ 天无回复`
+          : '没有停滞 7+ 天的线索（依据 last_message_at）',
         snap.campaigns[0]
-          ? `Top campanha em leads: ${snap.campaigns[0].campaign} (${snap.campaigns[0].leads})`
-          : 'Sem campanhas atribuídas'
+          ? `线索最多的活动：${snap.campaigns[0].campaign}（${snap.campaigns[0].leads}）`
+          : '暂无归属活动'
       )
     );
   }
@@ -357,21 +357,21 @@ export function answerCrmIntel(question) {
     const stale = listStaleLeads(days, 20);
     if (!stale.length) {
       return pack(
-        `Leads · ${days} dias`,
-        `Nenhum lead aberto com última msg/criação há mais de ${days} dias.`
+        `线索 · ${days} 天`,
+        `没有最后消息/创建时间超过 ${days} 天的未关闭线索。`
       );
     }
     return pack(
-      `Leads sem resposta · ${days}d`,
+      `未回复的线索 · ${days}d`,
       lines(
-        `${stale.length} lead(s) sem movimento recente:`,
+        `${stale.length} 个线索近期无进展：`,
         ...stale.map(
           (c) =>
-            `· ${c.name} · ${c.stage} · última ${c.last_message_at || 'criação'} · ${c.origin_campaign || 'sem campanha'}`
+            `· ${c.name} · ${c.stage} · 最后 ${c.last_message_at || '创建'} · ${c.origin_campaign || '无活动'}`
         )
       ),
       {
-        entities: { kind: 'crm_list', name: 'Leads parados', stale },
+        entities: { kind: 'crm_list', name: '停滞线索', stale },
         data: { stale, days },
       }
     );
@@ -393,26 +393,26 @@ export function answerCrmIntel(question) {
     const camps = topCampaigns(12);
     const buyers = topBuyers(8);
     if (!camps.length && !buyers.length) {
-      return pack('Campanhas', 'Sem dados de origem/campanha ou pedidos na base ainda.');
+      return pack('活动', '数据库中暂无来源/活动或订单数据。');
     }
     return pack(
-      'Campanhas × resultado',
+      '活动 × 结果',
       lines(
         camps.length
           ? lines(
-              'Por origem atribuída:',
+              '按已归属来源：',
               ...camps.map(
                 (c) =>
-                  `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · pedidos R$ ${Number(c.orderRevenue).toFixed(0)}`
+                  `· ${c.campaign}：${c.leads} 个线索 · ${c.won} 个已成交 · 订单 ¥ ${Number(c.orderRevenue).toFixed(0)}`
               )
             )
           : null,
         buyers.length
           ? lines(
-              'Quem mais gerou receita (pedidos/fechados):',
+              '收入贡献最多（订单/已成交）：',
               ...buyers.map(
                 (b) =>
-                  `· ${b.name}: R$ ${Number(b.revenue).toFixed(0)}${b.origin_campaign ? ` · campanha ${b.origin_campaign}` : ' · sem campanha'}`
+                  `· ${b.name}：¥ ${Number(b.revenue).toFixed(0)}${b.origin_campaign ? ` · 活动 ${b.origin_campaign}` : ' · 无活动'}`
               )
             )
           : null
@@ -423,13 +423,13 @@ export function answerCrmIntel(question) {
 
   if (/\b(campanhas?|origens?|utm)\b/.test(l) && !/\b(cliente|lead|quem e|quem é)\b/.test(l)) {
     const camps = topCampaigns(15);
-    if (!camps.length) return pack('Campanhas', 'Nenhuma origem/campanha gravada nos contatos.');
+    if (!camps.length) return pack('活动', '联系人中未记录任何来源/活动。');
     return pack(
-      'Campanhas',
+      '活动',
       lines(
         ...camps.map(
           (c) =>
-            `· ${c.campaign}: ${c.leads} leads · ${c.won} fechados · R$ ${Number(c.orderRevenue || c.dealSum || 0).toFixed(0)}`
+            `· ${c.campaign}：${c.leads} 个线索 · ${c.won} 个已成交 · ¥ ${Number(c.orderRevenue || c.dealSum || 0).toFixed(0)}`
         )
       ),
       { data: { campaigns: camps } }
@@ -439,13 +439,13 @@ export function answerCrmIntel(question) {
   // Quem comprou mais
   if (/\b(quem comprou|mais compr|top compr|maiores clientes|melhor cliente)\b/.test(l)) {
     const buyers = topBuyers(12);
-    if (!buyers.length) return pack('Compradores', 'Sem pedidos nem fechados com valor na base.');
+    if (!buyers.length) return pack('购买者', '数据库中暂无订单或有金额的已成交记录。');
     return pack(
-      'Quem comprou mais',
+      '购买最多的客户',
       lines(
         ...buyers.map(
           (b) =>
-            `· ${b.name} · R$ ${Number(b.revenue).toFixed(0)}${b.orders ? ` · ${b.orders} pedido(s)` : ''} · ${b.stage}${b.origin_campaign ? ` · ${b.origin_campaign}` : ''}`
+            `· ${b.name} · ¥ ${Number(b.revenue).toFixed(0)}${b.orders ? ` · ${b.orders} 笔订单` : ''} · ${b.stage}${b.origin_campaign ? ` · ${b.origin_campaign}` : ''}`
         )
       ),
       { data: { buyers } }
@@ -466,20 +466,20 @@ export function answerCrmIntel(question) {
       )
       .all();
     return pack(
-      'Oportunidades',
+      '商机',
       lines(
         hot.length
           ? lines(
-              'Negócios abertos com valor:',
+              '有金额的未关闭商机：',
               ...hot.map(
                 (c) =>
-                  `· ${c.name} · ${c.stage} · R$ ${Number(c.deal_value).toFixed(0)} · ${c.last_message_at || 'sem msg'}`
+                  `· ${c.name} · ${c.stage} · ¥ ${Number(c.deal_value).toFixed(0)} · ${c.last_message_at || '无消息'}`
               )
             )
-          : 'Nenhum deal aberto com valor preenchido.',
+          : '暂无填写了金额的未关闭商机。',
         stale.length
           ? lines(
-              'Parados (5+ dias):',
+              '停滞（5+ 天）：',
               ...stale.slice(0, 8).map((c) => `· ${c.name} · ${c.stage}`)
             )
           : null
@@ -528,11 +528,11 @@ export function answerCrmIntel(question) {
         const more =
           hits.length > 1
             ? lines(
-                'Outros parecidos:',
+                '其他相似联系人：',
                 ...hits.slice(1).map((h) => `· ${h.name} · ${h.stage}`)
               )
             : null;
-        return pack(`Ficha · ${exact.name}`, lines(formatClientDossier(ctx), more), {
+        return pack(`档案 · ${exact.name}`, lines(formatClientDossier(ctx), more), {
           entities: {
             kind: 'contact',
             name: exact.name,
@@ -544,13 +544,13 @@ export function answerCrmIntel(question) {
             name: h.name,
             phone: h.phone,
             stage: h.stage,
-            reason: 'contato na base',
+            reason: '数据库中的联系人',
           })),
           data: { client: ctx },
           actions: [
             {
               id: 'open_inbox',
-              label: 'Abrir conversa',
+              label: '打开对话',
               kind: 'nav',
               href: '#inbox',
               payload: { contactId: exact.id },
@@ -565,7 +565,7 @@ export function answerCrmIntel(question) {
       ) {
         return pack(
           `CRM · ${name}`,
-          `Não achei “${name}” nos contatos. Manda telefone, outro nome, ou CNPJ/domínio se for empresa.`
+          `在联系人中未找到 “${name}”。请提供电话、其他姓名，如果是企业请提供统一社会信用代码/域名。`
         );
       }
     }
@@ -599,16 +599,16 @@ export function answerCrmIntel(question) {
       .all();
     if (!lost.length && !lostMsgs.length) {
       return pack(
-        'Aprendizados · desistências',
-        'Não tem nota nem mensagem de objeção indexável ainda. Quando o Inbox/notas tiverem isso, eu cruzo aqui — sem inventar.'
+        '经验 · 流失原因',
+        '暂无可索引的异议备注或消息。当收件箱/备注中有这些内容时，我会在这里交叉分析——不会凭空编造。'
       );
     }
     return pack(
-      'Sinais de trava',
+      '阻碍信号',
       lines(
         lost.length
           ? lines(
-              'Notas em leads abertos:',
+              '未关闭线索中的备注：',
               ...lost.map(
                 (c) => `· ${c.name} (${c.stage}): ${String(c.notes).slice(0, 120)}`
               )
@@ -616,7 +616,7 @@ export function answerCrmIntel(question) {
           : null,
         lostMsgs.length
           ? lines(
-              'Trechos do cliente (abertos):',
+              '客户片段（未关闭）：',
               ...lostMsgs.map((m) => `· ${m.name}: “${String(m.body).slice(0, 100)}”`)
             )
           : null

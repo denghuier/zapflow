@@ -30,7 +30,7 @@ try {
   const pessoa = (email, acessos) => api('/api/rede/pessoas', { method: 'POST', body: { nome: email.split('@')[0], email, senha: 'SenhaForte123', acessos } });
   const errada = await pessoa('ze@t.local', [{ tipo: 'unidade', alvoId: C, cargoId: dentista.id }]);
   assert.equal(errada.status, 400);
-  assert.match(errada.json.error, /outra empresa/);
+  assert.match(errada.json.error, /其他企业/);
   assert.equal((await pessoa('ze@t.local', [{ tipo: 'empresa', alvoId: E2, cargoId: dentista.id }])).status, 400, 'nem na empresa inteira');
   assert.equal((await pessoa('ze@t.local', [{ tipo: 'unidade', alvoId: A, cargoId: dentista.id }])).status, 200, 'na empresa certa, vale');
   assert.equal((await pessoa('rui@t.local', [{ tipo: 'unidade', alvoId: C, cargoId: supervisor.json.cargo.id }])).status, 200, 'cargo da rede vale em qualquer empresa');

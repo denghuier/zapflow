@@ -66,11 +66,11 @@ redeDb.exec(`
 `);
 
 export const TIPOS_DE_EVENTO = {
-  reuniao: { nome: 'Reunião', cor: '#2563eb' },
-  treinamento: { nome: 'Treinamento', cor: '#7c3aed' },
-  plantao: { nome: 'Plantão', cor: '#ea580c' },
-  folga: { nome: 'Folga', cor: '#16a34a' },
-  outro: { nome: 'Outro', cor: '#64748b' },
+  reuniao: { nome: '会议', cor: '#2563eb' },
+  treinamento: { nome: '培训', cor: '#7c3aed' },
+  plantao: { nome: '值班', cor: '#ea580c' },
+  folga: { nome: '休息', cor: '#16a34a' },
+  outro: { nome: '其他', cor: '#64748b' },
 };
 // Folga e plantão mexem na escala de alguém: só quem gerencia a equipe lança.
 const DE_GESTOR = new Set(['folga', 'plantao']);
@@ -133,11 +133,11 @@ export function pessoasDoEscopo(escopo, alvo) {
 }
 
 function validarEscopo(a, escopo, alvo) {
-  if (!['unidade', 'empresa', 'rede'].includes(escopo)) throw erro(400, 'Escolha: unidade, empresa ou rede.');
+  if (!['unidade', 'empresa', 'rede'].includes(escopo)) throw erro(400, '请选择：门店、企业或连锁网络。');
   if (escopo === 'rede') return '';
-  if (escopo === 'unidade' && !unidade(alvo)) throw erro(404, 'Unidade não encontrada.');
-  if (escopo === 'empresa' && !empresaAtiva(alvo)) throw erro(404, 'Empresa não encontrada.');
-  if (!enxerga(a, escopo, alvo)) throw erro(403, 'Você não faz parte daí.');
+  if (escopo === 'unidade' && !unidade(alvo)) throw erro(404, '未找到该门店。');
+  if (escopo === 'empresa' && !empresaAtiva(alvo)) throw erro(404, '未找到该企业。');
+  if (!enxerga(a, escopo, alvo)) throw erro(403, '您不属于该范围。');
   return alvo;
 }
 
@@ -156,7 +156,7 @@ function unidadeDoAviso(ev, userId) {
 function lerData(v, nome) {
   const s = String(v || '');
   const t = Date.parse(s);
-  if (!/^\d{4}-\d{2}-\d{2}/.test(s) || Number.isNaN(t)) throw erro(400, `${nome}: data inválida.`);
+  if (!/^\d{4}-\d{2}-\d{2}/.test(s) || Number.isNaN(t)) throw erro(400, `${nome}：日期无效。`);
   return new Date(t).toISOString();
 }
 
@@ -176,26 +176,26 @@ export function conflitosDe({ inicio, fim, pessoas = [], ignorar = null }) {
 
 function normalizarEvento(a, corpo, { exigirConvidaveis = true } = {}) {
   const tipo = String(corpo.tipo || 'reuniao');
-  if (!TIPOS_DE_EVENTO[tipo]) throw erro(400, 'Tipo de evento inválido.');
+  if (!TIPOS_DE_EVENTO[tipo]) throw erro(400, '事件类型无效。');
   const escopo = String(corpo.escopo || 'unidade');
   const alvo = validarEscopo(a, escopo, escopo === 'unidade' ? String(corpo.alvoId || unidadeDaRequisicao()) : String(corpo.alvoId || ''));
   if ((escopo !== 'unidade' || DE_GESTOR.has(tipo)) && !gerencia(a.user, escopo, alvo)) {
-    throw erro(403, DE_GESTOR.has(tipo) ? 'Folga e plantão só quem gerencia a equipe lança.' : 'Para a empresa ou a rede inteira, só quem gerencia a equipe marca.');
+    throw erro(403, DE_GESTOR.has(tipo) ? '只有团队管理者可以登记休息和值班。' : '面向整个企业或连锁网络的事项，只有团队管理者可以发起。');
   }
   const diaInteiro = Boolean(corpo.diaInteiro);
-  let inicio = lerData(corpo.inicio, 'Início');
-  let fim = lerData(corpo.fim || corpo.inicio, 'Fim');
+  let inicio = lerData(corpo.inicio, '开始');
+  let fim = lerData(corpo.fim || corpo.inicio, '结束');
   if (diaInteiro) {
     inicio = `${inicio.slice(0, 10)}T00:00:00.000Z`;
     fim = `${fim.slice(0, 10)}T23:59:59.000Z`;
   }
-  if (fim <= inicio) throw erro(400, 'O fim precisa ser depois do início.');
-  if (Date.parse(fim) - Date.parse(inicio) > 31 * 86400000) throw erro(400, 'Um evento vai até 31 dias.');
+  if (fim <= inicio) throw erro(400, '结束时间须晚于开始时间。');
+  if (Date.parse(fim) - Date.parse(inicio) > 31 * 86400000) throw erro(400, '单个事件最长 31 天。');
   const titulo = texto(corpo.titulo, 120) || TIPOS_DE_EVENTO[tipo].nome;
   const doEscopo = new Set(pessoasDoEscopo(escopo, alvo).map((p) => p.id));
   const convidados = [...new Set((Array.isArray(corpo.pessoas) ? corpo.pessoas : []).map(String))];
-  if (exigirConvidaveis) for (const id of convidados) if (!doEscopo.has(id)) throw erro(400, 'Só dá para chamar quem faz parte daí.');
-  if (DE_GESTOR.has(tipo) && !convidados.length) throw erro(400, `${TIPOS_DE_EVENTO[tipo].nome}: diga de quem é.`);
+  if (exigirConvidaveis) for (const id of convidados) if (!doEscopo.has(id)) throw erro(400, '只能邀请该范围内的人员。');
+  if (DE_GESTOR.has(tipo) && !convidados.length) throw erro(400, `${TIPOS_DE_EVENTO[tipo].nome}：请说明对象是谁。`);
   return { tipo, escopo, alvo, titulo, descricao: texto(corpo.descricao, 2000), local: texto(corpo.local, 300), inicio, fim, diaInteiro, convidados };
 }
 
@@ -212,7 +212,7 @@ export function criarEvento(user, corpo = {}) {
   const ins = redeDb.prepare('INSERT OR IGNORE INTO rede_evento_pessoas (evento_id, user_id, resposta, respondido_em) VALUES (?, ?, ?, ?)');
   for (const p of pessoas) ins.run(id, p, p === user.id || DE_GESTOR.has(e.tipo) ? 'vou' : 'pendente', p === user.id ? t : null);
   const ev = redeDb.prepare('SELECT * FROM rede_eventos WHERE id = ?').get(id);
-  const quando = new Date(e.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: e.diaInteiro ? undefined : 'short', timeZone: 'America/Sao_Paulo' });
+  const quando = new Date(e.inicio).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: e.diaInteiro ? undefined : 'short', timeZone: 'Asia/Shanghai' });
   for (const p of pessoas) {
     if (p === user.id) continue;
     const u = unidadeDoAviso(ev, p);
@@ -221,7 +221,7 @@ export function criarEvento(user, corpo = {}) {
       criarAviso({
         chave: `evento:${id}:${p}`,
         tipo: 'equipe_evento',
-        titulo: DE_GESTOR.has(e.tipo) ? `${TIPOS_DE_EVENTO[e.tipo].nome} lançado para você: ${quando}` : `${user.name || 'Alguém'} te chamou: ${e.titulo}`,
+        titulo: DE_GESTOR.has(e.tipo) ? `已为您登记${TIPOS_DE_EVENTO[e.tipo].nome}：${quando}` : `${user.name || '有人'} 邀请您参加：${e.titulo}`,
         texto: `${quando}${e.local ? ` · ${e.local}` : ''}`,
         responsavelId: p,
       })
@@ -237,7 +237,7 @@ function lerEvento(a, id) {
   const convidado = pessoas.some((p) => p.user_id === a.user.id);
   if (!convidado && !enxerga(a, e.escopo, e.alvo_id)) return null;
   const onde =
-    e.escopo === 'rede' ? 'Rede' : e.escopo === 'empresa' ? empresaAtiva(e.alvo_id)?.nome || 'Empresa' : unidade(e.alvo_id)?.nome || 'Unidade';
+    e.escopo === 'rede' ? '连锁网络' : e.escopo === 'empresa' ? empresaAtiva(e.alvo_id)?.nome || '企业' : unidade(e.alvo_id)?.nome || '门店';
   return {
     id: e.id,
     tipo: e.tipo,
@@ -264,9 +264,9 @@ function lerEvento(a, id) {
 /** A agenda da equipe entre duas datas: eventos que a pessoa enxerga + feriados. */
 export function agendaDaEquipe(user, { de, ate, so = 'tudo' } = {}) {
   const a = alcanceDe(user);
-  const ini = lerData(de, 'De');
-  const fim = lerData(ate, 'Até');
-  if (Date.parse(fim) - Date.parse(ini) > 62 * 86400000) throw erro(400, 'Peça até 62 dias por vez.');
+  const ini = lerData(de, '开始');
+  const fim = lerData(ate, '结束');
+  if (Date.parse(fim) - Date.parse(ini) > 62 * 86400000) throw erro(400, '每次最多查询 62 天。');
   const ids = redeDb
     .prepare('SELECT id FROM rede_eventos WHERE inicio < ? AND fim > ? ORDER BY inicio LIMIT 1000')
     .all(fim, ini)
@@ -281,25 +281,25 @@ export function agendaDaEquipe(user, { de, ate, so = 'tudo' } = {}) {
 }
 
 export function responderEvento(user, id, resposta) {
-  if (!['vou', 'nao_vou', 'talvez'].includes(resposta)) throw erro(400, 'Responda vou, não vou ou talvez.');
+  if (!['vou', 'nao_vou', 'talvez'].includes(resposta)) throw erro(400, '请回复参加、不参加或待定。');
   const r = redeDb.prepare("UPDATE rede_evento_pessoas SET resposta = ?, respondido_em = ? WHERE evento_id = ? AND user_id = ? AND EXISTS (SELECT 1 FROM rede_eventos WHERE id = ? AND cancelado_em IS NULL)").run(resposta, agora(), id, user.id, id);
-  if (!r.changes) throw erro(404, 'Você não foi chamado para este evento (ou ele foi cancelado).');
+  if (!r.changes) throw erro(404, '您未被邀请参加此事件（或该事件已取消）。');
   return lerEvento(alcanceDe(user), id);
 }
 
 export function cancelarEvento(user, id, motivo) {
   const a = alcanceDe(user);
   const ev = lerEvento(a, id);
-  if (!ev) throw erro(404, 'Evento não encontrado.');
-  if (!ev.podeCancelar) throw erro(403, 'Só quem marcou ou quem gerencia a equipe cancela.');
+  if (!ev) throw erro(404, '未找到该事件。');
+  if (!ev.podeCancelar) throw erro(403, '只有发起人或团队管理者可以取消。');
   const m = texto(motivo, 300);
-  if (!m) throw erro(400, 'Diga o motivo do cancelamento.');
+  if (!m) throw erro(400, '请填写取消原因。');
   redeDb.prepare('UPDATE rede_eventos SET cancelado_em = ?, cancelado_motivo = ? WHERE id = ?').run(agora(), m, id);
   const e = redeDb.prepare('SELECT * FROM rede_eventos WHERE id = ?').get(id);
   for (const p of ev.pessoas) {
     if (p.id === user.id) continue;
     const u = unidadeDoAviso(e, p.id);
-    if (u) naUnidade(u, () => criarAviso({ chave: `evento-cancelado:${id}:${p.id}`, tipo: 'equipe_evento', titulo: `Cancelado: ${ev.titulo}`, texto: m, responsavelId: p.id }));
+    if (u) naUnidade(u, () => criarAviso({ chave: `evento-cancelado:${id}:${p.id}`, tipo: 'equipe_evento', titulo: `已取消：${ev.titulo}`, texto: m, responsavelId: p.id }));
   }
   return lerEvento(a, id);
 }
@@ -309,7 +309,7 @@ export function cancelarEvento(user, id, motivo) {
 function lerPost(a, p) {
   const lido = redeDb.prepare('SELECT lido_em, ciente_em FROM rede_mural_lidos WHERE post_id = ? AND user_id = ?').get(p.id, a.user.id);
   const podeGerir = p.autor_id === a.user.id || gerencia(a.user, p.escopo, p.alvo_id);
-  const onde = p.escopo === 'rede' ? 'Toda a rede' : p.escopo === 'empresa' ? empresaAtiva(p.alvo_id)?.nome || 'Empresa' : unidade(p.alvo_id)?.nome || 'Unidade';
+  const onde = p.escopo === 'rede' ? '整个连锁网络' : p.escopo === 'empresa' ? empresaAtiva(p.alvo_id)?.nome || '企业' : unidade(p.alvo_id)?.nome || '门店';
   const base = {
     id: p.id,
     escopo: p.escopo,
@@ -348,13 +348,13 @@ export function publicarNoMural(user, corpo = {}) {
   const a = alcanceDe(user);
   const escopo = String(corpo.escopo || 'unidade');
   const alvo = validarEscopo(a, escopo, escopo === 'unidade' ? String(corpo.alvoId || unidadeDaRequisicao()) : String(corpo.alvoId || ''));
-  if (!gerencia(user, escopo, alvo)) throw erro(403, escopo === 'rede' ? 'No mural da rede só o dono publica.' : 'No mural só publica quem gerencia a equipe.');
+  if (!gerencia(user, escopo, alvo)) throw erro(403, escopo === 'rede' ? '只有所有者可以在连锁网络公告板发布。' : '只有团队管理者可以在公告板发布。');
   const titulo = texto(corpo.titulo, 140);
-  if (!titulo) throw erro(400, 'Dê um título ao aviso.');
+  if (!titulo) throw erro(400, '请为通知填写标题。');
   let expira = null;
   if (corpo.expiraEm) {
-    expira = lerData(corpo.expiraEm, 'Vale até');
-    if (expira <= agora()) throw erro(400, '"Vale até" precisa ser no futuro.');
+    expira = lerData(corpo.expiraEm, '有效期至');
+    if (expira <= agora()) throw erro(400, '"有效期至"必须是未来时间。');
   }
   const id = uid('mur');
   redeDb
@@ -366,7 +366,7 @@ export function publicarNoMural(user, corpo = {}) {
 export function marcarMural(user, id, { ciente = false } = {}) {
   const a = alcanceDe(user);
   const p = redeDb.prepare('SELECT * FROM rede_mural WHERE id = ? AND arquivado_em IS NULL').get(id);
-  if (!p || !enxerga(a, p.escopo, p.alvo_id)) throw erro(404, 'Aviso não encontrado.');
+  if (!p || !enxerga(a, p.escopo, p.alvo_id)) throw erro(404, '未找到该通知。');
   const t = agora();
   redeDb
     .prepare('INSERT INTO rede_mural_lidos (post_id, user_id, lido_em, ciente_em) VALUES (?, ?, ?, ?) ON CONFLICT(post_id, user_id) DO UPDATE SET ciente_em = COALESCE(rede_mural_lidos.ciente_em, excluded.ciente_em)')
@@ -377,8 +377,8 @@ export function marcarMural(user, id, { ciente = false } = {}) {
 export function arquivarMural(user, id) {
   const a = alcanceDe(user);
   const p = redeDb.prepare('SELECT * FROM rede_mural WHERE id = ? AND arquivado_em IS NULL').get(id);
-  if (!p || !enxerga(a, p.escopo, p.alvo_id)) throw erro(404, 'Aviso não encontrado.');
-  if (p.autor_id !== user.id && !gerencia(user, p.escopo, p.alvo_id)) throw erro(403, 'Só quem publicou ou quem gerencia a equipe tira do mural.');
+  if (!p || !enxerga(a, p.escopo, p.alvo_id)) throw erro(404, '未找到该通知。');
+  if (p.autor_id !== user.id && !gerencia(user, p.escopo, p.alvo_id)) throw erro(403, '只有发布人或团队管理者可以从公告板移除。');
   redeDb.prepare('UPDATE rede_mural SET arquivado_em = ? WHERE id = ?').run(agora(), id);
   return { ok: true };
 }
@@ -393,10 +393,10 @@ export function muralPendentes(user) {
 export function registerOperacaoEquipeRoutes(app) {
   const r = (fn) => async (req, res) => {
     try {
-      if (req.authType !== 'session' || !req.authUser) throw erro(403, 'Entre com seu login.');
+      if (req.authType !== 'session' || !req.authUser) throw erro(403, '请登录。');
       res.json(await fn(req));
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha na equipe.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '团队操作失败。' });
     }
   };
   // O que a tela precisa saber para montar os formulários: onde a pessoa pode publicar e quem chamar.
@@ -409,7 +409,7 @@ export function registerOperacaoEquipeRoutes(app) {
       const escopos = [
         aqui && { escopo: 'unidade', alvoId: aqui.id, nome: aqui.nome, gerencia: gerencia(req.authUser, 'unidade', aqui.id) },
         empresa && { escopo: 'empresa', alvoId: empresa.id, nome: empresa.nome, gerencia: gerencia(req.authUser, 'empresa', empresa.id) },
-        { escopo: 'rede', alvoId: '', nome: 'Toda a rede', gerencia: a.dono },
+        { escopo: 'rede', alvoId: '', nome: '整个连锁网络', gerencia: a.dono },
       ].filter(Boolean);
       return {
         tipos: TIPOS_DE_EVENTO,

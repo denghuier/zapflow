@@ -50,7 +50,7 @@ function distanciaKm(a, b) {
 
 function lerCliente(id) {
   const c = db.prepare('SELECT * FROM contacts WHERE id = ?').get(String(id || ''));
-  if (!c) throw erro(404, 'Cliente não encontrado.');
+  if (!c) throw erro(404, '未找到该客户。');
   return { ...c };
 }
 
@@ -86,17 +86,17 @@ export function opcoesDeTransferencia(clienteId, user) {
 }
 
 export function transferirCliente(clienteId, { unidadeId, motivo }, req) {
-  if (!lerAjuste('transferencia.permitida')) throw erro(403, 'Esta unidade não transfere clientes (ajuste da empresa ou da unidade).');
+  if (!lerAjuste('transferencia.permitida')) throw erro(403, '本门店不允许转移客户（企业或门店设置）。');
   const texto = String(motivo || '').trim().slice(0, 500);
-  if (!texto) throw erro(400, 'Diga o motivo da transferência (fica no histórico das duas unidades).');
+  if (!texto) throw erro(400, '请填写转移原因（会记录在两个门店的历史中）。');
   const c = lerCliente(clienteId);
-  if (c.transferido_para) throw erro(409, `Este cliente já foi transferido para ${c.transferido_para_nome}.`);
+  if (c.transferido_para) throw erro(409, `该客户已转移至 ${c.transferido_para_nome}。`);
   const origem = unidade(unidadeAtualId());
   const destino = unidade(String(unidadeId || ''));
-  if (!destino || destino.status !== 'ativa') throw erro(404, 'Unidade de destino não encontrada.');
-  if (destino.id === origem.id) throw erro(400, 'O cliente já está nesta unidade.');
+  if (!destino || destino.status !== 'ativa') throw erro(404, '未找到目标门店。');
+  if (destino.id === origem.id) throw erro(400, '该客户已在本门店。');
   const dono = req?.authType !== 'session' || ehDono(req?.authUser);
-  if (destino.empresa_id !== origem.empresa_id && !dono) throw erro(403, 'Só o dono transfere entre empresas diferentes.');
+  if (destino.empresa_id !== origem.empresa_id && !dono) throw erro(403, '只有所有者可以在不同企业之间转移客户。');
 
   const autor = autorDaRequisicao(req);
   const copiaConversa = lerAjuste('transferencia.copiar_conversa');
@@ -144,21 +144,21 @@ export function transferirCliente(clienteId, { unidadeId, motivo }, req) {
         db.prepare('UPDATE contacts SET recebido_de = ?, recebido_de_nome = ?, recebido_em = ? WHERE id = ?').run(origem.id, origem.nome, t, id);
       }
       const nota = db.prepare('INSERT INTO notas_internas (id, contact_id, autor_id, autor_nome, corpo, created_at) VALUES (?, ?, ?, ?, ?, ?)');
-      nota.run(uid('nota'), id, autor.autorId, autor.autorNome || 'Sistema', `Recebido de ${origem.nome}. Motivo: ${texto}`, t);
-      for (const n of notas) nota.run(uid('nota'), id, null, `${n.autor_nome || 'Equipe'} (${origem.nome})`, n.corpo, n.created_at);
-      registrarEvento({ clienteId: id, entidade: { tipo: 'cliente', id }, tipo: 'cliente.recebido', resumo: `Recebido de ${origem.nome}${existente ? ' (já era cliente daqui: juntou no cadastro)' : ''}`, motivo: texto, autor });
+      nota.run(uid('nota'), id, autor.autorId, autor.autorNome || '系统', `接收自 ${origem.nome}。原因：${texto}`, t);
+      for (const n of notas) nota.run(uid('nota'), id, null, `${n.autor_nome || '团队'}（${origem.nome}）`, n.corpo, n.created_at);
+      registrarEvento({ clienteId: id, entidade: { tipo: 'cliente', id }, tipo: 'cliente.recebido', resumo: `接收自 ${origem.nome}${existente ? '（原本就是本门店客户：已合并档案）' : ''}`, motivo: texto, autor });
       db.exec('COMMIT');
     } catch (e) {
       db.exec('ROLLBACK');
       throw e;
     }
-    criarAviso({ chave: `recebido:${id}:${t}`, tipo: 'transferencia', titulo: `Cliente recebido: ${c.name}`, texto: `Veio de ${origem.nome}. Motivo: ${texto}`, clienteId: id });
+    criarAviso({ chave: `recebido:${id}:${t}`, tipo: 'transferencia', titulo: `已接收客户：${c.name}`, texto: `来自 ${origem.nome}。原因：${texto}`, clienteId: id });
     return { id, juntou: Boolean(existente) };
   });
 
   // 2) Origem: marca, sem apagar nada.
   db.prepare('UPDATE contacts SET transferido_para = ?, transferido_para_nome = ?, transferido_em = ?, transferido_motivo = ?, updated_at = ? WHERE id = ?').run(destino.id, destino.nome, t, texto, t, c.id);
-  registrarEvento({ clienteId: c.id, entidade: { tipo: 'cliente', id: c.id }, tipo: 'cliente.transferido', resumo: `Transferido para ${destino.nome}`, motivo: texto, autor });
+  registrarEvento({ clienteId: c.id, entidade: { tipo: 'cliente', id: c.id }, tipo: 'cliente.transferido', resumo: `已转移至 ${destino.nome}`, motivo: texto, autor });
 
   return { ok: true, destino: { id: destino.id, nome: destino.nome }, clienteNoDestino: recebido.id, juntou: recebido.juntou, mensagens: recebido.juntou ? 0 : mensagens.length, notas: notas.length };
 }
@@ -168,7 +168,7 @@ export function registerTransferenciaRoutes(app) {
     try {
       res.json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha na transferência.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '转移失败。' });
     }
   };
   app.get('/api/contacts/:id/transferir', (req, res) => responder(res, () => opcoesDeTransferencia(req.params.id, req.authType === 'session' ? req.authUser : null)));

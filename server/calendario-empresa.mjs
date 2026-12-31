@@ -24,7 +24,7 @@ redeDb.exec(`
 const erro = (status, msg) => Object.assign(new Error(msg), { statusCode: status });
 const MAX_FOLGAS = 200;
 const MAX_DIAS_POR_FOLGA = 366;
-const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const DIAS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 function empresaDaUnidade(unidadeId) {
   return redeDb.prepare('SELECT empresa_id FROM rede_unidades WHERE id = ?').get(unidadeId)?.empresa_id || null;
@@ -32,17 +32,17 @@ function empresaDaUnidade(unidadeId) {
 
 /** Folgas: [{ de, ate, nome }] (ate opcional = um dia só). Lança 400 com a explicação. */
 function limparFolgas(lista) {
-  if (!Array.isArray(lista)) throw erro(400, 'Envie a lista de folgas.');
-  if (lista.length > MAX_FOLGAS) throw erro(400, `No máximo ${MAX_FOLGAS} folgas.`);
+  if (!Array.isArray(lista)) throw erro(400, '请提交休息日列表。');
+  if (lista.length > MAX_FOLGAS) throw erro(400, `最多 ${MAX_FOLGAS} 个休息日。`);
   return lista.map((f, i) => {
     const de = String(f?.de || '').slice(0, 10);
     const ate = String(f?.ate || f?.de || '').slice(0, 10);
     const nome = String(f?.nome || '').trim().slice(0, 80);
-    if (!dataValida(de) || !dataValida(ate)) throw erro(400, `Folga ${i + 1}: data inválida.`);
-    if (ate < de) throw erro(400, `Folga ${i + 1}: o fim vem antes do começo.`);
-    if (!nome) throw erro(400, `Folga ${i + 1}: dê um nome (ex.: "Aniversário da cidade", "Férias coletivas").`);
+    if (!dataValida(de) || !dataValida(ate)) throw erro(400, `休息日 ${i + 1}：日期无效。`);
+    if (ate < de) throw erro(400, `休息日 ${i + 1}：结束日期早于开始日期。`);
+    if (!nome) throw erro(400, `休息日 ${i + 1}：请填写名称（例如"城市纪念日"、"集体休假"）。`);
     let n = 0;
-    for (let d = de; d <= ate; d = somarCorridos(d, 1)) if (++n > MAX_DIAS_POR_FOLGA) throw erro(400, `Folga ${i + 1}: no máximo ${MAX_DIAS_POR_FOLGA} dias.`);
+    for (let d = de; d <= ate; d = somarCorridos(d, 1)) if (++n > MAX_DIAS_POR_FOLGA) throw erro(400, `休息日 ${i + 1}：最多 ${MAX_DIAS_POR_FOLGA} 天。`);
     return { de, ate, nome };
   });
 }
@@ -107,13 +107,13 @@ function aplicar(unidades) {
 function proximas(unidadeId, limite = 12) {
   const emp = lerEmpresa(empresaDaUnidade(unidadeId));
   const un = lerUnidade();
-  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
   const ate = somarCorridos(hoje, 400);
   const itens = [];
   if (emp.nacionais) {
-    const nomes = { '01-01': 'Confraternização', '04-21': 'Tiradentes', '05-01': 'Dia do Trabalho', '09-07': 'Independência', '10-12': 'N. Sra. Aparecida', '11-02': 'Finados', '11-15': 'Proclamação da República', '11-20': 'Consciência Negra', '12-25': 'Natal' };
+    const nomes = { '01-01': '元旦', '04-21': '蒂拉登特斯纪念日', '05-01': '劳动节', '09-07': '独立日', '10-12': '阿帕雷西达圣母日', '11-02': '万灵节', '11-15': '共和国日', '11-20': '黑人意识日', '12-25': '圣诞节' };
     for (const ano of [Number(hoje.slice(0, 4)), Number(hoje.slice(0, 4)) + 1])
-      for (const d of feriadosNacionais(ano)) if (d >= hoje && d <= ate) itens.push({ de: d, ate: d, nome: nomes[d.slice(5)] || 'Sexta-feira Santa', origem: 'nacional' });
+      for (const d of feriadosNacionais(ano)) if (d >= hoje && d <= ate) itens.push({ de: d, ate: d, nome: nomes[d.slice(5)] || '耶稣受难日', origem: 'nacional' });
   }
   for (const f of emp.folgas) if ((f.ate || f.de) >= hoje) itens.push({ ...f, origem: 'empresa' });
   for (const f of un.folgas) if ((f.ate || f.de) >= hoje) itens.push({ ...f, origem: 'unidade' });
@@ -125,7 +125,7 @@ export function registerCalendarioRoutes(app) {
     try {
       res.json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha no calendário.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '日历操作失败。' });
     }
   };
   const unidadeDe = (req) => req.unidadeId || unidadeAtualId();
@@ -144,9 +144,9 @@ export function registerCalendarioRoutes(app) {
   );
   app.put('/api/calendario/empresa', (req, res) =>
     responder(res, () => {
-      if (!podeEmpresa(req)) throw erro(403, 'Só o dono ou o gestor da empresa muda o calendário da empresa.');
+      if (!podeEmpresa(req)) throw erro(403, '只有企业所有者或企业管理者可以修改企业日历。');
       const semana = [...new Set((Array.isArray(req.body?.semana) ? req.body.semana : []).map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
-      if (!semana.length) throw erro(400, 'Marque ao menos um dia de trabalho na semana.');
+      if (!semana.length) throw erro(400, '请至少勾选一个工作日。');
       const folgas = limparFolgas(req.body?.folgas || []);
       const empresaId = empresaDaUnidade(unidadeDe(req));
       redeDb

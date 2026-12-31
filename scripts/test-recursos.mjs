@@ -14,7 +14,7 @@ const ok = async (p, init) => {
   return r.json;
 };
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 const diasDe = (iso, n) => {
   const d = new Date(`${iso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
@@ -68,7 +68,7 @@ try {
   assert.equal(mArg.falta, 2);
   let pisoProd = await estoque(piso.id);
   assert.equal(Number(pisoProd.reserved_stock), 6, 'estoque mostra a reserva');
-  assert.ok((await ok('/api/avisos')).avisos.some((a) => a.tipo === 'falta_material' && /Argamassa: faltam 2/.test(a.texto)));
+  assert.ok((await ok('/api/avisos')).avisos.some((a) => a.tipo === 'falta_material' && /Argamassa：缺少 2/.test(a.texto)));
 
   // ── Compra sugerida e ligada à etapa Assentamento ──
   const processo = await ok(`/api/processos/${proc.id}`);
@@ -124,7 +124,7 @@ try {
   assert.equal(mats.find((m) => m.productId === argamassa.id).custoUnitCents, 2800, 'custo da compra');
   assert.ok((await ok('/api/avisos')).avisos.some((a) => a.tipo === 'compra_chegou'));
   const tl = (await ok(`/api/contacts/${cli.id}/linha-do-tempo?limite=200`)).itens;
-  assert.ok(tl.some((e) => e.tipo === 'compra.recebida' && /reservado: Argamassa/.test(e.resumo)));
+  assert.ok(tl.some((e) => e.tipo === 'compra.recebida' && /已预留：Argamassa/.test(e.resumo)));
 
   // Conclui o Assentamento: baixa no estoque do piso e da argamassa.
   await ok(`/api/processos/${proc.id}/etapas/${assent.id}/acao`, { method: 'POST', body: { acao: 'concluir' } });

@@ -230,7 +230,7 @@ export function geocodificarPendentes(unidadeId, limite = 300) {
         feitos += 1;
       }
     } catch (err) {
-      console.warn('[mapa] geocodificação:', err?.message || err);
+      console.warn('[mapa] 地理编码:', err?.message || err);
     } finally {
       filasRodando.delete(k);
     }
@@ -382,7 +382,7 @@ export function registerMapaRoutes(app) {
   // Tenta a BrasilAPI e, se ela falhar, o ViaCEP; a coordenada vem da BrasilAPI ou do OpenStreetMap.
   app.get('/api/mapa/cep/:cep', async (req, res) => {
     const d = String(req.params.cep || '').replace(/\D/g, '');
-    if (d.length !== 8) return res.status(400).json({ error: 'O CEP precisa ter 8 dígitos.' });
+    if (d.length !== 8) return res.status(400).json({ error: '邮编必须为 8 位数字。' });
     const pegarJson = async (url, opcoes = {}) => {
       try {
         const r = await fetch(url, { signal: AbortSignal.timeout(6000), ...opcoes });
@@ -405,7 +405,7 @@ export function registerMapaRoutes(app) {
     if (!nomeCidade) {
       // Sem internet ou CEP desconhecido: ao menos o estado pela faixa do CEP.
       const ufFaixa = ufDoCep(d);
-      if (!ufFaixa) return res.status(404).json({ error: 'Não achei esse CEP.' });
+      if (!ufFaixa) return res.status(404).json({ error: '未找到该邮编。' });
       return res.json({ cep: d, endereco: '', cidade: '', uf: ufFaixa, lat: null, lng: null, precisao: 'estado' });
     }
     const cidade = acharCidade(String(nomeCidade), uf);
@@ -436,21 +436,21 @@ export function registerMapaRoutes(app) {
   // Corrige onde o cliente está: CEP, rua e número, cidade/UF, ou um ponto marcado à mão no mapa.
   app.patch('/api/mapa/clientes/:id/local', async (req, res) => {
     const c = db.prepare('SELECT id, dossier_json FROM contacts WHERE id = ?').get(req.params.id);
-    if (!c) return res.status(404).json({ error: 'Cliente não encontrado.' });
+    if (!c) return res.status(404).json({ error: '未找到客户。' });
     const b = req.body || {};
     const agora = new Date().toISOString();
     const lat = Number(b.lat);
     const lng = Number(b.lng);
     if (b.lat !== undefined || b.lng !== undefined) {
-      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 85 || Math.abs(lng) > 180) return res.status(400).json({ error: 'Coordenada inválida.' });
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 85 || Math.abs(lng) > 180) return res.status(400).json({ error: '坐标无效。' });
       const cidade = b.cidade ? String(b.cidade).trim().slice(0, 80) : null;
       const uf = b.uf ? String(b.uf).toUpperCase().slice(0, 2) : null;
       db.prepare("UPDATE contacts SET geo_lat = ?, geo_lng = ?, geo_precisao = 'manual', geo_chave = NULL, geo_cidade = ?, geo_uf = ?, updated_at = ? WHERE id = ?").run(lat, lng, cidade, uf, agora, c.id);
     } else {
       const cep = String(b.cep ?? '').replace(/\D/g, '');
-      if (cep && cep.length !== 8) return res.status(400).json({ error: 'CEP precisa ter 8 dígitos.' });
+      if (cep && cep.length !== 8) return res.status(400).json({ error: '邮编必须为 8 位数字。' });
       const uf = b.uf ? String(b.uf).toUpperCase().slice(0, 2) : undefined;
-      if (uf && !ESTADOS[uf]) return res.status(400).json({ error: 'UF inválida.' });
+      if (uf && !ESTADOS[uf]) return res.status(400).json({ error: '州代码（UF）无效。' });
       const dossie = dossieDe(c);
       if (b.endereco !== undefined) dossie.address = String(b.endereco || '').trim().slice(0, 200);
       if (b.cep !== undefined) dossie.cep = cep;
@@ -476,7 +476,7 @@ export function registerMapaRoutes(app) {
 
   // Visão de águia: todas as empresas e unidades (só o dono).
   app.get('/api/rede/aguia', (req, res) => {
-    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: 'Disponível só para quem está logado.' });
+    if (req.authType !== 'session' || !req.authUser) return res.status(403).json({ error: '仅登录用户可用。' });
     // O dono vê todas; o gestor de várias unidades, as dele em que o cargo vê clientes.
     const minhas = new Set(unidadesPermitidas(req.authUser).filter((id) => ehDono(req.authUser) || pode(permissoesNaUnidade(req.authUser.id, id), 'clientes')));
     const desde = new Date(Date.now() - 30 * 86400_000).toISOString();

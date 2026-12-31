@@ -34,11 +34,11 @@ db.exec(`
 `);
 
 export const ENTIDADES = {
-  cliente: { nome: 'Cliente', tabela: 'contacts', clienteDe: (id) => id },
-  processo: { nome: 'Processo', tabela: 'processos', clienteDe: (id) => db.prepare('SELECT cliente_id c FROM processos WHERE id = ?').get(id)?.c || null },
-  contrato: { nome: 'Contrato', tabela: 'fin_contracts', clienteDe: (id) => db.prepare('SELECT contact_id c FROM fin_contracts WHERE id = ?').get(id)?.c || null },
+  cliente: { nome: '客户', tabela: 'contacts', clienteDe: (id) => id },
+  processo: { nome: '流程', tabela: 'processos', clienteDe: (id) => db.prepare('SELECT cliente_id c FROM processos WHERE id = ?').get(id)?.c || null },
+  contrato: { nome: '合同', tabela: 'fin_contracts', clienteDe: (id) => db.prepare('SELECT contact_id c FROM fin_contracts WHERE id = ?').get(id)?.c || null },
 };
-export const TIPOS = { texto: 'Texto', numero: 'Número', data: 'Data', lista: 'Lista de opções', sim_nao: 'Sim ou não' };
+export const TIPOS = { texto: '文本', numero: '数字', data: '日期', lista: '选项列表', sim_nao: '是或否' };
 const MAX_CAMPOS = 60;
 const MAX_OPCOES = 40;
 
@@ -61,20 +61,20 @@ export function listarCampos(entidade = null, { arquivados = false } = {}) {
 
 function limparDefinicao(corpo, atual = null) {
   const entidade = atual ? atual.entidade : String(corpo?.entidade || '');
-  if (!ENTIDADES[entidade]) throw erro(400, 'Escolha onde o campo fica: cliente, processo ou contrato.');
+  if (!ENTIDADES[entidade]) throw erro(400, '请选择字段归属：客户、流程或合同。');
   const nome = String(corpo?.nome ?? atual?.nome ?? '').trim().slice(0, 80);
-  if (!nome) throw erro(400, 'Dê um nome ao campo.');
+  if (!nome) throw erro(400, '请填写字段名称。');
   const tipo = atual ? atual.tipo : String(corpo?.tipo || '');
-  if (!TIPOS[tipo]) throw erro(400, 'Tipo de campo inválido.');
+  if (!TIPOS[tipo]) throw erro(400, '字段类型无效。');
   let opcoes = atual?.opcoes || [];
   if (tipo === 'lista' && corpo?.opcoes !== undefined) {
-    if (!Array.isArray(corpo.opcoes)) throw erro(400, 'Envie as opções da lista.');
+    if (!Array.isArray(corpo.opcoes)) throw erro(400, '请提交列表选项。');
     opcoes = [...new Set(corpo.opcoes.map((o) => String(o || '').trim().slice(0, 80)).filter(Boolean))];
-    if (opcoes.length > MAX_OPCOES) throw erro(400, `No máximo ${MAX_OPCOES} opções.`);
+    if (opcoes.length > MAX_OPCOES) throw erro(400, `最多 ${MAX_OPCOES} 个选项。`);
   }
-  if (tipo === 'lista' && !opcoes.length) throw erro(400, 'Uma lista precisa de ao menos uma opção.');
+  if (tipo === 'lista' && !opcoes.length) throw erro(400, '列表至少需要一个选项。');
   const repetido = db.prepare('SELECT id FROM campos WHERE entidade = ? AND lower(nome) = lower(?) AND arquivado = 0 AND id != ?').get(entidade, nome, atual?.id || '');
-  if (repetido) throw erro(409, `Já existe um campo "${nome}" em ${ENTIDADES[entidade].nome}.`);
+  if (repetido) throw erro(409, `${ENTIDADES[entidade].nome}中已存在字段“${nome}”。`);
   return {
     entidade,
     nome,
@@ -88,7 +88,7 @@ function limparDefinicao(corpo, atual = null) {
 
 export function criarCampo(corpo) {
   const d = limparDefinicao(corpo);
-  if (db.prepare('SELECT COUNT(*) n FROM campos WHERE entidade = ? AND arquivado = 0').get(d.entidade).n >= MAX_CAMPOS) throw erro(400, `No máximo ${MAX_CAMPOS} campos em ${ENTIDADES[d.entidade].nome}.`);
+  if (db.prepare('SELECT COUNT(*) n FROM campos WHERE entidade = ? AND arquivado = 0').get(d.entidade).n >= MAX_CAMPOS) throw erro(400, `${ENTIDADES[d.entidade].nome}最多 ${MAX_CAMPOS} 个字段。`);
   const id = uid('cmp');
   const t = new Date().toISOString();
   const ordem = db.prepare('SELECT COALESCE(MAX(ordem), 0) + 1 o FROM campos WHERE entidade = ?').get(d.entidade).o;
@@ -100,7 +100,7 @@ export function criarCampo(corpo) {
 
 export function editarCampo(id, corpo) {
   const r = db.prepare('SELECT * FROM campos WHERE id = ?').get(id);
-  if (!r) throw erro(404, 'Campo não encontrado.');
+  if (!r) throw erro(404, '未找到字段。');
   const atual = formatar(r);
   const d = limparDefinicao(corpo, atual);
   db.prepare('UPDATE campos SET nome = ?, opcoes_json = ?, ajuda = ?, obrigatorio = ?, arquivado = ?, atualizado_em = ? WHERE id = ?').run(
@@ -110,7 +110,7 @@ export function editarCampo(id, corpo) {
 }
 
 export function reordenarCampos(entidade, ids) {
-  if (!ENTIDADES[entidade] || !Array.isArray(ids)) throw erro(400, 'Envie a entidade e a ordem.');
+  if (!ENTIDADES[entidade] || !Array.isArray(ids)) throw erro(400, '请提交实体和顺序。');
   const up = db.prepare('UPDATE campos SET ordem = ? WHERE id = ? AND entidade = ?');
   ids.forEach((id, i) => up.run(i + 1, String(id), entidade));
   return listarCampos(entidade);
@@ -124,30 +124,30 @@ function limparValor(campo, v) {
       return String(v).trim().slice(0, 2000) || null;
     case 'numero': {
       const n = Number(String(v).replace(',', '.'));
-      if (!Number.isFinite(n)) throw erro(400, `${campo.nome}: use um número.`);
+      if (!Number.isFinite(n)) throw erro(400, `${campo.nome}：请输入数字。`);
       return String(n);
     }
     case 'data':
-      if (!dataValida(String(v))) throw erro(400, `${campo.nome}: data inválida.`);
+      if (!dataValida(String(v))) throw erro(400, `${campo.nome}：日期无效。`);
       return String(v);
     case 'lista':
-      if (!campo.opcoes.includes(String(v))) throw erro(400, `${campo.nome}: escolha uma das opções.`);
+      if (!campo.opcoes.includes(String(v))) throw erro(400, `${campo.nome}：请选择一个选项。`);
       return String(v);
     case 'sim_nao':
       if (v === true || v === 'true' || v === 'sim') return 'sim';
       if (v === false || v === 'false' || v === 'nao') return 'nao';
-      throw erro(400, `${campo.nome}: sim ou não.`);
+      throw erro(400, `${campo.nome}：请选择是或否。`);
     default:
       return null;
   }
 }
 
-const mostrar = (campo, v) => (v === null || v === undefined ? '—' : campo.tipo === 'sim_nao' ? (v === 'sim' ? 'Sim' : 'Não') : campo.tipo === 'data' ? v.split('-').reverse().join('/') : v);
+const mostrar = (campo, v) => (v === null || v === undefined ? '—' : campo.tipo === 'sim_nao' ? (v === 'sim' ? '是' : '否') : campo.tipo === 'data' ? v.split('-').reverse().join('/') : v);
 
 function conferirAlvo(entidade, id) {
   const e = ENTIDADES[entidade];
-  if (!e) throw erro(400, 'Entidade inválida.');
-  if (!db.prepare(`SELECT 1 FROM ${e.tabela} WHERE id = ?`).get(String(id || ''))) throw erro(404, `${e.nome} não encontrado.`);
+  if (!e) throw erro(400, '实体无效。');
+  if (!db.prepare(`SELECT 1 FROM ${e.tabela} WHERE id = ?`).get(String(id || ''))) throw erro(404, `未找到${e.nome}。`);
   return e;
 }
 
@@ -165,7 +165,7 @@ export function valoresDe(entidade, id) {
 
 export function salvarValores(entidade, id, valores, req) {
   const e = conferirAlvo(entidade, id);
-  if (!valores || typeof valores !== 'object') throw erro(400, 'Envie os valores.');
+  if (!valores || typeof valores !== 'object') throw erro(400, '请提交字段值。');
   const campos = new Map(listarCampos(entidade).map((c) => [c.id, c]));
   const autor = autorDaRequisicao(req);
   const t = new Date().toISOString();
@@ -174,7 +174,7 @@ export function salvarValores(entidade, id, valores, req) {
   try {
     for (const [campoId, bruto] of Object.entries(valores)) {
       const campo = campos.get(campoId);
-      if (!campo) throw erro(400, 'Campo desconhecido ou arquivado.');
+      if (!campo) throw erro(400, '字段不存在或已归档。');
       const novo = limparValor(campo, bruto);
       const antes = db.prepare('SELECT valor FROM campos_valores WHERE entidade = ? AND entidade_id = ? AND campo_id = ?').get(entidade, id, campoId)?.valor ?? null;
       if (antes === novo) continue;
@@ -210,7 +210,7 @@ export function registerCamposRoutes(app) {
     try {
       res.json(fn());
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha nos campos.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '字段操作失败。' });
     }
   };
   // Definição (Configurações › Construtor)

@@ -65,8 +65,8 @@ export function initTrackingV3Schema() {
       provider TEXT NOT NULL,
       external_account_id TEXT NOT NULL DEFAULT '',
       name TEXT NOT NULL,
-      currency TEXT NOT NULL DEFAULT 'BRL',
-      timezone TEXT NOT NULL DEFAULT 'America/Sao_Paulo',
+      currency TEXT NOT NULL DEFAULT 'CNY',
+      timezone TEXT NOT NULL DEFAULT 'Asia/Shanghai',
       status TEXT NOT NULL DEFAULT 'disconnected',
       capabilities_json TEXT NOT NULL DEFAULT '{}',
       config_json TEXT NOT NULL DEFAULT '{}',
@@ -87,7 +87,7 @@ export function initTrackingV3Schema() {
       status TEXT NOT NULL DEFAULT 'active',
       budget REAL NOT NULL DEFAULT 0,
       spend REAL NOT NULL DEFAULT 0,
-      currency TEXT NOT NULL DEFAULT 'BRL',
+      currency TEXT NOT NULL DEFAULT 'CNY',
       start_date TEXT NOT NULL DEFAULT '',
       end_date TEXT NOT NULL DEFAULT '',
       utm_source TEXT NOT NULL DEFAULT '',
@@ -132,7 +132,7 @@ export function initTrackingV3Schema() {
       metric_date TEXT NOT NULL,
       granularity TEXT NOT NULL DEFAULT 'daily',
       source TEXT NOT NULL DEFAULT 'manual',
-      currency TEXT NOT NULL DEFAULT 'BRL',
+      currency TEXT NOT NULL DEFAULT 'CNY',
       spend REAL NOT NULL DEFAULT 0,
       impressions INTEGER NOT NULL DEFAULT 0,
       clicks INTEGER NOT NULL DEFAULT 0,
@@ -243,8 +243,8 @@ export function initTrackingV3Schema() {
       file_hash TEXT NOT NULL,
       format TEXT NOT NULL,
       platform TEXT NOT NULL DEFAULT 'other',
-      language TEXT NOT NULL DEFAULT 'pt-BR',
-      currency TEXT NOT NULL DEFAULT 'BRL',
+      language TEXT NOT NULL DEFAULT 'zh-CN',
+      currency TEXT NOT NULL DEFAULT 'CNY',
       granularity TEXT NOT NULL DEFAULT 'aggregate',
       period_start TEXT NOT NULL DEFAULT '',
       period_end TEXT NOT NULL DEFAULT '',
@@ -293,7 +293,7 @@ export function initTrackingV3Schema() {
       click_id_type TEXT NOT NULL DEFAULT '',
       click_id_value TEXT NOT NULL DEFAULT '',
       value REAL NOT NULL DEFAULT 0,
-      currency TEXT NOT NULL DEFAULT 'BRL',
+      currency TEXT NOT NULL DEFAULT 'CNY',
       event_time TEXT NOT NULL,
       dedup_id TEXT NOT NULL UNIQUE,
       consent_granted INTEGER NOT NULL DEFAULT 1,
@@ -370,7 +370,7 @@ export function migrateLegacyTrackingToV3() {
       const cid = uid('cmp');
       db.prepare(
         `INSERT INTO campaigns (id, provider, name, objective, status, budget, spend, currency, utm_source, utm_medium, utm_campaign, data_source, is_paid, created_at, updated_at)
-         VALUES (?, ?, ?, 'leads', ?, 0, ?, 'BRL', ?, ?, ?, 'migrated_link', ?, ?, ?)`
+         VALUES (?, ?, ?, 'leads', ?, 0, ?, 'CNY', ?, ?, ?, 'migrated_link', ?, ?, ?)`
       ).run(
         cid,
         paid ? provider : 'organic',
@@ -574,7 +574,7 @@ export function linkVisitorToContact({ visitorId, phone = '', email = '', name =
       const ja = db.prepare("SELECT id FROM reconciliation_queue WHERE kind='identity_hint' AND visitor_id=? AND status='open'").get(visitorId);
       if (!ja) {
         db.prepare("INSERT INTO reconciliation_queue(id,kind,status,visitor_id,details_json,created_at) VALUES(?,'identity_hint','open',?,?,?)")
-          .run(uid('rec'), visitorId, JSON.stringify({ candidateContacts: [existente.id], nomeInformado: cleanName, origem: 'site sem assinatura' }), new Date().toISOString());
+          .run(uid('rec'), visitorId, JSON.stringify({ candidateContacts: [existente.id], nomeInformado: cleanName, origem: '无签名网站' }), new Date().toISOString());
       }
       return null;
     }
@@ -685,7 +685,7 @@ function computeAttributionAgora({ model = 'last_non_direct', windowDays = 30, h
   // Classificar primeira compra vs recompra por contato
   const seenBuyer = new Set();
   const byCampaign = new Map();
-  const ensureCampBucket = (campId, fallbackName = 'Sem campanha', provider = 'organic') => {
+  const ensureCampBucket = (campId, fallbackName = '未归属活动', provider = 'organic') => {
     const key = campId || `unassigned:${fallbackName}`;
     if (!byCampaign.has(key)) {
       const cObj = campId ? campById.get(campId) : null;
@@ -1006,7 +1006,7 @@ function buildCampaignFinancialMetricsAgora({ model = 'last_non_direct', windowD
     const costPerSale = att.attributedOrders > 0 && spend > 0 ? Number((spend / att.attributedOrders).toFixed(2)) : null;
     const conversionRate = leads > 0 ? Number(((att.attributedOrders / leads) * 100).toFixed(2)) : null;
     const avgTicket = att.attributedOrders > 0 ? Number((att.netRevenue / att.attributedOrders).toFixed(2)) : null;
-    const roas = c.currency !== 'BRL' ? null : spend > 0 && att.netRevenue > 0 ? Number((att.netRevenue / spend).toFixed(2)) : spend > 0 ? 0 : null;
+    const roas = c.currency !== 'CNY' ? null : spend > 0 && att.netRevenue > 0 ? Number((att.netRevenue / spend).toFixed(2)) : spend > 0 ? 0 : null;
 
     return {
       ...c,
@@ -1049,7 +1049,7 @@ function buildCampaignFinancialMetricsAgora({ model = 'last_non_direct', windowD
         conversionRate,
         avgTicket,
         roas,
-        note: 'ROAS representa receita líquida atribuída dividida pelo investimento, não lucro líquido.',
+        note: 'ROAS 表示归因净收入除以投入，并非净利润。',
       },
       contactIds: leadIds,
     };
@@ -1126,30 +1126,30 @@ export function buildInvestigableFunnel({ campaignId = null, model = 'last_non_d
     campaignId,
     totalSpend,
     platformLayer: [
-      { id: 'impressions', label: 'Impressões (Plataforma)', count: impressions, source: 'platform_aggregate', clickable: false },
-      { id: 'platform_clicks', label: 'Cliques (Plataforma)', count: platformClicks, source: 'platform_aggregate', rateFromPrev: impressions > 0 ? Number(((platformClicks / impressions) * 100).toFixed(2)) : null, clickable: false },
+      { id: 'impressions', label: '展示量（平台）', count: impressions, source: 'platform_aggregate', clickable: false },
+      { id: 'platform_clicks', label: '点击量（平台）', count: platformClicks, source: 'platform_aggregate', rateFromPrev: impressions > 0 ? Number(((platformClicks / impressions) * 100).toFixed(2)) : null, clickable: false },
     ],
     observedLayer: [
-      { id: 'zf_clicks', label: 'Cliques Rastreados', count: zfClicks, source: 'zapflow_observed', clickable: false },
-      { id: 'visits', label: 'Visitas SDK', count: visits, source: 'zapflow_observed', clickable: false },
-      { id: 'leads', label: 'Leads Atribuídos', count: leadIds.length, costAccumulated: leadIds.length > 0 && totalSpend > 0 ? Number((totalSpend / leadIds.length).toFixed(2)) : null, contactIds: leadIds.slice(0, 50), contacts: serializeContacts(leadIds.slice(0, 50)), source: 'crm_observed', clickable: leadIds.length > 0 },
-      { id: 'attended', label: 'Com Atendimento', count: attendedIds.length, rateFromPrev: leadIds.length > 0 ? Number(((attendedIds.length / leadIds.length) * 100).toFixed(1)) : null, contactIds: attendedIds.slice(0, 50), contacts: serializeContacts(attendedIds.slice(0, 50)), source: 'crm_observed', clickable: attendedIds.length > 0 },
-      { id: 'qualified', label: 'Qualificados', count: qualifiedIds.length, rateFromPrev: attendedIds.length > 0 ? Number(((qualifiedIds.length / attendedIds.length) * 100).toFixed(1)) : null, contactIds: qualifiedIds.slice(0, 50), contacts: serializeContacts(qualifiedIds.slice(0, 50)), source: 'crm_observed', clickable: qualifiedIds.length > 0 },
-      { id: 'proposal', label: 'Proposta / Reunião', count: proposalIds.length, rateFromPrev: qualifiedIds.length > 0 ? Number(((proposalIds.length / qualifiedIds.length) * 100).toFixed(1)) : null, contactIds: proposalIds.slice(0, 50), contacts: serializeContacts(proposalIds.slice(0, 50)), source: 'crm_observed', clickable: proposalIds.length > 0 },
-      { id: 'sales', label: 'Vendas Atribuídas', count: Number(salesCount.toFixed(2)), rateFromPrev: leadIds.length > 0 ? Number(((salesCount / leadIds.length) * 100).toFixed(1)) : null, source: 'crm_observed', clickable: false },
-      { id: 'paid', label: 'Receita Recebida', count: receivedRevenue, isCurrency: true, source: 'financial_observed', clickable: false },
-      { id: 'repeat', label: 'Recompras', count: Number(repeatPurchases.toFixed(2)), source: 'crm_observed', clickable: false },
+      { id: 'zf_clicks', label: '追踪点击', count: zfClicks, source: 'zapflow_observed', clickable: false },
+      { id: 'visits', label: 'SDK 访问', count: visits, source: 'zapflow_observed', clickable: false },
+      { id: 'leads', label: '归因线索', count: leadIds.length, costAccumulated: leadIds.length > 0 && totalSpend > 0 ? Number((totalSpend / leadIds.length).toFixed(2)) : null, contactIds: leadIds.slice(0, 50), contacts: serializeContacts(leadIds.slice(0, 50)), source: 'crm_observed', clickable: leadIds.length > 0 },
+      { id: 'attended', label: '已接待', count: attendedIds.length, rateFromPrev: leadIds.length > 0 ? Number(((attendedIds.length / leadIds.length) * 100).toFixed(1)) : null, contactIds: attendedIds.slice(0, 50), contacts: serializeContacts(attendedIds.slice(0, 50)), source: 'crm_observed', clickable: attendedIds.length > 0 },
+      { id: 'qualified', label: '已筛选', count: qualifiedIds.length, rateFromPrev: attendedIds.length > 0 ? Number(((qualifiedIds.length / attendedIds.length) * 100).toFixed(1)) : null, contactIds: qualifiedIds.slice(0, 50), contacts: serializeContacts(qualifiedIds.slice(0, 50)), source: 'crm_observed', clickable: qualifiedIds.length > 0 },
+      { id: 'proposal', label: '提案 / 会议', count: proposalIds.length, rateFromPrev: qualifiedIds.length > 0 ? Number(((proposalIds.length / qualifiedIds.length) * 100).toFixed(1)) : null, contactIds: proposalIds.slice(0, 50), contacts: serializeContacts(proposalIds.slice(0, 50)), source: 'crm_observed', clickable: proposalIds.length > 0 },
+      { id: 'sales', label: '归因销售', count: Number(salesCount.toFixed(2)), rateFromPrev: leadIds.length > 0 ? Number(((salesCount / leadIds.length) * 100).toFixed(1)) : null, source: 'crm_observed', clickable: false },
+      { id: 'paid', label: '已收收入', count: receivedRevenue, isCurrency: true, source: 'financial_observed', clickable: false },
+      { id: 'repeat', label: '复购', count: Number(repeatPurchases.toFixed(2)), source: 'crm_observed', clickable: false },
     ],
     baseLayer: [
-      { id: 'base_total', label: 'Contatos na Base', count: baseIds.length, contactIds: baseIds.slice(0, 50), contacts: serializeContacts(baseIds.slice(0, 50)), source: 'crm_base', clickable: baseIds.length > 0 },
-      { id: 'base_origin', label: 'Com Origem', count: baseWithOriginIds.length, rateFromPrev: baseIds.length > 0 ? Number(((baseWithOriginIds.length / baseIds.length) * 100).toFixed(1)) : null, contactIds: baseWithOriginIds.slice(0, 50), contacts: serializeContacts(baseWithOriginIds.slice(0, 50)), source: 'crm_base', clickable: baseWithOriginIds.length > 0 },
-      { id: 'base_attended', label: 'Com Atendimento', count: baseAttendedIds.length, rateFromPrev: baseIds.length > 0 ? Number(((baseAttendedIds.length / baseIds.length) * 100).toFixed(1)) : null, contactIds: baseAttendedIds.slice(0, 50), contacts: serializeContacts(baseAttendedIds.slice(0, 50)), source: 'crm_base', clickable: baseAttendedIds.length > 0 },
-      { id: 'base_qualified', label: 'Qualificados', count: baseQualifiedIds.length, rateFromPrev: baseIds.length > 0 ? Number(((baseQualifiedIds.length / baseIds.length) * 100).toFixed(1)) : null, contactIds: baseQualifiedIds.slice(0, 50), contacts: serializeContacts(baseQualifiedIds.slice(0, 50)), source: 'crm_base', clickable: baseQualifiedIds.length > 0 },
-      { id: 'base_proposal', label: 'Proposta / Reunião', count: baseProposalIds.length, rateFromPrev: baseQualifiedIds.length > 0 ? Number(((baseProposalIds.length / baseQualifiedIds.length) * 100).toFixed(1)) : null, contactIds: baseProposalIds.slice(0, 50), contacts: serializeContacts(baseProposalIds.slice(0, 50)), source: 'crm_base', clickable: baseProposalIds.length > 0 },
-      { id: 'base_orders', label: 'Com Pedido', count: baseBuyerIds.length, rateFromPrev: baseIds.length > 0 ? Number(((baseBuyerIds.length / baseIds.length) * 100).toFixed(1)) : null, contactIds: baseBuyerIds.slice(0, 50), contacts: serializeContacts(baseBuyerIds.slice(0, 50)), source: 'crm_base', clickable: baseBuyerIds.length > 0 },
-      { id: 'base_revenue', label: 'Receita CRM', count: baseNetRevenue, isCurrency: true, source: 'financial_observed', clickable: false },
-      { id: 'base_received', label: 'Recebida', count: baseReceivedRevenue, isCurrency: true, source: 'financial_observed', clickable: false },
-      { id: 'base_repeat', label: 'Recompras', count: baseRepeatIds.length, contactIds: baseRepeatIds.slice(0, 50), contacts: serializeContacts(baseRepeatIds.slice(0, 50)), source: 'crm_base', clickable: baseRepeatIds.length > 0 },
+      { id: 'base_total', label: '客户池联系人', count: baseIds.length, contactIds: baseIds.slice(0, 50), contacts: serializeContacts(baseIds.slice(0, 50)), source: 'crm_base', clickable: baseIds.length > 0 },
+      { id: 'base_origin', label: '有来源', count: baseWithOriginIds.length, rateFromPrev: baseIds.length > 0 ? Number(((baseWithOriginIds.length / baseIds.length) * 100).toFixed(1)) : null, contactIds: baseWithOriginIds.slice(0, 50), contacts: serializeContacts(baseWithOriginIds.slice(0, 50)), source: 'crm_base', clickable: baseWithOriginIds.length > 0 },
+      { id: 'base_attended', label: '已接待', count: baseAttendedIds.length, rateFromPrev: baseIds.length > 0 ? Number(((baseAttendedIds.length / baseIds.length) * 100).toFixed(1)) : null, contactIds: baseAttendedIds.slice(0, 50), contacts: serializeContacts(baseAttendedIds.slice(0, 50)), source: 'crm_base', clickable: baseAttendedIds.length > 0 },
+      { id: 'base_qualified', label: '已筛选', count: baseQualifiedIds.length, rateFromPrev: baseIds.length > 0 ? Number(((baseQualifiedIds.length / baseIds.length) * 100).toFixed(1)) : null, contactIds: baseQualifiedIds.slice(0, 50), contacts: serializeContacts(baseQualifiedIds.slice(0, 50)), source: 'crm_base', clickable: baseQualifiedIds.length > 0 },
+      { id: 'base_proposal', label: '提案 / 会议', count: baseProposalIds.length, rateFromPrev: baseQualifiedIds.length > 0 ? Number(((baseProposalIds.length / baseQualifiedIds.length) * 100).toFixed(1)) : null, contactIds: baseProposalIds.slice(0, 50), contacts: serializeContacts(baseProposalIds.slice(0, 50)), source: 'crm_base', clickable: baseProposalIds.length > 0 },
+      { id: 'base_orders', label: '有订单', count: baseBuyerIds.length, rateFromPrev: baseIds.length > 0 ? Number(((baseBuyerIds.length / baseIds.length) * 100).toFixed(1)) : null, contactIds: baseBuyerIds.slice(0, 50), contacts: serializeContacts(baseBuyerIds.slice(0, 50)), source: 'crm_base', clickable: baseBuyerIds.length > 0 },
+      { id: 'base_revenue', label: 'CRM 收入', count: baseNetRevenue, isCurrency: true, source: 'financial_observed', clickable: false },
+      { id: 'base_received', label: '已收款', count: baseReceivedRevenue, isCurrency: true, source: 'financial_observed', clickable: false },
+      { id: 'base_repeat', label: '复购', count: baseRepeatIds.length, contactIds: baseRepeatIds.slice(0, 50), contacts: serializeContacts(baseRepeatIds.slice(0, 50)), source: 'crm_base', clickable: baseRepeatIds.length > 0 },
     ],
   };
 }
@@ -1193,7 +1193,7 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
       const firstClient = ms.find((m) => m.sender === 'client');
       const firstAgent = ms.find((m) => m.sender !== 'client');
       const lastMsg = ms[ms.length - 1];
-      const involvedAgent = firstAgent?.agent_name || lastMsg?.agent_name || 'Sem agente';
+      const involvedAgent = firstAgent?.agent_name || lastMsg?.agent_name || '无智能体';
 
       if (!firstAgent && ct.stage !== 'fechado') {
         noResponse.push({ id: ct.id, name: ct.name, stage: ct.stage, dealValue: Number(ct.deal_value || 0) });
@@ -1222,7 +1222,7 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
         id: `leak_noresp_${camp.id}`,
         type: 'paid_leads_without_response',
         severity: 'high',
-        title: `${noResponse.length} lead(s) sem atendimento em "${camp.name}"`,
+        title: `“${camp.name}”有 ${noResponse.length} 个线索未接待`,
         campaignId: camp.id,
         campaignName: camp.name,
         knownSpend: camp.financial.spend,
@@ -1230,9 +1230,9 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
         stage: 'atendimento',
         agents: [...agentWastes.keys()],
         contacts: noResponse,
-        evidence: `${noResponse.length} contato(s) atribuído(s) à campanha não possuem resposta da equipe/agente no histórico.`,
-        possibleCauses: ['Lead chegou fora do horário sem resposta automática', 'Fila de atendimento acumulada'],
-        recommendation: 'Priorizar contato imediato no WhatsApp e revisar resposta inicial do agente.',
+        evidence: `归因到该活动的 ${noResponse.length} 个联系人在历史中没有团队/智能体的回复。`,
+        possibleCauses: ['线索在非工作时间进入且无自动回复', '接待队列积压'],
+        recommendation: '优先立即通过 WhatsApp 联系，并检查智能体的首次回复。',
       });
     }
 
@@ -1241,7 +1241,7 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
         id: `leak_slow_${camp.id}`,
         type: 'slow_first_response',
         severity: 'medium',
-        title: `Tempo de resposta alto (${slowResponse.length} lead(s)) em "${camp.name}"`,
+        title: `“${camp.name}”响应时间偏长（${slowResponse.length} 个线索）`,
         campaignId: camp.id,
         campaignName: camp.name,
         knownSpend: camp.financial.spend,
@@ -1249,9 +1249,9 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
         stage: 'atendimento',
         agents: [...new Set(slowResponse.map((x) => x.agent))],
         contacts: slowResponse,
-        evidence: `Tempo de primeira resposta acima de ${responseSlaMinutes} min.`,
-        possibleCauses: ['Gargalo no atendimento humano ou IA desativada'],
-        recommendation: 'Ativar triagem imediata para leads vindos de tráfego pago.',
+        evidence: `首次响应时间超过 ${responseSlaMinutes} 分钟。`,
+        possibleCauses: ['人工接待瓶颈或 AI 未启用'],
+        recommendation: '对来自付费流量的线索启用即时分流。',
       });
     }
 
@@ -1261,7 +1261,7 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
         id: `leak_prop_${camp.id}`,
         type: 'proposals_without_followup',
         severity: 'high',
-        title: `${stalledProposals.length} proposta(s) sem fechamento em "${camp.name}"`,
+        title: `“${camp.name}”有 ${stalledProposals.length} 个提案未成交`,
         campaignId: camp.id,
         campaignName: camp.name,
         knownSpend: camp.financial.spend,
@@ -1269,9 +1269,9 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
         stage: 'proposta',
         agents: [],
         contacts: stalledProposals,
-        evidence: `Propostas enviadas aguardando acompanhamento comercial.`,
-        possibleCauses: ['Ausência de cadência de follow-up após envio da proposta'],
-        recommendation: 'Agendar follow-up consultivo abordando objeções de preço ou prazo.',
+        evidence: `已发送的提案正在等待销售跟进。`,
+        possibleCauses: ['发送提案后缺乏跟进节奏'],
+        recommendation: '安排顾问式跟进，处理价格或期限方面的异议。',
       });
     }
 
@@ -1280,7 +1280,7 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
         id: `leak_spend_${camp.id}`,
         type: 'spend_without_sales',
         severity: 'high',
-        title: `Investimento sem vendas atribuídas em "${camp.name}"`,
+        title: `“${camp.name}”有投入但无归因销售`,
         campaignId: camp.id,
         campaignName: camp.name,
         knownSpend: camp.financial.spend,
@@ -1288,15 +1288,15 @@ function detectRevenueLeakageAgora({ campaignId = null, responseSlaMinutes = 30 
         stage: camp.observedMetrics.leads > 0 ? 'conversao' : 'aquisicao',
         agents: [],
         contacts: campContacts.slice(0, 8).map((x) => ({ id: x.id, name: x.name, stage: x.stage })),
-        evidence: `R$ ${camp.financial.spend.toFixed(2)} investido(s) com ${camp.observedMetrics.leads} lead(s) e 0 vendas atribuídas.`,
+        evidence: `已投入 ¥ ${camp.financial.spend.toFixed(2)}，获得 ${camp.observedMetrics.leads} 个线索，归因销售为 0。`,
         possibleCauses:
           camp.observedMetrics.leads === 0
-            ? ['Segmentação/anúncio sem gerar cliques qualificados ou rastreamento ausente']
-            : ['Leads desqualificados ou falha na conversão comercial'],
+            ? ['定向/广告未带来有效点击或缺少追踪']
+            : ['线索不合格或销售转化环节失败'],
         recommendation:
           camp.observedMetrics.leads === 0
-            ? 'Verificar instalação do rastreador e revisar palavras-chave/criativos.'
-            : 'Revisar qualificação dos leads e objeções nas conversas.',
+            ? '检查追踪器安装情况，并复核关键词/创意素材。'
+            : '检查线索筛选标准及对话中的异议。',
       });
     }
   }
@@ -1352,13 +1352,13 @@ export function buildConversionDiscrepancies({ model = 'last_non_direct', window
       const diffVsLeads = Number((platformConv - crmLeads).toFixed(2));
       const notes = [];
       if (platformConv > crmSales && platformConv >= crmLeads) {
-        notes.push('A plataforma pode estar contando cliques no botão/leads como conversão, enquanto o CRM mede vendas efetivas.');
+        notes.push('平台可能将按钮点击/线索计为转化，而 CRM 统计的是实际销售。');
       }
       if (crmSales > platformConv && platformConv === 0) {
-        notes.push('Sem conversões reportadas/importadas da plataforma para esta campanha; retorno de conversões offline pode melhorar o sinal.');
+        notes.push('平台未上报/导入该活动的转化；回传线下转化可改善信号。');
       }
       if (Math.abs(diffVsSales) > 0) {
-        notes.push('Diferenças de janela de atribuição, fuso horário ou atraso de sincronização também explicam variações.');
+        notes.push('归因窗口、时区或同步延迟的差异也会造成波动。');
       }
       return {
         campaignId: c.id,
@@ -1377,7 +1377,7 @@ export function buildConversionDiscrepancies({ model = 'last_non_direct', window
 }
 
 export function simulateBudgetReallocation({ totalBudget = null, model = 'last_non_direct', windowDays = 30 } = {}) {
-  const camps = buildCampaignFinancialMetrics({ model, windowDays }).filter((c) => c.is_paid && c.currency==='BRL');
+  const camps = buildCampaignFinancialMetrics({ model, windowDays }).filter((c) => c.is_paid && c.currency==='CNY');
   const currentTotal = camps.reduce((s, c) => s + c.financial.spend, 0);
   const targetBudget = totalBudget !== null && Number(totalBudget) > 0 ? Number(totalBudget) : currentTotal;
   if (!camps.length || targetBudget <= 0) {
@@ -1386,7 +1386,7 @@ export function simulateBudgetReallocation({ totalBudget = null, model = 'last_n
       currentTotalSpend: currentTotal,
       simulatedBudget: targetBudget,
       allocations: [],
-      disclaimer: 'Sem campanhas pagas com investimento histórico suficiente para simulação.',
+      disclaimer: '没有具备足够历史投入的付费活动可用于模拟。',
     };
   }
   // Pontuação baseada em ROAS histórico observado (limitada para não concentrar 100% em uma só campanha)
@@ -1416,10 +1416,10 @@ export function simulateBudgetReallocation({ totalBudget = null, model = 'last_n
       estimatedRevenueRange: estLow !== null ? { low: estLow, high: estHigh } : null,
       rationale:
         delta > 0
-          ? 'Eficiência histórica acima da média da carteira.'
+          ? '历史效率高于账户平均水平。'
           : delta < 0
-            ? 'Baixo retorno observado no período; redistribuir reduz desperdício.'
-            : 'Manter alocação atual.',
+            ? '期间回报偏低；重新分配可减少浪费。'
+            : '保持当前分配。',
     };
   });
   return {
@@ -1428,7 +1428,7 @@ export function simulateBudgetReallocation({ totalBudget = null, model = 'last_n
     simulatedBudget: Number(targetBudget.toFixed(2)),
     allocations,
     disclaimer:
-      'Simulação baseada exclusivamente em indicadores históricos observados. Aumentar investimento não gera crescimento linear devido a saturação de audiência e sazonalidade.',
+      '模拟仅基于已观测的历史指标。由于受众饱和与季节性，增加投入不会带来线性增长。',
   };
 }
 
@@ -1551,10 +1551,10 @@ export function buildDynamicJourneys({ limit = 40, campaignId = null } = {}) {
     // 1. Touchpoints reais (somente se existirem!)
     for (const tp of tps) {
       const label = tp.click_token || tp.gclid || tp.fbclid
-        ? `Clique rastreado (${tp.source || tp.channel})`
+        ? `追踪点击（${tp.source || tp.channel}）`
         : tp.provenance === 'manual'
-          ? `Origem declarada (${tp.source || tp.channel})`
-          : `Aquisição (${tp.source || tp.channel})`;
+          ? `声明来源（${tp.source || tp.channel}）`
+          : `获客（${tp.source || tp.channel}）`;
       steps.push({
         type: 'touchpoint',
         at: tp.occurred_at,
@@ -1568,7 +1568,7 @@ export function buildDynamicJourneys({ limit = 40, campaignId = null } = {}) {
       steps.push({
         type: 'event',
         at: ev.created_at,
-        label: `Evento: ${ev.event_name}`,
+        label: `事件：${ev.event_name}`,
         detail: ev.page_url || ev.utm_campaign || '',
         campaignId: ev.campaign_id,
       });
@@ -1578,49 +1578,49 @@ export function buildDynamicJourneys({ limit = 40, campaignId = null } = {}) {
       steps.push({
         type: 'created',
         at: c.created_at,
-        label: 'Contato criado na base',
-        detail: c.origin_source ? `Origem: ${c.origin_source}` : 'Criação manual / direta',
+        label: '客户池中创建联系人',
+        detail: c.origin_source ? `来源：${c.origin_source}` : '手动创建 / 直接创建',
       });
     }
     // 4. Primeira mensagem do cliente e primeira resposta de agente
     const firstClient = msgs.find((m) => m.sender === 'client');
     const firstAgent = msgs.find((m) => m.sender !== 'client');
     if (firstClient) {
-      steps.push({ type: 'message_in', at: firstClient.created_at, label: 'Conversa iniciada', detail: String(firstClient.body || '').slice(0, 90) });
+      steps.push({ type: 'message_in', at: firstClient.created_at, label: '对话已开始', detail: String(firstClient.body || '').slice(0, 90) });
     }
     if (firstAgent) {
-      steps.push({ type: 'message_out', at: firstAgent.created_at, label: `Atendimento (${firstAgent.agent_name || 'Equipe'})`, detail: String(firstAgent.body || '').slice(0, 90) });
+      steps.push({ type: 'message_out', at: firstAgent.created_at, label: `接待（${firstAgent.agent_name || '团队'}）`, detail: String(firstAgent.body || '').slice(0, 90) });
     }
     // 5. Reuniões
     for (const m of mtgs) {
-      steps.push({ type: 'meeting', at: m.scheduled_at, label: `Reunião: ${m.title}`, detail: m.status || 'agendada' });
+      steps.push({ type: 'meeting', at: m.scheduled_at, label: `会议：${m.title}`, detail: m.status || 'agendada' });
     }
     // 6. Propostas / Contratos
     for (const p of props) {
-      steps.push({ type: 'proposal', at: p.created_at, label: `${p.doc_type || 'Proposta'}: ${p.title}`, detail: `${p.status} · R$ ${Number(p.amount || 0).toFixed(2)}` });
+      steps.push({ type: 'proposal', at: p.created_at, label: `${p.doc_type || '提案'}：${p.title}`, detail: `${p.status} · ¥ ${Number(p.amount || 0).toFixed(2)}` });
     }
     // 7. Pedidos, Pagamentos Confirmados e Estornos (distinção rigorosa!)
     for (const o of ords) {
       steps.push({
         type: 'order',
         at: o.created_at,
-        label: `Pedido criado: ${o.item_name}`,
-        detail: `R$ ${Number(o.total_amount || 0).toFixed(2)} · Pagamento: ${isOrderPaid(o) ? 'confirmado' : 'pendente'}`,
+        label: `已创建订单：${o.item_name}`,
+        detail: `¥ ${Number(o.total_amount || 0).toFixed(2)} · 付款：${isOrderPaid(o) ? '已确认' : '待处理'}`,
       });
       if (isOrderPaid(o) && o.paid_at) {
         steps.push({
           type: 'payment',
           at: o.paid_at,
-          label: 'Pagamento confirmado',
-          detail: `R$ ${getOrderNetRevenue(o).toFixed(2)}`,
+          label: '付款已确认',
+          detail: `¥ ${getOrderNetRevenue(o).toFixed(2)}`,
         });
       }
       if (Number(o.refunded_amount || 0) > 0) {
         steps.push({
           type: 'refund',
           at: o.refunded_at || o.created_at,
-          label: 'Estorno registrado',
-          detail: `-R$ ${Number(o.refunded_amount).toFixed(2)}`,
+          label: '已登记退款',
+          detail: `-¥ ${Number(o.refunded_amount).toFixed(2)}`,
         });
       }
     }
@@ -1675,11 +1675,11 @@ export function getTrackingHealth() {
   const isLocalOnly = !cfg.publicBaseUrl || !/^https:\/\//i.test(cfg.publicBaseUrl) || /127\.0\.0\.1|localhost/i.test(cfg.publicBaseUrl);
 
   const alerts = [];
-  if (isLocalOnly) alerts.push('Endereço público HTTPS ainda não configurado; eventos externos precisam de domínio HTTPS.');
-  if (sites.length === 0) alerts.push('Nenhum site cadastrado para o SDK universal.');
-  if (contactsWithoutOrigin > 0) alerts.push(`${contactsWithoutOrigin} contato(s) sem origem registrada.`);
-  if (attr.totals.unattributedOrders > 0) alerts.push(`${attr.totals.unattributedOrders} venda(s) sem campanha atribuída.`);
-  if (openReconciliations > 0) alerts.push(`${openReconciliations} item(ns) aguardando reconciliação manual.`);
+  if (isLocalOnly) alerts.push('尚未配置公网 HTTPS 地址；外部事件需要 HTTPS 域名。');
+  if (sites.length === 0) alerts.push('尚未为通用 SDK 注册任何网站。');
+  if (contactsWithoutOrigin > 0) alerts.push(`${contactsWithoutOrigin} 个联系人未登记来源。`);
+  if (attr.totals.unattributedOrders > 0) alerts.push(`${attr.totals.unattributedOrders} 笔销售未归因到活动。`);
+  if (openReconciliations > 0) alerts.push(`${openReconciliations} 项等待人工核对。`);
 
   return {
     scriptDetected: totalEvents > 0,
@@ -1709,17 +1709,17 @@ export function enqueueCommercialConversion({
   orderId = null,
   proposalId = null,
   value = 0,
-  currency = 'BRL',
+  currency = 'CNY',
   eventTime = new Date().toISOString(),
   consentGranted = false,
 }) {
-  if (!consentGranted) return { ok: false, skipped: true, reason: 'Consentimento não concedido.' };
+  if (!consentGranted) return { ok: false, skipped: true, reason: '未获得同意。' };
   const clickIdType = {google_ads:'gclid',meta_ads:'fbclid',tiktok_ads:'ttclid',microsoft_ads:'msclkid'}[provider];
-  if (!clickIdType) return {ok:false, reason:'Provedor sem identificador compatível.'};
+  if (!clickIdType) return {ok:false, reason:'该服务商没有兼容的标识符。'};
   const tp = db.prepare(`SELECT ${clickIdType} AS click_id FROM contact_touchpoints
     WHERE contact_id=? AND ${clickIdType} != '' AND occurred_at <= ? ORDER BY occurred_at DESC LIMIT 1`).get(contactId,eventTime);
   const clickIdValue = tp?.click_id;
-  if (!clickIdValue) return {ok:false,reason:'Sem clique elegível para este provedor.'};
+  if (!clickIdValue) return {ok:false,reason:'没有适用于该服务商的可用点击。'};
 
   const dedupId = crypto
     .createHash('sha256')
@@ -1740,7 +1740,7 @@ export function enqueueCommercialConversion({
 }
 
 export function universalSdkSource({ publicBaseUrl, siteKey, consentMode = true, collectPath = '/t/collect' }) {
-  return `/*! ZapFlow Universal Tracking SDK v3.0 — Não bloqueante, com consentimento e minimização de dados */
+  return `/*! ZapFlow Universal Tracking SDK v3.0 — 非阻塞，含同意与数据最小化 */
 (function(w,d){
   var BASE=${JSON.stringify(publicBaseUrl)};
   var COLLECT=${JSON.stringify(collectPath)};

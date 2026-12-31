@@ -42,9 +42,9 @@ try {
   assert.equal(pk.restantes, 1);
   const av = (await ok('/api/avisos')).avisos.find((a) => a.tipo === 'pacote_acabando');
   assert.ok(av, 'aviso de 1 sessão restante');
-  assert.match(av.titulo, /1 sessão restante/);
+  assert.match(av.titulo, /剩余 1 次/);
   const pv = await ok(`/api/contacts/${cli.id}/carteira`);
-  assert.ok(JSON.stringify(pv).includes('Oferecer novo pacote'), 'tarefa de oferecer novo pacote');
+  assert.ok(JSON.stringify(pv).includes('推荐新套餐'), 'tarefa de oferecer novo pacote');
 
   pk = (await ok(`/api/pacotes/${pk.id}/usar`, { method: 'POST', body: {} })).pacote;
   assert.equal(pk.status, 'esgotado');

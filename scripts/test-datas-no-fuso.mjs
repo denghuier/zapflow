@@ -22,23 +22,20 @@ globalThis.Date = class extends RealDate {
 
 const { db, localDate, inicioDoDiaLocal, limitesDoDiaLocal, horaLocal } = await import('../server/db.mjs');
 
-// --- Funções de base ---
-assert.equal(localDate(), '2026-12-07', 'hoje em Brasília ainda é 07/12');
-assert.equal(inicioDoDiaLocal(), '2026-12-07T03:00:00.000Z', 'meia-noite de Brasília = 03:00 UTC');
-assert.deepEqual(limitesDoDiaLocal('2026-12-07'), ['2026-12-07T03:00:00.000Z', '2026-12-08T03:00:00.000Z']);
-assert.equal(horaLocal('2026-12-08T01:00:00Z'), 22, 'hora local: 22h');
-assert.equal(horaLocal('2026-12-07T03:00:00Z'), 0, 'hora local: meia-noite');
-// Horário de verão de 2018: em 04/11 o relógio pulou de 00:00 para 01:00 (03:00 UTC).
-assert.equal(inicioDoDiaLocal('2018-11-04'), '2018-11-04T03:00:00.000Z', 'meia-noite que não existe vira 01:00');
-assert.equal(inicioDoDiaLocal('2018-11-05'), '2018-11-05T02:00:00.000Z', 'no horário de verão a meia-noite é 02:00 UTC');
-// Fim do horário de verão: em 17/02/2019 o relógio voltou de 00:00 para 23:00 do dia 16 (a hora repetida é do 16).
-assert.equal(inicioDoDiaLocal('2019-02-16'), '2019-02-16T02:00:00.000Z', 'último dia do horário de verão');
-assert.equal(inicioDoDiaLocal('2019-02-17'), '2019-02-17T03:00:00.000Z', 'primeiro dia depois do horário de verão');
+// --- Funções de base（时区已本地化为 Asia/Shanghai，UTC+8，无夏令时）---
+assert.equal(localDate(), '2026-12-08', '上海时区的今天已是 12/08');
+assert.equal(inicioDoDiaLocal(), '2026-12-07T16:00:00.000Z', '上海零点 = 前一天 16:00 UTC');
+assert.deepEqual(limitesDoDiaLocal('2026-12-08'), ['2026-12-07T16:00:00.000Z', '2026-12-08T16:00:00.000Z']);
+assert.equal(horaLocal('2026-12-08T01:00:00Z'), 9, '本地时间：9 点');
+assert.equal(horaLocal('2026-12-07T16:00:00Z'), 0, '本地时间：零点');
+// 中国无夏令时：全年零点都是前一天 16:00 UTC。
+assert.equal(inicioDoDiaLocal('2018-11-04'), '2018-11-03T16:00:00.000Z', '全年零点固定为前一天 16:00 UTC');
+assert.equal(inicioDoDiaLocal('2019-02-17'), '2019-02-16T16:00:00.000Z', '无夏令时切换');
 
-// Instantes de teste: um de hoje à noite (UTC já é 08/12) e um de ontem à noite (UTC é 07/12).
-const HOJE_NOITE = '2026-12-08T00:30:00.000Z'; // 07/12 21:30 em Brasília
-const ONTEM_NOITE = '2026-12-07T02:00:00.000Z'; // 06/12 23:00 em Brasília
-const HOJE_MANHA = '2026-12-07T10:00:00.000Z'; // 07/12 07:00 em Brasília: em UTC ainda é "ontem"
+// 测试时刻：今天（上海 12/08）深夜、昨天（上海 12/07）晚上、今天清晨（UTC 仍是 12/07）。
+const HOJE_NOITE = '2026-12-08T00:30:00.000Z'; // 上海 12/08 08:30
+const ONTEM_NOITE = '2026-12-07T02:00:00.000Z'; // 上海 12/07 10:00
+const HOJE_MANHA = '2026-12-07T23:00:00.000Z'; // 上海 12/08 07:00：UTC 仍是 12/07
 
 // --- Catálogo: relatório do dia e vendas de hoje ---
 const { buildDailyOperationsReport, analyzeCatalogSales } = await import('../server/catalog-v3.mjs');
@@ -50,16 +47,16 @@ pedido.run('o_ontem', 'Item de ontem', 40, ONTEM_NOITE);
 pedido.run('o_manha', 'Item da manha', 60, HOJE_MANHA);
 
 const rel = buildDailyOperationsReport();
-assert.equal(rel.date, '2026-12-07', 'relatório é do dia em Brasília');
-assert.ok(JSON.stringify(rel).includes('Item de hoje'), 'pedido das 21:30 entra no relatório de hoje');
-assert.ok(!JSON.stringify(rel).includes('Item de ontem'), 'pedido de ontem às 23h não entra');
-assert.ok(JSON.stringify(rel).includes('Item da manha'), 'pedido de hoje às 7h entra');
-const relOntem = buildDailyOperationsReport('2026-12-06');
-assert.ok(JSON.stringify(relOntem).includes('Item de ontem'), 'pedido de ontem às 23h entra no relatório de ontem');
+assert.equal(rel.date, '2026-12-08', '报表面向上海时区的当天');
+assert.ok(JSON.stringify(rel).includes('Item de hoje'), '今天的订单进入今天的报表');
+assert.ok(!JSON.stringify(rel).includes('Item de ontem'), '昨天的订单不进入今天的报表');
+assert.ok(JSON.stringify(rel).includes('Item da manha'), '今天清晨（UTC 仍是昨天）的订单进入今天的报表');
+const relOntem = buildDailyOperationsReport('2026-12-07');
+assert.ok(JSON.stringify(relOntem).includes('Item de ontem'), '昨天的订单进入昨天的报表');
 
 const vendas = analyzeCatalogSales({ days: 1 });
 const nomes = JSON.stringify(vendas);
-assert.ok(nomes.includes('Item de hoje') && nomes.includes('Item da manha') && !nomes.includes('Item de ontem'), 'vendas de hoje começam à meia-noite de Brasília');
+assert.ok(nomes.includes('Item de hoje') && nomes.includes('Item da manha') && !nomes.includes('Item de ontem'), '今日销售从上海零点开始计算');
 
 // --- Rotas: um app falso guarda os handlers para chamar direto ---
 function appFalso() {
@@ -92,8 +89,8 @@ msg.run('m4', 'human', HOJE_MANHA);
   const { app, chamar } = appFalso();
   registerSystemRoutes(app, {});
   const r = await chamar('get /api/system/guardrails');
-  assert.equal(r.metrics.sentToday, 3, 'enviadas hoje: as duas das 21:30 e a das 7h, não a de ontem às 23h');
-  assert.equal(r.metrics.aiToday, 1, 'da IA hoje: só a das 21:30');
+  assert.equal(r.metrics.sentToday, 3, '今天发送：两次 08:30 和一次 07:00，不含昨天的');
+  assert.equal(r.metrics.aiToday, 1, '今天 AI 发送的只有一次');
 }
 
 // --- Rastreamento: a série diária termina hoje e põe cada clique no dia de Brasília ---
@@ -107,19 +104,19 @@ msg.run('m4', 'human', HOJE_MANHA);
   clique.run('k3', 'ref3', HOJE_MANHA);
   const r = await chamar('get /api/tracking/overview', { query: { days: '7' } });
   assert.equal(r.series.length, 7);
-  assert.equal(r.series.at(-1).date, '2026-12-07', 'último dia da série é hoje em Brasília');
-  assert.equal(r.series.at(-1).clicks, 2, 'cliques das 7h e das 21:30 caem em 07/12');
-  assert.equal(r.series.at(-2).clicks, 1, 'clique de ontem às 23h cai em 06/12');
-  assert.equal(r.since, '2026-12-01T03:00:00.000Z', 'janela começa à meia-noite de Brasília');
+  assert.equal(r.series.at(-1).date, '2026-12-08', '序列最后一天是上海时区的今天');
+  assert.equal(r.series.at(-1).clicks, 2, '今天 07:00 和 08:30 的点击落在 12/08');
+  assert.equal(r.series.at(-2).clicks, 1, '昨天(12/07)的点击落在 12/07');
+  assert.equal(r.since, '2026-12-01T16:00:00.000Z', '窗口从上海零点开始');
 }
 
 // --- Rastreamento 3.0: comparação de semanas usa o dia local ---
 {
   const { campaignChanges } = await import('../server/tracking-v3.mjs');
   const dias = (de, n) => Array.from({ length: n }, (_, i) => new RealDate(RealDate.parse(`${de}T12:00:00Z`) + i * 86400000).toISOString().slice(0, 10));
-  const linha = (metric_date, spend) => ({ campaign_id: 'camp', currency: 'BRL', metric_date, spend, clicks: 10, conversions: 1 });
-  // Semana antiga 23–29/11 (R$ 10/dia) e recente 30/11–06/12 (R$ 20/dia). Com o dia em UTC (08/12) a semana recente teria 6 dias.
-  const serie = [...dias('2026-11-23', 7).map((d) => linha(d, 10)), ...dias('2026-11-30', 7).map((d) => linha(d, 20))];
+  const linha = (metric_date, spend) => ({ campaign_id: 'camp', currency: 'CNY', metric_date, spend, clicks: 10, conversions: 1 });
+  // 今天(12/08)往前 14 天：上周 11/24–11/30（每天 ¥10）、本周 12/01–12/07（每天 ¥20）。
+  const serie = [...dias('2026-11-24', 7).map((d) => linha(d, 10)), ...dias('2026-12-01', 7).map((d) => linha(d, 20))];
   const mudancas = campaignChanges(serie);
   assert.ok(mudancas.some((m) => m.metric === 'spend' && m.changePct === 100), 'gasto dobrou de uma semana para a outra');
 }
@@ -128,16 +125,16 @@ msg.run('m4', 'human', HOJE_MANHA);
 {
   const { marcosDoMes } = await import('../server/db.mjs');
   assert.deepEqual(marcosDoMes(), {
-    iniMes: '2026-12-01T03:00:00.000Z',
-    iniPassado: '2026-11-01T03:00:00.000Z',
-    fimPassado: '2026-11-08T01:00:00.000Z', // 07/11 às 22:00 em Brasília
-    fimDiaPassado: '2026-11-08T03:00:00.000Z', // fim de 07/11 em Brasília
-    meiaNoite: '2026-12-07T03:00:00.000Z',
+    iniMes: '2026-11-30T16:00:00.000Z',
+    iniPassado: '2026-10-31T16:00:00.000Z',
+    fimPassado: '2026-11-08T01:00:00.000Z', // 上海 11/08 09:00，对应现在的偏移
+    fimDiaPassado: '2026-11-08T16:00:00.000Z', // 上海 11/08 结束（即 11/09 零点前）
+    meiaNoite: '2026-12-07T16:00:00.000Z',
   });
   // 31/03: o mês passado tem 28 dias, o "mesmo dia" vira 28/02.
   assert.equal(marcosDoMes(RealDate.parse('2026-03-31T15:00:00Z')).fimPassado, '2026-02-28T15:00:00.000Z');
   // Virada do ano: janeiro compara com dezembro do ano anterior.
-  assert.equal(marcosDoMes(RealDate.parse('2027-01-10T12:00:00Z')).iniPassado, '2026-12-01T03:00:00.000Z');
+  assert.equal(marcosDoMes(RealDate.parse('2027-01-10T12:00:00Z')).iniPassado, '2026-11-30T16:00:00.000Z');
 }
 
 console.log('✅ Datas do catálogo, travas, rastreamento e rede seguem o fuso da operação.');

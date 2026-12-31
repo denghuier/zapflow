@@ -38,36 +38,36 @@ export function QuandoVendido({ productId }: { productId: string }) {
       setQv(r);
       setSalvo(msg);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');
+      setErro(e instanceof Error ? e.message : '保存失败。');
     }
   };
   return (
-    <fieldset className="qv" aria-label="Quando é vendido">
-      <legend><Workflow size={13} /> Quando é vendido</legend>
+    <fieldset className="qv" aria-label="何时售出">
+      <legend><Workflow size={13} /> 何时售出</legend>
       <label className="qv-linha">
-        <span>Abre o processo</span>
-        <select className="input" value={qv.modelo?.id || ''} onChange={(e) => salvar({ modelo_id: e.target.value || null }, e.target.value ? 'Ao vender, o processo abre sozinho com este modelo.' : 'Ao vender, nenhum processo abre.')}>
-          <option value="">Nenhum (só a venda)</option>
+        <span>打开流程</span>
+        <select className="input" value={qv.modelo?.id || ''} onChange={(e) => salvar({ modelo_id: e.target.value || null }, e.target.value ? '售出后，流程会按此模板自动打开。' : '售出后不打开任何流程。')}>
+          <option value="">暂无（仅记录销售）</option>
           {qv.modelos.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
         </select>
       </label>
       <div className="qv-linha">
-        <span>Materiais</span>
-        <small>{qv.materiais.length ? `${qv.materiais.map((m) => `${String(m.quantidade).replace('.', ',')} ${m.unidade} ${m.nome}`).join(', ')}: reservados do estoque quando o processo abre.` : qv.controlaEstoque ? 'O próprio item sai do estoque.' : 'Nenhum (monte a composição acima para reservar materiais).'}</small>
+        <span>物料</span>
+        <small>{qv.materiais.length ? `${qv.materiais.map((m) => `${String(m.quantidade).replace('.', ',')} ${m.unidade} ${m.nome}`).join(', ')}: 流程打开时从库存中预留。` : qv.controlaEstoque ? '商品本身直接从库存扣减。' : '暂无（请先在上方配置物料组合以预留物料）。'}</small>
       </div>
       <div className="qv-linha">
-        <span>Fornecedor</span>
-        <small>{qv.fornecedores.length ? qv.fornecedores.map((f) => `${f.nome}${f.preferido ? ' (preferido)' : ''}: ${reais(f.precoCents)}, ${f.prazoDias} dia(s)`).join(' · ') : 'Nenhum ligado a este item.'}</small>
+        <span>供应商</span>
+        <small>{qv.fornecedores.length ? qv.fornecedores.map((f) => `${f.nome}${f.preferido ? '（首选）' : ''}: ${reais(f.precoCents)}, ${f.prazoDias} 天`).join(' · ') : '暂无关联到该商品的供应商。'}</small>
       </div>
       <div className="qv-linha">
-        <span><Repeat size={12} /> Recorrente</span>
+        <span><Repeat size={12} /> 定期重复</span>
         <span className="qv-rec">
-          <label className="pp-check"><input type="checkbox" checked={qv.recorrente} onChange={(e) => salvar({ recorrente: e.target.checked, recorrencia_dias: Number(dias) }, e.target.checked ? `Recorrente a cada ${dias} dia(s).` : 'Não é recorrente.')} /> o cliente compra de novo</label>
+          <label className="pp-check"><input type="checkbox" checked={qv.recorrente} onChange={(e) => salvar({ recorrente: e.target.checked, recorrencia_dias: Number(dias) }, e.target.checked ? `每 ${dias} 天重复一次。` : '不重复。')} /> 客户会再次购买</label>
           {qv.recorrente && (
             <>
-              a cada
-              <input className="input qv-dias" type="number" min={1} max={3650} aria-label="Dias" value={dias} onChange={(e) => setDias(e.target.value)} onBlur={() => Number(dias) !== qv.recorrenciaDias && salvar({ recorrente: true, recorrencia_dias: Number(dias) }, `Recorrente a cada ${dias} dia(s).`)} />
-              dia(s)
+              每
+              <input className="input qv-dias" type="number" min={1} max={3650} aria-label="天数" value={dias} onChange={(e) => setDias(e.target.value)} onBlur={() => Number(dias) !== qv.recorrenciaDias && salvar({ recorrente: true, recorrencia_dias: Number(dias) }, `每 ${dias} 天重复一次。`)} />
+              天
             </>
           )}
         </span>

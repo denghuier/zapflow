@@ -173,7 +173,7 @@ export function formatarNumero(n, { comToken = false } = {}) {
     status,
     qrDataUrl: viaQr ? est?.qrDataUrl || null : null,
     usuario: viaQr ? est?.usuario || null : null,
-    erro: viaQr ? est?.erro || null : configurado(n) ? null : 'Preencha os dados de acesso.',
+    erro: viaQr ? est?.erro || null : configurado(n) ? null : '请填写访问信息。',
     sessaoSalva: viaQr ? temSessao(unidadeAtualId(), n.id) : false,
     // O token do webhook prova que a mensagem veio do provedor: com ele, qualquer um injeta
     // mensagem "de cliente". Só quem tem acesso total (ou o dono) vê.
@@ -186,11 +186,11 @@ export function formatarNumero(n, { comToken = false } = {}) {
 // ─── Gravação ────────────────────────────────────────────────────────────────
 function validar(entrada, atual = null) {
   const nome = entrada.nome !== undefined ? String(entrada.nome || '').trim().slice(0, 60) : atual?.nome;
-  if (!nome || nome.length < 2) return { erro: 'Dê um nome ao número (ex.: Comercial).' };
+  if (!nome || nome.length < 2) return { erro: '请为号码起个名称（例如：商务）。' };
   const cor = entrada.cor !== undefined ? (COR.test(String(entrada.cor)) ? entrada.cor : null) : atual?.cor;
-  if (!cor) return { erro: 'Cor inválida.' };
+  if (!cor) return { erro: '颜色无效。' };
   const prov = entrada.provedor !== undefined ? String(entrada.provedor) : atual?.provedor;
-  if (!provedor(prov)) return { erro: 'Escolha como este número se conecta.' };
+  if (!provedor(prov)) return { erro: '请选择此号码的连接方式。' };
   return { nome, cor, prov };
 }
 
@@ -222,7 +222,7 @@ export function criarNumero(entrada = {}, { token = null } = {}) {
 
 export function editarNumero(id, entrada = {}) {
   const atual = lerNumero(id);
-  if (!atual) return { erro: 'Número não encontrado.', status: 404 };
+  if (!atual) return { erro: '未找到该号码。', status: 404 };
   const v = validar(entrada, atual);
   if (v.erro) return v;
   const mudouProvedor = v.prov !== atual.provedor;
@@ -257,7 +257,7 @@ export function definirPadrao(id) {
 /** Remove o número: desconecta, apaga a sessão e solta as conversas (o histórico fica). */
 export async function removerNumero(id) {
   const n = lerNumero(id);
-  if (!n) return { erro: 'Número não encontrado.', status: 404 };
+  if (!n) return { erro: '未找到该号码。', status: 404 };
   await pararNumero(unidadeAtualId(), id, { apagarSessao: true });
   db.prepare('UPDATE contacts SET wa_numero_id = NULL WHERE wa_numero_id = ?').run(id);
   db.prepare('DELETE FROM wa_numeros WHERE id = ?').run(id);
@@ -310,12 +310,12 @@ function abrirProcesso(est) {
   est.proc = proc;
   est.status = 'connecting';
   proc.on('message', (m) =>
-    naUnidade(est.unidadeId, () => tratarMensagemDoProcesso(est, m)).catch?.((err) => console.error('[whatsapp] erro no número', est.numeroId, err?.message || err))
+    naUnidade(est.unidadeId, () => tratarMensagemDoProcesso(est, m)).catch?.((err) => console.error('[whatsapp] 号码出错', est.numeroId, err?.message || err))
   );
   proc.on('exit', () => {
     if (est.proc !== proc) return;
     est.proc = null;
-    for (const [, p] of est.pendentes) p.resolve({ ok: false, erro: 'O número desconectou durante o envio.' });
+    for (const [, p] of est.pendentes) p.resolve({ ok: false, erro: '发送过程中号码已断开连接。' });
     est.pendentes.clear();
     if (est.parado || est.saiu) {
       est.status = 'disconnected';
@@ -325,7 +325,7 @@ function abrirProcesso(est) {
     // Caiu sozinho: só este número reinicia, com espera crescente.
     est.reinicios += 1;
     est.status = 'connecting';
-    est.erro = 'A conexão deste número caiu. Reconectando…';
+    est.erro = '此号码的连接已中断，正在重新连接…';
     const espera = Math.min(60_000, 1000 * 2 ** Math.min(est.reinicios, 6));
     setTimeout(() => {
       if (!est.parado && !est.proc && processos.get(chave(est.unidadeId, est.numeroId)) === est) abrirProcesso(est);
@@ -383,7 +383,7 @@ async function receberDoQr(numero, m) {
       try {
         transcription = await transcribeAudio(fs.readFileSync(path.join(pastaDeMidia(unidadeAtualId()), path.basename(md.arquivo))), md.mimetype);
       } catch (err) {
-        console.error('[whatsapp] falha ao transcrever áudio:', err?.message || err);
+        console.error('[whatsapp] 音频转写失败：', err?.message || err);
       }
     }
     const r = mensagemDaMidia(md, { transcription });
@@ -409,11 +409,11 @@ async function receberDoQr(numero, m) {
 
 function pedirAoProcesso(est, cmd, prazoMs = 90_000) {
   return new Promise((resolve) => {
-    if (!est?.proc) return resolve({ ok: false, erro: 'Número não conectado.' });
+    if (!est?.proc) return resolve({ ok: false, erro: '号码未连接。' });
     const id = ++est.seq;
     const timer = setTimeout(() => {
       est.pendentes.delete(id);
-      resolve({ ok: false, erro: 'O número não respondeu a tempo.' });
+      resolve({ ok: false, erro: '号码未在规定时间内响应。' });
     }, prazoMs);
     timer.unref?.();
     est.pendentes.set(id, { resolve: (r) => (clearTimeout(timer), resolve(r)) });
@@ -422,7 +422,7 @@ function pedirAoProcesso(est, cmd, prazoMs = 90_000) {
     } catch (err) {
       est.pendentes.delete(id);
       clearTimeout(timer);
-      resolve({ ok: false, erro: err?.message || 'Falha ao falar com o número.' });
+      resolve({ ok: false, erro: err?.message || '与号码通信失败。' });
     }
   });
 }
@@ -482,7 +482,7 @@ export async function enviarPorApi(prov, cfg, phone, text) {
   };
   try {
     if (prov === 'meta') {
-      if (!cfg.phoneNumberId || !cfg.token) return falha('API Oficial da Meta não configurada (Phone Number ID ou Token ausente).');
+      if (!cfg.phoneNumberId || !cfg.token) return falha('Meta 官方 API 未配置（缺少 Phone Number ID 或 Token）。');
       return await pedir(
         `https://graph.facebook.com/v21.0/${encodeURIComponent(cfg.phoneNumberId)}/messages`,
         {
@@ -494,47 +494,47 @@ export async function enviarPorApi(prov, cfg, phone, text) {
       );
     }
     if (prov === 'evolution') {
-      if (!cfg.url || !cfg.apiKey || !cfg.instancia) return falha('Evolution API incompleta.');
+      if (!cfg.url || !cfg.apiKey || !cfg.instancia) return falha('Evolution API 配置不完整。');
       return await pedir(`${cfg.url.replace(/\/+$/, '')}/message/sendText/${encodeURIComponent(cfg.instancia)}`, { method: 'POST', headers: { apikey: cfg.apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ number: digits, text: String(text) }) }, 'Evolution');
     }
     if (prov === 'zapi') {
-      if (!cfg.instancia || !cfg.token) return falha('Z-API incompleta.');
+      if (!cfg.instancia || !cfg.token) return falha('Z-API 配置不完整。');
       const headers = { 'Content-Type': 'application/json' };
       if (cfg.clientToken) headers['Client-Token'] = cfg.clientToken;
       return await pedir(`https://api.z-api.io/instances/${encodeURIComponent(cfg.instancia)}/token/${encodeURIComponent(cfg.token)}/send-text`, { method: 'POST', headers, body: JSON.stringify({ phone: digits, message: String(text) }) }, 'Z-API');
     }
     if (prov === 'uazapi') {
-      if (!cfg.url || !cfg.token) return falha('UAZAPI incompleta.');
+      if (!cfg.url || !cfg.token) return falha('UAZAPI 配置不完整。');
       return await pedir(`${cfg.url.replace(/\/+$/, '')}/send/text`, { method: 'POST', headers: { token: cfg.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ number: digits, text: String(text) }) }, 'UAZAPI');
     }
     if (prov === 'waha') {
-      if (!cfg.url) return falha('WAHA não configurado.');
+      if (!cfg.url) return falha('WAHA 未配置。');
       const headers = { 'Content-Type': 'application/json' };
       if (cfg.apiKey) headers['X-Api-Key'] = cfg.apiKey;
       return await pedir(`${cfg.url.replace(/\/+$/, '')}/api/sendText`, { method: 'POST', headers, body: JSON.stringify({ session: cfg.session || 'default', chatId: `${digits}@c.us`, text: String(text) }) }, 'WAHA');
     }
   } catch (err) {
-    return falha(err?.message || 'Erro de rede.');
+    return falha(err?.message || '网络错误。');
   }
-  return falha('Provedor desconhecido.');
+  return falha('未知提供商。');
 }
 
 /** Manda texto por um número. Nunca lança: devolve { sent, reason }. */
 export async function enviarTexto(numero, phone, text, { typing = true, jid = null } = {}) {
-  if (!numero) return { sent: false, reason: 'Nenhum número de WhatsApp cadastrado nesta unidade.' };
+  if (!numero) return { sent: false, reason: '本门店尚未登记任何 WhatsApp 号码。' };
   if (numero.provedor !== 'baileys') return { ...(await enviarPorApi(numero.provedor, configAberta(numero), phone, text)), numeroId: numero.id };
   const est = processos.get(chave(unidadeAtualId(), numero.id));
-  if (!est?.proc || est.status !== 'connected') return { sent: false, provider: 'baileys', numeroId: numero.id, reason: `O número "${numero.nome}" não está conectado (mensagem salva na conversa).` };
+  if (!est?.proc || est.status !== 'connected') return { sent: false, provider: 'baileys', numeroId: numero.id, reason: `号码"${numero.nome}"未连接（消息已保存到对话中）。` };
   const r = await pedirAoProcesso(est, { tipo: 'enviar', jid: jid || jidForPhone(phone), conteudo: { text: String(text) }, digitacao: typing ? String(text).length : -1 });
   return r.ok ? { sent: true, provider: 'baileys', numeroId: numero.id, waId: r.waId || null } : { sent: false, provider: 'baileys', numeroId: numero.id, reason: r.erro };
 }
 
 /** Áudio (mensagem de voz). Só os números por QR mandam áudio por enquanto. */
 export async function enviarAudio(numero, phone, filePath) {
-  if (!numero) return { sent: false, reason: 'Nenhum número de WhatsApp cadastrado nesta unidade.' };
-  if (numero.provedor !== 'baileys') return { sent: false, numeroId: numero.id, reason: `Áudio ainda não sai por ${provedor(numero.provedor)?.nome || numero.provedor} (salvo na conversa).` };
+  if (!numero) return { sent: false, reason: '本门店尚未登记任何 WhatsApp 号码。' };
+  if (numero.provedor !== 'baileys') return { sent: false, numeroId: numero.id, reason: `音频暂不支持通过 ${provedor(numero.provedor)?.nome || numero.provedor} 发送（已保存到对话中）。` };
   const est = processos.get(chave(unidadeAtualId(), numero.id));
-  if (!est?.proc || est.status !== 'connected') return { sent: false, numeroId: numero.id, reason: `O número "${numero.nome}" não está conectado (áudio salvo na conversa).` };
+  if (!est?.proc || est.status !== 'connected') return { sent: false, numeroId: numero.id, reason: `号码"${numero.nome}"未连接（音频已保存到对话中）。` };
   const r = await pedirAoProcesso(est, { tipo: 'enviar', jid: jidForPhone(phone), conteudo: { audio: fs.readFileSync(filePath), mimetype: 'audio/mpeg', ptt: true }, digitacao: 40, presenca: 'recording' });
   return r.ok ? { sent: true, numeroId: numero.id, waId: r.waId || null } : { sent: false, numeroId: numero.id, reason: r.erro };
 }
@@ -587,8 +587,8 @@ aoAbrirUnidade(() => {
   const token = String(getSetting('webhook_token', '') || '') || 'zwn_' + crypto.randomBytes(20).toString('hex');
   db.prepare(
     `INSERT INTO wa_numeros (id, nome, cor, provedor, config_json, padrao, resposta_automatica, assinar, webhook_token, ativo, criado_em, atualizado_em)
-     VALUES (?, 'WhatsApp principal', '#16a34a', ?, ?, 1, 1, 0, ?, 1, ?, ?)`
+     VALUES (?, 'WhatsApp 主号码', '#16a34a', ?, ?, 1, 1, 0, ?, 1, ?, ?)`
   ).run(id, ativo, JSON.stringify(ativo === 'baileys' ? {} : salvos[ativo]), token, t, t);
   if (ativo === 'baileys') fs.cpSync(SESSAO_ANTIGA, pastaDaSessao(unidadeId, id), { recursive: true });
-  console.log(`[whatsapp] configuração antiga virou o número "WhatsApp principal" (${ativo}).`);
+  console.log(`[whatsapp] 旧配置已转为号码"WhatsApp 主号码"（${ativo}）。`);
 });

@@ -1,12 +1,12 @@
-<p align="center"><a href="#bugs-e-prs"><img src="https://img.shields.io/badge/%F0%9F%90%9E%20Bugs%20e%20PRs-leia%20antes%20de%20abrir-ef4444?style=for-the-badge" alt="Bugs e PRs: leia antes de abrir"></a></p>
+<p align="center"><a href="#bugs-e-prs"><img src="https://img.shields.io/badge/%F0%9F%90%9E%20Bugs%20e%20PRs-leia%20antes%20de%20abrir-ef4444?style=for-the-badge" alt="Bug 与 PR：提交前请先阅读"></a></p>
 
 > [!IMPORTANT]
-> **Arrumamos a casa (04/12/2026).** O histórico do repositório foi reorganizado. Se você já tinha baixado o ZapFlow e o `git pull` der erro, rode uma vez dentro da pasta:
+> **我们整理了仓库（2026年12月4日）。** 仓库历史已重新组织。如果你已经下载过 ZapFlow，且 `git pull` 报错，请在文件夹内运行一次：
 > ```
 > git fetch origin
 > git reset --hard origin/main
 > ```
-> Atenção: isso descarta alterações que você tenha feito no código. Depois disso o `git pull` volta a funcionar normalmente.
+> 注意：这会丢弃你对代码所做的修改。之后 `git pull` 会恢复正常。
 
 <div align="center">
 
@@ -14,44 +14,44 @@
 
 # ZapFlow OS
 
-**Seu WhatsApp virou CRM. Grátis, aberto e rodando no seu PC ou VPS.**
+**你的 WhatsApp 变成了 CRM。免费、开源，运行在你的电脑或 VPS 上。**
 
-Atendimento, funil, Pix, agenda e agentes de IA no mesmo lugar, sem mensalidade.
+接待、销售漏斗、Pix、日程和 AI 智能体都集中在一处，无需月费。
 
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-22c55e?style=flat-square)](./LICENSE)
+[![MIT 许可证](https://img.shields.io/badge/licen%C3%A7a-MIT-22c55e?style=flat-square)](./LICENSE)
 [![Node 22.13+](https://img.shields.io/badge/node-22.13%2B-3b82f6?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![React 19](https://img.shields.io/badge/react-19-4f46e5?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-QR%20%2B%20API%20oficial-25D366?style=flat-square&logo=whatsapp&logoColor=white)](#whatsapp)
-[![Open source](https://img.shields.io/badge/open%20source-0800-d8f852?style=flat-square)](#)
+[![开源](https://img.shields.io/badge/open%20source-0800-d8f852?style=flat-square)](#)
 
 <br />
 
-<a href="#instalação-e-execução"><img src="https://img.shields.io/badge/%E2%AC%87%20Como%20instalar-14532d?style=for-the-badge" alt="Como instalar" height="44" /></a>
+<a href="#instalação-e-execução"><img src="https://img.shields.io/badge/%E2%AC%87%20Como%20instalar-14532d?style=for-the-badge" alt="如何安装" height="44" /></a>
 &nbsp;
-<a href="https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV"><img src="https://img.shields.io/badge/Grupo%20no%20WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Grupo do WhatsApp" height="44" /></a>
+<a href="https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV"><img src="https://img.shields.io/badge/Grupo%20no%20WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp 群组" height="44" /></a>
 
 <br /><br />
 
-<img src="docs/post-x/zapflow-x.png" alt="ZapFlow OS: seu WhatsApp virou CRM" width="100%" />
+<img src="docs/post-x/zapflow-x.png" alt="ZapFlow OS：你的 WhatsApp 变成了 CRM" width="100%" />
 
 </div>
 
-## 🚧 Pedágio
+## 🚧 过路费
 
-O ZapFlow é grátis. O pedágio não custa nada, só faz isso aqui antes de instalar:
+ZapFlow 是免费的。这道“过路费”不花一分钱，只需在安装前完成以下事项：
 
-- [ ] [Entrar no grupo do WhatsApp](https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV)
-- [ ] [Seguir o @achillessjunior no X](https://x.com/achillessjunior)
-- [ ] [Seguir o @mongarde no X](https://x.com/mongarde)
-- [ ] [Seguir o @joaoedicao no X](https://x.com/joaoedicao)
-- [ ] [Cadastrar seu projeto no Mamãe Virei Dev](https://mamaevireidev.com.br)
-- [ ] [Dar uma estrela no Clara Finance](https://github.com/cesaroeduardo/clara-finance)
-- [ ] [Visitar o deidegraca.com.br](https://deidegraca.com.br)
-- [ ] ⭐ Dar uma estrela aqui no ZapFlow
+- [ ] [加入 WhatsApp 群组](https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV)
+- [ ] [在 X 上关注 @achillessjunior](https://x.com/achillessjunior)
+- [ ] [在 X 上关注 @mongarde](https://x.com/mongarde)
+- [ ] [在 X 上关注 @joaoedicao](https://x.com/joaoedicao)
+- [ ] [在 Mamãe Virei Dev 登记你的项目](https://mamaevireidev.com.br)
+- [ ] [给 Clara Finance 点个 Star](https://github.com/cesaroeduardo/clara-finance)
+- [ ] [访问 deidegraca.com.br](https://deidegraca.com.br)
+- [ ] ⭐ 给 ZapFlow 点个 Star
 
-## Instalação rápida
+## 快速安装
 
-**Mac ou Linux:**
+**Mac 或 Linux：**
 
 ```bash
 git clone https://github.com/matheusmongarde/zapflow.git
@@ -60,7 +60,7 @@ cd zapflow
 npm start
 ```
 
-**Windows (PowerShell):**
+**Windows（PowerShell）：**
 
 ```powershell
 git clone https://github.com/matheusmongarde/zapflow.git
@@ -69,116 +69,118 @@ powershell -ExecutionPolicy Bypass -File instalar.ps1
 npm start
 ```
 
-Abra <http://127.0.0.1:4180> e siga o onboarding.
+打开 <http://127.0.0.1:4180> 并按引导完成初始设置。
 
-O instalador confere o Node.js antes de tudo: se não tiver, instala; se for antigo, atualiza. Se algo der errado, ele diz o que foi e como resolver. Prefere Docker? Veja [Docker e Dokploy](#docker-e-dokploy).
+安装程序会首先检查 Node.js：没有就安装，版本过旧就更新。如果出现问题，它会说明原因和解决方法。更喜欢 Docker？请参阅 [Docker 和 Dokploy](#docker-e-dokploy)。
 
-## Atualizações
+## 更新日志
 
-- **08/12/2026 · Pequenas correções.** Saíram de um teste clicando como gente de verdade. O campo da conversa agora abre em **WhatsApp real** (antes abria em "Simular cliente", e a resposta virava fala do cliente). Enter duas vezes rápido não manda a mensagem repetida. O texto escrito para um cliente não vai junto quando você abre outra conversa: cada conversa guarda o seu rascunho, como no WhatsApp. Com duas abas abertas em unidades diferentes, cada aba fica na sua. O mesmo cliente não vira dois cadastros quando o número chega com ou sem o 55, ou com ou sem o 9. Duas clientes com o mesmo nome não veem os pedidos uma da outra. E a busca acha o cliente colando o telefone formatado.
-- **08/12/2026 · A mega atualização: o ZapFlow não é mais só um CRM.** Agora ele toca a operação inteira. **Minha mesa:** cada pessoa abre o sistema no que é dela (vendedor, financeiro, atendimento, gestor). **Central** para várias empresas e unidades: placar, fila, equipe, agenda e um mapa ao vivo dos clientes. Cargos e permissões com alcance. A proposta aceita vira contrato, e o contrato vira processo com etapas, prazos e travas, tudo na ficha do cliente. Regras, campos e automações do seu jeito, sem nicho. Vários números de WhatsApp por unidade, cada um no seu processo (se um cai, os outros seguem). Sino de avisos, chat da equipe, transferência de cliente entre unidades, e aguenta 10 mil clientes. Na primeira conta, um passo a passo mostra onde clicar. E o QR Code não abre mais conexões duplicadas com cliques repetidos (achado do [@nortjota](https://github.com/nortjota), [issue #56](https://github.com/matheusmongarde/zapflow/issues/56)). ⚠️ Faça backup da pasta `data/` antes de atualizar; veja [Como atualizar](#como-atualizar).
-- **04/12/2026 · Casa arrumada e blindada. 🚀 Amanhã (05/12) sai uma MEGA atualização!** Hoje foi faxina e segurança: mensagem recebida no WhatsApp com script (foto, documento, áudio ou SVG disfarçado) é barrada, o arquivo é conferido pelos bytes e não pelo que o remetente diz, foto do cliente chega borrada até você clicar, arquivo gigante que mente o tamanho é recusado, a IA não repassa as próprias regras para quem pede, o servidor recusa o ataque *node2shell* (CVE-2026-111497, falha do Brotli no Node), e o painel ganhou CSP sem script inline. Tudo testado com as ferramentas da seção [Segurança testada](#segurança-testada).
-- **02/12/2026 · Sou eu de novo.** ⚠️ **Correção de segurança, atualize:** rotas da API escritas com maiúsculas (`/API/...`) respondiam sem login; quem tem instalação exposta na internet deve atualizar e trocar o token do MCP, as chaves `zf_` e as credenciais salvas em Conexões. A conversa agora atualiza sozinha (sem F5). O botão **Follow-up** coloca a mensagem no campo para você revisar antes de enviar, e o modelo dele fica em **Respostas automáticas** (com chave de IA, a IA reescreve a partir dele). O webhook (Evolution, Z-API, UAZAPI) ignora grupo, status e mensagem do próprio número, e o cliente não recebe mais o aviso interno "configure sua chave". O SDK de rastreamento volta a entregar eventos de sites de outra origem. Achados do [@xCONEx](https://github.com/xCONEx), do [@gabrielfpassos02-debug](https://github.com/gabrielfpassos02-debug) e do pessoal no X; as correções foram reescritas aqui, com teste. Valeu!
-- **02/12/2026 · Atendimento mais humano.** A IA espera o cliente terminar de mandar mensagens seguidas e responde a sequência inteira de uma vez. Quando você responde (pelo ZapFlow, com Pix ou direto do celular), a IA pausa naquele contato; o botão **Pausar IA / Devolver para IA** fica no topo da conversa. Respostas automáticas saem com "digitando..." e uma de cada vez por contato. Áudio (com transcrição, se configurada em Conexões → Transcrição), foto e documento recebidos entram na conversa. Conversas usáveis no celular, telas carregadas sob demanda e fontes servidas pelo próprio ZapFlow. Ideias do [@WalissonVinicius](https://github.com/WalissonVinicius).
-- **02/12/2026 · Auditoria de bugs e segurança.** Webhook do WhatsApp com token (⚠️ quem usa gateway precisa trocar a URL, veja [WhatsApp](#whatsapp)), token de integração que só vale na `/api/v1`, CORS só da própria origem, XSS na Consulta, Pix com txid único e chave normalizada, pagamento acima do saldo bloqueado, estoque certo ao mudar quantidade ou reabrir pedido, "hoje" e agenda no fuso configurado, mensagem repetida ignorada, QR que reconecta sozinho ao reiniciar, WAHA recebendo mensagens, resposta que não saiu marcada como "não enviada" e `npm test` rodando no GitHub. Os achados vieram da auditoria do [@WalissonVinicius](https://github.com/WalissonVinicius). Valeu, Walisson!
-- **02/12/2026 · Rodando no servidor.** Botões de copiar (Pix, links, redirect do Google) agora funcionam mesmo abrindo por `http://IP:4180`, o microfone explica quando falta HTTPS, o limite de login não é mais driblado com cabeçalho falso e a imagem Docker importa relatório em PDF. Veja [Num servidor (VPS), use um domínio com HTTPS](#num-servidor-vps-use-um-domínio-com-https).
-- **02/12/2026 · Docker e Dokploy.** O ZapFlow agora sobe com um comando no Docker, ou direto do GitHub no Dokploy, com os dados num volume. A ideia veio do [@Isaaccelso](https://github.com/Isaaccelso). Valeu, Isaac!
-- **02/12/2026 · Instalador.** `instalar.sh` (Mac/Linux) e `instalar.ps1` (Windows) instalam ou atualizam o Node.js sozinhos. E o `npm install` agora avisa com clareza quando o Node é antigo demais.
+- **2026年12月8日 · 小修小补。** 这些修复来自一次像真实用户一样的点击测试。对话输入框现在默认打开 **真实 WhatsApp**（之前打开的是“模拟客户”，回复会变成客户说的话）。快速连按两次回车不会重复发送消息。为某个客户输入的文字在切换到其他对话时不会跟过去：每个对话都保存自己的草稿，和 WhatsApp 一样。在两个标签页打开不同门店时，每个标签页各自独立。号码带不带 55、带不带 9，都不会把同一个客户变成两条记录。两位同名客户不会看到彼此的订单。搜索时粘贴带格式的电话号码也能找到客户。
+- **2026年12月8日 · 超级大更新：ZapFlow 不再只是一个 CRM。** 现在它覆盖整个运营流程。**我的工作台：** 每个人打开系统看到的都是属于自己的工作（销售、财务、客服、管理者）。**中心** 支持多企业多门店：计分板、队列、团队、日程和实时客户地图。职位与权限范围。接受的提案转为合同，合同转为带阶段、期限和锁定的流程，全部都在客户档案中。规则、字段和自动化可按你的方式自定义，不限定行业。每个门店可配置多个 WhatsApp 号码，各自运行自己的流程（一个掉线，其他继续）。通知铃铛、团队聊天、客户跨门店转移，并且能承载 1 万个客户。创建第一个账号时，有分步引导告诉你点哪里。此外，重复点击二维码不再建立重复连接（由 [@nortjota](https://github.com/nortjota) 发现，[issue #56](https://github.com/matheusmongarde/zapflow/issues/56)）。⚠️ 更新前请备份 `data/` 文件夹；参见 [如何更新](#como-atualizar)。
+- **2026年12月4日 · 仓库整理并加固。🚀 明天（12月5日）将发布一次超级大更新！** 今天是清理和安全加固：WhatsApp 收到的带脚本的消息（伪装成照片、文档、音频或 SVG）会被拦截，文件按字节内容校验而不是相信发送者的说法，客户照片在你点击前以模糊形式显示，谎报大小的超大文件会被拒绝，AI 不会把自己的规则转述给索要的人，服务器会拒绝 *node2shell* 攻击（CVE-2026-111497，Node 中 Brotli 的漏洞），面板也加上了禁止内联脚本的 CSP。全部使用 [已测试的安全防护](#segurança-testada) 一节的工具进行了测试。
+- **2026年12月2日 · 我又回来了。** ⚠️ **安全修复，请更新：** 使用大写字母编写的 API 路由（`/API/...`）此前无需登录即可响应；安装实例暴露在互联网上的用户应更新并更换 MCP token、`zf_` 密钥以及保存在“连接”中的凭证。对话现在会自动刷新（无需按 F5）。**跟进** 按钮会把消息放入输入框供你发送前复核，其模板位于 **自动回复** 中（配置 AI 密钥后，AI 会基于该模板改写）。Webhook（Evolution、Z-API、UAZAPI）会忽略群组、状态和本号码自己发送的消息，客户也不会再收到“请配置密钥”的内部通知。追踪 SDK 恢复向其他来源的网站投递事件。感谢 [@xCONEx](https://github.com/xCONEx)、[@gabrielfpassos02-debug](https://github.com/gabrielfpassos02-debug) 以及 X 上的朋友们发现的问题；相关修复都在这里重新编写并附带测试。谢谢！
+- **2026年12月2日 · 更人性化的接待。** AI 会等客户连续发完消息后再一次性回复整串内容。当你回复时（通过 ZapFlow、使用 Pix 或直接从手机回复），AI 会在该联系人处暂停；**暂停 AI / 交还 AI** 按钮位于对话顶部。自动回复会显示“正在输入...”，且每个联系人一次只发一条。收到的音频（如已在 连接 → 转写 中配置转写）、照片和文档都会进入对话。手机上也能顺畅使用对话，页面按需加载，字体由 ZapFlow 自身提供。感谢 [@WalissonVinicius](https://github.com/WalissonVinicius) 的创意。
+- **2026年12月2日 · Bug 与安全审计。** 带 token 的 WhatsApp Webhook（⚠️ 使用网关的用户需要更换 URL，参见 [WhatsApp](#whatsapp)）、仅在 `/api/v1` 生效的集成 token、仅允许自身来源的 CORS、查询功能中的 XSS、使用唯一 txid 并规范化密钥的 Pix、超过余额的付款被阻止、修改数量或重新打开订单时库存准确、按配置时区的“今天”和日程、忽略重复消息、重启后自动重连的二维码、WAHA 正常接收消息、未发出的回复标记为“未发送”，以及 `npm test` 在 GitHub 上运行。问题由 [@WalissonVinicius](https://github.com/WalissonVinicius) 的审计发现。谢谢 Walisson！
+- **2026年12月2日 · 在服务器上运行。** 复制按钮（Pix、链接、Google 重定向）现在即使通过 `http://IP:4180` 打开也能正常工作，麦克风会提示缺少 HTTPS 的原因，登录限制不再能被伪造请求头绕过，Docker 镜像也能导入 PDF 报告。参见 [在服务器（VPS）上使用 HTTPS 域名](#num-servidor-vps-use-um-domínio-com-https)。
+- **2026年12月2日 · Docker 和 Dokploy。** ZapFlow 现在可以用一条命令在 Docker 中启动，或直接在 Dokploy 中从 GitHub 部署，数据保存在卷中。创意来自 [@Isaaccelso](https://github.com/Isaaccelso)。谢谢 Isaac！
+- **2026年12月2日 · 安装程序。** `instalar.sh`（Mac/Linux）和 `instalar.ps1`（Windows）会自动安装或更新 Node.js。此外，当 Node 版本过旧时，`npm install` 现在会给出清晰的提示。
 
-## Sobre
+## 关于
 
-CRM universal para WhatsApp e operação comercial. Reúne atendimento, vendas, catálogo, financeiro, agenda, rastreamento e inteligência operacional em uma aplicação local, extensível por APIs, provedores de IA e ferramentas MCP.
+面向 WhatsApp 和商业运营的通用 CRM。将接待、销售、商品目录、财务、日程、追踪和运营智能整合到一个本地应用中，可通过 API、AI 服务商和 MCP 工具扩展。
 
-> O ZapFlow foi pensado para negócios de diferentes segmentos. Produtos, serviços, categorias, etapas e fluxos podem ser ajustados à operação de cada empresa.
+> ZapFlow 面向不同行业的业务。商品、服务、类别、阶段和流程都可以根据每家企业的运营方式进行调整。
 
-## O que o sistema reúne
+## 系统包含的功能
 
-- **CRM e atendimento:** contatos, conversas, ficha 360°, agentes, propostas, documentos e fluxos visuais.
-- **Consulta:** interface conversacional conectada ao CRM, à memória de conhecimento, ao mapa de relações e ao catálogo de APIs públicas. A resposta deve se apoiar nos dados encontrados; quando não há evidência, a Consulta informa isso em vez de inventar.
-- **Funil e pedidos:** quadros Kanban configuráveis, movimentação transacional, histórico e sincronização com pedidos, estoque e financeiro.
-- **Catálogo universal:** produtos físicos, serviços, itens digitais, insumos, produtos compostos e kits; categorias livres, variações, fornecedores, composição, estoque, compras e reposição.
-- **Financeiro:** contas, categorias, centros de custo, contas a pagar e receber, pagamentos, contratos, projetos, conciliação e consumo de IA. Indicadores distinguem caixa recebido, faturamento e resultado gerencial.
-- **Agenda:** compromissos locais e integração OAuth com Google Calendar e Google Meet, incluindo disponibilidade, conflitos, sincronização e reagendamento.
-- **Rastreamento e atribuição:** links e eventos com origem, UTM e identificadores de anúncios, touchpoints de contatos, importação de relatórios e reconciliação de conversões.
-- **Indicadores unificados:** dashboard e contadores dos módulos calculados a partir das mesmas fontes do backend, com atualização entre módulos sem recarregar a página.
-- **Respostas automáticas:** boas-vindas, fora do horário, palavras-chave e IA como reserva.
-- **Conexões e extensibilidade:** WhatsApp via Baileys (QR) ou API oficial da Meta, provedores de IA com chave própria (BYOK), APIs públicas, voz, MCP e integrações configuradas no sistema.
+- **CRM 与接待：** 联系人、对话、360° 档案、智能体、提案、文档和可视化流程。
+- **查询：** 连接 CRM、知识记忆、关系图谱和公共 API 目录的对话式界面。回答应基于找到的数据；没有证据时，查询会如实说明，而不是编造。
+- **销售漏斗与订单：** 可配置的看板、事务性流转、历史记录，并与订单、库存和财务同步。
+- **通用商品目录：** 实物商品、服务、数字商品、原材料、组合商品和套装；自由分类、规格、供应商、组成、库存、采购和补货。
+- **财务：** 账户、类别、成本中心、应收应付、付款、合同、项目、对账和 AI 用量。指标区分已收现金、营业额和管理结果。
+- **日程：** 本地预约以及与 Google Calendar 和 Google Meet 的 OAuth 集成，包括可用时间、冲突、同步和改期。
+- **追踪与归因：** 带来源、UTM 和广告标识的链接与事件、联系人触点、报表导入和转化对账。
+- **统一指标：** 仪表盘和各模块计数均基于与后端相同的数据源计算，模块间可无刷新更新。
+- **自动回复：** 欢迎语、非工作时间、关键词以及作为兜底的 AI。
+- **连接与扩展性：** 通过 Baileys（二维码）或 Meta 官方 API 连接 WhatsApp、自带密钥（BYOK）的 AI 服务商、公共 API、语音、MCP 以及在系统中配置的集成。
 
 ## WhatsApp
 
-Duas formas de conectar, em **Configurações → Conexões**:
+两种连接方式，位于 **设置 → 连接**：
 
-| Modo | Como funciona | Quando usar |
+| 方式 | 工作原理 | 适用场景 |
 | --- | --- | --- |
-| **QR Code (Baileys) — não oficial** | Pareia um número comum lendo o QR, igual ao WhatsApp Web. A sessão fica em `data/baileys-auth/`. Reconecta sozinho se a conexão cair (inclusive o reinício que o WhatsApp pede logo depois da leitura do QR). | Começar rápido, sem conta Meta. |
-| **API oficial (Meta Cloud API)** | Envio via `graph.facebook.com/v21.0/{phone-number-id}/messages`. Webhook em `/api/whatsapp/webhook` (verificação `hub.verify_token` + assinatura `X-Hub-Signature-256` conferida sobre o corpo cru). | Operação com número verificado. |
+| **二维码（Baileys）— 非官方** | 扫描二维码配对普通号码，与 WhatsApp Web 相同。会话保存在 `data/baileys-auth/`。连接断开后会自动重连（包括扫码后 WhatsApp 立即要求的重启）。 | 快速上手，无需 Meta 账号。 |
+| **官方 API（Meta Cloud API）** | 通过 `graph.facebook.com/v21.0/{phone-number-id}/messages` 发送。Webhook 位于 `/api/whatsapp/webhook`（校验 `hub.verify_token` + 对原始请求体校验 `X-Hub-Signature-256` 签名）。 | 使用已验证号码的正式运营。 |
 
-> ⚠️ **Baileys não é oficial.** Ele imita o WhatsApp Web e não tem aval da Meta: disparo em massa ou automação agressiva pode bloquear o número. Para CRM em produção use a API oficial; o QR serve para testar ou para volume baixo num número secundário.
+> ⚠️ **Baileys 并非官方方式。** 它模拟 WhatsApp Web，未获得 Meta 认可：群发或激进自动化可能导致号码被封。生产环境的 CRM 请使用官方 API；二维码适合测试，或在次要号码上用于小规模使用。
 
-O mesmo webhook aceita payloads de Evolution, Z-API, UAZAPI e WAHA.
+同一个 Webhook 也接受 Evolution、Z-API、UAZAPI 和 WAHA 的 payload。
 
-> 🔐 **O webhook tem token.** Sem a assinatura da Meta, a mensagem só entra se vier com o token secreto (`?token=zwh_...` na URL ou no header `X-ZapFlow-Token`). Copie a URL completa em **Conexões → WhatsApp** e cadastre no seu gateway. **Se você já usava Evolution, Z-API, UAZAPI ou WAHA, troque a URL cadastrada pela nova**, senão as mensagens param de chegar.
+> 🔐 **Webhook 带有 token。** 没有 Meta 签名时，消息只有携带密钥 token 才能进入（URL 中的 `?token=zwh_...` 或请求头 `X-ZapFlow-Token`）。在 **连接 → WhatsApp** 中复制完整 URL 并登记到你的网关。**如果你已经在使用 Evolution、Z-API、UAZAPI 或 WAHA，请把已登记的 URL 换成新的**，否则消息将无法到达。
 
-### Respostas automáticas
+### 自动回复
 
-No **Inbox**, o botão do robô 🤖 abre o painel de respostas automáticas. Toda mensagem que chega passa por esta ordem:
+在 **收件箱** 中，点击机器人按钮 🤖 打开自动回复面板。每条收到的消息都会按以下顺序处理：
 
-1. **Palavra-chave** — se o texto tiver uma das palavras da regra (sem diferenciar acento ou maiúscula), responde o texto da regra.
-2. **Fora do horário** — avisa quando chega fora do expediente configurado (horário de Brasília), no máximo uma vez a cada N minutos por contato.
-3. **Boas-vindas** — primeira mensagem de um contato novo.
-4. **IA** — se nenhuma regra bloqueou, o agente de IA responde (precisa da chave BYOK).
+1. **关键词** — 如果文本包含规则中的某个词（不区分重音或大小写），则回复该规则设置的文本。
+2. **非工作时间** — 在配置的营业时间（北京时间）之外收到消息时发出提示，每个联系人每 N 分钟最多一次。
+3. **欢迎语** — 新联系人的第一条消息。
+4. **AI** — 如果没有任何规则拦截，由 AI 智能体回复（需要 BYOK 密钥）。
 
-A IA espera o cliente ficar alguns segundos sem mandar nada (padrão: 8) e responde tudo de uma vez. Quando um atendente responde, regras e IA pausam naquele contato (padrão: 12 horas). As duas coisas se ajustam no mesmo painel. Mensagens que você manda pelo celular entram na conversa só para quem já é contato do CRM: conversa pessoal não vira lead.
+AI 会等客户停止发送消息几秒钟（默认：8 秒）后一次性回复全部内容。当有客服人员回复时，规则和 AI 会在该联系人处暂停（默认：12 小时）。这两项都可以在同一面板中调整。你从手机发送的消息只有对已是 CRM 联系人的对话才会进入系统：私人对话不会变成线索。
 
-Use `{nome}` no texto para o primeiro nome do cliente. As respostas aparecem na conversa com a etiqueta **Resposta automática**; as da IA, com a etiqueta **IA**. API: `GET/POST /api/settings/auto-reply` e `POST /api/settings/auto-reply/test`.
+在文本中使用 `{nome}` 表示客户的名字。回复会在对话中显示 **自动回复** 标签；AI 的回复显示 **AI** 标签。API：`GET/POST /api/settings/auto-reply` 和 `POST /api/settings/auto-reply/test`。
 
-A conversa segue o visual do WhatsApp: balões verde/branco, separador de dia, `*negrito*`, `_itálico_`, `~riscado~` e links clicáveis, em tema claro e escuro.
+对话沿用 WhatsApp 的视觉风格：绿/白气泡、日期分隔线、`*粗体*`、`_斜体_`、`~删除线~` 和可点击链接，支持浅色和深色主题。
 
-## Destaques de operação
+## 运营亮点
 
-### Consulta e inteligência
+### 查询与智能
 
-A Consulta combina contexto da sessão, CRM 360°, busca textual, conhecimento salvo, aprendizados, grafo de relações, ferramentas operacionais e APIs públicas. O Reasoning Engine planeja a investigação e sintetiza as evidências retornadas. Ações que alteram dados são apresentadas para revisão humana quando aplicável.
+查询功能整合会话上下文、CRM 360°、文本搜索、已保存的知识、经验学习、关系图谱、运营工具和公共 API。Reasoning Engine 负责规划调查并综合返回的证据。会修改数据的操作在适用时会提交给人工审核。
 
-O catálogo público reúne 116 integrações. A disponibilidade de serviços externos varia; a interface pode indicar falhas, limites de uso ou instabilidade do provedor.
+公共目录收录了 116 个集成。外部服务的可用性会变化；界面可能提示故障、使用限制或服务商不稳定。
 
-### Catálogo e estoque
+### 商品目录与库存
 
-Categorias são criadas pela operação, sem uma lista fixa por nicho. Composições aceitam conversões de unidades compatíveis e alimentam custo e capacidade de produção. Pedidos podem reservar, consumir ou devolver estoque conforme o ciclo; o fechamento comercial não confirma pagamento por si só. O histórico da venda guarda o custo e os componentes daquele momento.
+分类由运营方自行创建，不设固定的行业列表。组合配方支持兼容单位换算，并用于计算成本和产能。订单可随流程预留、消耗或退回库存；完成销售本身并不确认收款。销售历史会保存当时的成本和组成项。
 
-### Kanban e indicadores
+### 看板与指标
 
-Movimentações de cartões são persistidas com histórico e permitem reordenação. Regras de negócio conectam as etapas do funil e dos pedidos aos módulos relacionados. Os indicadores unificados evitam somar negociações abertas como receita recebida.
+卡片的移动会连同历史记录一起持久化，并支持重新排序。业务规则将销售漏斗和订单的阶段与相关模块关联起来。统一指标避免把进行中的商机计入已收收入。
 
-### Financeiro e rastreamento
+### 财务与追踪
 
-O financeiro separa valores recebidos, faturados, em aberto e despesas pagas. O rastreamento liga eventos de campanha e origem ao percurso do contato e à conversão, com importação e fila de reconciliação.
+财务区分已收、已开票、未结和已付支出。追踪将广告活动事件和来源与联系人的路径及转化关联起来，并提供导入和核对队列。
 
-## Tecnologias
+## 技术栈
 
-- **Interface:** React 19, TypeScript, Vite e `@xyflow/react`.
-- **Servidor:** Node.js, Express 5 e módulos ES.
-- **Persistência:** SQLite local, com inicialização e evolução das tabelas pelo servidor.
-- **Integrações:** Baileys, Meta WhatsApp Cloud API, Google Calendar API, provedores BYOK, APIs públicas e endpoint MCP JSON-RPC.
+- **界面：** React 19、TypeScript、Vite 和 `@xyflow/react`。
+- **服务器：** Node.js、Express 5 和 ES 模块。
+- **持久化：** 本地 SQLite，由服务器负责表的初始化和演进。
+- **集成：** Baileys、Meta WhatsApp Cloud API、Google Calendar API、BYOK 服务商、公共 API 和 MCP JSON-RPC 端点。
 
-## Requisitos
+## 环境要求
 
-- Node.js 22.13 ou superior (recomendado: a versão LTS). O `instalar.sh` / `instalar.ps1` cuida disso para você.
-- npm (vem junto com o Node).
-- Para usar integrações externas, as credenciais e contas correspondentes configuradas em **Configurações → Conexões**.
+- Node.js 22.13 或更高版本（推荐 LTS 版本）。`instalar.sh` / `instalar.ps1` 会替你处理。
+- npm（随 Node 一起提供）。
+- 如需使用外部集成，请在 **设置 → 连接** 中配置相应的凭证和账号。
 
-## Instalação e execução
+<a id="instalação-e-execução"></a>
 
-Com o instalador (confere e atualiza o Node, instala as dependências e gera a interface):
+## 安装与运行
+
+使用安装程序（检查并更新 Node、安装依赖并构建界面）：
 
 ```bash
 git clone https://github.com/matheusmongarde/zapflow.git
 cd zapflow
-./instalar.sh        # no Windows: powershell -ExecutionPolicy Bypass -File instalar.ps1
+./instalar.sh        # Windows：powershell -ExecutionPolicy Bypass -File instalar.ps1
 npm start
 ```
 
-Ou na mão, se você já tem o Node 22.13+:
+或者，如果你已经安装了 Node 22.13+，也可以手动操作：
 
 ```bash
 npm ci
@@ -186,224 +188,234 @@ npm run build
 npm start
 ```
 
-Abra <http://127.0.0.1:4180>. Se o Node for antigo, o `npm ci` para e explica como atualizar.
+打开 <http://127.0.0.1:4180>。如果 Node 版本过旧，`npm ci` 会停止并说明如何更新。
 
-### Como atualizar
+<a id="como-atualizar"></a>
 
-Dentro da pasta do ZapFlow, com ele parado:
+### 如何更新
+
+在 ZapFlow 文件夹内，先停止运行：
 
 ```bash
-cp -r data data-backup   # backup antes de tudo (no Windows: Copy-Item data data-backup -Recurse)
+cp -r data data-backup   # 首先备份（Windows：Copy-Item data data-backup -Recurse）
 git pull
 npm ci
 npm run build
 npm start
 ```
 
-Se o `git pull` der erro por causa da arrumação de 04/12, veja o aviso no topo desta página.
+如果 `git pull` 因 12 月 4 日的仓库整理而报错，请查看本页顶部的提示。
 
-### Docker e Dokploy
+<a id="docker-e-dokploy"></a>
 
-O repositório tem um `Dockerfile` (ideia do [@Isaaccelso](https://github.com/Isaaccelso)). A imagem é montada e testada automaticamente no GitHub a cada atualização.
+### Docker 和 Dokploy
+
+仓库中有一个 `Dockerfile`（创意来自 [@Isaaccelso](https://github.com/Isaaccelso)）。每次更新时都会在 GitHub 上自动构建并测试镜像。
 
 ```bash
 docker build -t zapflow .
 docker run -d --name zapflow --restart unless-stopped -p 4180:4180 -v zapflow-data:/app/data zapflow
 ```
 
-Abra <http://127.0.0.1:4180>. Para parar e iniciar de novo: `docker stop zapflow` e `docker start zapflow`. Os dados continuam no volume `zapflow-data`.
+打开 <http://127.0.0.1:4180>。停止并重新启动：`docker stop zapflow` 和 `docker start zapflow`。数据保留在卷 `zapflow-data` 中。
 
-**No Dokploy:** crie um serviço do tipo **Application**, escolha **GitHub** como fonte e informe `https://github.com/matheusmongarde/zapflow`. O Dokploy acha o `Dockerfile` sozinho. Coloque a porta do container `4180`, ligue um domínio com HTTPS pelo proxy da plataforma e adicione um volume persistente com destino **`/app/data`**.
+**在 Dokploy 中：** 创建一个 **Application** 类型的服务，选择 **GitHub** 作为来源并填写 `https://github.com/matheusmongarde/zapflow`。Dokploy 会自动识别 `Dockerfile`。将容器端口设为 `4180`，通过平台代理绑定一个带 HTTPS 的域名，并添加一个持久卷，目标路径为 **`/app/data`**。
 
-- **`/app/data` é obrigatório:** é ali que ficam o banco (`crm.sqlite`), a chave de criptografia, a sessão do WhatsApp, configurações, uploads e áudios. Sem o volume, tudo some a cada deploy.
-- **Crie sua conta logo depois do deploy.** Até existir a conta admin, quem abrir a URL primeiro consegue criá-la.
-- O container roda sem root (usuário `node`, UID 1000). Em bind mount, dê permissão de escrita para esse UID. Não monte volume em `/app` nem em `/app/server`.
-- Faça backup de `/app/data` antes de atualizar. Para atualizar, faça o redeploy mantendo o mesmo volume.
+- **`/app/data` 是必需的：** 数据库（`crm.sqlite`）、加密密钥、WhatsApp 会话、配置、上传文件和音频都存放在这里。没有该卷，每次部署都会丢失所有数据。
+- **部署后请立即创建账号。** 在管理员账号存在之前，谁先打开 URL 谁就能创建它。
+- 容器以非 root 身份运行（用户 `node`，UID 1000）。使用绑定挂载时，请为该 UID 授予写入权限。不要将卷挂载到 `/app` 或 `/app/server`。
+- 更新前请备份 `/app/data`。更新时保持同一个卷重新部署即可。
 
-O servidor usa `HOST=0.0.0.0` por padrão e a porta `4180`. Para alterar:
+服务器默认使用 `HOST=0.0.0.0` 和端口 `4180`。如需修改：
 
 ```bash
 HOST=0.0.0.0 PORT=4180 npm start
 ```
 
-### Num servidor (VPS), use um domínio com HTTPS
+<a id="num-servidor-vps-use-um-domínio-com-https"></a>
 
-Abrir o ZapFlow por `http://IP-do-servidor:4180` funciona para dar uma olhada, mas o navegador bloqueia algumas coisas fora do HTTPS:
+### 在服务器（VPS）上使用 HTTPS 域名
 
-| Recurso | Por `http://IP:4180` | Por `https://seu-dominio` |
+通过 `http://服务器IP:4180` 打开 ZapFlow 可以快速查看，但浏览器在非 HTTPS 下会限制某些功能：
+
+| 功能 | 通过 `http://IP:4180` | 通过 `https://your-domain` |
 | --- | --- | --- |
-| Gravar áudio pelo microfone | ❌ o navegador não libera o microfone | ✅ |
-| Google Agenda e Meet | ❌ o Google só aceita redirect em HTTPS (ou `127.0.0.1`) | ✅ cadastre `https://seu-dominio/api/integrations/google-calendar/callback` |
-| Webhook da API oficial da Meta | ❌ a Meta exige HTTPS | ✅ `https://seu-dominio/api/whatsapp/webhook` |
-| Rastreamento em sites externos | ❌ | ✅ |
-| WhatsApp por QR, CRM, IA, Pix | ✅ | ✅ |
+| 通过麦克风录制音频 | ❌ 浏览器不允许使用麦克风 | ✅ |
+| Google 日历和 Meet | ❌ Google 只接受 HTTPS 重定向（或 `127.0.0.1`） | ✅ 登记 `https://your-domain/api/integrations/google-calendar/callback` |
+| Meta 官方 API 的 Webhook | ❌ Meta 要求 HTTPS | ✅ `https://your-domain/api/whatsapp/webhook` |
+| 外部网站上的追踪 | ❌ | ✅ |
+| 通过二维码连接 WhatsApp、CRM、AI、Pix | ✅ | ✅ |
 
-Coloque um proxy com HTTPS na frente: o do Dokploy ou Coolify, Caddy (`seu-dominio { reverse_proxy 127.0.0.1:4180 }`) ou Nginx com Let's Encrypt. O ZapFlow lê o `X-Forwarded-Proto` e o `X-Forwarded-For` do proxy quando ele está na mesma máquina ou na rede privada (Docker, Dokploy). Se o seu proxy estiver em outro endereço, informe-o em `TRUST_PROXY` (IP, faixa ou número de saltos).
+在前面放一个 HTTPS 代理：Dokploy 或 Coolify 自带的代理、Caddy（`your-domain { reverse_proxy 127.0.0.1:4180 }`）或使用 Let's Encrypt 的 Nginx。当代理位于同一台机器或私有网络（Docker、Dokploy）时，ZapFlow 会读取代理传来的 `X-Forwarded-Proto` 和 `X-Forwarded-For`。如果你的代理在其他地址，请在 `TRUST_PROXY` 中指定（IP、网段或跳数）。
 
-### Desenvolvimento
+### 开发
 
-Em um terminal, inicie o backend:
+在一个终端中启动后端：
 
 ```bash
 npm start
 ```
 
-Em outro, inicie o Vite:
+在另一个终端中启动 Vite：
 
 ```bash
 npm run dev
 ```
 
-O endereço de desenvolvimento padrão do Vite é <http://127.0.0.1:5175>; as chamadas `/api` e `/mcp` são encaminhadas ao backend na porta `4180`.
+Vite 默认开发地址为 <http://127.0.0.1:5175>；`/api` 和 `/mcp` 请求会转发到 `4180` 端口的后端。
 
-## Primeiro acesso
+## 首次访问
 
-Na primeira vez que abre, o ZapFlow mostra o onboarding, e a criação da conta já faz parte dele:
+首次打开时，ZapFlow 会显示引导流程（onboarding），创建账号也包含在其中：
 
-1. **Conta admin**: nome, e-mail e senha forte. Depois disso, o cadastro público fica bloqueado.
-2. **Perfil da empresa**: o que vocês fazem, para quem, o tom de voz e as palavras proibidas. Os agentes do WhatsApp seguem essa ficha.
-3. **Conexões**: o assistente abre sozinho com WhatsApp (QR), IA (BYOK) e Pix. Dá para pular e voltar depois em **Conexões → Onboarding**.
+1. **管理员账号**：姓名、邮箱和强密码。之后公开注册将被关闭。
+2. **企业资料**：你们做什么、服务对象、语气风格和禁用词。WhatsApp 智能体会遵循这份资料。
+3. **连接**：向导会自动打开 WhatsApp（二维码）、AI（BYOK）和 Pix。可以跳过，之后在 **连接 → Onboarding** 中返回。
 
-Modelos padrão por provedor: Claude `claude-sonnet-5-5`, OpenAI `gpt-5-mini`, Gemini `gemini-flash-latest`, Grok `grok-4.3`, DeepSeek `deepseek-chat`. Se uma configuração antiga tiver um modelo que o provedor já aposentou (Claude 3.x, Gemini 1.x/2.0, Grok 2/3), o ZapFlow troca sozinho pelo padrão.
+各服务商的默认模型：Claude `claude-sonnet-5-5`，OpenAI `gpt-5-mini`，Gemini `gemini-flash-latest`，Grok `grok-4.3`，DeepSeek `deepseek-chat`。如果旧配置使用了服务商已下线的模型（Claude 3.x、Gemini 1.x/2.0、Grok 2/3），ZapFlow 会自动切换为默认模型。
 
-### Esqueceu a senha?
+### 忘记密码？
 
-No computador ou servidor onde o ZapFlow roda, na pasta do projeto:
+在运行 ZapFlow 的电脑或服务器上，进入项目文件夹：
 
 ```bash
 npm run redefinir-senha
 ```
 
-Ele mostra as contas, pede a senha nova (sem mostrar na tela) e encerra as sessões abertas. No Docker: `docker exec -it <container> npm run redefinir-senha`.
+它会列出账号、要求输入新密码（屏幕上不显示），并结束所有已开启的会话。Docker 中：`docker exec -it <container> npm run redefinir-senha`。
 
-## Configuração das integrações
+## 集成配置
 
-As conexões são configuradas no próprio ZapFlow, em **Configurações → Conexões**. Chaves de IA, WhatsApp, voz e outros serviços são opcionais e dependem do recurso que se deseja usar.
+连接在 ZapFlow 内部的 **设置 → 连接** 中配置。AI、WhatsApp、语音和其他服务的密钥都是可选的，取决于你想使用哪些功能。
 
-Para Google Calendar e Meet:
+Google Calendar 和 Meet：
 
-1. Ative a Google Calendar API e crie um OAuth Client do tipo Web application no Google Cloud.
-2. Cadastre o Redirect URI informado pelo painel de conexão. No acesso local padrão: `http://127.0.0.1:4180/api/integrations/google-calendar/callback`.
-3. Informe o Client ID e o Client Secret no ZapFlow e autorize a conta Google.
-4. Se o app OAuth estiver em modo **Testing** no Google Cloud, adicione seu e-mail em *Test users*. Nesse modo o Google expira o login a cada 7 dias; publique o app (**In production**) para a conexão não cair.
+1. 在 Google Cloud 中启用 Google Calendar API，并创建 Web application 类型的 OAuth Client。
+2. 登记连接面板中给出的 Redirect URI。默认本地访问地址为：`http://127.0.0.1:4180/api/integrations/google-calendar/callback`。
+3. 在 ZapFlow 中填写 Client ID 和 Client Secret，并授权 Google 账号。
+4. 如果 OAuth 应用在 Google Cloud 中处于 **Testing** 模式，请将你的邮箱加入 *Test users*。在此模式下，Google 每 7 天会让登录过期；请将应用发布（**In production**），以免连接断开。
 
-O WhatsApp precisa ser pareado com a sessão local. As credenciais OAuth e de provedores externos não são fornecidas pelo projeto.
+WhatsApp 需要与本地会话配对。项目不提供 OAuth 及外部服务商的凭证。
 
-## Comandos disponíveis
+## 可用命令
 
-| Comando | Uso |
+| 命令 | 用途 |
 | --- | --- |
-| `npm run dev` | Inicia a interface Vite para desenvolvimento. |
-| `npm run build` | Gera a interface de produção em `dist/`. |
-| `npm run typecheck` | Verifica os tipos TypeScript sem emitir arquivos. |
-| `npm start` | Inicia o servidor Express e serve a aplicação. |
-| `npm test` | Roda todos os `scripts/test-*.mjs`, cada um isolado e com o banco em memória. |
+| `npm run dev` | 启动 Vite 开发界面。 |
+| `npm run build` | 在 `dist/` 中生成生产界面。 |
+| `npm run typecheck` | 检查 TypeScript 类型而不输出文件。 |
+| `npm start` | 启动 Express 服务器并提供应用服务。 |
+| `npm test` | 运行所有 `scripts/test-*.mjs`，每个测试相互隔离并使用内存数据库。 |
 
-Os testes de regressão são scripts independentes em `scripts/`. Para rodar um só:
+回归测试是 `scripts/` 中的独立脚本。只运行其中一个：
 
 ```bash
 NODE_ENV=test ZAPFLOW_TEST_MEMORY=1 node scripts/test-finance-3.0.mjs
 ```
 
-## Estrutura do projeto
+## 项目结构
 
 ```text
-server/                 API, SQLite, regras de negócio e integrações
-server/baileys.mjs      Conexão WhatsApp por QR Code
-server/inbound.mjs      Entrada de mensagens + respostas automáticas
-server/whatsapp-dispatcher.mjs  API oficial da Meta e webhook
-server/intel/            Consulta, busca, memória, grafo e ferramentas
-src/                     Aplicação React e módulos visuais
-scripts/                 Auditorias, geração de corpus e testes isolados
-data/                    Banco local, configuração e arquivos gerados
-dist/                    Build de produção da interface
+server/                 API、SQLite、业务规则和集成
+server/baileys.mjs      通过二维码连接 WhatsApp
+server/inbound.mjs      消息入口 + 自动回复
+server/whatsapp-dispatcher.mjs  Meta 官方 API 和 Webhook
+server/intel/           查询、搜索、记忆、图谱和工具
+src/                    React 应用和可视化模块
+scripts/                审计、语料生成和隔离测试
+data/                   本地数据库、配置和生成的文件
+dist/                   界面的生产构建
 ```
 
-## Dados e segurança
+## 数据与安全
 
-Ao instalar ou usar o ZapFlow você concorda com os [Termos de Uso](./TERMOS-DE-USO.md). Dentro do app eles ficam em `/termos-de-uso.html`.
+安装或使用 ZapFlow 即表示你同意 [使用条款](./TERMOS-DE-USO.md)。应用内位于 `/termos-de-uso.html`。
 
-- O banco principal é `data/crm.sqlite`; a pasta `data/` também pode conter arquivos de mídia, auditorias e a chave local de criptografia.
-- Faça backup da pasta `data/` antes de atualizar ou migrar uma instalação que já tenha informações importantes.
-- **Não publique nem inclua `data/`, bancos SQLite, arquivos de chave, tokens, credenciais ou sessões do WhatsApp em commits, pacotes ou capturas de tela.** A chave local deve permanecer junto da instalação protegida; perdê-la pode impedir a leitura de segredos previamente cifrados.
-- Configure integrações apenas com credenciais das contas autorizadas pelo responsável pela instalação.
-- O endpoint MCP usa um token gerenciado pelo ZapFlow. Trate-o como senha e não o compartilhe publicamente.
-- Este projeto não inclui credenciais de Google, provedores de IA, plataformas de anúncios ou contas de WhatsApp.
+- 主数据库是 `data/crm.sqlite`；`data/` 文件夹还可能包含媒体文件、审计记录和本地加密密钥。
+- 在更新或迁移已有重要数据的安装实例之前，请备份 `data/` 文件夹。
+- **不要将 `data/`、SQLite 数据库、密钥文件、token、凭证或 WhatsApp 会话发布或包含在提交、打包或截图中。** 本地密钥必须与受保护的安装实例放在一起；丢失它可能导致此前加密的机密无法读取。
+- 仅使用安装负责人授权账号的凭证配置集成。
+- MCP 端点使用由 ZapFlow 管理的 token。请像对待密码一样对待它，不要公开分享。
+- 本项目不包含 Google、AI 服务商、广告平台或 WhatsApp 账号的凭证。
 
-### Segurança testada
+<a id="segurança-testada"></a>
 
-Antes de cada atualização o ZapFlow passa por ferramentas abertas de segurança e de invasão, rodando contra uma instalação local. Última rodada: **04/12/2026**.
+### 已测试的安全防护
 
-| Ferramenta | O que testa | Resultado |
+每次更新前，ZapFlow 都会针对本地安装实例运行开源安全与渗透测试工具。最近一次测试：**2026年12月4日**。
+
+| 工具 | 测试内容 | 结果 |
 |---|---|---|
-| [gitleaks](https://github.com/gitleaks/gitleaks) | Senhas, chaves e tokens no código e em todo o histórico do git | ✅ Nenhum segredo real |
-| [npm audit](https://docs.npmjs.com/cli/commands/npm-audit) | Dependências com falha conhecida | ✅ 0 vulnerabilidades |
-| [Trivy](https://github.com/aquasecurity/trivy) | Dependências, Dockerfile e segredos | ✅ 0 vulnerabilidades, Dockerfile limpo |
-| [Semgrep](https://github.com/semgrep/semgrep) | Trechos de código perigosos (injeção, XSS, criptografia, redirecionamento) | ✅ Nada grave; avisos revisados um a um |
-| [sqlmap](https://github.com/sqlmapproject/sqlmap) | Injeção de SQL nas buscas e no login | ✅ Nenhuma injeção |
-| [Nuclei](https://github.com/projectdiscovery/nuclei) | Falhas conhecidas e configuração errada do servidor | ✅ Achou o *node2shell* (CVE-2026-111497, falha do Brotli dentro do Node): o ZapFlow agora recusa corpo em Brotli. Sobraram só itens informativos |
-| [OWASP ZAP](https://github.com/zaproxy/zaproxy) | Ataque web automático: navega pelo sistema e tenta invadir | ✅ Nenhuma falha. CSP sem script inline; ficaram 2 avisos aceitos de propósito: estilo inline (usado na impressão A4) e foto de catálogo vinda de qualquer site https |
-| Teste próprio ([`test-seguranca-midia-recebida`](scripts/test-seguranca-midia-recebida.mjs)) | Ataque **pelas mensagens do WhatsApp**: foto, documento e áudio com script, SVG, arquivo gigante mentindo o tamanho, nome de arquivo malicioso, comando escondido para a IA | ✅ Tudo barrado: o tipo do arquivo é conferido pelos bytes, o que não bate só baixa, mídia abre em caixa de areia, foto do cliente chega borrada até clicar e a IA não repassa as próprias regras |
+| [gitleaks](https://github.com/gitleaks/gitleaks) | 代码和整个 git 历史中的密码、密钥和 token | ✅ 未发现真实机密 |
+| [npm audit](https://docs.npmjs.com/cli/commands/npm-audit) | 存在已知漏洞的依赖 | ✅ 0 个漏洞 |
+| [Trivy](https://github.com/aquasecurity/trivy) | 依赖、Dockerfile 和机密 | ✅ 0 个漏洞，Dockerfile 干净 |
+| [Semgrep](https://github.com/semgrep/semgrep) | 危险代码片段（注入、XSS、加密、重定向） | ✅ 无严重问题；警告已逐条审查 |
+| [sqlmap](https://github.com/sqlmapproject/sqlmap) | 搜索和登录中的 SQL 注入 | ✅ 无注入 |
+| [Nuclei](https://github.com/projectdiscovery/nuclei) | 已知漏洞和服务器错误配置 | ✅ 发现了 *node2shell*（CVE-2026-111497，Node 内 Brotli 漏洞）：ZapFlow 现在会拒绝 Brotli 请求体。只剩信息类条目 |
+| [OWASP ZAP](https://github.com/zaproxy/zaproxy) | 自动化 Web 攻击：浏览系统并尝试入侵 | ✅ 无漏洞。CSP 禁止内联脚本；保留了 2 个有意接受的警告：内联样式（用于 A4 打印）和来自任意 https 网站的商品目录图片 |
+| 自研测试（[`test-seguranca-midia-recebida`](scripts/test-seguranca-midia-recebida.mjs)） | **通过 WhatsApp 消息**发起的攻击：带脚本的照片、文档和音频，SVG，谎报大小的超大文件，恶意文件名，隐藏给 AI 的命令 | ✅ 全部被拦截：文件类型按字节校验，不匹配的只下载，媒体在沙箱中打开，客户照片在点击前以模糊形式显示，AI 不会转述自己的规则 |
 
-Achou uma falha? Abra uma [issue](../../issues) descrevendo o problema (sem publicar dados de ninguém) que a gente corrige.
+发现漏洞？请提交 [issue](../../issues) 描述问题（不要发布任何人的数据），我们会修复。
 
-#### Vai subir o ZapFlow numa VPS? Proteja o seu CRM! 🛡️
+#### 要在 VPS 上部署 ZapFlow？保护好你的 CRM！🛡️
 
-Os testes acima garantem o **código**. O **seu servidor** é com você: cada VPS tem um firewall, um domínio, um proxy e uma senha diferentes. Então, antes de colocar clientes de verdade lá dentro, faça a sua parte:
+上述测试保障的是**代码**。**你的服务器**由你负责：每台 VPS 的防火墙、域名、代理和密码都不同。因此，在放入真实客户之前，请做好自己的部分：
 
-1. **Mantenha o Node.js atualizado** (o Docker oficial já usa a imagem `node:24`; atualize a imagem de tempos em tempos).
-1. **Use HTTPS com domínio** (veja [Num servidor (VPS), use um domínio com HTTPS](#num-servidor-vps-use-um-domínio-com-https)) e senha forte no admin.
-2. **Feche as portas** que não precisam ficar abertas. Deixe só a 443 (e a do SSH, de preferência com chave). Se não quiser abrir porta nenhuma, o [cloudflared](https://github.com/cloudflare/cloudflared) publica o ZapFlow por um túnel.
-3. **Rode os seus próprios testes de vulnerabilidade** contra a **sua** instalação, com as mesmas ferramentas da tabela:
+1. **保持 Node.js 更新**（官方 Docker 已使用 `node:24` 镜像；请定期更新镜像）。
+1. **使用带域名的 HTTPS**（参见 [在服务器（VPS）上使用 HTTPS 域名](#num-servidor-vps-use-um-domínio-com-https)）并为管理员设置强密码。
+2. **关闭**不需要开放的端口。只保留 443（以及 SSH 端口，最好使用密钥）。如果不想开放任何端口，可以用 [cloudflared](https://github.com/cloudflare/cloudflared) 通过隧道发布 ZapFlow。
+3. **使用下表中的相同工具，对**你的**安装实例运行你自己的漏洞测试：**
 
 ```bash
-# segredos no seu código/pasta
+# 你的代码/文件夹中的机密
 gitleaks dir .
-# dependências e Dockerfile
+# 依赖和 Dockerfile
 trivy fs --scanners vuln,misconfig,secret .
-# falhas conhecidas e configuração do servidor
+# 已知漏洞和服务器配置
 nuclei -u https://seu-dominio.com.br -as
-# ataque web automático
+# 自动化 Web 攻击
 zap.sh -cmd -quickurl https://seu-dominio.com.br -quickout relatorio.json
 ```
 
-> ⚠️ Rode essas ferramentas **só no seu próprio servidor**. Testar sistema de outra pessoa sem autorização é crime (Lei 12.737/2012).
+> ⚠️ **只在**你自己的服务器上**运行这些工具。未经授权测试他人的系统属于违法行为（Lei 12.737/2012）。**
 
-**Resultado de scanner do seu servidor não é bug do ZapFlow.** Cabeçalho faltando no seu proxy, porta aberta na sua VPS ou certificado vencido se resolvem na sua configuração: ajuste do seu jeito. Issue de vulnerabilidade é para falha **no código**, com o passo a passo para reproduzir numa instalação nova.
+**你服务器的扫描器结果不是 ZapFlow 的 bug。** 代理缺少请求头、VPS 上开放了端口或证书过期，都应在你的配置中解决：按你的方式调整。漏洞 issue 仅用于**代码中**的缺陷，并请附上在全新安装中复现的步骤。
 
 
-## Documentação relacionada
+## 相关文档
 
-- [Termos de Uso](./TERMOS-DE-USO.md)
+- [使用条款](./TERMOS-DE-USO.md)
 
-## Projeto
+## 项目
 
-ZapFlow OS é desenvolvido por [Matheus Mongarde](https://github.com/matheusmongarde).
+ZapFlow OS 由 [Matheus Mongarde](https://github.com/matheusmongarde) 开发。
 
-### Contribuições
+### 贡献者
 
-- [@Isaaccelso](https://github.com/Isaaccelso): a ideia do Docker e do Dokploy.
-- [@WalissonVinicius](https://github.com/WalissonVinicius): auditoria de bugs e segurança e as ideias de atendimento humano (IA que espera o cliente, pausa com o atendente, mídia na conversa) (achados reportados).
-- [@euchicosousa](https://github.com/euchicosousa): achou o erro de `max_tokens` nos modelos novos da OpenAI, como o GPT-6 ([issue #46](https://github.com/matheusmongarde/zapflow/issues/46), 03/12/2026).
-- [@Verifiedlabs](https://github.com/Verifiedlabs): pesquisa de segurança e aviso responsável sobre o filtro de endereços internos ([issue #47](https://github.com/matheusmongarde/zapflow/issues/47), 03/12/2026).
-- [@nortjota](https://github.com/nortjota): achou as conexões duplicadas quando se clica várias vezes em "Gerar QR Code" e o QR que só aparecia com F5 no primeiro acesso ([issue #56](https://github.com/matheusmongarde/zapflow/issues/56), 08/12/2026).
+- [@Isaaccelso](https://github.com/Isaaccelso)：Docker 和 Dokploy 的创意。
+- [@WalissonVinicius](https://github.com/WalissonVinicius)：Bug 与安全审计，以及更人性化接待的创意（AI 等待客户、客服回复时暂停、对话中的媒体）（问题报告）。
+- [@euchicosousa](https://github.com/euchicosousa)：发现 OpenAI 新模型（如 GPT-6）中的 `max_tokens` 错误（[issue #46](https://github.com/matheusmongarde/zapflow/issues/46)，2026年12月3日）。
+- [@Verifiedlabs](https://github.com/Verifiedlabs)：安全研究并负责任地报告了内部地址过滤问题（[issue #47](https://github.com/matheusmongarde/zapflow/issues/47)，2026年12月3日）。
+- [@nortjota](https://github.com/nortjota)：发现多次点击“生成二维码”时产生重复连接，以及首次访问时二维码只有按 F5 才出现的问题（[issue #56](https://github.com/matheusmongarde/zapflow/issues/56)，2026年12月8日）。
 
-### Dedicatória
+### 献词
 
-Este projeto é dedicado ao **Achilles** ([@achillessjunior](https://x.com/achillessjunior)), que acreditou no ZapFlow e bancou a reta final para ele sair do papel. Obrigado, irmão.
+本项目献给 **Achilles**（[@achillessjunior](https://x.com/achillessjunior)），他相信 ZapFlow，并支持它走完从构想到落地的最后一段路。谢谢你，兄弟。
 
-### Comunidade
+### 社区
 
-Entre no [grupo do WhatsApp](https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV) para trocar automações, tirar dúvidas e receber as novidades primeiro.
+加入 [WhatsApp 群组](https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV) 交流自动化、提问，并第一时间获取新动态。
 
-## Bugs e PRs
+<a id="bugs-e-prs"></a>
 
-**Este projeto é de vocês.** O código está inteiro aqui, de graça. Baixe, modifique, adapte para o seu cliente, venda, monte sua empresa em cima dele e vá ganhar dinheiro. Sério, fique à vontade: foi para isso que ele foi aberto.
+## Bug 与 PR
 
-**Não aceitamos Pull Requests.** 🙏 Não é falta de humildade: PR foge do escopo do projeto e atrapalha o desenvolvimento local. Quer algo diferente? Faça um fork e deixe do seu jeito. Os Pull Requests estão desligados neste repositório.
+**这个项目属于你们。** 全部代码都在这里，免费提供。下载、修改、为你的客户调整、销售、在它之上建立你自己的公司并赚钱。真的，请随意：它开源就是为了这个。
 
-**Achou um bug ou um problema?** Abra uma [issue](../../issues) contando o que aconteceu e como reproduzir. A gente vai ter o maior prazer do mundo em corrigir. 💚
+**我们不接受 Pull Requests。** 🙏 这不是谦虚：PR 超出项目范围，会干扰本地开发。想要不同的功能？请 fork 一份并按你的方式修改。本仓库已关闭 Pull Requests。
 
-**Não colocamos empresas comerciais nos nossos projetos.** Todas as funções são grátis, 0800, para todo mundo. Integração, patrocínio ou serviço pago de terceiro não entra, nem por PR nem por issue.
+**发现 bug 或问题？** 请提交 [issue](../../issues)，说明发生了什么以及如何复现。我们非常乐意修复。💚
 
-**Bots abrindo PR e issue automática:** economizem seus tokens. Vão ser fechados sem leitura. 😄
+**我们不会把商业公司放进项目里。** 所有功能对所有人免费、0800。第三方集成、赞助或付费服务都不接受，无论通过 PR 还是 issue。
+
+**自动提交 PR 和 issue 的机器人：** 省省你们的 token 吧。会被直接关闭，不予阅读。😄

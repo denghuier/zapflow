@@ -11,17 +11,17 @@ import { executarFerramentaV2, FERRAMENTAS_V2 } from './mcp-v2.mjs';
 export const MCP_TOOLS = [
   {
     name: 'list_contacts',
-    description: 'Lista contatos e leads do CRM com estágio no funil e valor do negócio.',
+    description: '列出 CRM 中的联系人和线索，包含销售漏斗阶段与商机金额。',
     inputSchema: { type: 'object', properties: { stage: { type: 'string' } } },
   },
   {
     name: 'get_contact_dossier',
-    description: 'Lê o dossiê vivo completo e as últimas mensagens de um contato.',
+    description: '读取联系人的完整动态档案及最近消息。',
     inputSchema: { type: 'object', properties: { contact_id: { type: 'string' } }, required: ['contact_id'] },
   },
   {
     name: 'send_whatsapp_message',
-    description: 'Envia uma mensagem no WhatsApp (via Baileys se conectado) e registra na Inbox.',
+    description: '通过 WhatsApp 发送消息（已连接时经 Baileys）并记录到收件箱。',
     inputSchema: {
       type: 'object',
       properties: { contact_id: { type: 'string' }, text: { type: 'string' } },
@@ -30,7 +30,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'move_pipeline_stage',
-    description: 'Move um contato no funil Kanban (novo, qualificacao, proposta, reuniao, fechado).',
+    description: '在销售漏斗看板中移动联系人（novo、qualificacao、proposta、reuniao、fechado）。',
     inputSchema: {
       type: 'object',
       properties: { contact_id: { type: 'string' }, stage: { type: 'string' } },
@@ -39,12 +39,12 @@ export const MCP_TOOLS = [
   },
   {
     name: 'list_products',
-    description: 'Lista produtos, serviços, preços e estoque vivo cadastrados no CRM.',
+    description: '列出 CRM 中登记的商品、服务、价格与实时库存。',
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'create_proposal',
-    description: 'Gera uma proposta comercial personalizada para o contato com base no dossiê e catálogo.',
+    description: '根据档案和商品目录为该联系人生成个性化商业提案。',
     inputSchema: {
       type: 'object',
       properties: { contact_id: { type: 'string' }, product_id: { type: 'string' } },
@@ -53,7 +53,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'check_calendar_availability',
-    description: 'Consulta disponibilidade de horários na Agenda e Google Calendar (dentro das permissões de agentes).',
+    description: '查询日程和 Google 日历中的可用时段（受智能体权限限制）。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -65,7 +65,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'schedule_meeting',
-    description: 'Agenda uma reunião na Agenda e gera link real do Google Meet no Google Calendar conectado (respeita permissões de agentes).',
+    description: '在日程中安排会议，并在已连接的 Google 日历中生成真实的 Google Meet 链接（遵循智能体权限）。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -81,12 +81,12 @@ export const MCP_TOOLS = [
   },
   {
     name: 'query_datajud_process',
-    description: 'Consulta processo real na API Pública DataJud (CNJ) e traduz movimentações.',
+    description: '查询 DataJud 公共 API（CNJ）中的真实案件并翻译案件进展。',
     inputSchema: { type: 'object', properties: { cnj_number: { type: 'string' } }, required: ['cnj_number'] },
   },
   {
     name: 'audit_lead_website',
-    description: 'Faz auditoria técnica rápida do site de um lead para abordagem comercial.',
+    description: '对线索网站进行快速技术审计，用于商务拓展。',
     inputSchema: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] },
   },
   ...FERRAMENTAS_V2,
@@ -104,7 +104,7 @@ export async function handleMcpRequest(req, res) {
     return res.status(401).json({
       jsonrpc: '2.0',
       id: req.body?.id ?? null,
-      error: { code: -32001, message: 'Token MCP inválido. Copie o token na aba Conexões -> MCP.' },
+      error: { code: -32001, message: 'MCP 令牌无效。请在“连接 → MCP”选项卡中复制令牌。' },
     });
   }
 
@@ -141,11 +141,11 @@ export async function handleMcpRequest(req, res) {
         result = { contact, dossier: contact ? JSON.parse(contact.dossier_json || '{}') : null, messages };
       } else if (toolName === 'send_whatsapp_message') {
         const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(args.contact_id);
-        if (!contact) throw new Error('Contato não encontrado');
+        if (!contact) throw new Error('未找到联系人');
         const wa = await sendWhatsAppText(contact.phone, args.text);
         const now = new Date().toISOString();
         db.prepare('INSERT INTO messages (id, contact_id, sender, agent_name, body, meta_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-          uid('msg'), contact.id, 'ai', 'Bot Externo (MCP)', args.text, JSON.stringify(wa), now
+          uid('msg'), contact.id, 'ai', '外部机器人（MCP）', args.text, JSON.stringify(wa), now
         );
         db.prepare('UPDATE contacts SET last_message_at = ? WHERE id = ?').run(now, contact.id);
         result = { ok: true, ...wa };
@@ -176,7 +176,7 @@ export async function handleMcpRequest(req, res) {
             scheduled_at: args.scheduled_at,
             duration_minutes: args.duration_minutes || 30,
             meet_url: args.meet_url || '',
-            notes: args.notes || 'Agendado via MCP',
+            notes: args.notes || '通过 MCP 预约',
             attendees: args.attendees || [],
           },
           { actor: 'agent' }
@@ -188,7 +188,7 @@ export async function handleMcpRequest(req, res) {
       } else if (FERRAMENTAS_V2.some((f) => f.name === toolName)) {
         result = await executarFerramentaV2(toolName, args);
       } else {
-        throw new Error(`Ferramenta MCP desconhecida: ${toolName}`);
+        throw new Error(`未知的 MCP 工具：${toolName}`);
       }
 
       return res.json({
@@ -205,5 +205,5 @@ export async function handleMcpRequest(req, res) {
     }
   }
 
-  return res.json({ jsonrpc: '2.0', id, error: { code: -32601, message: `Método não suportado: ${method}` } });
+  return res.json({ jsonrpc: '2.0', id, error: { code: -32601, message: `不支持的方法：${method}` } });
 }

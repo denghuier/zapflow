@@ -91,11 +91,11 @@ export function RedeSwitcher({ mini, onGerenciar }: Props) {
       </button>
 
       {aberto && (
-        <div className="rede-switch-pop" role="dialog" aria-label="Trocar de unidade">
+        <div className="rede-switch-pop" role="dialog" aria-label="切换门店">
           {total > 6 && (
             <label className="rede-switch-busca">
               <Search size={14} aria-hidden="true" />
-              <input autoFocus placeholder="Buscar empresa, unidade ou cidade" value={busca} onChange={(e) => setBusca(e.target.value)} />
+              <input autoFocus placeholder="搜索企业、门店或城市" value={busca} onChange={(e) => setBusca(e.target.value)} />
             </label>
           )}
           <div className="rede-switch-lista">
@@ -117,13 +117,13 @@ export function RedeSwitcher({ mini, onGerenciar }: Props) {
                       {u.nome}
                       <span className="rede-switch-local">{[u.cidade, u.uf].filter(Boolean).join(' · ')}</span>
                     </span>
-                    {u.id === atual?.id && <Check size={15} aria-label="aberta agora" />}
-                    {trocando === u.id && <span className="rede-switch-local">abrindo…</span>}
+                    {u.id === atual?.id && <Check size={15} aria-label="当前已打开" />}
+                    {trocando === u.id && <span className="rede-switch-local">正在打开…</span>}
                   </button>
                 ))}
               </div>
             ))}
-            {!filtradas.length && <div className="rede-switch-vazio">Nada encontrado.</div>}
+            {!filtradas.length && <div className="rede-switch-vazio">未找到结果。</div>}
           </div>
           {erro && <div className="rede-switch-erro">{erro}</div>}
           {rede.dono && (
@@ -135,7 +135,7 @@ export function RedeSwitcher({ mini, onGerenciar }: Props) {
                 onGerenciar();
               }}
             >
-              <Network size={15} aria-hidden="true" /> Gerenciar empresas e unidades
+              <Network size={15} aria-hidden="true" /> 管理企业与门店
             </button>
           )}
         </div>

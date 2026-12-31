@@ -66,40 +66,40 @@ type Props = {
 };
 
 const STAGE_PADRAO = [
-  { id: 'novo', label: 'Novo' },
-  { id: 'qualificacao', label: 'Em análise' },
-  { id: 'proposta', label: 'Proposta' },
-  { id: 'reuniao', label: 'Reunião' },
-  { id: 'fechado', label: 'Fechado' },
-  { id: 'perdido', label: 'Perdido' },
+  { id: 'novo', label: '新线索' },
+  { id: 'qualificacao', label: '评估中' },
+  { id: 'proposta', label: '提案' },
+  { id: 'reuniao', label: '会议' },
+  { id: 'fechado', label: '已成交' },
+  { id: 'perdido', label: '已流失' },
 ];
 
 const TEMP_OPTIONS = [
-  { id: 'frio', label: 'Frio' },
-  { id: 'morno', label: 'Morno' },
-  { id: 'quente', label: 'Quente' },
+  { id: 'frio', label: '冷淡' },
+  { id: 'morno', label: '温和' },
+  { id: 'quente', label: '热情' },
   { id: 'vip', label: 'VIP' },
 ];
 
 const MANUAL_ORIGINS = [
-  { label: 'Indicação', source: 'indicacao', medium: 'referral' },
+  { label: '转介绍', source: 'indicacao', medium: 'referral' },
   { label: 'Instagram', source: 'instagram', medium: 'social' },
   { label: 'Google', source: 'google', medium: 'organic' },
-  { label: 'Site', source: 'site', medium: 'site' },
-  { label: 'Loja física', source: 'loja-fisica', medium: 'offline' },
+  { label: '官网', source: 'site', medium: 'site' },
+  { label: '实体店', source: 'loja-fisica', medium: 'offline' },
 ];
 
 const DOC_TYPE_LABEL: Record<string, string> = {
-  proposta: 'Proposta',
-  contrato: 'Contrato',
-  aviso: 'Aviso',
+  proposta: '提案',
+  contrato: '合同',
+  aviso: '通知',
 };
 
 const PROP_STATUS_LABEL: Record<string, string> = {
-  draft: 'Rascunho',
-  sent: 'Enviado',
-  accepted: 'Aceito',
-  rejected: 'Recusado',
+  draft: '草稿',
+  sent: '已发送',
+  accepted: '已接受',
+  rejected: '已拒绝',
 };
 
 export function CustomerSheet360({
@@ -250,7 +250,7 @@ export function CustomerSheet360({
       return;
     }
     if (cepConsultado.current?.cep === digitos) return;
-    setCepStatus({ tipo: 'buscando', texto: 'Buscando o endereço…' });
+    setCepStatus({ tipo: 'buscando', texto: '正在查询地址…' });
     try {
       const e = await buscarCep(digitos);
       const anterior = cepConsultado.current;
@@ -262,16 +262,16 @@ export function CustomerSheet360({
         state: novo.state && podeTrocar(f.state, anterior?.state) ? novo.state : f.state,
         address: novo.address && podeTrocar(f.address, anterior?.address) ? novo.address : f.address,
       }));
-      setCepStatus({ tipo: 'ok', texto: [e.cidade, e.uf].filter(Boolean).join(' / ') || 'CEP encontrado' });
+      setCepStatus({ tipo: 'ok', texto: [e.cidade, e.uf].filter(Boolean).join(' / ') || '已找到邮编' });
     } catch (err) {
-      setCepStatus({ tipo: 'erro', texto: err instanceof Error ? err.message : 'Não achei esse CEP.' });
+      setCepStatus({ tipo: 'erro', texto: err instanceof Error ? err.message : '未找到该邮编。' });
     }
   };
 
   // As etapas do funil em que este cliente anda (o Principal ou outro); "Perdido" continua disponível.
   const STAGE_OPTIONS = (() => {
     const base = (c.funil_id && data.funis?.find((f) => f.id === c.funil_id)?.etapas) || (data.commercialStages?.length ? data.commercialStages : STAGE_PADRAO.filter((x) => x.id !== 'perdido'));
-    const lista = base.some((x) => x.id === 'perdido') ? base : [...base, { id: 'perdido', label: 'Perdido' }];
+    const lista = base.some((x) => x.id === 'perdido') ? base : [...base, { id: 'perdido', label: '已流失' }];
     return lista.some((x) => x.id === c.stage) || !c.stage ? lista : [...lista, { id: c.stage, label: c.stage }];
   })();
   const patchCustomer = async (body: Record<string, unknown>, msg: string) => {
@@ -284,7 +284,7 @@ export function CustomerSheet360({
       });
       const out = await r.json();
       if (!r.ok) {
-        toast(out.error || 'Não foi possível salvar.');
+        toast(out.error || '保存失败。');
         return false;
       }
       setLiveContact(out);
@@ -304,27 +304,27 @@ export function CustomerSheet360({
   const timeline = useMemo(() => {
     const items: { at: string; label: string; sub?: string }[] = [];
     if (c.origin_at) {
-      items.push({ at: c.origin_at, label: `Origem: ${CHANNELS[channel].label}`, sub: c.origin_campaign || c.origin_ref || '' });
+      items.push({ at: c.origin_at, label: `来源：${CHANNELS[channel].label}`, sub: c.origin_campaign || c.origin_ref || '' });
     }
-    items.push({ at: c.created_at, label: 'Entrou na base do CRM', sub: c.niche ? `Nicho: ${c.niche}` : '' });
+    items.push({ at: c.created_at, label: '进入 CRM 客户名单', sub: c.niche ? `行业：${c.niche}` : '' });
     for (const o of liveOrders) {
-      items.push({ at: o.created_at, label: `Pedido · ${o.item_name}`, sub: `${o.quantity}× · ${brl(o.total_amount)}` });
+      items.push({ at: o.created_at, label: `订单 · ${o.item_name}`, sub: `${o.quantity}× · ${brl(o.total_amount)}` });
     }
     for (const p of proposals) {
       items.push({
         at: p.created_at,
-        label: `${DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento'} · ${p.title}`,
+        label: `${DOC_TYPE_LABEL[p.doc_type || 'proposta'] || '文档'} · ${p.title}`,
         sub: `${PROP_STATUS_LABEL[p.status] || p.status}${p.amount ? ` · ${brl(p.amount)}` : ''}`,
       });
     }
     for (const m of meetings) {
-      items.push({ at: m.scheduled_at, label: `Reunião · ${m.title}`, sub: m.status || 'agendada' });
+      items.push({ at: m.scheduled_at, label: `会议 · ${m.title}`, sub: m.status || '已安排' });
     }
     if (c.last_message_at) {
       items.push({
         at: c.last_message_at,
-        label: 'Última conversa no WhatsApp',
-        sub: `Etapa atual: ${STAGE_OPTIONS.find((s) => s.id === c.stage)?.label || c.stage}`,
+        label: 'WhatsApp 最近对话',
+        sub: `当前阶段：${STAGE_OPTIONS.find((s) => s.id === c.stage)?.label || c.stage}`,
       });
     }
     return items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -347,7 +347,7 @@ export function CustomerSheet360({
       timeline,
     };
     const ok = openClient360PrintWindow(payload, themeId);
-    if (!ok) toast('Permita pop-ups para abrir a impressão do Dossiê A4.');
+    if (!ok) toast('请允许弹出窗口以打开 A4 档案打印。');
   };
 
   const addChecklistItem = async (e: React.FormEvent) => {
@@ -356,17 +356,17 @@ export function CustomerSheet360({
     if (!text) return;
     const next = [...checklist, { text, done: false }];
     setNewTask('');
-    await patchCustomer({ checklist: next }, 'Ação adicionada ao cliente.');
+    await patchCustomer({ checklist: next }, '已为客户添加待办。');
   };
 
   const toggleChecklistItem = async (idx: number) => {
     const next = checklist.map((it, i) => (i === idx ? { ...it, done: !it.done } : it));
-    await patchCustomer({ checklist: next }, 'Checklist atualizado.');
+    await patchCustomer({ checklist: next }, '清单已更新。');
   };
 
   const removeChecklistItem = async (idx: number) => {
     const next = checklist.filter((_, i) => i !== idx);
-    await patchCustomer({ checklist: next }, 'Item removido.');
+    await patchCustomer({ checklist: next }, '项目已移除。');
   };
 
   return (
@@ -375,31 +375,31 @@ export function CustomerSheet360({
       <header className="cli360-header">
         <div className="cli360-header-top">
           <button type="button" className="cli360-back-btn" onClick={onBack}>
-            <ArrowLeft size={15} /> Voltar para Clientes
+            <ArrowLeft size={15} /> 返回客户
           </button>
 
           <div className="cli360-status-controls">
             <span className={`cli-status tom-${statusTone}`}><i />{statusLabel}</span>
             <select
               className="cli360-pill-select"
-              aria-label="Etapa no funil"
+              aria-label="销售漏斗阶段"
               value={c.stage || 'novo'}
               disabled={saving}
-              onChange={(e) => patchCustomer({ stage: e.target.value }, 'Etapa atualizada.')}
+              onChange={(e) => patchCustomer({ stage: e.target.value }, '阶段已更新。')}
             >
               {STAGE_OPTIONS.map((s) => (
-                <option key={s.id} value={s.id}>Etapa: {s.label}</option>
+                <option key={s.id} value={s.id}>阶段：{s.label}</option>
               ))}
             </select>
             <select
               className="cli360-pill-select"
-              aria-label="Temperatura do lead"
+              aria-label="线索热度"
               value={d.temperature || 'morno'}
               disabled={saving}
-              onChange={(e) => patchCustomer({ temperature: e.target.value }, 'Temperatura atualizada.')}
+              onChange={(e) => patchCustomer({ temperature: e.target.value }, '热度已更新。')}
             >
               {TEMP_OPTIONS.map((t) => (
-                <option key={t.id} value={t.id}>Temp: {t.label}</option>
+                <option key={t.id} value={t.id}>热度：{t.label}</option>
               ))}
             </select>
           </div>
@@ -427,11 +427,11 @@ export function CustomerSheet360({
                 aria-expanded={printMenuOpen}
                 onClick={() => setPrintMenuOpen((v) => !v)}
               >
-                <Printer size={14} /> Imprimir PDF
+                <Printer size={14} /> 打印 PDF
               </button>
               {printMenuOpen && (
                 <div className="cli360-print-menu" role="menu">
-                  <div className="cli360-print-menu-head">Escolha o tema do Dossiê A4</div>
+                  <div className="cli360-print-menu-head">选择 A4 档案主题</div>
                   {A4_LAYOUT_THEMES.map((t) => (
                     <button
                       key={t.id}
@@ -455,20 +455,20 @@ export function CustomerSheet360({
             </div>
 
             <button type="button" className="btn" onClick={() => newOrderFor(c.name)}>
-              <ShoppingBag size={14} /> Novo pedido
+              <ShoppingBag size={14} /> 新建订单
             </button>
             {openProposals && (
               <button type="button" className="btn" onClick={openProposals}>
-                <FileText size={14} /> Proposta A4
+                <FileText size={14} /> A4 提案
               </button>
             )}
             {!c.transferido_para_nome && (
               <button type="button" className="btn" onClick={() => setTransferindo(true)}>
-                <ArrowRightLeft size={14} /> Transferir
+                <ArrowRightLeft size={14} /> 转移
               </button>
             )}
             <button type="button" className="btn btn-acao" onClick={() => openChat(c.id)}>
-              <MessageSquare size={14} /> Conversa
+              <MessageSquare size={14} /> 对话
             </button>
           </div>
         </div>
@@ -476,16 +476,16 @@ export function CustomerSheet360({
 
       {c.transferido_para_nome && (
         <div className="cli360-faixa" role="status">
-          <ArrowRightLeft size={15} /> Transferido para <strong>{c.transferido_para_nome}</strong>
-          {c.transferido_em && <> em {new Date(c.transferido_em).toLocaleDateString('pt-BR')}</>}
+          <ArrowRightLeft size={15} /> 已转移给 <strong>{c.transferido_para_nome}</strong>
+          {c.transferido_em && <> 于 {new Date(c.transferido_em).toLocaleDateString('zh-CN')}</>}
           {c.transferido_motivo && <small>· {c.transferido_motivo}</small>}
         </div>
       )}
       {c.recebido_de_nome && !c.transferido_para_nome && (
         <div className="cli360-faixa" role="status">
-          <ArrowRightLeft size={15} /> Veio de <strong>{c.recebido_de_nome}</strong>
-          {c.recebido_em && <> em {new Date(c.recebido_em).toLocaleDateString('pt-BR')}</>}
-          <small>· as notas e a conversa de lá estão no histórico</small>
+          <ArrowRightLeft size={15} /> 来自 <strong>{c.recebido_de_nome}</strong>
+          {c.recebido_em && <> 于 {new Date(c.recebido_em).toLocaleDateString('zh-CN')}</>}
+          <small>· 原门店的备注和对话保存在历史记录中</small>
         </div>
       )}
       {transferindo && (
@@ -502,21 +502,21 @@ export function CustomerSheet360({
 
       {/* Sub-abas limpas da folha 360° */}
       <div className="cli360-nav">
-        <div className="segmentado" role="tablist" aria-label="Visões do cliente">
+        <div className="segmentado" role="tablist" aria-label="客户视图">
           <button type="button" role="tab" aria-selected={tab === 'resumo'} className={tab === 'resumo' ? 'active' : ''} onClick={() => setTab('resumo')}>
-            <Gauge size={14} /> Resumo
+            <Gauge size={14} /> 概览
           </button>
           <button type="button" role="tab" aria-selected={tab === 'dados'} className={tab === 'dados' ? 'active' : ''} onClick={() => setTab('dados')}>
-            <UserRound size={14} /> Dados e briefing
+            <UserRound size={14} /> 资料与简况
           </button>
           <button type="button" role="tab" aria-selected={tab === 'negocios'} className={tab === 'negocios' ? 'active' : ''} onClick={() => setTab('negocios')}>
-            <FileText size={14} /> Negócios <em className="cli360-tab-n">{liveOrders.length + proposals.length}</em>
+            <FileText size={14} /> 业务 <em className="cli360-tab-n">{liveOrders.length + proposals.length}</em>
           </button>
           <button type="button" role="tab" aria-selected={tab === 'interacoes'} className={tab === 'interacoes' ? 'active' : ''} onClick={() => setTab('interacoes')}>
-            <MessageSquare size={14} /> Conversas e agenda <em className="cli360-tab-n">{messages.length + meetings.length}</em>
+            <MessageSquare size={14} /> 对话与日程 <em className="cli360-tab-n">{messages.length + meetings.length}</em>
           </button>
           <button type="button" role="tab" aria-selected={tab === 'historico'} className={tab === 'historico' ? 'active' : ''} onClick={() => setTab('historico')}>
-            <History size={14} /> Linha do tempo
+            <History size={14} /> 时间线
           </button>
         </div>
         <div className="cli360-tags-inline">
@@ -536,14 +536,14 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Total gasto (LTV)</div>
-                  <div className="bento-sub">Receita realizada</div>
+                  <div className="bento-title">累计消费（LTV）</div>
+                  <div className="bento-sub">已实现收入</div>
                 </div>
                 <span className="trk-kpi-ico"><Wallet size={16} /></span>
               </div>
-              <div className="bento-big">{revenue > 0 ? brl(revenue) : 'R$ 0,00'}</div>
+              <div className="bento-big">{revenue > 0 ? brl(revenue) : '¥ 0.00'}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Ticket médio</span>
+                <span className="bento-meta-k">平均客单价</span>
                 <span className="bento-meta-v mono">{ticket > 0 ? brl(ticket) : '—'}</span>
               </div>
             </div>
@@ -551,29 +551,29 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Pipeline / Negócio</div>
-                  <div className="bento-sub">Propostas e valor potencial</div>
+                  <div className="bento-title">销售管道 / 商机</div>
+                  <div className="bento-sub">提案与潜在金额</div>
                 </div>
                 <span className="trk-kpi-ico"><Flame size={16} /></span>
               </div>
               <div className="bento-big">{brl(pipelineVal || Number(c.deal_value || 0))}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Propostas / Contratos</span>
-                <span className="bento-meta-v mono">{proposals.length} docs</span>
+                <span className="bento-meta-k">提案 / 合同</span>
+                <span className="bento-meta-v mono">{proposals.length} 份文档</span>
               </div>
             </div>
 
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Pedidos & Reuniões</div>
-                  <div className="bento-sub">Histórico operacional</div>
+                  <div className="bento-title">订单与会议</div>
+                  <div className="bento-sub">运营历史</div>
                 </div>
                 <span className="trk-kpi-ico"><ShoppingBag size={16} /></span>
               </div>
-              <div className="bento-big">{liveOrders.length} <span className="proposal-big-unit">pedidos</span></div>
+              <div className="bento-big">{liveOrders.length} <span className="proposal-big-unit">笔订单</span></div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Reuniões agendadas</span>
+                <span className="bento-meta-k">已安排会议</span>
                 <span className="bento-meta-v mono">{meetings.length}</span>
               </div>
             </div>
@@ -581,58 +581,58 @@ export function CustomerSheet360({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Relacionamento</div>
-                  <div className="bento-sub">Na base há {relTime(c.created_at)}</div>
+                  <div className="bento-title">关系维护</div>
+                  <div className="bento-sub">加入名单 {relTime(c.created_at)}</div>
                 </div>
                 <span className="trk-kpi-ico"><MessageSquare size={16} /></span>
               </div>
-              <div className="bento-big">{messages.length} <span className="proposal-big-unit">msgs</span></div>
+              <div className="bento-big">{messages.length} <span className="proposal-big-unit">条消息</span></div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Última interação</span>
+                <span className="bento-meta-k">最近互动</span>
                 <span className="bento-meta-v">{relTime(c.last_message_at || c.created_at)}</span>
               </div>
             </div>
           </div>
 
           {/* Quem é: perfil, origem, briefing e contato — cada cartão leva para onde o dado mora. */}
-          <section className="cli360-quem" aria-label="Quem é o cliente">
+          <section className="cli360-quem" aria-label="客户画像">
 
                 <button type="button" className="mm-node" onClick={() => setTab('dados')}>
-                  <div className="mm-node-head"><Building2 size={15} /> <strong>Perfil</strong></div>
+                  <div className="mm-node-head"><Building2 size={15} /> <strong>档案</strong></div>
                   <ul>
-                    <li><span>Doc:</span> <b className="mono">{c.doc || 'Não informado'}</b></li>
-                    <li><span>Local:</span> <b>{c.city ? `${c.city}${d.state ? `/${d.state}` : ''}` : 'Não informado'}</b></li>
-                    <li><span>E-mail:</span> <b>{c.email || 'Não informado'}</b></li>
-                    <li><span>Nicho / CNAE:</span> <b>{cleanClientText(d.cnae || d.segment || c.niche) || 'Geral'}</b></li>
+                    <li><span>证件：</span> <b className="mono">{c.doc || '未填写'}</b></li>
+                    <li><span>所在地：</span> <b>{c.city ? `${c.city}${d.state ? `/${d.state}` : ''}` : '未填写'}</b></li>
+                    <li><span>邮箱：</span> <b>{c.email || '未填写'}</b></li>
+                    <li><span>行业 / CNAE：</span> <b>{cleanClientText(d.cnae || d.segment || c.niche) || '通用'}</b></li>
                   </ul>
                 </button>
 
                 <button type="button" className="mm-node" onClick={() => setTab('dados')}>
-                  <div className="mm-node-head"><Compass size={15} /> <strong>De onde veio</strong></div>
+                  <div className="mm-node-head"><Compass size={15} /> <strong>客户来源</strong></div>
                   <ul>
-                    <li><span>Canal:</span> <b>{CHANNELS[channel].label}</b></li>
-                    <li><span>Fonte:</span> <b className="mono">{c.origin_source || 'direto'}</b></li>
-                    <li><span>Mídia:</span> <b className="mono">{c.origin_medium || '—'}</b></li>
-                    <li><span>Campanha:</span> <b>{c.origin_campaign || c.origin_ref || 'Sem campanha'}</b></li>
+                    <li><span>渠道：</span> <b>{CHANNELS[channel].label}</b></li>
+                    <li><span>来源：</span> <b className="mono">{c.origin_source || '直接访问'}</b></li>
+                    <li><span>媒介：</span> <b className="mono">{c.origin_medium || '—'}</b></li>
+                    <li><span>活动：</span> <b>{c.origin_campaign || c.origin_ref || '无活动'}</b></li>
                   </ul>
                 </button>
 
                 <button type="button" className="mm-node" onClick={() => { setTab('dados'); setEditing(true); }}>
-                  <div className="mm-node-head"><Sparkles size={15} /> <strong>Briefing</strong></div>
+                  <div className="mm-node-head"><Sparkles size={15} /> <strong>简况</strong></div>
                   <ul>
-                    <li><span>Dor:</span> <b>{cleanClientText(d.pain) || 'Mapear dor principal'}</b></li>
-                    <li><span>Objeção:</span> <b>{cleanClientText(d.objections) || 'Nenhuma registrada'}</b></li>
-                    <li><span>Próximo passo:</span> <b>{cleanClientText(d.nextStep) || 'Definir próximo contato'}</b></li>
-                    <li><span>Produto ideal:</span> <b>{recommendedProduct?.name || 'Sob medida'}</b></li>
+                    <li><span>痛点：</span> <b>{cleanClientText(d.pain) || '梳理主要痛点'}</b></li>
+                    <li><span>异议：</span> <b>{cleanClientText(d.objections) || '暂无记录'}</b></li>
+                    <li><span>下一步：</span> <b>{cleanClientText(d.nextStep) || '确定下次联系'}</b></li>
+                    <li><span>理想商品：</span> <b>{recommendedProduct?.name || '定制'}</b></li>
                   </ul>
                 </button>
                 <button type="button" className="mm-node" onClick={() => setTab('interacoes')}>
-                  <div className="mm-node-head"><Calendar size={15} /> <strong>Contato</strong></div>
+                  <div className="mm-node-head"><Calendar size={15} /> <strong>联系</strong></div>
                   <ul>
-                    <li><span>Mensagens:</span> <b className="mono">{messages.length}</b></li>
-                    <li><span>Reuniões:</span> <b className="mono">{meetings.length}</b></li>
-                    <li><span>Última msg:</span> <b>{relTime(c.last_message_at || c.created_at)}</b></li>
-                    <li><span>Tags:</span> <b>{tags.length ? tags.slice(0, 3).map((t) => `#${t}`).join(' ') : 'Sem tags'}</b></li>
+                    <li><span>消息：</span> <b className="mono">{messages.length}</b></li>
+                    <li><span>会议：</span> <b className="mono">{meetings.length}</b></li>
+                    <li><span>最近消息：</span> <b>{relTime(c.last_message_at || c.created_at)}</b></li>
+                    <li><span>标签：</span> <b>{tags.length ? tags.slice(0, 3).map((t) => `#${t}`).join(' ') : '无标签'}</b></li>
                   </ul>
                 </button>
           </section>
@@ -646,14 +646,14 @@ export function CustomerSheet360({
             <section className="trk-panel">
               <div className="cli360-section-head">
                 <div>
-                  <h3>Checklist & Notas do Cliente</h3>
-                  <p>Ações pendentes e resumo comercial rápido.</p>
+                  <h3>客户清单与备注</h3>
+                  <p>待办事项与简要商业摘要。</p>
                 </div>
               </div>
 
               {c.notes && (
                 <div className="cli360-note-box">
-                  <strong>Resumo / Anotações</strong>
+                  <strong>摘要 / 备注</strong>
                   <p>{cleanClientText(c.notes)}</p>
                 </div>
               )}
@@ -663,15 +663,15 @@ export function CustomerSheet360({
                   className="input"
                   value={newTask}
                   onChange={(e) => setNewTask(e.target.value)}
-                  placeholder="Adicionar próxima ação (ex.: enviar contrato, ligar quinta)…"
+                  placeholder="添加下一步行动（例如：发送合同、周四致电）…"
                 />
                 <button type="submit" className="btn" disabled={saving || !newTask.trim()}>
-                  <Plus size={14} /> Adicionar
+                  <Plus size={14} /> 添加
                 </button>
               </form>
 
               {checklist.length === 0 ? (
-                <p className="cli-d-muted">Nenhuma ação pendente registrada para este cliente.</p>
+                <p className="cli-d-muted">该客户暂无待办事项。</p>
               ) : (
                 <ul className="cli360-checklist">
                   {checklist.map((it, idx) => (
@@ -680,7 +680,7 @@ export function CustomerSheet360({
                         {it.done ? <CheckCircle2 size={16} /> : <Circle size={16} />}
                         <span>{it.text}</span>
                       </button>
-                      <button type="button" className="trk-icon-btn danger" onClick={() => removeChecklistItem(idx)} title="Remover">
+                      <button type="button" className="trk-icon-btn danger" onClick={() => removeChecklistItem(idx)} title="移除">
                         <Trash2 size={13} />
                       </button>
                     </li>
@@ -698,16 +698,16 @@ export function CustomerSheet360({
         <section className="trk-panel">
           <div className="cli360-section-head">
             <div>
-              <h3>Ficha Completa & Qualificação</h3>
-              <p>Todos os dados cadastrais, fiscais, endereço, redes, UTMs e dossiê comercial.</p>
+              <h3>完整档案与资格评估</h3>
+              <p>所有注册、税务、地址、社交网络、UTM 及商业档案信息。</p>
             </div>
             {!editing ? (
               <button type="button" className="btn btn-acao" onClick={() => setEditing(true)}>
-                <Pencil size={14} /> Editar ficha completa
+                <Pencil size={14} /> 编辑完整档案
               </button>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" className="btn" onClick={() => setEditing(false)}>Cancelar</button>
+                <button type="button" className="btn" onClick={() => setEditing(false)}>取消</button>
                 <button
                   type="button"
                   className="btn btn-acao"
@@ -719,12 +719,12 @@ export function CustomerSheet360({
                         deal_value: Number(form.deal_value || 0),
                         tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
                       },
-                      'Ficha completa salva.'
+                      '完整档案已保存。'
                     );
                     if (ok) setEditing(false);
                   }}
                 >
-                  {saving ? 'Salvando…' : 'Salvar alterações'}
+                  {saving ? '保存中…' : '保存修改'}
                 </button>
               </div>
             )}
@@ -733,51 +733,51 @@ export function CustomerSheet360({
           {!editing ? (
             <div className="cli360-info-grid">
               <div className="cli360-info-card">
-                <h4><UserRound size={14} /> Identificação & Fiscal</h4>
+                <h4><UserRound size={14} /> 身份与税务</h4>
                 <dl>
-                  <dt>Nome / Razão Social</dt><dd>{cleanName(c.name)}</dd>
-                  <dt>Empresa / Fantasia</dt><dd>{d.company || '—'}</dd>
-                  <dt>CPF / CNPJ</dt><dd className="mono">{c.doc || '—'}</dd>
-                  <dt>WhatsApp / Telefone</dt><dd className="mono">{fmtPhone(c.phone)}</dd>
-                  <dt>E-mail</dt><dd>{c.email || '—'}</dd>
-                  <dt>Cargo / Decisor</dt><dd>{d.decisionMaker || d.role || '—'}</dd>
-                  <dt>Nicho / Segmento</dt><dd>{d.segment || c.niche || '—'}</dd>
-                  <dt>CNAE / Atividade</dt><dd>{cleanClientText(d.cnae) || '—'}</dd>
+                  <dt>姓名 / 公司名称</dt><dd>{cleanName(c.name)}</dd>
+                  <dt>企业 / 商号</dt><dd>{d.company || '—'}</dd>
+                  <dt>身份证号 / 统一社会信用代码</dt><dd className="mono">{c.doc || '—'}</dd>
+                  <dt>WhatsApp / 电话</dt><dd className="mono">{fmtPhone(c.phone)}</dd>
+                  <dt>邮箱</dt><dd>{c.email || '—'}</dd>
+                  <dt>职位 / 决策人</dt><dd>{d.decisionMaker || d.role || '—'}</dd>
+                  <dt>行业 / 细分</dt><dd>{d.segment || c.niche || '—'}</dd>
+                  <dt>CNAE / 经营活动</dt><dd>{cleanClientText(d.cnae) || '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><MapPin size={14} /> Endereço & Presença Digital</h4>
+                <h4><MapPin size={14} /> 地址与线上信息</h4>
                 <dl>
-                  <dt>Cidade / UF</dt><dd>{[c.city, d.state].filter(Boolean).join(' / ') || '—'}</dd>
-                  <dt>Endereço</dt><dd>{d.address || '—'}</dd>
-                  <dt>CEP</dt><dd className="mono">{d.cep || '—'}</dd>
-                  <dt>Website</dt><dd>{d.website || '—'}</dd>
-                  <dt>Instagram / Social</dt><dd>{d.instagram || '—'}</dd>
-                  <dt>Tags</dt><dd>{tags.length ? tags.map((t) => `#${t}`).join(' ') : '—'}</dd>
+                  <dt>城市 / 州</dt><dd>{[c.city, d.state].filter(Boolean).join(' / ') || '—'}</dd>
+                  <dt>地址</dt><dd>{d.address || '—'}</dd>
+                  <dt>邮编</dt><dd className="mono">{d.cep || '—'}</dd>
+                  <dt>网站</dt><dd>{d.website || '—'}</dd>
+                  <dt>Instagram / 社交账号</dt><dd>{d.instagram || '—'}</dd>
+                  <dt>标签</dt><dd>{tags.length ? tags.map((t) => `#${t}`).join(' ') : '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><Sparkles size={14} /> Qualificação & Dossiê IA</h4>
+                <h4><Sparkles size={14} /> 资格评估与 AI 档案</h4>
                 <dl>
-                  <dt>Dor / Necessidade</dt><dd>{cleanClientText(d.pain) || '—'}</dd>
-                  <dt>Resumo Comercial</dt><dd>{cleanClientText(d.summary) || '—'}</dd>
-                  <dt>Objeções</dt><dd>{cleanClientText(d.objections) || '—'}</dd>
-                  <dt>Próximo Passo</dt><dd>{cleanClientText(d.nextStep) || '—'}</dd>
-                  <dt>Orçamento / Deal</dt><dd className="mono">{d.budget || brl(Number(c.deal_value || 0))}</dd>
-                  <dt>Preferência Pagamento</dt><dd>{d.paymentPref || '—'}</dd>
+                  <dt>痛点 / 需求</dt><dd>{cleanClientText(d.pain) || '—'}</dd>
+                  <dt>商业摘要</dt><dd>{cleanClientText(d.summary) || '—'}</dd>
+                  <dt>异议</dt><dd>{cleanClientText(d.objections) || '—'}</dd>
+                  <dt>下一步</dt><dd>{cleanClientText(d.nextStep) || '—'}</dd>
+                  <dt>预算 / 成交金额</dt><dd className="mono">{d.budget || brl(Number(c.deal_value || 0))}</dd>
+                  <dt>付款偏好</dt><dd>{d.paymentPref || '—'}</dd>
                 </dl>
               </div>
 
               <div className="cli360-info-card">
-                <h4><Globe size={14} /> Origem & Rastreamento</h4>
+                <h4><Globe size={14} /> 来源与追踪</h4>
                 {channel !== 'direct' ? (
                   <div className="cli-d-origin" style={{ marginBottom: 10 }}>
                     <ChannelMark channel={channel} size={36} />
                     <div>
                       <strong>{CHANNELS[channel].label}</strong>
-                      <span>{c.origin_campaign || 'sem campanha'}</span>
+                      <span>{c.origin_campaign || '无活动'}</span>
                     </div>
                   </div>
                 ) : (
@@ -787,7 +787,7 @@ export function CustomerSheet360({
                         key={o.source}
                         type="button"
                         className="cli-chip"
-                        onClick={() => patchCustomer({ origin_source: o.source, origin_medium: o.medium }, 'Origem registrada.')}
+                        onClick={() => patchCustomer({ origin_source: o.source, origin_medium: o.medium }, '来源已记录。')}
                       >
                         {o.label}
                       </button>
@@ -798,42 +798,42 @@ export function CustomerSheet360({
                   <dt>utm_source</dt><dd className="mono">{c.origin_source || '—'}</dd>
                   <dt>utm_medium</dt><dd className="mono">{c.origin_medium || '—'}</dd>
                   <dt>utm_campaign</dt><dd className="mono">{c.origin_campaign || '—'}</dd>
-                  <dt>Anotações</dt><dd>{cleanClientText(c.notes) || '—'}</dd>
+                  <dt>备注</dt><dd>{cleanClientText(c.notes) || '—'}</dd>
                 </dl>
               </div>
             </div>
           ) : (
             <div className="cli360-edit-grid">
-              <label className="trk-field"><span>Nome / Razão Social</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-              <label className="trk-field"><span>Empresa / Nome Fantasia</span><input className="input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
-              <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={form.doc} onChange={(e) => setForm({ ...form, doc: e.target.value })} /></label>
-              <label className="trk-field"><span>WhatsApp / Telefone</span><input className="input mono" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
-              <label className="trk-field"><span>E-mail</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-              <label className="trk-field"><span>Cargo / Decisor</span><input className="input" value={form.decisionMaker} onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })} placeholder="Ex.: Sócio-diretor" /></label>
-              <label className="trk-field"><span>Cidade</span><input className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label>
-              <label className="trk-field"><span>UF / Estado</span><input className="input" maxLength={2} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })} placeholder="SP" /></label>
+              <label className="trk-field"><span>姓名 / 公司名称</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+              <label className="trk-field"><span>企业 / 商号</span><input className="input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
+              <label className="trk-field"><span>身份证号 / 统一社会信用代码</span><input className="input mono" value={form.doc} onChange={(e) => setForm({ ...form, doc: e.target.value })} /></label>
+              <label className="trk-field"><span>WhatsApp / 电话</span><input className="input mono" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
+              <label className="trk-field"><span>邮箱</span><input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+              <label className="trk-field"><span>职位 / 决策人</span><input className="input" value={form.decisionMaker} onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })} placeholder="例如：合伙人/董事" /></label>
+              <label className="trk-field"><span>城市</span><input className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></label>
+              <label className="trk-field"><span>州 / 省份</span><input className="input" maxLength={2} value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.toUpperCase() })} placeholder="SP" /></label>
               <label className="trk-field">
-                <span>CEP</span>
-                <input className="input mono" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" value={form.cep} onChange={(e) => mudarCep(e.target.value)} />
+                <span>邮编</span>
+                <input className="input mono" inputMode="numeric" autoComplete="postal-code" placeholder="000000" value={form.cep} onChange={(e) => mudarCep(e.target.value)} />
                 {cepStatus && <small className={`cli360-cep-status ${cepStatus.tipo}`} aria-live="polite">{cepStatus.texto}</small>}
               </label>
-              <label className="trk-field span-2"><span>Endereço completo</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
-              <label className="trk-field"><span>Nicho / Segmento</span><input className="input" value={form.segment || form.niche} onChange={(e) => setForm({ ...form, segment: e.target.value, niche: e.target.value })} /></label>
-              <label className="trk-field"><span>CNAE / Atividade</span><input className="input" value={form.cnae} onChange={(e) => setForm({ ...form, cnae: e.target.value })} /></label>
-              <label className="trk-field"><span>Website</span><input className="input" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://…" /></label>
-              <label className="trk-field"><span>Instagram / Social</span><input className="input" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="@empresa" /></label>
-              <label className="trk-field"><span>Valor do negócio (R$)</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
-              <label className="trk-field"><span>Orçamento estimado</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder="Ex.: R$ 3.000/mês" /></label>
-              <label className="trk-field"><span>Preferência de pagamento</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder="Pix, Cartão, Boleto…" /></label>
+              <label className="trk-field span-2"><span>完整地址</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
+              <label className="trk-field"><span>行业 / 细分</span><input className="input" value={form.segment || form.niche} onChange={(e) => setForm({ ...form, segment: e.target.value, niche: e.target.value })} /></label>
+              <label className="trk-field"><span>CNAE / 经营活动</span><input className="input" value={form.cnae} onChange={(e) => setForm({ ...form, cnae: e.target.value })} /></label>
+              <label className="trk-field"><span>网站</span><input className="input" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://…" /></label>
+              <label className="trk-field"><span>Instagram / 社交账号</span><input className="input" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="@账号" /></label>
+              <label className="trk-field"><span>商机金额（¥）</span><input className="input mono" type="number" min="0" step="0.01" value={form.deal_value} onChange={(e) => setForm({ ...form, deal_value: e.target.value })} /></label>
+              <label className="trk-field"><span>预估预算</span><input className="input" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder="例如：¥ 3,000/月" /></label>
+              <label className="trk-field"><span>付款偏好</span><input className="input" value={form.paymentPref} onChange={(e) => setForm({ ...form, paymentPref: e.target.value })} placeholder="收款码、银行卡、转账…" /></label>
               <label className="trk-field"><span>utm_source</span><input className="input mono" value={form.origin_source} onChange={(e) => setForm({ ...form, origin_source: e.target.value })} /></label>
               <label className="trk-field"><span>utm_medium</span><input className="input mono" value={form.origin_medium} onChange={(e) => setForm({ ...form, origin_medium: e.target.value })} /></label>
-              <label className="trk-field"><span>Campanha</span><input className="input" value={form.origin_campaign} onChange={(e) => setForm({ ...form, origin_campaign: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Tags (separadas por vírgula)</span><input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Dor / Necessidade principal</span><textarea className="textarea" rows={2} value={form.pain} onChange={(e) => setForm({ ...form, pain: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Resumo do dossiê</span><textarea className="textarea" rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></label>
-              <label className="trk-field span-2"><span>Objeções mapeadas</span><input className="input" value={form.objections} onChange={(e) => setForm({ ...form, objections: e.target.value })} /></label>
-              <label className="trk-field"><span>Próximo passo</span><input className="input" value={form.nextStep} onChange={(e) => setForm({ ...form, nextStep: e.target.value })} /></label>
-              <label className="trk-field span-3"><span>Anotações internas</span><textarea className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
+              <label className="trk-field"><span>活动</span><input className="input" value={form.origin_campaign} onChange={(e) => setForm({ ...form, origin_campaign: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>标签（用逗号分隔）</span><input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>痛点 / 主要需求</span><textarea className="textarea" rows={2} value={form.pain} onChange={(e) => setForm({ ...form, pain: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>档案摘要</span><textarea className="textarea" rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></label>
+              <label className="trk-field span-2"><span>已梳理的异议</span><input className="input" value={form.objections} onChange={(e) => setForm({ ...form, objections: e.target.value })} /></label>
+              <label className="trk-field"><span>下一步</span><input className="input" value={form.nextStep} onChange={(e) => setForm({ ...form, nextStep: e.target.value })} /></label>
+              <label className="trk-field span-3"><span>内部备注</span><textarea className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
             </div>
           )}
         </section>
@@ -849,15 +849,15 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Pedidos ({liveOrders.length})</h3>
-                <p>Compras e serviços registrados para este cliente.</p>
+                <h3>订单（{liveOrders.length}）</h3>
+                <p>该客户的购买与服务记录。</p>
               </div>
               <button type="button" className="btn" onClick={() => newOrderFor(c.name)}>
-                <Plus size={14} /> Novo pedido
+                <Plus size={14} /> 新建订单
               </button>
             </div>
             {liveOrders.length === 0 ? (
-              <p className="cli-d-muted">Nenhum pedido registrado ainda.</p>
+              <p className="cli-d-muted">暂无订单记录。</p>
             ) : (
               <ul className="cli-d-orders">
                 {liveOrders.map((o) => (
@@ -865,7 +865,7 @@ export function CustomerSheet360({
                     <span className="cli-d-oico"><ShoppingBag size={14} /></span>
                     <div>
                       <strong>{o.item_name}</strong>
-                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('pt-BR')} · {o.op_stage || 'registrado'}</span>
+                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('zh-CN')} · {o.op_stage || '已登记'}</span>
                     </div>
                     <b className="mono">{brl(o.total_amount)}</b>
                   </li>
@@ -877,17 +877,17 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Propostas, Contratos & Avisos ({proposals.length})</h3>
-                <p>Documentos A4 vinculados a este cliente.</p>
+                <h3>提案、合同与通知（{proposals.length}）</h3>
+                <p>与该客户关联的 A4 文档。</p>
               </div>
               {openProposals && (
                 <button type="button" className="btn" onClick={openProposals}>
-                  <Briefcase size={14} /> Abrir Propostas
+                  <Briefcase size={14} /> 打开提案
                 </button>
               )}
             </div>
             {proposals.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma proposta, contrato ou aviso gerado ainda.</p>
+              <p className="cli-d-muted">尚未生成任何提案、合同或通知。</p>
             ) : (
               <ul className="cli-d-orders">
                 {proposals.map((p) => (
@@ -896,10 +896,10 @@ export function CustomerSheet360({
                     <div>
                       <strong>{p.title}</strong>
                       <span>
-                        {DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento'} · {PROP_STATUS_LABEL[p.status] || p.status} · {new Date(p.created_at).toLocaleDateString('pt-BR')}
+                        {DOC_TYPE_LABEL[p.doc_type || 'proposta'] || 'Documento'} · {PROP_STATUS_LABEL[p.status] || p.status} · {new Date(p.created_at).toLocaleDateString('zh-CN')}
                       </span>
                     </div>
-                    <b className="mono">{p.doc_type === 'aviso' && !p.amount ? 'Comunicado' : brl(p.amount)}</b>
+                    <b className="mono">{p.doc_type === 'aviso' && !p.amount ? '通知单' : brl(p.amount)}</b>
                   </li>
                 ))}
               </ul>
@@ -914,12 +914,12 @@ export function CustomerSheet360({
         <div className="cli360-historico">
           <LinhaDoTempoCliente clienteId={c.id} />
           <details className="cli360-atividade">
-            <summary>Atividade: pedidos, propostas, reuniões e conversas</summary>
+            <summary>动态：订单、提案、会议与对话</summary>
             <section className="trk-panel">
               <div className="cli360-section-head">
                 <div>
-                  <h3>Linha do Tempo Unificada</h3>
-                  <p>Origem, pedidos, propostas, reuniões e interações em ordem cronológica.</p>
+                  <h3>统一时间线</h3>
+                  <p>来源、订单、提案、会议与互动按时间顺序排列。</p>
                 </div>
               </div>
               <ol className="cli-d-timeline">
@@ -931,7 +931,7 @@ export function CustomerSheet360({
                       {ev.sub && <span>{cleanClientText(ev.sub)}</span>}
                     </div>
                     <time className="mono">
-                      <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')}
+                      <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('zh-CN', { day: '2-digit', month: 'short' }).replace('.', '')}
                     </time>
                   </li>
                 ))}
@@ -946,22 +946,22 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Últimas Conversas ({messages.length})</h3>
-                <p>Histórico recente do WhatsApp sincronizado.</p>
+                <h3>最近对话（{messages.length}）</h3>
+                <p>已同步的 WhatsApp 近期记录。</p>
               </div>
               <button type="button" className="btn btn-acao" onClick={() => openChat(c.id)}>
-                <MessageSquare size={14} /> Abrir chat completo
+                <MessageSquare size={14} /> 打开完整聊天
               </button>
             </div>
             {messages.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma mensagem registrada para este contato.</p>
+              <p className="cli-d-muted">该联系人暂无消息记录。</p>
             ) : (
               <div className="cli360-msgs">
                 {messages.slice(-15).map((m) => (
                   <div key={m.id} className={`cli360-msg ${m.sender === 'client' ? 'in' : 'out'}`}>
                     <div className="cli360-msg-meta">
-                      <strong>{m.sender === 'client' ? cleanName(c.name) : m.agent_name || 'Equipe'}</strong>
-                      <span className="mono">{new Date(m.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                      <strong>{m.sender === 'client' ? cleanName(c.name) : m.agent_name || '团队'}</strong>
+                      <span className="mono">{new Date(m.created_at).toLocaleString('zh-CN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
                     <p>{cleanClientText(m.body)}</p>
                   </div>
@@ -973,12 +973,12 @@ export function CustomerSheet360({
           <section className="trk-panel">
             <div className="cli360-section-head">
               <div>
-                <h3>Reuniões ({meetings.length})</h3>
-                <p>Agenda comercial e encontros registrados.</p>
+                <h3>会议（{meetings.length}）</h3>
+                <p>商务日程与已记录会面。</p>
               </div>
             </div>
             {meetings.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma reunião agendada para este cliente.</p>
+              <p className="cli-d-muted">该客户暂无已安排的会议。</p>
             ) : (
               <ul className="cli-d-orders">
                 {meetings.map((m) => (
@@ -987,12 +987,12 @@ export function CustomerSheet360({
                     <div>
                       <strong>{m.title}</strong>
                       <span>
-                        {new Date(m.scheduled_at).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {m.status || 'agendada'}
+                        {new Date(m.scheduled_at).toLocaleString('zh-CN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {m.status || '已安排'}
                       </span>
                     </div>
                     {m.meet_url && (
                       <a className="btn btn-quieto" href={m.meet_url} target="_blank" rel="noreferrer">
-                        Entrar <ExternalLink size={12} />
+                        加入 <ExternalLink size={12} />
                       </a>
                     )}
                   </li>

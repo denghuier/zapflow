@@ -10,7 +10,7 @@ export function ensureConsultHistoryTable() {
   db.exec(`
     CREATE TABLE IF NOT EXISTS consult_chats (
       id TEXT PRIMARY KEY,
-      title TEXT NOT NULL DEFAULT 'Nova consulta',
+      title TEXT NOT NULL DEFAULT '新咨询',
       preview TEXT NOT NULL DEFAULT '',
       saved INTEGER NOT NULL DEFAULT 0,
       archived INTEGER NOT NULL DEFAULT 0,
@@ -119,8 +119,8 @@ function cleanText(raw) {
 
 function titleFromTurns(turns) {
   const firstUser = (turns || []).find((t) => t.role === 'user');
-  const t = cleanText(firstUser?.text || 'Nova consulta');
-  return t.slice(0, 72) || 'Nova consulta';
+  const t = cleanText(firstUser?.text || '新咨询');
+  return t.slice(0, 72) || '新咨询';
 }
 
 function previewFromTurns(turns) {
@@ -183,7 +183,7 @@ export function upsertConsultChat({ id, turns, focus, saved }, quem = SEM_QUEM) 
 export function pinConsultChat(id, quem = SEM_QUEM) {
   const m = minha(quem);
   const row = db.prepare(`SELECT id FROM consult_chats WHERE id = ? AND ${m.sql}`).get(id, ...m.args);
-  if (!row) return { ok: false, error: 'Consulta não encontrada.' };
+  if (!row) return { ok: false, error: '未找到该咨询。' };
   db.prepare('UPDATE consult_chats SET saved = 1, updated_at = ? WHERE id = ?').run(
     new Date().toISOString(),
     id
@@ -194,7 +194,7 @@ export function pinConsultChat(id, quem = SEM_QUEM) {
 export function archiveConsultChat(id, archived = true, quem = SEM_QUEM) {
   const m = minha(quem);
   const row = db.prepare(`SELECT id FROM consult_chats WHERE id = ? AND ${m.sql}`).get(id, ...m.args);
-  if (!row) return { ok: false, error: 'Consulta não encontrada.' };
+  if (!row) return { ok: false, error: '未找到该咨询。' };
   const flag = archived ? 1 : 0;
   db.prepare('UPDATE consult_chats SET archived = ?, updated_at = ? WHERE id = ?').run(
     flag,

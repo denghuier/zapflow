@@ -198,7 +198,7 @@ export type Serie = { nome: string; tom: Tom; cor?: string };
 export function Barras({
   series,
   pontos,
-  fmt = (v) => v.toLocaleString('pt-BR'),
+  fmt = (v) => v.toLocaleString('zh-CN'),
   empilhar = false,
   altura = 220,
   destacarUltimo = false,
@@ -290,7 +290,7 @@ export function Area({
   series,
   rotulos,
   valores,
-  fmt = (v) => v.toLocaleString('pt-BR'),
+  fmt = (v) => v.toLocaleString('zh-CN'),
   altura = 220,
 }: {
   series: Serie[];
@@ -384,7 +384,7 @@ export function Rosca({
   partes,
   centro,
   sub,
-  fmt = (v) => v.toLocaleString('pt-BR'),
+  fmt = (v) => v.toLocaleString('zh-CN'),
   tamanho = 150,
 }: {
   partes: { rotulo: string; valor: number; tom?: Tom; cor?: string }[];
@@ -459,7 +459,7 @@ export function Distribuicao({ partes, rotulo }: { partes: { rotulo: string; val
             <>
               <i style={{ background: COR_TOM[p.tom] }} />
               <span>{p.rotulo}</span>
-              <b>{p.valor.toLocaleString('pt-BR')}</b>
+              <b>{p.valor.toLocaleString('zh-CN')}</b>
             </>
           );
           return p.onClick ? (
@@ -476,7 +476,7 @@ export function Distribuicao({ partes, rotulo }: { partes: { rotulo: string; val
 }
 
 /* ───────────── Barras horizontais (ranking) ───────────── */
-export function Ranking({ itens, fmt = (v) => v.toLocaleString('pt-BR'), tom = 'escuro' }: { itens: { rotulo: React.ReactNode; valor: number; sub?: React.ReactNode; cor?: string; onClick?: () => void }[]; fmt?: (v: number) => string; tom?: Tom }) {
+export function Ranking({ itens, fmt = (v) => v.toLocaleString('zh-CN'), tom = 'escuro' }: { itens: { rotulo: React.ReactNode; valor: number; sub?: React.ReactNode; cor?: string; onClick?: () => void }[]; fmt?: (v: number) => string; tom?: Tom }) {
   const max = Math.max(1, ...itens.map((i) => Math.abs(i.valor)));
   return (
     <ul className="k-rank">

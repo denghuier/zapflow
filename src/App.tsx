@@ -155,13 +155,13 @@ import type { OpsSubTab } from './components/OperationsRoom';
 // Andar da rede: a operação de todas as unidades (placar, fila, território) e o cadastro dela.
 type RedeSecao = 'placar' | 'fila' | 'territorio' | 'empresas' | 'pessoas' | 'cargos' | 'auditoria';
 const TITULO_REDE: Record<RedeSecao, [string, string]> = {
-  placar: ['Placar das unidades', 'Cada unidade numa linha: quem está esperando, quanto fechou, a meta e se o WhatsApp está de pé. As que pedem atenção ficam em cima.'],
-  fila: ['Fila da rede', 'Todas as conversas esperando resposta, de todas as unidades, da mais antiga para a mais nova.'],
-  territorio: ['Território', 'Onde estão os clientes de cada unidade e a área que cada uma atende.'],
-  empresas: ['Empresas e unidades', 'Abriu uma loja em outro lugar? Cadastre aqui. Cada unidade tem o próprio banco: clientes, conversas e financeiro de uma nunca aparecem na outra. Com duas ou mais, você ganha a Central multiempresa.'],
-  pessoas: ['Pessoas', 'Quem entra no sistema, em quais unidades e com qual cargo.'],
-  cargos: ['Cargos', 'O que cada cargo pode ver e fazer. Toda pessoa da equipe tem um.'],
-  auditoria: ['Auditoria', 'Tudo que a equipe fez, em ordem. Nada aqui pode ser alterado nem apagado.'],
+  placar: ['门店记分板', '每家门店一行：谁在等待、成交了多少、目标以及 WhatsApp 是否在线。需要关注的门店排在上面。'],
+  fila: ['连锁队列', '所有门店等待回复的对话，从最早到最新排列。'],
+  territorio: ['区域', '各门店客户所在的位置以及各自服务的范围。'],
+  empresas: ['企业与门店', '在其他地方开了新店？在这里登记。每家门店有独立的数据库：客户、对话和财务互不可见。有两家或以上门店时，即可使用多企业中心。'],
+  pessoas: ['人员', '谁可以进入系统、属于哪些门店以及担任什么职位。'],
+  cargos: ['职位', '每个职位可以查看和执行什么。团队中的每个人都有一个职位。'],
+  auditoria: ['审计', '团队所做的一切，按顺序记录。此处任何内容都不可修改或删除。'],
 };
 const PedagioModule = lazyNamed(() => import('./components/PedagioModule'), 'PedagioModule');
 const ConnectionsHub = lazyNamed(() => import('./components/ConnectionsHub'), 'ConnectionsHub');
@@ -228,42 +228,42 @@ function loadNavState(): {
 }
 
 const OP_STAGES: { id: OrderItem['op_stage']; label: string }[] = [
-  { id: 'recebido', label: 'Pedido recebido' },
-  { id: 'preparo', label: 'Em preparo / execução' },
-  { id: 'entrega', label: 'Em entrega / envio' },
-  { id: 'concluido', label: 'Entregue / Concluído' },
+  { id: 'recebido', label: '已收到订单' },
+  { id: 'preparo', label: '备货中 / 执行中' },
+  { id: 'entrega', label: '配送中 / 发货中' },
+  { id: 'concluido', label: '已送达 / 已完成' },
 ];
 
 const STAGES: { id: Contact['stage']; label: string }[] = [
-  { id: 'novo', label: 'Novo' },
-  { id: 'qualificacao', label: 'Em análise' },
-  { id: 'proposta', label: 'Proposta' },
-  { id: 'reuniao', label: 'Reunião' },
-  { id: 'fechado', label: 'Fechado' },
+  { id: 'novo', label: '新线索' },
+  { id: 'qualificacao', label: '审核中' },
+  { id: 'proposta', label: '提案' },
+  { id: 'reuniao', label: '会议' },
+  { id: 'fechado', label: '已成交' },
 ];
 
 const SCREEN_META: Record<NavTab, { overline: string; title: string; subtitle: string }> = {
-  mesa: { overline: 'Meu dia', title: 'Minha mesa', subtitle: '' },
-  equipe: { overline: 'Equipe', title: 'Calendário e mural', subtitle: '' },
-  dashboard: { overline: 'Visão Geral', title: 'Painel da unidade', subtitle: '' },
-  inbox: { overline: 'Atendimento', title: 'Conversas', subtitle: '' },
-  kanban: { overline: 'Pipeline', title: 'Funil', subtitle: '' },
-  proposals: { overline: 'Comercial', title: 'Propostas', subtitle: '' },
-  customers: { overline: 'Carteira', title: 'Clientes', subtitle: '' },
-  processos: { overline: 'Operação', title: 'Processos', subtitle: '' },
-  gestao: { overline: 'Gestão', title: 'Central de gestão', subtitle: '' },
-  contratos: { overline: 'Comercial', title: 'Contratos', subtitle: '' },
-  tracking: { overline: 'Aquisição', title: 'Rastreamento', subtitle: '' },
-  cash: { overline: 'Financeiro', title: 'Financeiro', subtitle: '' },
-  workflow: { overline: 'Automação', title: 'Fluxograma', subtitle: '' },
-  agents: { overline: 'Sistema', title: 'Consulta', subtitle: '' },
-  operations: { overline: 'Unidade', title: 'Sala ao vivo', subtitle: '' },
-  catalog: { overline: 'Ofertas', title: 'Catálogo', subtitle: '' },
-  meetings: { overline: 'Compromissos', title: 'Agenda', subtitle: '' },
-  connections: { overline: 'Sistema', title: 'Configurações', subtitle: '' },
-  pedagio: { overline: 'Comunidade', title: 'Obrigado', subtitle: '' },
-  rede: { overline: 'Equipe', title: 'Equipe', subtitle: '' },
-  chat: { overline: 'Equipe', title: 'Chat da equipe', subtitle: '' },
+  mesa: { overline: '我的一天', title: '我的工作台', subtitle: '' },
+  equipe: { overline: '团队', title: '日历与公告栏', subtitle: '' },
+  dashboard: { overline: '概览', title: '门店面板', subtitle: '' },
+  inbox: { overline: '接待', title: '对话', subtitle: '' },
+  kanban: { overline: '销售管道', title: '销售漏斗', subtitle: '' },
+  proposals: { overline: '商务', title: '提案', subtitle: '' },
+  customers: { overline: '客户池', title: '客户', subtitle: '' },
+  processos: { overline: '运营', title: '流程', subtitle: '' },
+  gestao: { overline: '管理', title: '管理中心', subtitle: '' },
+  contratos: { overline: '商务', title: '合同', subtitle: '' },
+  tracking: { overline: '获客', title: '追踪', subtitle: '' },
+  cash: { overline: '财务', title: '财务', subtitle: '' },
+  workflow: { overline: '自动化', title: '流程图', subtitle: '' },
+  agents: { overline: '系统', title: '咨询', subtitle: '' },
+  operations: { overline: '门店', title: '实时大厅', subtitle: '' },
+  catalog: { overline: '商品', title: '商品目录', subtitle: '' },
+  meetings: { overline: '预约', title: '日程', subtitle: '' },
+  connections: { overline: '系统', title: '设置', subtitle: '' },
+  pedagio: { overline: '社区', title: '感谢', subtitle: '' },
+  rede: { overline: '团队', title: '团队', subtitle: '' },
+  chat: { overline: '团队', title: '团队聊天', subtitle: '' },
 };
 
 /** Foto mandada pelo cliente chega borrada: ninguém é pego de surpresa por imagem imprópria na tela. */
@@ -271,9 +271,9 @@ function ImagemRecebida({ src, alt, borrada }: { src: string; alt: string; borra
   const [visivel, setVisivel] = useState(!borrada);
   if (!visivel) {
     return (
-      <button type="button" className="chat-img-oculta" onClick={() => setVisivel(true)} aria-label="Mostrar imagem recebida">
+      <button type="button" className="chat-img-oculta" onClick={() => setVisivel(true)} aria-label="显示收到的图片">
         <img className="chat-img" src={src} alt="" aria-hidden="true" />
-        <span>Ver imagem</span>
+        <span>查看图片</span>
       </button>
     );
   }
@@ -366,12 +366,12 @@ export default function App() {
   const [showGithubImport, setShowGithubImport] = useState(false);
 
   const [newProdName, setNewProdName] = useState('');
-  const [newProdCat, setNewProdCat] = useState('Serviço');
+  const [newProdCat, setNewProdCat] = useState('服务');
   const [newProdPrice, setNewProdPrice] = useState('990');
   const [newProdStock, setNewProdStock] = useState('-1');
   const [newProdDesc, setNewProdDesc] = useState('');
 
-  const [meetTitle, setMeetTitle] = useState('Reunião de alinhamento');
+  const [meetTitle, setMeetTitle] = useState('对齐会议');
   const [meetDate, setMeetDate] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 16));
   const [meetContactId, setMeetContactId] = useState('');
 
@@ -388,7 +388,7 @@ export default function App() {
   const [pixDesc, setPixDesc] = useState('');
 
   const [voiceEngine, setVoiceEngine] = useState('builtin');
-  const [voiceDefault, setVoiceDefault] = useState('pt-BR-ThalitaMultilingualNeural');
+  const [voiceDefault, setVoiceDefault] = useState('zh-CN-XiaoxiaoNeural');
   const [elevenKey, setElevenKey] = useState('');
   const [elevenVoiceId, setElevenVoiceId] = useState('');
   const [vsUrl, setVsUrl] = useState('http://127.0.0.1:3900');
@@ -488,11 +488,11 @@ export default function App() {
 
   // Atalhos rápidos configuráveis pelo usuário no rodapé da Sidebar
   const ALL_QUICK_ACTIONS = [
-    { id: 'order', label: 'Novo pedido' },
-    { id: 'contact', label: 'Novo contato' },
-    { id: 'meeting', label: 'Nova reunião' },
-    { id: 'pix', label: 'Pix & Caixa' },
-    { id: 'api', label: 'Conectar API' },
+    { id: 'order', label: '新建订单' },
+    { id: 'contact', label: '新建联系人' },
+    { id: 'meeting', label: '新建预约' },
+    { id: 'pix', label: '收款 & 现金' },
+    { id: 'api', label: '连接 API' },
   ];
   const [quickActionIds, setQuickActionIds] = useState<string[]>(() => {
     try {
@@ -541,32 +541,32 @@ export default function App() {
       let selic = '—';
       try {
         const u = JSON.parse(rUsd?.preview || '{}');
-        if (u?.USDBRL?.bid) usd = `R$ ${Number(u.USDBRL.bid).toFixed(2)}`;
+        if (u?.USDBRL?.bid) usd = `¥ ${Number(u.USDBRL.bid).toFixed(2)}`;
       } catch {}
       try {
         const t = JSON.parse(rSelic?.preview || '[]');
         const s = Array.isArray(t) ? t.find((x: any) => String(x.nome).toUpperCase() === 'SELIC') : null;
-        if (s?.valor) selic = `${s.valor}% a.a.`;
+        if (s?.valor) selic = `${s.valor}% 年化`;
       } catch {}
       setMarketPulse({ usd, selic, loading: false });
-      showToast('Indicadores financeiros atualizados ao vivo');
+      showToast('金融指标已实时更新');
     } catch {
       setMarketPulse({ loading: false });
     }
   };
 
   const apiTargetLabel = (cat: string) => {
-    if (cat.includes('Financeiro')) return 'Atua no Financeiro';
-    if (cat.includes('Jurídico')) return 'Atua nas Conversas';
-    if (cat.includes('Endereços') || cat.includes('Agenda')) return 'Atua na Agenda & Pedidos';
-    if (cat.includes('Produtos') || cat.includes('Veículos')) return 'Atua no Catálogo';
-    return 'Atua nos Agentes IA';
+    if (cat.includes('Financeiro')) return '用于财务';
+    if (cat.includes('Jurídico')) return '用于对话';
+    if (cat.includes('Endereços') || cat.includes('Agenda')) return '用于日程与订单';
+    if (cat.includes('Produtos') || cat.includes('Veículos')) return '用于商品目录';
+    return '用于 AI 智能体';
   };
 
   const startMicRecording = async () => {
     if (!selectedContactId) return;
     if (!navigator.mediaDevices?.getUserMedia) {
-      showToast('O microfone só funciona com HTTPS. Acesse o ZapFlow por um domínio com HTTPS (ou pelo próprio computador em 127.0.0.1).');
+      showToast('麦克风仅支持 HTTPS。请通过 HTTPS 域名访问 ZapFlow（或在本机通过 127.0.0.1 访问）。');
       return;
     }
     try {
@@ -582,7 +582,7 @@ export default function App() {
       setRecSeconds(0);
       recTimerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
     } catch {
-      showToast('Permita o uso do microfone no navegador para gravar sua voz');
+      showToast('请在浏览器中允许使用麦克风以录制语音');
     }
   };
 
@@ -613,7 +613,7 @@ export default function App() {
         const out = await r.json();
         if (out.ok) {
           await loadMessages(selectedContactId);
-          showToast('Seu áudio foi enviado na conversa!');
+          showToast('您的语音已发送到对话中！');
         }
       } finally {
         setUploadingMedia(false);
@@ -640,7 +640,7 @@ export default function App() {
       if (out.ok) {
         setComposerText('');
         await loadMessages(selectedContactId);
-        showToast(out.vision?.ok ? 'Foto analisada pela Visão IA!' : 'Foto enviada na conversa');
+        showToast(out.vision?.ok ? '图片已由视觉 AI 分析！' : '图片已发送到对话中');
       }
     } finally {
       setUploadingMedia(false);
@@ -877,8 +877,8 @@ export default function App() {
       mostrarDestaque({
         id: 'pc-cadastrar',
         alvo: 'nova-unidade',
-        titulo: 'Clique em Unidade',
-        texto: 'Para uma filial desta empresa. Se for uma empresa diferente, use Nova empresa, ali em cima.',
+        titulo: '点击"门店"',
+        texto: '为这家企业开设分公司。如果是另一家企业，请使用上方的"新建企业"。',
         aoClicar: 'espera',
       });
       return;
@@ -887,16 +887,16 @@ export default function App() {
       mostrarDestaque({
         id: 'pc-depois',
         alvo: 'pessoas-e-cargos',
-        titulo: 'Para cadastrar a outra unidade',
-        texto: 'É aqui, em Abrir outra unidade. Com duas, a Central liga sozinha.',
+        titulo: '登记另一家门店',
+        texto: '在这里，点击"开设另一家门店"。有两家门店后，中心会自动启用。',
       });
       return;
     }
     mostrarDestaque({
       id: 'pc-conexoes',
       alvo: 'configuracoes',
-      titulo: 'O WhatsApp se conecta aqui',
-      texto: 'Em Configurações, na aba Conexões. IA e Pix também ficam lá.',
+      titulo: '在这里连接 WhatsApp',
+      texto: '在"设置"的"连接"标签页中。AI 和 Pix 也在那里。',
       aoClicar: 'espera',
     });
   };
@@ -913,8 +913,8 @@ export default function App() {
     mostrarDestaque({
       id: 'pc-numero',
       alvo: 'novo-numero',
-      titulo: 'Clique em Novo número',
-      texto: 'Escolha entre o QR Code, para testar rápido, ou a API oficial da Meta.',
+      titulo: '点击"新建号码"',
+      texto: '可以选择二维码（快速测试），或 Meta 官方 API。',
     });
   }, [tab]);
   // A segunda unidade saiu durante os primeiros passos: a Central ligou, e o balão leva até ela.
@@ -923,9 +923,9 @@ export default function App() {
     mostrarDestaque({
       id: 'pc-central',
       alvo: 'central',
-      titulo: 'Pronto, a Central ligou',
-      texto: 'Ela junta as unidades num lugar só: placar, fila, mapa e equipe.',
-      acao: { rotulo: 'Abrir a Central', fazer: () => irPara('central') },
+      titulo: '好了，中心已启用',
+      texto: '它把各门店汇集到一处：记分板、队列、地图和团队。',
+      acao: { rotulo: '打开中心', fazer: () => irPara('central') },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [multiDono]);
@@ -988,17 +988,17 @@ export default function App() {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skills }),
       });
       if (!response.headers.get('content-type')?.includes('application/json')) {
-        throw new Error(`O servidor respondeu fora do formato da API (HTTP ${response.status}). Reinicie o servidor do ZapFlow com npm start e atualize a página.`);
+        throw new Error(`服务器响应格式不符合 API 规范（HTTP ${response.status}）。请用 npm start 重启 ZapFlow 服务器并刷新页面。`);
       }
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || `Erro HTTP ${response.status}`);
-      if (!result.ok || !Array.isArray(result.skills)) throw new Error('O servidor não confirmou as skills salvas. Reinicie o servidor do ZapFlow e tente novamente.');
+      if (!response.ok) throw new Error(result.error || `HTTP 错误 ${response.status}`);
+      if (!result.ok || !Array.isArray(result.skills)) throw new Error('服务器未确认已保存的技能。请重启 ZapFlow 服务器后重试。');
       setData(previous => previous ? { ...previous, agents: previous.agents.map(item => item.id === agentId ? { ...item, skills: result.skills } : item) } : previous);
-      showToast(`Skill ${enabled ? 'vinculada a' : 'removida de'} ${agent.name}`);
+      showToast(`技能已${enabled ? '关联到' : '从以下智能体移除：'} ${agent.name}`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Não foi possível conectar ao servidor.';
+      const message = error instanceof Error ? error.message : '无法连接到服务器。';
       setSkillSaveError(message);
-      showToast(`Falha ao salvar: ${message}`);
+      showToast(`保存失败：${message}`);
     } finally {
       skillSavesInFlight.current.delete(agentId);
       setSavingSkillAgents([...skillSavesInFlight.current]);
@@ -1028,11 +1028,11 @@ export default function App() {
         setData(null);
         return;
       }
-      if (!res.ok) throw new Error(`o servidor respondeu ${res.status}`);
+      if (!res.ok) throw new Error(`服务器返回 ${res.status}`);
       json = await res.json();
     } catch (err) {
       // Sem isso, a primeira carga que falha deixa a tela presa em "Abrindo o caderno de operações..."
-      setLoadError(err instanceof Error ? err.message : 'erro de rede');
+      setLoadError(err instanceof Error ? err.message : '网络错误');
       return;
     }
     setLoadError('');
@@ -1044,7 +1044,7 @@ export default function App() {
     setAiAutoReply(json.aiConfig.autoReply !== false);
     if (json.voiceConfig) {
       setVoiceEngine(json.voiceConfig.engine || 'builtin');
-      setVoiceDefault(json.voiceConfig.defaultVoice || 'pt-BR-FranciscaNeural');
+      setVoiceDefault(json.voiceConfig.defaultVoice || 'zh-CN-XiaoxiaoNeural');
       setElevenKey(json.voiceConfig.elevenLabsKey ? '••••••••' : '');
       setElevenVoiceId(json.voiceConfig.elevenLabsVoiceId || '');
       setVsUrl(json.voiceConfig.voiceStudioUrl || 'http://127.0.0.1:3900');
@@ -1237,20 +1237,20 @@ export default function App() {
   async function mudarAtendimento(contactId: string, acao: 'assumir' | 'liberar' | 'transferir' | 'setor' | 'finalizar' | 'reabrir', userId?: string, setorId?: string | null) {
     const r = await fetch(`/api/conversas/${contactId}/atendimento`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao, userId, setorId }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return showToast(j.error || 'Não foi possível mudar o atendimento.');
+    if (!r.ok) return showToast(j.error || '无法更改接待状态。');
     const setorNome = atendimento.setores.find((x) => x.id === setorId)?.nome;
     showToast(
       acao === 'assumir'
-        ? 'Conversa com você.'
+        ? '对话已由你接待。'
         : acao === 'liberar'
-          ? 'Conversa devolvida para a fila.'
+          ? '对话已退回队列。'
           : acao === 'setor'
-            ? setorNome ? `Conversa na fila de ${setorNome}.` : 'Conversa sem setor.'
+            ? setorNome ? `对话已进入 ${setorNome} 队列。` : '对话未分配部门。'
             : acao === 'finalizar'
-              ? 'Atendimento finalizado. Se o cliente voltar a escrever, ele reabre.'
+              ? '接待已结束。如果客户再次发消息，会自动重新打开。'
               : acao === 'reabrir'
-                ? 'Atendimento reaberto.'
-                : `Conversa transferida para ${j.atendenteNome}.`
+                ? '接待已重新打开。'
+                : `对话已转交给 ${j.atendenteNome}。`
     );
     // Finalizar pode ter mandado a mensagem de encerramento: ela aparece na conversa.
     await Promise.all([loadBootstrap(), recarregarCentral(), acao === 'finalizar' ? loadMessages(contactId) : null]);
@@ -1265,14 +1265,14 @@ export default function App() {
     minhasAntes.current = agora;
     if (!antes || !central?.distribuicao?.ligada) return;
     const novas = minhas.filter((m) => !antes.has(m.id));
-    if (novas.length === 1) showToast(`Conversa nova para você: ${novas[0].nome}`);
-    else if (novas.length > 1) showToast(`${novas.length} conversas novas para você.`);
+    if (novas.length === 1) showToast(`新对话分配给你：${novas[0].nome}`);
+    else if (novas.length > 1) showToast(`有 ${novas.length} 个新对话分配给你。`);
     if (novas.length) void loadBootstrap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [central]);
   async function mudarDisponivel(disponivel: boolean) {
     await fetch('/api/conversas/presenca', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ disponivel }) });
-    showToast(disponivel ? 'Você está disponível.' : 'Você está ausente.');
+    showToast(disponivel ? '你当前在线。' : '你当前暂离。');
     await recarregarCentral();
   }
 
@@ -1316,7 +1316,7 @@ export default function App() {
 
   const handleSendAudio = async () => {
     if (!selectedContact || !composerText.trim()) {
-      showToast('Digite o texto da mensagem para transformar em áudio');
+      showToast('请输入要转换为语音的消息文本');
       return;
     }
     setSendingAudio(true);
@@ -1328,12 +1328,12 @@ export default function App() {
       });
       const out = await res.json();
       if (!res.ok || !out.ok) {
-        showToast(out.error || 'Falha ao gerar áudio');
+        showToast(out.error || '生成语音失败');
         return;
       }
       setComposerText('');
       await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-      showToast(`Áudio gerado (${out.provider}) e adicionado na conversa`);
+      showToast(`语音已生成（${out.provider}）并添加到对话中`);
     } finally {
       setSendingAudio(false);
     }
@@ -1342,7 +1342,7 @@ export default function App() {
   const handleSendPix = async () => {
     if (!selectedContact) return;
     if (!pixKey.trim()) {
-      showToast('Cadastre sua chave Pix primeiro na aba Conexões');
+      showToast('请先在"连接"标签页中登记你的 Pix 收款码');
       setTab('connections');
       return;
     }
@@ -1351,19 +1351,19 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         amount: Number(pixAmount || selectedContact.deal_value || 0),
-        description: pixDesc || `Cobrança ${selectedContact.name}`,
+        description: pixDesc || `收款 ${selectedContact.name}`,
       }),
     });
     const out = await res.json();
     if (!res.ok || !out.ok) {
-      showToast(out.error || 'Falha ao gerar Pix');
+      showToast(out.error || '生成 Pix 失败');
       return;
     }
     setShowPixBar(false);
     setPixAmount('');
     setPixDesc('');
     await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-    showToast('Cobrança Pix gerada com QR Code');
+    showToast('已生成带二维码的 Pix 收款');
   };
 
   // Texto enviado sai do campo (ou do rascunho, se a pessoa já trocou de conversa).
@@ -1394,12 +1394,12 @@ export default function App() {
           body: JSON.stringify({ texto: text }),
         });
         const out = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+        if (!res.ok) throw new Error(out.error || `服务器返回 ${res.status}`);
         limparEnviado(para, text);
         await loadMessages(selectedContact.id);
-        showToast('Nota interna salva. O cliente não vê.');
+        showToast('内部备注已保存。客户看不到。');
       } catch (err) {
-        showToast(`Não deu para salvar a nota (${err instanceof Error ? err.message : 'erro de rede'}). O texto continua no campo.`);
+        showToast(`保存备注失败（${err instanceof Error ? err.message : '网络错误'}）。文本仍保留在输入框中。`);
       } finally {
         travaEnvioRef.current.soltar();
         setSending(false);
@@ -1413,15 +1413,15 @@ export default function App() {
         body: JSON.stringify({ text, mode: sendMode }),
       });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+      if (!res.ok) throw new Error(out.error || `服务器返回 ${res.status}`);
       // Só limpa depois de salvo, e só se a pessoa não começou a digitar outra coisa.
       limparEnviado(para, text);
       await Promise.all([loadMessages(selectedContact.id), loadBootstrap()]);
-      if (out.repetida) showToast('Essa mensagem já tinha saído agora há pouco.');
-      else if (out.simulated) showToast(`Respondido por ${out.aiReply?.agentName || 'Agente IA'}`);
-      else showToast(out.sentViaWhatsApp ? 'Mensagem enviada no WhatsApp' : 'Salvo na conversa (ligue o QR para envio real)');
+      if (out.repetida) showToast('这条消息刚刚已经发送过了。');
+      else if (out.simulated) showToast(`由 ${out.aiReply?.agentName || 'AI 智能体'} 回复`);
+      else showToast(out.sentViaWhatsApp ? '消息已通过 WhatsApp 发送' : '已保存到对话（开启二维码连接后才会实际发送）');
     } catch (err) {
-      showToast(`Não foi possível enviar (${err instanceof Error ? err.message : 'erro de rede'}). O texto continua no campo.`);
+      showToast(`发送失败（${err instanceof Error ? err.message : '网络错误'}）。文本仍保留在输入框。`);
     } finally {
       travaEnvioRef.current.soltar();
       setSending(false);
@@ -1432,11 +1432,11 @@ export default function App() {
     try {
       const res = await fetch(`/api/contacts/${contactId}/notas/${notaId}`, { method: 'DELETE' });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+      if (!res.ok) throw new Error(out.error || `服务器返回 ${res.status}`);
       setMessages((cur) => cur.filter((m) => m.id !== notaId));
-      showToast('Nota apagada');
+      showToast('备注已删除');
     } catch (err) {
-      showToast(`Não deu para apagar: ${err instanceof Error ? err.message : 'erro'}`);
+      showToast(`删除失败：${err instanceof Error ? err.message : '错误'}`);
     }
   };
 
@@ -1449,7 +1449,7 @@ export default function App() {
     const prop = await res.json();
     if (prop.id) {
       await loadBootstrap();
-      showToast('Proposta montada e salva em Catálogo');
+      showToast('提案已生成并保存到商品目录');
     }
   };
 
@@ -1460,14 +1460,14 @@ export default function App() {
     try {
       const res = await fetch(`/api/contacts/${contactId}/followup/draft`, { method: 'POST' });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok || !out.text) throw new Error(out.error || `o servidor respondeu ${res.status}`);
+      if (!res.ok || !out.text) throw new Error(out.error || `服务器返回 ${res.status}`);
       if (contactId !== openContactRef.current) return;
       setSendMode('human');
       setComposerText(String(out.text).replace(/\s*\n+\s*/g, ' '));
       requestAnimationFrame(() => composerRef.current?.focus());
-      showToast(out.source === 'ia' ? 'A IA escreveu o follow-up. Ajuste e envie.' : 'Follow-up do modelo no campo. Ajuste e envie.');
+      showToast(out.source === 'ia' ? 'AI 已写好跟进内容。请调整后发送。' : '模板跟进内容已填入输入框。请调整后发送。');
     } catch (err) {
-      showToast(`Não deu para montar o follow-up: ${err instanceof Error ? err.message : 'erro'}`);
+      showToast(`生成跟进失败：${err instanceof Error ? err.message : '错误'}`);
     } finally {
       setDraftingFollowup(false);
     }
@@ -1490,18 +1490,18 @@ export default function App() {
         body: JSON.stringify({ board: 'commercial', entityId: contactId, toStage: stage }),
       });
       const out = await res.json().catch(() => ({ ok: false }));
-      if (!res.ok || !out.ok) throw new Error(out.error || 'Erro ao alterar etapa.');
+      if (!res.ok || !out.ok) throw new Error(out.error || '更改阶段失败。');
       await loadBootstrap();
       emitZapFlowSync(['kanban', 'dashboard', 'finance']);
       if (out.paymentNotice) {
         showToast(out.paymentNotice);
       } else {
         const label = [...(data?.commercialStages || STAGES), ...(data?.funis || []).flatMap((f) => f.etapas)].find((s) => s.id === stage)?.label || stage;
-        showToast(`Lead movido para ${label}`);
+        showToast(`线索已移动到 ${label}`);
       }
     } catch (err: any) {
       setData((prev) => (prev ? { ...prev, contacts: prevContacts } : prev));
-      showToast(`Erro ao mover etapa: ${err?.message || 'posição restaurada'}`);
+      showToast(`移动阶段失败：${err?.message || '已恢复原位置'}`);
     }
   };
 
@@ -1521,18 +1521,18 @@ export default function App() {
     });
     await loadBootstrap();
     const label = data?.operationalStages.find((s) => s.id === op_stage)?.label || op_stage;
-    showToast(`Pedido movido para ${label}`);
+    showToast(`订单已移动到 ${label}`);
   };
 
   const copyText = async (txt: string, label: string) => {
     const ok = await copyToClipboard(txt);
-    showToast(ok ? `${label} copiado` : 'Não foi possível copiar');
+    showToast(ok ? `${label} 已复制` : '无法复制');
   };
 
   if (!authChecked) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>
-        Verificando sessão segura...
+        正在验证安全会话...
       </div>
     );
   }
@@ -1570,20 +1570,20 @@ export default function App() {
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>
         {loadError ? (
           <div role="alert" style={{ display: 'grid', gap: 12, justifyItems: 'center', textAlign: 'center' }}>
-            <span>Não foi possível carregar os dados ({loadError}).</span>
+            <span>无法加载数据（{loadError}）。</span>
             <button className="btn btn-acao" type="button" onClick={() => { setLoadError(''); loadBootstrap(); }}>
-              Tentar de novo
+              重试
             </button>
           </div>
         ) : (
-          'Abrindo o caderno de operações...'
+          '正在打开运营台账...'
         )}
       </div>
     );
   }
 
   if (entrada === null && !rede.carregado) {
-    return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>Abrindo…</div>;
+    return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--tinta-2)' }}>正在打开…</div>;
   }
   if (entrada === 'escolher' && (multiDono || escolheUnidade)) {
     return <EscolhaEntrada nome={authUser.name || ''} onCentral={() => irPara('central')} onSair={handleLogout} />;
@@ -1629,7 +1629,7 @@ export default function App() {
     return matchesCategory && (!query || `${skill.name} ${skill.description} ${skill.category}`.toLowerCase().includes(query));
   });
   const meta = tab === 'agents' && (agentsSubTab === 'agentes' || agentsSubTab === 'skills')
-    ? { ...SCREEN_META[tab], title: 'Agentes' }
+    ? { ...SCREEN_META[tab], title: '智能体' }
     : SCREEN_META[tab];
   const mcpSnippet = JSON.stringify(
     {
@@ -1650,7 +1650,7 @@ export default function App() {
 
   return (
     <div className={`app-shell ${entraNaTela ? 'entra' : ''} ${menuAberto ? 'menu-aberto' : ''} ${sidebarMini ? 'sidebar-mini' : ''} ${consultaStage ? 'consulta-stage' : ''} ${agentsStage ? 'agents-stage' : ''} ${operationsStage ? 'operations-stage' : ''}`}>
-      {telaEstreita && <button type="button" className="menu-fundo" aria-label="Fechar menu" tabIndex={-1} onClick={() => setMenuAberto(false)} />}
+      {telaEstreita && <button type="button" className="menu-fundo" aria-label="关闭菜单" tabIndex={-1} onClick={() => setMenuAberto(false)} />}
       <div
         className="sidebar-wrap"
         inert={telaEstreita && !menuAberto ? true : undefined}
@@ -1663,23 +1663,23 @@ export default function App() {
           className="sb-mid-toggle"
           type="button"
           onClick={() => setSidebarMini((v) => !v)}
-          aria-label={sidebarMini ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-          title={sidebarMini ? 'Expandir barra lateral' : 'Recolher barra lateral'}
+          aria-label={sidebarMini ? '展开侧边栏' : '收起侧边栏'}
+          title={sidebarMini ? '展开侧边栏' : '收起侧边栏'}
         >
           {sidebarMini ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
         </button>
 
-        <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label="Navegação principal">
+        <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label="主导航">
           <div className="brand-bar">
             <div className="brand-left">
               <ZapFlowLogo
                 size={42}
-                title={sidebarMini ? 'Expandir menu' : 'ZapFlow OS'}
+                title={sidebarMini ? '展开菜单' : 'ZapFlow OS'}
                 onClick={() => sidebarMini && setSidebarMini(false)}
               />
               {!sidebarMini && (
                 <div style={{ minWidth: 0 }}>
-                  <div className="brand-sub">{data.companyProfile?.companyName || 'Operação local'}</div>
+                  <div className="brand-sub">{data.companyProfile?.companyName || '本地运营'}</div>
                   <div className="brand-word">
                     ZapFlow
                   </div>
@@ -1689,45 +1689,45 @@ export default function App() {
           </div>
 
           {multiDono && (
-            <button type="button" className="sb-central" data-guia="central" onClick={() => irPara('central')} title="Voltar para a Central multiempresa">
+            <button type="button" className="sb-central" data-guia="central" onClick={() => irPara('central')} title="返回多企业中心">
               <LayoutGrid size={15} aria-hidden />
-              {!sidebarMini && <span>Central</span>}
-              {!sidebarMini && <small>{totalUnidades} unidades</small>}
+              {!sidebarMini && <span>中心</span>}
+              {!sidebarMini && <small>{totalUnidades} 家门店</small>}
             </button>
           )}
           <RedeSwitcher mini={sidebarMini} onGerenciar={() => (multiDono ? irPara('central') : abrirRede())} />
 
-          <nav className="nav-list" aria-label="Menu principal">
-            {!sidebarMini && <p className="sb-secao">Meu trabalho</p>}
+          <nav className="nav-list" aria-label="主菜单">
+            {!sidebarMini && <p className="sb-secao">我的工作</p>}
             <button
               className={`nav-item ${tab === 'mesa' ? 'active' : ''}`}
               type="button"
-              title="Minha mesa: o meu dia"
+              title="我的工作台：我的一天"
               onClick={() => setTab('mesa')}
             >
               <span className="nav-item-left">
                 <Sun size={17} />
-                {!sidebarMini && 'Minha mesa'}
+                {!sidebarMini && '我的工作台'}
               </span>
             </button>
             <button
               hidden={!podeAba('inbox')}
               className={`nav-item ${tab === 'inbox' ? 'active' : ''}`}
               type="button"
-              title="Conversas"
+              title="对话"
               onClick={() => setTab('inbox')}
             >
               <span className="nav-item-left">
                 <MessageSquare size={17} />
-                {!sidebarMini && 'Conversas'}
+                {!sidebarMini && '对话'}
               </span>
               {!sidebarMini &&
                 ((data.unifiedMetrics?.sidebar.inboxAwaiting ?? 0) > 0 ? (
-                  <span className="nav-badge-red" title="Conversas aguardando resposta">
+                  <span className="nav-badge-red" title="等待回复的对话">
                     {data.unifiedMetrics?.sidebar.inboxAwaiting}
                   </span>
                 ) : (
-                  <span className="nav-count" title="Total de conversas">
+                  <span className="nav-count" title="对话总数">
                     {data.unifiedMetrics?.sidebar.inboxTotal ?? data.contacts.length}
                   </span>
                 ))}
@@ -1739,17 +1739,17 @@ export default function App() {
               hidden={!podeAba('meetings')}
               className={`nav-item ${tab === 'meetings' ? 'active' : ''}`}
               type="button"
-              title="Agenda"
+              title="日程"
               onClick={() => setTab('meetings')}
             >
               <span className="nav-item-left">
                 <Calendar size={17} />
-                {!sidebarMini && 'Agenda'}
+                {!sidebarMini && '日程'}
               </span>
               {!sidebarMini && (
                 <span
                   className="nav-count"
-                  title="Reuniões agendadas (clique para nova)"
+                  title="已安排的会议（点击新建）"
                   onClick={(e) => {
                     e.stopPropagation();
                     setTab('meetings');
@@ -1764,15 +1764,15 @@ export default function App() {
               hidden={!podeAba('kanban')}
               className={`nav-item ${tab === 'kanban' ? 'active' : ''}`}
               type="button"
-              title="Funil & Pedidos"
+              title="销售漏斗 & 订单"
               onClick={() => setTab('kanban')}
             >
               <span className="nav-item-left">
                 <Layers size={17} />
-                {!sidebarMini && 'Funil & Pedidos'}
+                {!sidebarMini && '销售漏斗 & 订单'}
               </span>
               {!sidebarMini && (
-                <span className="nav-count" title="Negociações e pedidos ativos">
+                <span className="nav-count" title="进行中的商机与订单">
                   {data.unifiedMetrics?.sidebar.kanbanActive ?? (data.contacts.length + data.orders.length)}
                 </span>
               )}
@@ -1781,12 +1781,12 @@ export default function App() {
               hidden={!podeAba('proposals')}
               className={`nav-item ${tab === 'proposals' ? 'active' : ''}`}
               type="button"
-              title="Propostas"
+              title="提案"
               onClick={() => setTab('proposals')}
             >
               <span className="nav-item-left">
                 <FileText size={17} />
-                {!sidebarMini && 'Propostas'}
+                {!sidebarMini && '提案'}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.proposals ?? data.proposals.length}</span>}
             </button>
@@ -1794,24 +1794,24 @@ export default function App() {
               hidden={!podeAba('contratos')}
               className={`nav-item ${tab === 'contratos' ? 'active' : ''}`}
               type="button"
-              title="Contratos"
+              title="合同"
               onClick={() => setTab('contratos')}
             >
               <span className="nav-item-left">
                 <FileSignature size={17} />
-                {!sidebarMini && 'Contratos'}
+                {!sidebarMini && '合同'}
               </span>
             </button>
             <button
               hidden={!podeAba('customers')}
               className={`nav-item ${tab === 'customers' ? 'active' : ''}`}
               type="button"
-              title="Clientes"
+              title="客户"
               onClick={() => setTab('customers')}
             >
               <span className="nav-item-left">
                 <UsersRound size={17} />
-                {!sidebarMini && 'Clientes'}
+                {!sidebarMini && '客户'}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.customers ?? data.contacts.length}</span>}
             </button>
@@ -1819,39 +1819,39 @@ export default function App() {
               hidden={!podeAba('processos')}
               className={`nav-item ${tab === 'processos' ? 'active' : ''}`}
               type="button"
-              title="Processos"
+              title="流程"
               onClick={() => setTab('processos')}
             >
               <span className="nav-item-left">
                 <ListChecks size={17} />
-                {!sidebarMini && 'Processos'}
+                {!sidebarMini && '流程'}
               </span>
             </button>
             <button
               hidden={!podeAba('tracking')}
               className={`nav-item ${tab === 'tracking' ? 'active' : ''}`}
               type="button"
-              title="Rastreamento"
+              title="追踪"
               onClick={() => setTab('tracking')}
             >
               <span className="nav-item-left">
                 <Radar size={17} />
-                {!sidebarMini && 'Rastreamento'}
+                {!sidebarMini && '追踪'}
               </span>
             </button>
             <button
               hidden={!podeAba('cash')}
               className={`nav-item ${tab === 'cash' ? 'active' : ''}`}
               type="button"
-              title="Financeiro"
+              title="财务"
               onClick={() => setTab('cash')}
             >
               <span className="nav-item-left">
                 <Wallet size={17} />
-                {!sidebarMini && 'Financeiro'}
+                {!sidebarMini && '财务'}
               </span>
               {!sidebarMini && (data.unifiedMetrics?.sidebar.financeAlerts ?? data.dailyClose.lowStock.length) > 0 && (
-                <span className="nav-badge-red" title="Títulos vencidos e alertas de estoque">
+                <span className="nav-badge-red" title="逾期账款与库存预警">
                   {data.unifiedMetrics?.sidebar.financeAlerts ?? data.dailyClose.lowStock.length}
                 </span>
               )}
@@ -1863,39 +1863,39 @@ export default function App() {
               hidden={!podeAba('catalog')}
               className={`nav-item ${tab === 'catalog' ? 'active' : ''}`}
               type="button"
-              title="Catálogo"
+              title="商品目录"
               onClick={() => setTab('catalog')}
             >
               <span className="nav-item-left">
                 <Package size={17} />
-                {!sidebarMini && 'Catálogo'}
+                {!sidebarMini && '商品目录'}
               </span>
               {!sidebarMini && <span className="nav-count">{data.unifiedMetrics?.sidebar.catalog ?? data.products.length}</span>}
             </button>
 
-            {!sidebarMini && <p className="sb-secao">Equipe</p>}
+            {!sidebarMini && <p className="sb-secao">团队</p>}
             <button
               className={`nav-item ${tab === 'equipe' ? 'active' : ''}`}
               type="button"
-              title="Calendário da equipe e mural de avisos"
+              title="团队日历与通知公告栏"
               onClick={() => setTab('equipe')}
             >
               <span className="nav-item-left">
                 <CalendarRange size={17} />
-                {!sidebarMini && 'Calendário e mural'}
+                {!sidebarMini && '日历与公告栏'}
               </span>
-              {!sidebarMini && equipePendentes > 0 && <span className="nav-badge-red" title="Avisos do mural e convites esperando você">{equipePendentes}</span>}
+              {!sidebarMini && equipePendentes > 0 && <span className="nav-badge-red" title="公告栏通知与待你处理的邀请">{equipePendentes}</span>}
               {sidebarMini && equipePendentes > 0 && <span className="nav-badge-dot">{equipePendentes}</span>}
             </button>
             <button
               className={`nav-item ${tab === 'chat' ? 'active' : ''}`}
               type="button"
-              title={chatNaoLidas ? `Chat da equipe: ${chatNaoLidas} não lidas` : 'Chat da equipe'}
+              title={chatNaoLidas ? `团队聊天：${chatNaoLidas} 条未读` : '团队聊天'}
               onClick={() => setTab('chat')}
             >
               <span className="nav-item-left">
                 <MessagesSquare size={17} />
-                {!sidebarMini && 'Chat da equipe'}
+                {!sidebarMini && '团队聊天'}
               </span>
               {!sidebarMini && chatNaoLidas > 0 && <span className="nav-badge-red">{chatNaoLidas > 99 ? '99+' : chatNaoLidas}</span>}
               {sidebarMini && chatNaoLidas > 0 && <span className="nav-badge-dot">{chatNaoLidas > 99 ? '99+' : chatNaoLidas}</span>}
@@ -1904,37 +1904,37 @@ export default function App() {
               hidden={!podeAba('gestao')}
               className={`nav-item ${tab === 'gestao' ? 'active' : ''}`}
               type="button"
-              title="Central de gestão"
+              title="管理中心"
               onClick={() => setTab('gestao')}
             >
               <span className="nav-item-left">
                 <Gauge size={17} />
-                {!sidebarMini && 'Gestão'}
+                {!sidebarMini && '管理'}
               </span>
             </button>
             <button
               hidden={!podeAba('dashboard')}
               className={`nav-item ${tab === 'dashboard' ? 'active' : ''}`}
               type="button"
-              title="Dashboard"
+              title="仪表盘"
               onClick={() => setTab('dashboard')}
             >
               <span className="nav-item-left">
                 <LayoutDashboard size={17} />
-                {!sidebarMini && 'Painel da unidade'}
+                {!sidebarMini && '门店面板'}
               </span>
             </button>
           </nav>
 
           <div className="sb-divider" aria-hidden hidden={!temRail} />
 
-          <div className="sb-rail" aria-label="Unidade e ferramentas" hidden={!temRail}>
-            {!sidebarMini && <p className="sb-secao">Unidade e ferramentas</p>}
+          <div className="sb-rail" aria-label="门店与工具" hidden={!temRail}>
+            {!sidebarMini && <p className="sb-secao">门店与工具</p>}
             <button
               hidden={!podeAba('operations')}
               className={`sb-rail-item ${tab === 'operations' ? 'active' : ''}`}
               type="button"
-              title="Sala ao vivo: o mapa e a planta desta unidade"
+              title="实时大厅：本门店的地图与平面图"
               aria-expanded={!sidebarMini ? tab === 'operations' : undefined}
               onClick={() => {
                 if (!veSala) setOpsSubTab('ficha');
@@ -1943,15 +1943,15 @@ export default function App() {
               }}
             >
               <span className="sb-rail-ico"><Layers size={16} strokeWidth={1.75} /></span>
-              {!sidebarMini && <span className="sb-rail-label">Sala ao vivo</span>}
+              {!sidebarMini && <span className="sb-rail-label">实时大厅</span>}
               {!sidebarMini && <ChevronDown size={14} className={`sb-rail-seta ${tab === 'operations' ? 'is-aberta' : ''}`} aria-hidden />}
             </button>
             {!sidebarMini && tab === 'operations' && podeAba('operations') && (
-              <div className="sb-sub" role="group" aria-label="Sala ao vivo">
+              <div className="sb-sub" role="group" aria-label="实时大厅">
                 {(
                   [
-                    { id: 'mapa', rotulo: 'Mapa da unidade', pode: veSala },
-                    { id: 'ficha', rotulo: 'Ficha da empresa', pode: veFicha },
+                    { id: 'mapa', rotulo: '门店地图', pode: veSala },
+                    { id: 'ficha', rotulo: '企业档案', pode: veFicha },
                   ] as { id: OpsSubTab; rotulo: string; pode: boolean }[]
                 )
                   .filter((i) => i.pode)
@@ -1979,20 +1979,20 @@ export default function App() {
               hidden={!podeAba('rede') || secoesRede.length === 0}
               className={`sb-rail-item ${tab === 'rede' ? 'active' : ''}`}
               type="button"
-              title="Equipe: pessoas, cargos e auditoria"
+              title="团队：人员、职位与审计"
               data-guia="pessoas-e-cargos"
               aria-expanded={!sidebarMini ? tab === 'rede' : undefined}
               onClick={() => irNaRede(secoesRede.includes(redeSecao) ? redeSecao : secoesRede[0])}
             >
               <span className="sb-rail-ico"><Users size={16} strokeWidth={1.75} /></span>
-              {!sidebarMini && <span className="sb-rail-label">Pessoas e cargos</span>}
+              {!sidebarMini && <span className="sb-rail-label">人员与职位</span>}
               {!sidebarMini && <ChevronDown size={14} className={`sb-rail-seta ${tab === 'rede' ? 'is-aberta' : ''}`} aria-hidden />}
             </button>
             {!sidebarMini && tab === 'rede' && (
-              <div className="sb-sub" role="group" aria-label="Equipe">
+              <div className="sb-sub" role="group" aria-label="团队">
                 {secoesRede.map((sec) => (
                   <button key={sec} type="button" className={`sb-sub-item ${redeSecao === sec ? 'active' : ''}`} aria-current={redeSecao === sec ? 'page' : undefined} onClick={() => irNaRede(sec)}>
-                    {{ placar: 'Placar', fila: 'Fila', territorio: 'Território', empresas: 'Abrir outra unidade', pessoas: 'Pessoas', cargos: 'Cargos', auditoria: 'Auditoria' }[sec]}
+                    {{ placar: '记分板', fila: '队列', territorio: '区域', empresas: '开设另一家门店', pessoas: '人员', cargos: '职位', auditoria: '审计' }[sec]}
                   </button>
                 ))}
               </div>
@@ -2002,7 +2002,7 @@ export default function App() {
               hidden={!podeNoCargo(eu, 'consulta')}
               className={`sb-rail-item ${tab === 'agents' && agentsSubTab === 'consulta' ? 'active' : ''}`}
               type="button"
-              title="Consulta"
+              title="咨询"
               onClick={() => {
                 setTab('agents');
                 setAgentsSubTab('consulta');
@@ -2012,28 +2012,28 @@ export default function App() {
               <span className="sb-rail-ico">
                 <Bot size={16} strokeWidth={1.75} />
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Consulta</span>}
+              {!sidebarMini && <span className="sb-rail-label">咨询</span>}
             </button>
 
             <button
               hidden={!podeNoCargo(eu, 'agentes')}
               className={`sb-rail-item ${tab === 'agents' && (agentsSubTab === 'agentes' || agentsSubTab === 'skills') ? 'active' : ''}`}
               type="button"
-              title="Agentes"
+              title="智能体"
               onClick={() => {
                 setTab('agents');
                 setAgentsSubTab('agentes');
               }}
             >
               <span className="sb-rail-ico"><Bot size={16} strokeWidth={1.75} /></span>
-              {!sidebarMini && <span className="sb-rail-label">Agentes</span>}
+              {!sidebarMini && <span className="sb-rail-label">智能体</span>}
             </button>
 
             <button
               hidden={!podeAba('connections')}
               className={`sb-rail-item ${tab === 'connections' ? 'active' : ''}`}
               type="button"
-              title="Configurações (Conexões, API, Travas e Tema)"
+              title="设置（连接、API、锁定与主题）"
               data-guia="configuracoes"
               onClick={() => {
                 setTab('connections');
@@ -2042,14 +2042,14 @@ export default function App() {
               <span className="sb-rail-ico">
                 <Wrench size={16} strokeWidth={1.75} />
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Configurações</span>}
+              {!sidebarMini && <span className="sb-rail-label">设置</span>}
             </button>
 
             <button
               hidden={!podeAba('pedagio')}
               className={`sb-rail-item ${tab === 'pedagio' ? 'active' : ''}`}
               type="button"
-              title="Obrigado"
+              title="感谢"
               onClick={() => {
                 setTab('pedagio');
               }}
@@ -2057,20 +2057,20 @@ export default function App() {
               <span className="sb-rail-ico">
                 <Heart size={18} />
               </span>
-              {!sidebarMini && <span className="sb-rail-label">Obrigado</span>}
+              {!sidebarMini && <span className="sb-rail-label">感谢</span>}
             </button>
           </div>
 
           <div className="sb-divider" aria-hidden />
 
           {/* Só o "atualizar" sobrando não vale um bloco: o topo já tem o botão de atualizar. */}
-          <div className={`sb-tools ${sidebarMini ? 'mini' : ''}`} aria-label="Ferramentas" hidden={!podeAba('workflow') && !podeNoCargo(eu, 'agentes')}>
+          <div className={`sb-tools ${sidebarMini ? 'mini' : ''}`} aria-label="工具" hidden={!podeAba('workflow') && !podeNoCargo(eu, 'agentes')}>
             <button
               hidden={!podeAba('workflow')}
               className={`sb-tool ${tab === 'workflow' ? 'active' : ''}`}
               type="button"
-              title="Fluxograma"
-              aria-label="Fluxograma"
+              title="流程图"
+              aria-label="流程图"
               onClick={() => setTab('workflow')}
             >
               <GitBranch size={16} strokeWidth={1.75} />
@@ -2079,8 +2079,8 @@ export default function App() {
               hidden={!podeNoCargo(eu, 'agentes')}
               className={`sb-tool ${tab === 'agents' ? 'active' : ''}`}
               type="button"
-              title="Capacidades"
-              aria-label="Capacidades"
+              title="能力"
+              aria-label="能力"
               onClick={() => {
                 setTab('agents');
                 setAgentsSubTab('consulta');
@@ -2092,8 +2092,8 @@ export default function App() {
               className="sb-tool"
               type="button"
               onClick={loadBootstrap}
-              title="Atualizar"
-              aria-label="Atualizar dados"
+              title="刷新"
+              aria-label="刷新数据"
             >
               <RefreshCw size={15} strokeWidth={1.75} />
             </button>
@@ -2103,13 +2103,13 @@ export default function App() {
           {!sidebarMini ? (
             <div className="sb-footer">
               <div className="sb-footer-head">
-                <span>Atalhos</span>
+                <span>快捷入口</span>
                 <button
                   className="sb-footer-edit"
                   type="button"
                   onClick={() => togglePanel('sb-quick-cfg')}
                 >
-                  {isOpen('sb-quick-cfg') ? 'OK' : 'Editar'}
+                  {isOpen('sb-quick-cfg') ? '确定' : '编辑'}
                 </button>
               </div>
 
@@ -2141,20 +2141,20 @@ export default function App() {
             <button
               className="sb-mini-cta"
               type="button"
-              title="Novo pedido"
-              aria-label="Novo pedido"
+              title="新建订单"
+              aria-label="新建订单"
               onClick={() => runQuickAction(quickActionIds[0] || 'order')}
             >
               <Plus size={18} strokeWidth={1.75} />
             </button>
           )}
           {/* Você: abre o perfil (foto, nome, e-mail, senha, avisos e tema). */}
-          <button type="button" className={`sb-voce ${sidebarMini ? 'is-mini' : ''}`} onClick={() => setPerfilAberto(true)} title="Meu perfil" aria-label="Abrir meu perfil">
+          <button type="button" className={`sb-voce ${sidebarMini ? 'is-mini' : ''}`} onClick={() => setPerfilAberto(true)} title="我的资料" aria-label="打开我的资料">
             <Avatar nome={eu.pessoa?.nome || authUser.name || authUser.email} foto={eu.pessoa?.foto ?? null} id={eu.pessoa?.id} tamanho={32} />
             {!sidebarMini && (
               <span className="sb-voce-txt">
                 <strong>{eu.pessoa?.nome || authUser.name}</strong>
-                <small>Meu perfil · foto, e-mail e senha</small>
+                <small>我的资料 · 头像、邮箱和密码</small>
               </span>
             )}
           </button>
@@ -2166,7 +2166,7 @@ export default function App() {
         <header className="moldura">
           <div className="topbar-left">
             {telaEstreita && (
-              <button type="button" className="topbar-menu-btn" onClick={() => setMenuAberto(true)} aria-label="Abrir menu" aria-expanded={menuAberto}>
+              <button type="button" className="topbar-menu-btn" onClick={() => setMenuAberto(true)} aria-label="打开菜单" aria-expanded={menuAberto}>
                 <Menu size={18} />
                 {(data.unifiedMetrics?.sidebar.inboxAwaiting ?? 0) > 0 && (
                   <span className="topbar-menu-ponto">{data.unifiedMetrics?.sidebar.inboxAwaiting}</span>
@@ -2175,17 +2175,17 @@ export default function App() {
             )}
             <h1 className="titulo-tela">{meta.title}</h1>
             <span className="topbar-pill-date">
-              <Calendar size={12} /> {new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
+              <Calendar size={12} /> {new Date().toLocaleDateString('zh-CN', { day: '2-digit', month: 'short' })}
             </span>
           </div>
 
-          <div className="topbar-theme-pill" role="group" aria-label="Alternar tema">
+          <div className="topbar-theme-pill" role="group" aria-label="切换主题">
             <button
               className={`topbar-theme-btn ${theme === 'dark' ? 'on' : ''}`}
               type="button"
               onClick={() => theme !== 'dark' && toggleTheme()}
-              title="Tema escuro"
-              aria-label="Tema escuro"
+              title="深色主题"
+              aria-label="深色主题"
             >
               <Moon size={14} />
             </button>
@@ -2193,8 +2193,8 @@ export default function App() {
               className={`topbar-theme-btn ${theme === 'light' ? 'on' : ''}`}
               type="button"
               onClick={() => theme !== 'light' && toggleTheme()}
-              title="Tema claro"
-              aria-label="Tema claro"
+              title="浅色主题"
+              aria-label="浅色主题"
             >
               <Sun size={14} />
             </button>
@@ -2222,26 +2222,26 @@ export default function App() {
                 else if (tab === 'proposals') openProposalsExecutiveReport(data);
                 else comFechamentoDoDia(openDashboardExecutiveReport);
               }}
-              title="Relatório Executivo PDF (A4)"
-              aria-label="Relatório Executivo PDF"
+              title="执行报告 PDF（A4）"
+              aria-label="执行报告 PDF"
             >
               <Printer size={15} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={() => setTab('agents')} title={`${data.customTools.length} APIs conectadas`} aria-label="APIs">
+            <button className="topbar-circle-btn" type="button" onClick={() => setTab('agents')} title={`${data.customTools.length} 个已连接的 API`} aria-label="API">
               <Globe size={16} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={loadBootstrap} title="Atualizar" aria-label="Atualizar">
+            <button className="topbar-circle-btn" type="button" onClick={loadBootstrap} title="刷新" aria-label="刷新">
               <RefreshCw size={15} />
             </button>
-            <button className="topbar-circle-btn" type="button" onClick={handleLogout} title={`Sair (${authUser.email})`} aria-label="Sair da conta">
+            <button className="topbar-circle-btn" type="button" onClick={handleLogout} title={`退出（${authUser.email}）`} aria-label="退出账号">
               <LogOut size={15} />
             </button>
             <button
               className="topbar-profile-btn"
               type="button"
               onClick={() => setPerfilAberto(true)}
-              title={`${eu.pessoa?.nome || authUser.name || 'Perfil'} · Meu perfil`}
-              aria-label="Abrir meu perfil"
+              title={`${eu.pessoa?.nome || authUser.name || '资料'} · 我的资料`}
+              aria-label="打开我的资料"
             >
               <Avatar nome={eu.pessoa?.nome || authUser.name || authUser.email} foto={eu.pessoa?.foto ?? null} id={eu.pessoa?.id} tamanho={30} />
             </button>
@@ -2254,7 +2254,7 @@ export default function App() {
                 setShowNewOrder(true);
               }}
             >
-              <Plus size={15} /> Novo pedido
+              <Plus size={15} /> 新建订单
             </button>
           </div>
         </header>
@@ -2290,7 +2290,7 @@ export default function App() {
           <div className="miolo-flush">
             <div className={`prontuario-grid com-setores ${showContactPanel && !centralAberta ? '' : 'sem-ficha'} ${mobileConversationOpen ? 'mostra-conversa' : ''}`}>
               {/* COLUNA 1: Setores + lista de conversas */}
-              <section className="prontuario-lista com-setores" aria-label="Lista de conversas">
+              <section className="prontuario-lista com-setores" aria-label="对话列表">
                 <TrilhoDeSetores
                   central={central}
                   filtro={setorFiltro}
@@ -2317,12 +2317,12 @@ export default function App() {
                 <div className="lista-miolo">
                 <div className="inbox-list-head">
                   <div className="inbox-list-top">
-                    <div className="fila-abas" role="tablist" aria-label="Quais conversas mostrar">
+                    <div className="fila-abas" role="tablist" aria-label="显示哪些对话">
                       {(
                         [
-                          ['minhas', 'Minhas'],
-                          ['fila', 'Fila'],
-                          ['todas', 'Todas'],
+                          ['minhas', '我的'],
+                          ['fila', '队列'],
+                          ['todas', '全部'],
                         ] as const
                       ).filter(([id]) => id !== 'fila' || eu.dono || atendimento.veTodas || (eu.permissoes.especiais || []).includes('atender_fila')).map(([id, nome]) => (
                         <button key={id} type="button" role="tab" aria-selected={filaFiltro === id} className={`fila-aba ${filaFiltro === id ? 'on' : ''}`} onClick={() => setFilaFiltro(id)}>
@@ -2334,8 +2334,8 @@ export default function App() {
                       className="bento-arrow ar-trigger"
                       type="button"
                       onClick={() => setShowAutoReply(true)}
-                      title="Respostas automáticas"
-                      aria-label="Respostas automáticas"
+                      title="自动回复"
+                      aria-label="自动回复"
                       style={{ marginLeft: 'auto' }}
                     >
                       <Bot size={15} />
@@ -2344,8 +2344,8 @@ export default function App() {
                       className="bento-arrow"
                       type="button"
                       onClick={() => setShowNewContact((v) => !v)}
-                      title="Adicionar contato"
-                      aria-label="Adicionar contato"
+                      title="添加联系人"
+                      aria-label="添加联系人"
                     >
                       <Plus size={15} />
                     </button>
@@ -2353,7 +2353,7 @@ export default function App() {
                   <div style={{ position: 'relative' }}>
                     <input
                       className="input"
-                      placeholder="Buscar por nome ou telefone..."
+                      placeholder="按姓名或电话搜索..."
                       value={contactSearch}
                       onChange={(e) => setContactSearch(e.target.value)}
                       style={{ paddingLeft: 34, minHeight: 38, fontSize: 13 }}
@@ -2361,9 +2361,9 @@ export default function App() {
                     <Search size={14} style={{ position: 'absolute', left: 11, top: 12, color: 'var(--tinta-3)', pointerEvents: 'none' }} />
                   </div>
                   {atendimento.numeros.length > 1 && (
-                    <div className="fila-numeros" role="group" aria-label="Filtrar por número">
+                    <div className="fila-numeros" role="group" aria-label="按号码筛选">
                       <button type="button" className={`fila-numero ${!numeroFiltro ? 'on' : ''}`} aria-pressed={!numeroFiltro} onClick={() => setNumeroFiltro('')}>
-                        Todos os números
+                        所有号码
                       </button>
                       {atendimento.numeros.map((n) => (
                         <button key={n.id} type="button" className={`fila-numero ${numeroFiltro === n.id ? 'on' : ''}`} aria-pressed={numeroFiltro === n.id} onClick={() => setNumeroFiltro(n.id)}>
@@ -2377,7 +2377,7 @@ export default function App() {
 
                 {showNewContact && (
                   <div style={{ padding: 12, borderBottom: '1px solid var(--linha)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <input className="input" placeholder="Nome do cliente" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} />
+                    <input className="input" placeholder="客户姓名" value={newContactName} onChange={(e) => setNewContactName(e.target.value)} />
                     <input className="input mono" placeholder="5511999990000" value={newContactPhone} onChange={(e) => setNewContactPhone(e.target.value)} />
                     <button
                       className="btn btn-acao"
@@ -2395,11 +2395,11 @@ export default function App() {
                           setShowNewContact(false);
                           await loadBootstrap();
                           setSelectedContactId(created.id);
-                          showToast('Contato salvo');
+                          showToast('联系人已保存');
                         }
                       }}
                     >
-                      Salvar contato
+                      保存联系人
                     </button>
                   </div>
                 )}
@@ -2437,7 +2437,7 @@ export default function App() {
                               <span className="fila-cor" style={{ background: atendimento.numeros.find((n) => n.id === c.wa_numero_id)?.cor || 'var(--tinta-3)' }} aria-hidden="true" />
                             )}
                             {c.wa_numero_id && atendimento.numeros.length > 1 ? atendimento.numeros.find((n) => n.id === c.wa_numero_id)?.nome : ''}
-                            {c.atendente_nome ? `${c.wa_numero_id && atendimento.numeros.length > 1 ? ' · ' : ''}${c.atendente_id === atendimento.eu ? 'com você' : `com ${c.atendente_nome}`}` : ''}
+                            {c.atendente_nome ? `${c.wa_numero_id && atendimento.numeros.length > 1 ? ' · ' : ''}${c.atendente_id === atendimento.eu ? '由你接待' : `由 ${c.atendente_nome} 接待`}` : ''}
                           </span>
                         )}
                       </div>
@@ -2449,11 +2449,11 @@ export default function App() {
               </section>
 
               {/* COLUNA 2: Mensagens (ou a Central de atendimento) */}
-              <section className="conversa-coluna" aria-label="Mensagens">
+              <section className="conversa-coluna" aria-label="消息">
                 {centralAberta ? (
                   <>
                     <button className="btn btn-quieto so-celular ca-voltar" type="button" onClick={() => setMobileConversationOpen(false)}>
-                      ← Conversas
+                      ← 对话
                     </button>
                     <PainelCentral
                       central={central}
@@ -2471,7 +2471,7 @@ export default function App() {
                     <div className="conversa-cabecalho">
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <button className="btn btn-quieto so-celular" type="button" onClick={() => setMobileConversationOpen(false)}>
-                          ← Conversas
+                          ← 对话
                         </button>
                         <button
                           className="btn btn-quieto"
@@ -2479,7 +2479,7 @@ export default function App() {
                           style={{ minHeight: 34, padding: '4px 10px', fontSize: 12.5 }}
                           onClick={() => handleMoveStage(selectedContact.id, 'fechado')}
                         >
-                          <Check size={14} /> Mover p/ Fechado
+                          <Check size={14} /> 移至已成交
                         </button>
                         <span className="selo selo-ok" style={{ fontSize: 11.5 }}>
                           {todasEtapasComerciais.find((s) => s.id === selectedContact.stage)?.label || selectedContact.stage}
@@ -2487,21 +2487,21 @@ export default function App() {
                         <div className="atendimento-barra">
                           {!selectedContact.atendente_id ? (
                             <>
-                              <span className="selo">Na fila</span>
+                              <span className="selo">排队中</span>
                               <button className="btn btn-acao" type="button" onClick={() => mudarAtendimento(selectedContact.id, 'assumir')}>
-                                Assumir
+                                接手
                               </button>
                             </>
                           ) : selectedContact.atendente_id === atendimento.eu ? (
                             <>
-                              <span className="selo selo-ok">Com você</span>
+                              <span className="selo selo-ok">由我接待</span>
                               <select
                                 className="input atendimento-transferir"
-                                aria-label="Transferir conversa"
+                                aria-label="转交对话"
                                 value=""
                                 onChange={(e) => e.target.value && mudarAtendimento(selectedContact.id, 'transferir', e.target.value)}
                               >
-                                <option value="">Transferir para…</option>
+                                <option value="">转交给…</option>
                                 {atendimento.atendentes
                                   .filter((a) => a.id !== atendimento.eu)
                                   .map((a) => (
@@ -2511,16 +2511,16 @@ export default function App() {
                                   ))}
                               </select>
                               <button className="btn btn-quieto" type="button" onClick={() => mudarAtendimento(selectedContact.id, 'liberar')}>
-                                Devolver à fila
+                                退回队列
                               </button>
                             </>
                           ) : (
                             <>
-                              <span className="selo">Com {selectedContact.atendente_nome}</span>
+                              <span className="selo">由 {selectedContact.atendente_nome} 接待</span>
 
                               {atendimento.veTodas && (
                                 <button className="btn btn-quieto" type="button" onClick={() => mudarAtendimento(selectedContact.id, 'assumir')}>
-                                  Assumir
+                                  接手
                                 </button>
                               )}
                             </>
@@ -2529,26 +2529,26 @@ export default function App() {
                         {(atendimento.setores.length > 0 || selectedContact.setor_id) && (
                           <select
                             className="input atendimento-transferir"
-                            aria-label="Setor da conversa"
+                            aria-label="对话所属部门"
                             value={selectedContact.setor_id || ''}
                             onChange={(e) => mudarAtendimento(selectedContact.id, 'setor', undefined, e.target.value || null)}
                           >
-                            <option value="">Sem setor</option>
+                            <option value="">未分配部门</option>
                             {atendimento.setores.map((x) => (
                               <option key={x.id} value={x.id}>
-                                Setor: {x.nome}
+                                部门：{x.nome}
                               </option>
                             ))}
                           </select>
                         )}
                         {selectedContact.finalizada_em && Date.parse(selectedContact.finalizada_em) >= Date.parse(selectedContact.last_message_at || '') ? (
-                          <button className="btn btn-quieto" type="button" title="Finalizada. Reabra para voltar à fila." onClick={() => mudarAtendimento(selectedContact.id, 'reabrir')}>
-                            Reabrir
+                          <button className="btn btn-quieto" type="button" title="已结束。重新打开即可回到队列。" onClick={() => mudarAtendimento(selectedContact.id, 'reabrir')}>
+                            重新打开
                           </button>
                         ) : (
                           (!selectedContact.atendente_id || selectedContact.atendente_id === atendimento.eu || atendimento.veTodas) && (
                             <button className="btn btn-quieto" type="button" onClick={() => mudarAtendimento(selectedContact.id, 'finalizar')}>
-                              <Check size={14} /> Finalizar
+                              <Check size={14} /> 结束
                             </button>
                           )
                         )}
@@ -2561,9 +2561,9 @@ export default function App() {
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ paused: !paused }),
                             });
-                            if (!r.ok) return showToast('Não foi possível mudar a automação desta conversa.');
+                            if (!r.ok) return showToast('无法更改此对话的自动化设置。');
                             await loadBootstrap();
-                            showToast(paused ? 'Conversa devolvida para a IA.' : 'IA e respostas automáticas pausadas nesta conversa.');
+                            showToast(paused ? '对话已交还给 AI。' : '此对话中的 AI 和自动回复已暂停。');
                           };
                           return (
                             <button
@@ -2571,11 +2571,11 @@ export default function App() {
                               type="button"
                               style={{ minHeight: 34, padding: '4px 10px', fontSize: 12.5 }}
                               onClick={toggle}
-                              title={paused ? 'Atendente na conversa: a IA não responde até esse horário.' : 'Parar a IA e as respostas automáticas nesta conversa.'}
+                              title={paused ? '人工接待中：AI 在此之前不会回复。' : '暂停此对话中的 AI 和自动回复。'}
                             >
                               {paused
-                                ? `IA pausada até ${new Date(until!).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · Devolver para IA`
-                                : 'Pausar IA'}
+                                ? `AI 已暂停至 ${new Date(until!).toLocaleString('zh-CN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · 交还 AI`
+                                : '暂停 AI'}
                             </button>
                           );
                         })()}
@@ -2584,19 +2584,19 @@ export default function App() {
                         <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => setShowPixBar((v) => !v)}>
                           <CreditCard size={14} /> Pix
                         </button>
-                        <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => handleFollowup(selectedContact.id)} disabled={draftingFollowup} title="Monta uma mensagem de follow-up no campo abaixo para você revisar antes de enviar">
-                          <Sparkles size={14} /> {draftingFollowup ? 'Escrevendo…' : 'Follow-up'}
+                        <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 11px', fontSize: 12.5 }} onClick={() => handleFollowup(selectedContact.id)} disabled={draftingFollowup} title="在下方输入框中生成一条跟进消息，供你发送前确认">
+                          <Sparkles size={14} /> {draftingFollowup ? '正在撰写…' : '跟进'}
                         </button>
                         <button className="btn btn-acao" type="button" style={{ minHeight: 34, padding: '4px 13px', fontSize: 12.5 }} onClick={() => handleGenerateProposal(selectedContact.id, selectedContact.recommended_product_id)}>
-                          <FileText size={14} /> Proposta
+                          <FileText size={14} /> 提案
                         </button>
                         <button
                           className="topbar-circle-btn"
                           type="button"
                           style={{ width: 34, height: 34 }}
                           onClick={() => setShowContactPanel((v) => !v)}
-                          title={showContactPanel ? 'Esconder dados do cliente' : 'Mostrar dados do cliente'}
-                          aria-label={showContactPanel ? 'Esconder dados do cliente' : 'Mostrar dados do cliente'}
+                          title={showContactPanel ? '隐藏客户资料' : '显示客户资料'}
+                          aria-label={showContactPanel ? '隐藏客户资料' : '显示客户资料'}
                         >
                           {showContactPanel ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
                         </button>
@@ -2606,7 +2606,7 @@ export default function App() {
                     {showPixBar && (
                       <div className="pix-drawer">
                         <div style={{ flex: '1 1 130px' }}>
-                          <label className="rotulo">Valor (R$)</label>
+                          <label className="rotulo">金额（¥）</label>
                           <input
                             className="input mono"
                             type="number"
@@ -2616,16 +2616,16 @@ export default function App() {
                           />
                         </div>
                         <div style={{ flex: '2 1 200px' }}>
-                          <label className="rotulo">Descrição</label>
+                          <label className="rotulo">描述</label>
                           <input
                             className="input"
-                            placeholder={`Cobrança ${selectedContact.name}`}
+                            placeholder={`收款 ${selectedContact.name}`}
                             value={pixDesc}
                             onChange={(e) => setPixDesc(e.target.value)}
                           />
                         </div>
                         <button className="btn btn-acao" type="button" onClick={handleSendPix}>
-                          <QrCode size={15} /> Gerar Pix
+                          <QrCode size={15} /> 生成 Pix
                         </button>
                       </div>
                     )}
@@ -2647,10 +2647,10 @@ export default function App() {
                               <div className="nota-interna" role="note">
                                 <div className="nota-interna-head">
                                   <StickyNote size={13} aria-hidden />
-                                  <strong>Nota interna</strong>
-                                  <span>{m.agent_name || 'Equipe'} · {hhmm}</span>
+                                  <strong>内部备注</strong>
+                                  <span>{m.agent_name || '团队'} · {hhmm}</span>
                                   {minha && (
-                                    <button type="button" className="nota-interna-apagar" onClick={() => apagarNota(m.contact_id, m.id)} aria-label="Apagar nota" title="Apagar nota">
+                                    <button type="button" className="nota-interna-apagar" onClick={() => apagarNota(m.contact_id, m.id)} aria-label="删除备注" title="删除备注">
                                       <Trash2 size={13} />
                                     </button>
                                   )}
@@ -2671,7 +2671,7 @@ export default function App() {
                                     {auto && <EtiquetaAutomatica />}
                                     {m.sender === 'ai' && !auto && <EtiquetaIa />}
                                     <span className="balao-autor">
-                                      {isClient ? selectedContact.name : auto ? '' : m.agent_name || 'Empresa'}
+                                      {isClient ? selectedContact.name : auto ? '' : m.agent_name || '企业'}
                                     </span>
                                   </div>
                                 )}
@@ -2679,7 +2679,7 @@ export default function App() {
                                 {m.meta?.imageUrl ? (
                                   <div>
                                     {m.meta.caption && <div style={{ marginBottom: 4 }}>{m.meta.caption}</div>}
-                                    <ImagemRecebida src={m.meta.imageUrl} alt={m.meta.caption || 'Foto enviada'} borrada={isClient} />
+                                    <ImagemRecebida src={m.meta.imageUrl} alt={m.meta.caption || '发送的图片'} borrada={isClient} />
                                   </div>
                                 ) : (m.meta as any)?.fileUrl ? (
                                   <div>
@@ -2687,7 +2687,7 @@ export default function App() {
                                       {m.body}
                                     </a>
                                     {(m.meta as any).unverified && (
-                                      <div className="arquivo-aviso">⚠️ Formato não confirmado. Só abra se conhecer quem mandou.</div>
+                                      <div className="arquivo-aviso">⚠️ 格式未确认。仅当你认识发送者时才打开。</div>
                                     )}
                                   </div>
                                 ) : m.meta?.audioUrl ? (
@@ -2698,15 +2698,15 @@ export default function App() {
                                   />
                                 ) : m.meta?.pix ? (
                                   <div>
-                                    <strong>Cobrança Pix · R$ {Number(m.meta.pix.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
+                                    <strong>Pix 收款 · ¥ {Number(m.meta.pix.amount || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}</strong>
                                     <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{m.meta.pix.description}</div>
                                     <div className="pix-card">
-                                      <img src={m.meta.pix.qrDataUrl} alt="QR Code Pix" width={96} height={96} style={{ display: 'block', borderRadius: 8 }} />
+                                      <img src={m.meta.pix.qrDataUrl} alt="Pix 二维码" width={96} height={96} style={{ display: 'block', borderRadius: 8 }} />
                                       <div style={{ flex: 1, minWidth: 150, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                        <span className="rotulo" style={{ marginBottom: 0 }}>Pix Copia e Cola</span>
+                                        <span className="rotulo" style={{ marginBottom: 0 }}>Pix 复制粘贴码</span>
                                         <div className="codigo-bloco" style={{ maxHeight: 54, fontSize: 11 }}>{m.meta.pix.brCode}</div>
-                                        <button className="btn" type="button" style={{ minHeight: 32, fontSize: 12 }} onClick={() => copyText(m.meta!.pix!.brCode, 'Código Pix')}>
-                                          <Copy size={13} /> Copiar código Pix
+                                        <button className="btn" type="button" style={{ minHeight: 32, fontSize: 12 }} onClick={() => copyText(m.meta!.pix!.brCode, 'Pix 代码')}>
+                                          <Copy size={13} /> 复制 Pix 代码
                                         </button>
                                       </div>
                                     </div>
@@ -2715,16 +2715,16 @@ export default function App() {
                                   <TextoWhatsapp texto={m.body} />
                                 )}
                                 <span className="msg-foot">
-                                  {(m.meta as any)?.encaminhadaPara && <span className="msg-encaminhada">foi para {(m.meta as any).encaminhadaPara}</span>}
-                                  {(m.meta as any)?.transferida && (m.meta as any)?.daUnidade && <span className="msg-encaminhada">de {(m.meta as any).daUnidade}</span>}
+                                  {(m.meta as any)?.encaminhadaPara && <span className="msg-encaminhada">已发给 {(m.meta as any).encaminhadaPara}</span>}
+                                  {(m.meta as any)?.transferida && (m.meta as any)?.daUnidade && <span className="msg-encaminhada">来自 {(m.meta as any).daUnidade}</span>}
                                   {hhmm}
                                   {!isClient &&
                                     ((m.meta as any)?.sent ?? (m.meta as any)?.sentViaWhatsApp) === false ? (
-                                    <span className="msg-nao-enviada" title={(m.meta as any)?.reason || 'Não enviada pelo WhatsApp.'}>
-                                      <AlertTriangle size={13} aria-hidden="true" /> não enviada
+                                    <span className="msg-nao-enviada" title={(m.meta as any)?.reason || '未通过 WhatsApp 发送。'}>
+                                      <AlertTriangle size={13} aria-hidden="true" /> 未发送
                                     </span>
                                   ) : (
-                                    !isClient && (auto ? <Check size={14} aria-label="enviada" /> : <CheckCheck size={14} className="wa-check" aria-label="enviada" />)
+                                    !isClient && (auto ? <Check size={14} aria-label="已发送" /> : <CheckCheck size={14} className="wa-check" aria-label="已发送" />)
                                   )}
                                 </span>
                               </div>
@@ -2752,17 +2752,17 @@ export default function App() {
                         <div className="rec-bar">
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <span className="rec-dot" />
-                            <strong style={{ fontSize: 13.5 }}>Gravando sua voz</strong>
+                            <strong style={{ fontSize: 13.5 }}>正在录制你的语音</strong>
                             <span className="mono" style={{ fontSize: 13, color: '#ef4444', fontWeight: 700 }}>
                               {Math.floor(recSeconds / 60)}:{String(recSeconds % 60).padStart(2, '0')}
                             </span>
                           </div>
                           <div style={{ display: 'flex', gap: 8 }}>
                             <button className="btn" type="button" style={{ minHeight: 34, padding: '4px 12px' }} onClick={() => stopMicRecording(false)}>
-                              <X size={14} /> Cancelar
+                              <X size={14} /> 取消
                             </button>
                             <button className="btn btn-acao" type="button" style={{ minHeight: 34, padding: '4px 14px' }} onClick={() => stopMicRecording(true)}>
-                              <Square size={13} /> Enviar áudio
+                              <Square size={13} /> 发送语音
                             </button>
                           </div>
                         </div>
@@ -2775,8 +2775,8 @@ export default function App() {
                             type="button"
                             disabled={uploadingMedia}
                             onClick={() => imageInputRef.current?.click()}
-                            title="Enviar foto (ou cole print com Ctrl+V) para a IA reconhecer"
-                            aria-label="Enviar foto"
+                            title="发送图片（或按 Ctrl+V 粘贴截图）让 AI 识别"
+                            aria-label="发送图片"
                           >
                             <ImagePlus size={18} />
                           </button>
@@ -2784,12 +2784,12 @@ export default function App() {
                             ref={composerRef}
                             placeholder={
                               uploadingMedia
-                                ? 'Processando mídia...'
+                                ? '正在处理媒体...'
                                 : sendMode === 'nota'
-                                  ? 'Nota interna: só a equipe vê, o cliente não recebe'
+                                  ? '内部备注：仅团队可见，客户不会收到'
                                   : sendMode === 'simulate_client'
-                                  ? 'Teste: escreva como se fosse o cliente (não vai para o WhatsApp)'
-                                  : 'Escreva no WhatsApp, envie foto ou grave sua voz...'
+                                  ? '测试：以客户身份输入（不会发送到 WhatsApp）'
+                                  : '输入 WhatsApp 消息、发送图片或录制语音...'
                             }
                             value={composerText}
                             onChange={(e) => setComposerText(e.target.value)}
@@ -2812,8 +2812,8 @@ export default function App() {
                             type="button"
                             disabled={uploadingMedia}
                             onClick={startMicRecording}
-                            title="Gravar com o seu próprio microfone"
-                            aria-label="Gravar sua voz"
+                            title="用你自己的麦克风录音"
+                            aria-label="录制你的语音"
                           >
                             <Mic size={17} />
                           </button>
@@ -2823,17 +2823,17 @@ export default function App() {
                             type="button"
                             disabled={sendingAudio}
                             onClick={handleSendAudio}
-                            title="Gerar nota de voz com a voz IA selecionada"
+                            title="使用所选 AI 音色生成语音消息"
                           >
-                            <Sparkles size={13} /> <span className="composer-ai-audio-label">{sendingAudio ? 'Gerando...' : 'Áudio IA'}</span>
+                            <Sparkles size={13} /> <span className="composer-ai-audio-label">{sendingAudio ? '生成中...' : 'AI 语音'}</span>
                           </button>
                           <button
                             className="composer-send-btn"
                             type="button"
                             disabled={sending}
                             onClick={handleSendMessage}
-                            title={sendMode === 'nota' ? 'Salvar nota interna' : 'Enviar mensagem'}
-                            aria-label={sendMode === 'nota' ? 'Salvar nota interna' : 'Enviar mensagem'}
+                            title={sendMode === 'nota' ? '保存内部备注' : '发送消息'}
+                            aria-label={sendMode === 'nota' ? '保存内部备注' : '发送消息'}
                           >
                             <Send size={16} />
                           </button>
@@ -2847,27 +2847,27 @@ export default function App() {
                             className={`composer-mode-pill ${sendMode === 'simulate_client' ? 'on' : ''}`}
                             onClick={() => setSendMode('simulate_client')}
                           >
-                            Simular cliente
+                            模拟客户
                           </button>
                           <button
                             type="button"
                             className={`composer-mode-pill ${sendMode === 'human' ? 'on' : ''}`}
                             onClick={() => setSendMode('human')}
                           >
-                            WhatsApp real
+                            真实 WhatsApp
                           </button>
                           <button
                             type="button"
                             className={`composer-mode-pill nota ${sendMode === 'nota' ? 'on' : ''}`}
                             onClick={() => setSendMode('nota')}
-                            title="Recado para a equipe dentro da conversa. O cliente não vê."
+                            title="对话中的团队内部备注。客户看不到。"
                           >
-                            <StickyNote size={11} aria-hidden /> Nota interna
+                            <StickyNote size={11} aria-hidden /> 内部备注
                           </button>
                         </div>
                         <select
                           className="composer-voice-sel"
-                          aria-label="Escolher voz IA"
+                          aria-label="选择 AI 音色"
                           value={voiceDefault}
                           onChange={async (e) => {
                             const nextVoice = e.target.value;
@@ -2877,7 +2877,7 @@ export default function App() {
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ engine: voiceEngine, defaultVoice: nextVoice }),
                             });
-                            showToast('Voz IA atualizada');
+                            showToast('AI 音色已更新');
                           }}
                         >
                           {(data.voiceStatus?.voices || []).map((v) => (
@@ -2889,14 +2889,14 @@ export default function App() {
                   </>
                 ) : (
                   <div style={{ margin: 'auto', padding: 24, color: 'var(--tinta-2)' }}>
-                    Escolha uma conversa à esquerda para abrir.
+                    在左侧选择一个对话即可打开。
                   </div>
                 )}
               </section>
 
               {/* COLUNA 3: Perfil do Contato (recolhível via botão no cabeçalho do chat) */}
               {showContactPanel && !centralAberta && (
-              <aside className="ficha-coluna" aria-label="Perfil do contato">
+              <aside className="ficha-coluna" aria-label="联系人资料">
                 {selectedContact && (
                   <>
                     <div className="ficha-perfil-head">
@@ -2912,14 +2912,14 @@ export default function App() {
                     </div>
 
                     <div className="ficha-acoes-row">
-                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="Cobrar Pix" onClick={() => setShowPixBar((v) => !v)}>
+                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="发起 Pix 收款" onClick={() => setShowPixBar((v) => !v)}>
                         <QrCode size={15} />
                       </button>
-                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="Agendar Meet" onClick={() => { setTab('meetings'); setMeetContactId(selectedContact.id); setShowNewMeetForm(true); }}>
+                      <button className="btn" type="button" style={{ padding: 0, minHeight: 36 }} title="预约会议" onClick={() => { setTab('meetings'); setMeetContactId(selectedContact.id); setShowNewMeetForm(true); }}>
                         <Video size={15} />
                       </button>
                       <button className="btn btn-acao" type="button" style={{ minHeight: 36, fontSize: 12.5, padding: '4px 10px' }} onClick={() => handleGenerateProposal(selectedContact.id, selectedContact.recommended_product_id)}>
-                        Gerar proposta
+                        生成提案
                       </button>
                     </div>
 
@@ -2927,7 +2927,7 @@ export default function App() {
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-menta-soft)', color: 'var(--pastel-menta-ink)' }}><Activity size={13} /></span>
-                          Status
+                          状态
                         </span>
                         <span className="selo selo-ok" style={{ fontSize: 11 }}>
                           {todasEtapasComerciais.find((s) => s.id === selectedContact.stage)?.label || selectedContact.stage}
@@ -2936,17 +2936,17 @@ export default function App() {
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-azul-soft)', color: 'var(--pastel-azul-ink)' }}><Wallet size={13} /></span>
-                          Negócio
+                          商机
                         </span>
-                        <strong className="mono">R$ {(selectedContact.deal_value || 0).toLocaleString('pt-BR')}</strong>
+                        <strong className="mono">¥ {(selectedContact.deal_value || 0).toLocaleString('zh-CN')}</strong>
                       </div>
                       <div className="ficha-stat-row">
                         <span className="ficha-stat-left">
                           <span className="ficha-stat-ico" style={{ background: 'var(--pastel-coral-soft)', color: 'var(--pastel-coral-ink)' }}><AlertTriangle size={13} /></span>
-                          Urgência
+                          紧急程度
                         </span>
                         <span style={{ fontSize: 12, fontWeight: 700, textAlign: 'right', maxWidth: 130, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {selectedContact.dossier?.urgency || 'Normal'}
+                          {selectedContact.dossier?.urgency || '普通'}
                         </span>
                       </div>
                     </div>
@@ -2956,7 +2956,7 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-etapa')}>
                           <span className="gaveta-esquerda">
                             <Layers size={15} />
-                            <strong style={{ fontSize: 13 }}>Alterar etapa</strong>
+                            <strong style={{ fontSize: 13 }}>更改阶段</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
@@ -2979,21 +2979,21 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-leitura')}>
                           <span className="gaveta-esquerda">
                             <Sparkles size={15} />
-                            <strong style={{ fontSize: 13 }}>Leitura da IA</strong>
+                            <strong style={{ fontSize: 13 }}>AI 解读</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
                         {isOpen('ficha-leitura') && (
                           <div className="gaveta-corpo">
                             <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>
-                              <strong style={{ color: 'var(--tinta-1)' }}>Dor:</strong> {selectedContact.dossier?.pain || 'Em levantamento.'}
+                              <strong style={{ color: 'var(--tinta-1)' }}>痛点：</strong> {selectedContact.dossier?.pain || '了解中。'}
                             </div>
                             <div style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>
-                              <strong style={{ color: 'var(--tinta-1)' }}>Orçamento:</strong> {selectedContact.dossier?.budget || 'A confirmar.'}
+                              <strong style={{ color: 'var(--tinta-1)' }}>预算：</strong> {selectedContact.dossier?.budget || '待确认。'}
                             </div>
                             {selectedContact.dossier?.nextStep && (
                               <div className="selo selo-ok" style={{ borderRadius: 10, padding: '7px 10px', lineHeight: 1.4 }}>
-                                <span><strong>Próximo:</strong> {selectedContact.dossier.nextStep}</span>
+                                <span><strong>下一步：</strong> {selectedContact.dossier.nextStep}</span>
                               </div>
                             )}
                           </div>
@@ -3004,7 +3004,7 @@ export default function App() {
                         <button className="gaveta-cabeca" type="button" style={{ padding: '12px 14px' }} onClick={() => togglePanel('ficha-oferta')}>
                           <span className="gaveta-esquerda">
                             <Package size={15} />
-                            <strong style={{ fontSize: 13 }}>Oferta sugerida</strong>
+                            <strong style={{ fontSize: 13 }}>推荐商品</strong>
                           </span>
                           <ChevronRight size={15} className="gaveta-seta" />
                         </button>
@@ -3016,15 +3016,15 @@ export default function App() {
                                 <div className="oferta-card-pastel">
                                   <strong style={{ fontSize: 13.5 }}>{prod.name}</strong>
                                   <span className="mono" style={{ color: 'var(--pastel-lilas-ink)', fontWeight: 700, fontSize: 12.5 }}>
-                                    R$ {prod.price.toLocaleString('pt-BR')}
+                                    ¥ {prod.price.toLocaleString('zh-CN')}
                                   </span>
                                   <p style={{ fontSize: 12.5, color: 'var(--tinta-2)' }}>{prod.description}</p>
                                   <button className="btn btn-acao" type="button" onClick={() => handleGenerateProposal(selectedContact.id, prod.id)}>
-                                    <FileText size={14} /> Montar proposta
+                                    <FileText size={14} /> 生成提案
                                   </button>
                                 </div>
                               ) : (
-                                <p style={{ color: 'var(--tinta-2)', fontSize: 12.5 }}>Cadastre um item em Catálogo.</p>
+                                <p style={{ color: 'var(--tinta-2)', fontSize: 12.5 }}>请在商品目录中添加一个商品。</p>
                               );
                             })()}
                           </div>
@@ -3101,7 +3101,7 @@ export default function App() {
                   body: JSON.stringify({ nodes, edges }),
                 });
                 await loadBootstrap();
-                showToast('Fluxograma salvo');
+                showToast('流程图已保存');
               }}
             />
           </div>
@@ -3112,7 +3112,7 @@ export default function App() {
           const catalog = data.apiCatalog || [];
           const playbooks = data.nichePlaybooks || [];
           const nicheOptions = [
-            { id: 'todos', label: 'Todos os nichos' },
+            { id: 'todos', label: '所有行业' },
             ...playbooks.map((p) => ({ id: p.id, label: p.name })),
           ];
           const categories = ['Todas', ...Array.from(new Set(catalog.map((item) => item.category)))];
@@ -3146,14 +3146,14 @@ export default function App() {
               style={{ display: 'flex', flexDirection: 'column', gap: agentsSubTab === 'consulta' ? 10 : 14 }}
             >
               <div className="toolbar-linha" style={agentsSubTab === 'consulta' ? { padding: '0 4px' } : undefined}>
-                <div className="segmentado" role="tablist" aria-label={agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? 'Agentes e skills' : 'Consulta e capacidades'}>
+                <div className="segmentado" role="tablist" aria-label={agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? '智能体与技能' : '咨询与能力'}>
                   {agentsSubTab === 'agentes' || agentsSubTab === 'skills' ? (
                     <>
                       <button type="button" className={agentsSubTab === 'agentes' ? 'active' : ''} onClick={() => setAgentsSubTab('agentes')}>
-                        Agentes ({data.agents.length})
+                        智能体 ({data.agents.length})
                       </button>
                       <button type="button" className={agentsSubTab === 'skills' ? 'active' : ''} onClick={() => setAgentsSubTab('skills')}>
-                        Skills ({allAgentSkills.length})
+                        技能 ({allAgentSkills.length})
                       </button>
                     </>
                   ) : (
@@ -3163,28 +3163,28 @@ export default function App() {
                     className={agentsSubTab === 'consulta' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('consulta')}
                   >
-                    Consulta
+                    咨询
                   </button>
                   <button
                     type="button"
                     className={agentsSubTab === 'biblioteca' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('biblioteca')}
                   >
-                    Biblioteca ({catalog.length})
+                    库 ({catalog.length})
                   </button>
                   <button
                     type="button"
                     className={agentsSubTab === 'conectadas' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('conectadas')}
                   >
-                    Conectadas ({catalogConnectedCount})
+                    已连接 ({catalogConnectedCount})
                   </button>
                   <button
                     type="button"
                     className={agentsSubTab === 'mapa' ? 'active' : ''}
                     onClick={() => setAgentsSubTab('mapa')}
                   >
-                    Nichos
+                    行业
                   </button>
                     </>
                   )}
@@ -3192,17 +3192,17 @@ export default function App() {
 
                 {agentsSubTab === 'conectadas' && (
                   <button className="btn btn-acao" type="button" onClick={() => setShowNewToolForm((v) => !v)}>
-                    <Plus size={15} /> {showNewToolForm ? 'Fechar' : 'Conectar API custom'}
+                    <Plus size={15} /> {showNewToolForm ? '关闭' : '连接自定义 API'}
                   </button>
                 )}
                 {agentsSubTab === 'agentes' && (
                   <button className="btn btn-acao" type="button" onClick={() => { setEditingAgentId(null); setNewAgentName(''); setNewAgentRole('sdr'); setNewAgentNiche('geral'); setNewAgentPrompt(''); setShowNewAgentForm((v) => !v); }}>
-                    <Plus size={15} /> {showNewAgentForm ? 'Fechar' : 'Novo agente'}
+                    <Plus size={15} /> {showNewAgentForm ? '关闭' : '新建智能体'}
                   </button>
                 )}
                 {agentsSubTab === 'skills' && (
                   <button className="btn btn-acao" type="button" onClick={() => { setGithubSkillError(''); setGithubSkillPreview(null); setShowGithubImport((v) => !v); }}>
-                    <Github size={15} /> {showGithubImport ? 'Fechar importação' : 'Importar do GitHub'}
+                    <Github size={15} /> {showGithubImport ? '关闭导入' : '从 GitHub 导入'}
                   </button>
                 )}
               </div>
@@ -3234,27 +3234,27 @@ export default function App() {
                   {skillSaveError && <div className="skill-save-error" role="alert">{skillSaveError}</div>}
                   <section className="skills-hero">
                     <div className="skills-hero-copy">
-                      <h2>Skills</h2>
+                      <h2>技能</h2>
                       <p>
-                      Biblioteca da equipe
+                      团队知识库
                       </p>
                     </div>
-                    <div className="skills-hero-count"><strong>{allAgentSkills.length}</strong><span>skills disponíveis</span></div>
+                    <div className="skills-hero-count"><strong>{allAgentSkills.length}</strong><span>个可用技能</span></div>
                   </section>
                   <div className="skill-tools">
-                    <input className="input" style={{ flex: '1 1 240px' }} value={skillSearch} onChange={(e) => setSkillSearch(e.target.value)} placeholder="Buscar por nome, categoria ou descrição" aria-label="Buscar skills" />
-                    <select className="select" style={{ flex: '0 1 220px' }} value={skillCategoryFilter} onChange={(e) => setSkillCategoryFilter(e.target.value)} aria-label="Filtrar por categoria">
-                      {skillCategories.map((category) => <option key={category}>{category}</option>)}
+                    <input className="input" style={{ flex: '1 1 240px' }} value={skillSearch} onChange={(e) => setSkillSearch(e.target.value)} placeholder="按名称、类别或描述搜索" aria-label="搜索技能" />
+                    <select className="select" style={{ flex: '0 1 220px' }} value={skillCategoryFilter} onChange={(e) => setSkillCategoryFilter(e.target.value)} aria-label="按类别筛选">
+                      {skillCategories.map((category) => <option key={category} value={category}>{category === 'Todas' ? '全部' : category}</option>)}
                     </select>
-                    <select className="select" style={{ flex: '0 1 230px' }} value={skillsAgentFilter} onChange={(e) => setSkillsAgentFilter(e.target.value)} aria-label="Filtrar agente">
-                      <option value="todos">Atribuições de todos os agentes</option>
+                    <select className="select" style={{ flex: '0 1 230px' }} value={skillsAgentFilter} onChange={(e) => setSkillsAgentFilter(e.target.value)} aria-label="筛选智能体">
+                      <option value="todos">所有智能体的分配</option>
                       {data.agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
                     </select>
                   </div>
                   {showGithubImport && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo"><Github size={17} /> Importar uma Skill do GitHub</div>
-                      <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 13 }}>Cole o link GitHub de um arquivo `SKILL.md` (formato `/blob/branch/.../SKILL.md`). A skill será pré-visualizada antes de entrar na biblioteca.</p>
+                      <div className="folha-titulo"><Github size={17} /> 从 GitHub 导入技能</div>
+                      <p style={{ margin: 0, color: 'var(--tinta-2)', fontSize: 13 }}>粘贴 `SKILL.md` 文件的 GitHub 链接（格式 `/blob/branch/.../SKILL.md`）。技能会先预览，确认后才加入知识库。</p>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <input className="input mono" style={{ flex: '1 1 360px' }} value={githubSkillUrl} onChange={(e) => { setGithubSkillUrl(e.target.value); setGithubSkillPreview(null); setGithubSkillError(''); }} placeholder="https://github.com/owner/repo/blob/main/skills/.../SKILL.md" />
                         <button className="btn" type="button" disabled={githubSkillBusy || !githubSkillUrl.trim()} onClick={async () => {
@@ -3262,34 +3262,34 @@ export default function App() {
                           try {
                             const response = await fetch('/api/agent-skills/preview-github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: githubSkillUrl }) });
                             const result = await response.json();
-                            if (!response.ok) throw new Error(result.error || 'Não foi possível ler o arquivo.');
+                            if (!response.ok) throw new Error(result.error || '无法读取文件。');
                             setGithubSkillPreview(result);
-                          } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao consultar GitHub.'); }
+                          } catch (error) { setGithubSkillError(error instanceof Error ? error.message : '查询 GitHub 失败。'); }
                           finally { setGithubSkillBusy(false); }
-                        }}>{githubSkillBusy ? 'Lendo…' : 'Pré-visualizar'}</button>
+                        }}>{githubSkillBusy ? '读取中…' : '预览'}</button>
                       </div>
                       {githubSkillError && <p role="alert" style={{ margin: 0, color: 'var(--perigo, #b42318)' }}>{githubSkillError}</p>}
                       {githubSkillPreview && (
                         <div className="codigo-bloco" style={{ display: 'grid', gap: 8, maxHeight: 280, overflow: 'auto' }}>
                           <strong>{githubSkillPreview.name}</strong>
-                          <span>{githubSkillPreview.description || 'Sem descrição no frontmatter.'}</span>
+                          <span>{githubSkillPreview.description || 'frontmatter 中没有描述。'}</span>
                           <span className="mono">{githubSkillPreview.sourceUrl}</span>
-                          <pre style={{ margin: 0, whiteSpace: 'pre-wrap', font: 'inherit' }}>{githubSkillPreview.instructions.slice(0, 5000)}{githubSkillPreview.instructions.length > 5000 ? '\n… prévia limitada a 5.000 caracteres' : ''}</pre>
+                          <pre style={{ margin: 0, whiteSpace: 'pre-wrap', font: 'inherit' }}>{githubSkillPreview.instructions.slice(0, 5000)}{githubSkillPreview.instructions.length > 5000 ? '\n… 预览仅限 5,000 个字符' : ''}</pre>
                           <button className="btn btn-acao" type="button" disabled={githubSkillBusy} onClick={async () => {
                             setGithubSkillBusy(true); setGithubSkillError('');
                             try {
                               const response = await fetch('/api/agent-skills/import-github', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: githubSkillUrl }) });
                               const result = await response.json();
-                              if (!response.ok) throw new Error(result.error || 'Não foi possível importar.');
-                              await loadBootstrap(); setGithubSkillPreview(null); setGithubSkillUrl(''); setShowGithubImport(false); showToast('Skill importada do GitHub');
-                            } catch (error) { setGithubSkillError(error instanceof Error ? error.message : 'Falha ao importar skill.'); }
+                              if (!response.ok) throw new Error(result.error || '无法导入。');
+                              await loadBootstrap(); setGithubSkillPreview(null); setGithubSkillUrl(''); setShowGithubImport(false); showToast('技能已从 GitHub 导入');
+                            } catch (error) { setGithubSkillError(error instanceof Error ? error.message : '导入技能失败。'); }
                             finally { setGithubSkillBusy(false); }
-                          }}>Adicionar à biblioteca</button>
+                          }}>添加到知识库</button>
                         </div>
                       )}
                     </section>
                   )}
-                  {!data.agents.length && <div className="folha">Crie um agente para associar skills.</div>}
+                  {!data.agents.length && <div className="folha">请先创建一个智能体，才能关联技能。</div>}
                   <div className="skill-card-grid">
                     {visibleAgentSkills.map((skill) => (
                       <section className="skill-card" key={skill.id}>
@@ -3298,8 +3298,8 @@ export default function App() {
                             <div className="skill-card-badges">
                               <span className="skill-category">{skill.category}</span>
                               {isNewSkill(skill) && (
-                                <span className="skill-new-badge" title="Skill recém-adicionada">
-                                  <Sparkles size={11} /> Novo
+                                <span className="skill-new-badge" title="新添加的技能">
+                                  <Sparkles size={11} /> 新
                                 </span>
                               )}
                             </div>
@@ -3307,10 +3307,10 @@ export default function App() {
                             <p className="skill-card-description">{skill.description}</p>
                           </div>
                           {skill.sourceUrl && (skill as AgentSkillItem).podeMexer !== false && (
-                            <button className="btn btn-perigo" type="button" title="Remover skill importada" aria-label={`Remover ${skill.name}`} onClick={async () => {
-                              if (!window.confirm(`Remover a skill “${skill.name}” da biblioteca e dos agentes associados?`)) return;
+                            <button className="btn btn-perigo" type="button" title="移除已导入的技能" aria-label={`移除 ${skill.name}`} onClick={async () => {
+                              if (!window.confirm(`从知识库以及已关联的智能体中移除技能“${skill.name}”？`)) return;
                               const response = await fetch(`/api/agent-skills/imported/${encodeURIComponent(skill.id)}`, { method: 'DELETE' });
-                              if (response.ok) { await loadBootstrap(); showToast('Skill removida da biblioteca'); }
+                              if (response.ok) { await loadBootstrap(); showToast('技能已从知识库移除'); }
                             }}><Trash2 size={14} /></button>
                           )}
                         </div>
@@ -3318,7 +3318,7 @@ export default function App() {
                           const currentSkills = agent.skills || [];
                           const assigned = currentSkills.includes(skill.id);
                           return (
-                            <label key={agent.id} className={`skill-agent-chip ${assigned ? 'assigned' : ''} ${agent.podeMexer === false ? 'is-travado' : ''}`} title={agent.podeMexer === false ? 'Agente de outra pessoa: só ela (ou quem gerencia os agentes) muda' : undefined}>
+                            <label key={agent.id} className={`skill-agent-chip ${assigned ? 'assigned' : ''} ${agent.podeMexer === false ? 'is-travado' : ''}`} title={agent.podeMexer === false ? '其他用户的智能体：只有本人（或智能体管理者）可以修改' : undefined}>
                               <input
                                 type="checkbox"
                                 checked={assigned}
@@ -3331,7 +3331,7 @@ export default function App() {
                         })}
                       </section>
                     ))}
-                    {!visibleAgentSkills.length && <section className="folha" style={{ gridColumn: '1 / -1' }}>Nenhuma skill corresponde aos filtros.</section>}
+                    {!visibleAgentSkills.length && <section className="folha" style={{ gridColumn: '1 / -1' }}>没有符合筛选条件的技能。</section>}
                   </div>
                 </>
               )}
@@ -3353,21 +3353,21 @@ export default function App() {
                 <>
                   {data.gereAgentes === false && (
                     <p className="aviso-travado" role="note">
-                      <LockKeyhole size={14} aria-hidden /> As ferramentas chamam APIs com as chaves da empresa: só quem gerencia os agentes liga, testa ou apaga. Você pode usar as que já estão ligadas nos seus agentes.
+                      <LockKeyhole size={14} aria-hidden /> 这些工具使用企业的密钥调用 API：只有智能体管理者才能启用、测试或删除。你可以使用已经绑定到智能体的工具。
                     </p>
                   )}
                   <div className="toolbar-linha">
                     <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: 420 }}>
                       <input
                         className="input"
-                        placeholder="Buscar por uso no CRM (frete, CNPJ, funil, ROAS...)"
+                        placeholder="按 CRM 用途搜索（运费、统一社会信用代码、销售漏斗、ROAS...）"
                         value={apiSearch}
                         onChange={(e) => setApiSearch(e.target.value)}
                         style={{ paddingLeft: 36 }}
                       />
                       <Search size={15} style={{ position: 'absolute', left: 12, top: 14, color: 'var(--tinta-3)', pointerEvents: 'none' }} />
                     </div>
-                    <span className="selo selo-ok">{filteredCatalog.length} capacidades neste filtro</span>
+                    <span className="selo selo-ok">{filteredCatalog.length} 项能力符合此筛选</span>
                     <button
                       className="btn btn-acao"
                       type="button"
@@ -3377,16 +3377,16 @@ export default function App() {
                         await loadBootstrap();
                         showToast(
                           out.ok
-                            ? `Biblioteca ligada: +${out.added} · ${out.connected}/${out.catalog} no ar`
-                            : out.error || 'Falha ao conectar catálogo'
+                            ? `知识库已连接：+${out.added} · ${out.connected}/${out.catalog} 已上线`
+                            : out.error || '连接目录失败'
                         );
                       }}
                     >
-                      <Plus size={14} /> Conectar todas
+                      <Plus size={14} /> 全部连接
                     </button>
                   </div>
 
-                  <div className="chip-bar" role="group" aria-label="Filtrar por nicho">
+                  <div className="chip-bar" role="group" aria-label="按行业筛选">
                     {nicheOptions.map((n) => (
                       <button
                         key={n.id}
@@ -3404,18 +3404,18 @@ export default function App() {
                       <span className="gaveta-esquerda">
                         <span className="gaveta-icone"><Layers size={15} /></span>
                         <div>
-                          <strong style={{ fontSize: 14, display: 'block' }}>Filtrar por categoria</strong>
-                          <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>Ativa: {apiCategory}</span>
+                          <strong style={{ fontSize: 14, display: 'block' }}>按类别筛选</strong>
+                          <span style={{ fontSize: 12, color: 'var(--tinta-3)' }}>当前：{apiCategory === 'Todas' ? '全部' : apiCategory}</span>
                         </div>
                       </span>
                       <span className="gaveta-direita">
-                        <span className="selo">{categories.length - 1} categorias</span>
+                        <span className="selo">{categories.length - 1} 个类别</span>
                         <ChevronRight size={16} className="gaveta-seta" />
                       </span>
                     </button>
                     {isOpen('api-cats') && (
                       <div className="gaveta-corpo">
-                        <div className="chip-bar" role="group" aria-label="Filtrar categoria de API">
+                        <div className="chip-bar" role="group" aria-label="筛选 API 类别">
                           {categories.map((cat) => (
                             <button
                               key={cat}
@@ -3423,7 +3423,7 @@ export default function App() {
                               className={`chip ${apiCategory === cat ? 'active' : ''}`}
                               onClick={() => setApiCategory(cat)}
                             >
-                              {cat}
+                              {cat === 'Todas' ? '全部' : cat}
                             </button>
                           ))}
                         </div>
@@ -3435,13 +3435,13 @@ export default function App() {
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div className="folha-titulo">
                         <span>
-                          Teste ao vivo: {apiTestOutput.name}{' '}
+                          实时测试：{apiTestOutput.name}{' '}
                           <span className={`selo ${apiTestOutput.ok ? 'selo-ok' : 'selo-alerta'} mono`}>
-                            {apiTestOutput.ok ? `HTTP ${apiTestOutput.status} · ${apiTestOutput.ms}ms` : 'Falha'}
+                            {apiTestOutput.ok ? `HTTP ${apiTestOutput.status} · ${apiTestOutput.ms}ms` : '失败'}
                           </span>
                         </span>
                         <button className="btn btn-quieto" type="button" onClick={() => setApiTestOutput(null)}>
-                          Fechar
+                          关闭
                         </button>
                       </div>
                       <div className="codigo-bloco" style={{ maxHeight: 200 }}>{apiTestOutput.preview}</div>
@@ -3464,12 +3464,12 @@ export default function App() {
                                 <span className="selo selo-info mono">{item.method}</span>
                                 <span className={`selo ${seloCat}`}>{item.category}</span>
                                 {item.healthStatus === 'verified' ? (
-                                  <span className="selo selo-ok" title={item.lastCheckedMs ? `Verificada em ${item.lastCheckedMs}ms` : 'Verificada com dados reais'}>
-                                    verificada
+                                  <span className="selo selo-ok" title={item.lastCheckedMs ? `验证耗时 ${item.lastCheckedMs}ms` : '已用真实数据验证'}>
+                                    已验证
                                   </span>
                                 ) : item.stable === false || (item.healthStatus && item.healthStatus !== 'unverified') ? (
-                                  <span className="selo selo-alerta" title={item.validationNote || 'Instabilidade externa'}>
-                                    {item.healthStatus === 'rate_limited' ? 'limite externo' : 'atenção externa'}
+                                  <span className="selo selo-alerta" title={item.validationNote || '外部不稳定'}>
+                                    {item.healthStatus === 'rate_limited' ? '外部限流' : '外部异常'}
                                   </span>
                                 ) : null}
                               </div>
@@ -3478,7 +3478,7 @@ export default function App() {
                             <span className="mono" style={{ fontSize: 11, color: 'var(--tinta-3)' }}>#{idx + 1}</span>
                           </div>
                           <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ok)' }}>
-                            ↳ Usa em: {(item.moduleLabels || [apiTargetLabel(item.category)]).join(' · ')}
+                            ↳ 用于：{(item.moduleLabels || [apiTargetLabel(item.category)]).join(' · ')}
                           </span>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                             {(item.nicheLabels || []).map((n) => (
@@ -3511,19 +3511,19 @@ export default function App() {
                                     ok: Boolean(out.ok),
                                     status: out.status,
                                     ms: out.ms,
-                                    preview: out.preview || out.error || 'Sem retorno',
+                                    preview: out.preview || out.error || '无返回',
                                   });
                                   showToast(
                                     out.ok
                                       ? `${item.name}: HTTP ${out.status} (${out.ms}ms)`
-                                      : `${item.name}: ${out.error || `HTTP ${out.status || 'falhou'}`}`
+                                      : `${item.name}: ${out.error || `HTTP ${out.status || '失败'}`}`
                                   );
                                 } finally {
                                   setTestingApiId(null);
                                 }
                               }}
                             >
-                              <Globe size={14} /> {isTesting ? 'Testando...' : 'Testar ao vivo'}
+                              <Globe size={14} /> {isTesting ? '测试中...' : '实时测试'}
                             </button>
 
                             <button
@@ -3545,16 +3545,16 @@ export default function App() {
                                   }),
                                 });
                                 await loadBootstrap();
-                                showToast(`${item.name} conectada aos seus agentes!`);
+                                showToast(`${item.name} 已连接到你的智能体！`);
                               }}
                             >
                               {alreadyConnected ? (
                                 <>
-                                  <Check size={14} /> Conectada
+                                  <Check size={14} /> 已连接
                                 </>
                               ) : (
                                 <>
-                                  <Plus size={14} /> Conectar
+                                  <Plus size={14} /> 连接
                                 </>
                               )}
                             </button>
@@ -3571,14 +3571,14 @@ export default function App() {
                 <>
                   {showNewToolForm && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo">Conectar API ou Webhook próprio</div>
+                      <div className="folha-titulo">连接自定义 API 或 Webhook</div>
                       <div className="grade-3">
                         <div>
-                          <label className="rotulo">Nome da ferramenta</label>
-                          <input className="input" placeholder="Ex: Consultar ERP / Frete / Agenda" value={toolName} onChange={(e) => setToolName(e.target.value)} />
+                          <label className="rotulo">工具名称</label>
+                          <input className="input" placeholder="例如：查询 ERP / 运费 / 日程" value={toolName} onChange={(e) => setToolName(e.target.value)} />
                         </div>
                         <div>
-                          <label className="rotulo">Método</label>
+                          <label className="rotulo">方法</label>
                           <select className="select mono" value={toolMethod} onChange={(e) => setToolMethod(e.target.value)}>
                             <option value="GET">GET</option>
                             <option value="POST">POST</option>
@@ -3586,14 +3586,14 @@ export default function App() {
                           </select>
                         </div>
                         <div>
-                          <label className="rotulo">Endpoint (use {'{{input}}'})</label>
-                          <input className="input mono" placeholder="https://api.seusistema.com/{{input}}" value={toolUrl} onChange={(e) => setToolUrl(e.target.value)} />
+                          <label className="rotulo">端点（使用 {'{{input}}'}）</label>
+                          <input className="input mono" placeholder="https://api.example.com/{{input}}" value={toolUrl} onChange={(e) => setToolUrl(e.target.value)} />
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                         <div style={{ flex: '1 1 280px' }}>
-                          <label className="rotulo">Quando o agente deve usar</label>
-                          <input className="input" placeholder="Ex: Quando o cliente informar CEP, CNPJ ou número do pedido" value={toolDesc} onChange={(e) => setToolDesc(e.target.value)} />
+                          <label className="rotulo">智能体何时应使用</label>
+                          <input className="input" placeholder="例如：当客户提供邮编、统一社会信用代码或订单号时" value={toolDesc} onChange={(e) => setToolDesc(e.target.value)} />
                         </div>
                         <button
                           className="btn btn-acao"
@@ -3610,10 +3610,10 @@ export default function App() {
                             setToolDesc('');
                             setShowNewToolForm(false);
                             await loadBootstrap();
-                            showToast('API conectada aos agentes');
+                            showToast('API 已连接到智能体');
                           }}
                         >
-                          <Plus size={15} /> Salvar API
+                          <Plus size={15} /> 保存 API
                         </button>
                       </div>
                     </section>
@@ -3623,7 +3623,7 @@ export default function App() {
                     {data.customTools.length === 0 ? (
                       <section className="folha" style={{ gridColumn: '1 / -1' }}>
                         <p style={{ color: 'var(--tinta-2)' }}>
-                          Nenhuma API conectada ainda. Vá em "Biblioteca de APIs" para conectar com 1 clique ou clique em "Conectar API custom".
+                          尚未连接任何 API。请前往"API 库"一键连接，或点击"连接自定义 API"。
                         </p>
                       </section>
                     ) : (
@@ -3646,7 +3646,7 @@ export default function App() {
                                   <input
                                     className="input mono"
                                     style={{ flex: '1 1 160px' }}
-                                    placeholder={t.sample_input ? `Ex: ${t.sample_input}` : 'Parâmetro ({{input}})'}
+                                    placeholder={t.sample_input ? `例如：${t.sample_input}` : '参数（{{input}}）'}
                                     value={toolTestInput}
                                     onChange={(e) => setToolTestInput(e.target.value)}
                                   />
@@ -3665,16 +3665,16 @@ export default function App() {
                                       setToolTestResult(
                                         out.ok
                                           ? `HTTP ${out.status} (${out.ms}ms)\n${out.preview}`
-                                          : `Erro: ${out.error || out.status}`
+                                          : `错误：${out.error || out.status}`
                                       );
                                     }}
                                   >
-                                    <Globe size={14} /> Testar
+                                    <Globe size={14} /> 测试
                                   </button>
                                   <button
                                     className="btn btn-perigo"
                                     type="button"
-                                    aria-label={`Remover ${t.name}`}
+                                    aria-label={`移除 ${t.name}`}
                                     onClick={async () => {
                                       await fetch(`/api/custom-tools/${t.id}`, { method: 'DELETE' });
                                       await loadBootstrap();
@@ -3699,30 +3699,30 @@ export default function App() {
                 <>
                   {showNewAgentForm && (
                     <section className="folha" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div className="folha-titulo">{editingAgentId ? 'Editar agente' : 'Criar agente'}</div>
+                      <div className="folha-titulo">{editingAgentId ? '编辑智能体' : '创建智能体'}</div>
                       <div className="grade-2">
                         <div>
-                          <label className="rotulo">Nome</label>
-                          <input className="input" placeholder="Ex: Sofia · Atendimento e Orçamentos" value={newAgentName} onChange={(e) => setNewAgentName(e.target.value)} />
+                          <label className="rotulo">名称</label>
+                          <input className="input" placeholder="例如：小美 · 接待与报价" value={newAgentName} onChange={(e) => setNewAgentName(e.target.value)} />
                         </div>
                         <div>
-                          <label className="rotulo">Papel</label>
+                          <label className="rotulo">角色</label>
                           <select className="select" value={newAgentRole} onChange={(e) => setNewAgentRole(e.target.value)}>
-                            <option value="sdr">Atendimento / Triagem</option>
-                            <option value="closer">Oferta & Proposta</option>
-                            <option value="marketing">Marketing & Campanhas</option>
-                            <option value="followup">Follow-up</option>
-                            <option value="support">Suporte / Pós-venda</option>
+                            <option value="sdr">接待 / 初筛</option>
+                            <option value="closer">报价与提案</option>
+                            <option value="marketing">营销与活动</option>
+                            <option value="followup">跟进</option>
+                            <option value="support">支持 / 售后</option>
                           </select>
                         </div>
                         <div>
-                          <label className="rotulo">Nicho</label>
-                          <input className="input" placeholder="geral, saúde, jurídico…" value={newAgentNiche} onChange={(e) => setNewAgentNiche(e.target.value)} />
+                          <label className="rotulo">行业</label>
+                          <input className="input" placeholder="通用、医疗、法律…" value={newAgentNiche} onChange={(e) => setNewAgentNiche(e.target.value)} />
                         </div>
                       </div>
                       <div>
-                        <label className="rotulo">Instruções do agente</label>
-                        <textarea className="textarea" placeholder="Como este agente conversa, qualifica, consulta APIs e fecha..." value={newAgentPrompt} onChange={(e) => setNewAgentPrompt(e.target.value)} />
+                        <label className="rotulo">智能体指令</label>
+                        <textarea className="textarea" placeholder="这个智能体如何对话、筛选线索、调用 API 和促成成交..." value={newAgentPrompt} onChange={(e) => setNewAgentPrompt(e.target.value)} />
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <button className="btn btn-acao" type="button" disabled={!newAgentName.trim() || !newAgentPrompt.trim()} onClick={async () => {
@@ -3733,52 +3733,52 @@ export default function App() {
                             body: JSON.stringify({ name: newAgentName, role: newAgentRole, niche: newAgentNiche, system_prompt: newAgentPrompt, ...(!editing ? { skills: recommendedSkills } : {}) }),
                           });
                           const result = await response.json();
-                          if (!response.ok) return showToast(result.error || 'Não foi possível salvar o agente');
+                          if (!response.ok) return showToast(result.error || '无法保存智能体');
                           setNewAgentName(''); setNewAgentPrompt(''); setNewAgentNiche('geral'); setEditingAgentId(null); setShowNewAgentForm(false);
-                          await loadBootstrap(); showToast(editing ? 'Agente atualizado' : `Agente criado com ${recommendedSkills.length} skills recomendadas`);
+                          await loadBootstrap(); showToast(editing ? '智能体已更新' : `智能体已创建，并关联了 ${recommendedSkills.length} 个推荐技能`);
                         }}>
-                          <Check size={15} /> {editingAgentId ? 'Salvar alterações' : 'Criar agente'}
+                          <Check size={15} /> {editingAgentId ? '保存更改' : '创建智能体'}
                         </button>
-                        <button className="btn" type="button" onClick={() => { setShowNewAgentForm(false); setEditingAgentId(null); }}>Cancelar</button>
+                        <button className="btn" type="button" onClick={() => { setShowNewAgentForm(false); setEditingAgentId(null); }}>取消</button>
                       </div>
                     </section>
                   )}
 
                   <section className="agent-board-heading">
-                    <div><span className="agent-board-kicker">SUA OPERAÇÃO · WHATSAPP</span><h2>Workspace<span className="agent-title-dot">.</span></h2></div>
+                    <div><span className="agent-board-kicker">我的运营 · WHATSAPP</span><h2>工作区<span className="agent-title-dot">.</span></h2></div>
                     <div className="agent-overview-strip">
-                    <div className="agent-overview-primary"><strong>{data.agents.length}</strong><span>Agentes</span></div>
-                    <div className="agent-overview-tile"><strong>{data.agents.filter(agent => agent.active).length}</strong><span>Ativos</span></div>
-                    <div className="agent-overview-tile"><strong>{allAgentSkills.length}</strong><span>Skills</span></div>
+                    <div className="agent-overview-primary"><strong>{data.agents.length}</strong><span>智能体</span></div>
+                    <div className="agent-overview-tile"><strong>{data.agents.filter(agent => agent.active).length}</strong><span>启用</span></div>
+                    <div className="agent-overview-tile"><strong>{allAgentSkills.length}</strong><span>技能</span></div>
                     </div>
                   </section>
                   <div className="agent-workbench">
                   <div className="agent-workbench-main">
-                  <div className="agent-reference-section-title"><h3>Fichas da equipe</h3><span>{data.agents.length.toString().padStart(2, '0')} agentes</span><span className="agent-reference-pill">WhatsApp</span></div>
+                  <div className="agent-reference-section-title"><h3>团队档案</h3><span>{data.agents.length.toString().padStart(2, '0')} 个智能体</span><span className="agent-reference-pill">WhatsApp</span></div>
                   <div className="agent-folder-grid">
                     {data.agents.map((agent, idx) => (
                       <article className="agent-folder" key={agent.id}>
-                        <button className="agent-folder-open" type="button" onClick={() => setSelectedAgentId(agent.id)} aria-label={`Abrir ficha de ${agent.name}`}>
-                          <span className="agent-folder-top"><span className="agent-folder-avatar">{renderAgentAvatar(agent.name, idx)}</span><span className={`agent-card-status ${agent.active ? 'is-active' : ''}`}>{agent.active ? 'Ativo' : 'Pausado'}</span><ArrowUpRight size={17} /></span>
+                        <button className="agent-folder-open" type="button" onClick={() => setSelectedAgentId(agent.id)} aria-label={`打开 ${agent.name} 的档案`}>
+                          <span className="agent-folder-top"><span className="agent-folder-avatar">{renderAgentAvatar(agent.name, idx)}</span><span className={`agent-card-status ${agent.active ? 'is-active' : ''}`}>{agent.active ? '启用' : '已暂停'}</span><ArrowUpRight size={17} /></span>
                           <span className="agent-folder-name">{agent.name.split(' · ')[0]}</span>
-                          <span className="agent-folder-role">{agent.role} <i /> {agent.niche || 'geral'}</span>
+                          <span className="agent-folder-role">{agent.role} <i /> {agent.niche || '通用'}</span>
                           <span className="agent-folder-prompt">{agent.system_prompt}</span>
-                          <span className="agent-folder-footer"><span>{(agent.skills || []).length} skills vinculadas</span><span className={`agent-dono ${agent.meu ? 'is-meu' : ''}`}>{agent.meu ? 'Seu' : agent.criado_por_nome ? `De ${agent.criado_por_nome.split(' ')[0]}` : 'Da unidade'}</span></span>
+                          <span className="agent-folder-footer"><span>{(agent.skills || []).length} 个已关联技能</span><span className={`agent-dono ${agent.meu ? 'is-meu' : ''}`}>{agent.meu ? '我的' : agent.criado_por_nome ? `来自 ${agent.criado_por_nome.split(' ')[0]}` : '门店'}</span></span>
                         </button>
                         {agent.podeMexer !== false && <div className="agent-folder-actions">
-                          <button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> Editar</button>
+                          <button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> 编辑</button>
                           <button className="btn btn-perigo" type="button" onClick={async () => {
-                            if (!window.confirm(`Excluir o agente “${agent.name}”? Essa ação não pode ser desfeita.`)) return;
+                            if (!window.confirm(`删除智能体“${agent.name}”？此操作不可撤销。`)) return;
                             await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' });
                             if (selectedAgentId === agent.id) setSelectedAgentId(null);
-                            await loadBootstrap(); showToast('Agente removido');
-                          }}><Trash2 size={14} /> Excluir</button>
+                            await loadBootstrap(); showToast('智能体已移除');
+                          }}><Trash2 size={14} /> 删除</button>
                         </div>}
                       </article>
                     ))}
-                    {!data.agents.length && <section className="agent-empty-state"><Bot size={25} /><h3>Sua equipe começa aqui</h3><p>Crie o primeiro agente e configure as Skills que orientam as conversas.</p><button className="btn btn-acao" type="button" onClick={() => setShowNewAgentForm(true)}><Plus size={15} /> Criar agente</button></section>}
+                    {!data.agents.length && <section className="agent-empty-state"><Bot size={25} /><h3>你的团队从这里开始</h3><p>创建第一个智能体，并配置指导对话的技能。</p><button className="btn btn-acao" type="button" onClick={() => setShowNewAgentForm(true)}><Plus size={15} /> 创建智能体</button></section>}
                   </div>
-                  <div className="agent-reference-section-title"><h3>Da sua biblioteca</h3><button className="agent-text-link" type="button" onClick={() => setAgentsSubTab('skills')}>Ver todas as skills <ArrowUpRight size={14} /></button></div>
+                  <div className="agent-reference-section-title"><h3>来自你的知识库</h3><button className="agent-text-link" type="button" onClick={() => setAgentsSubTab('skills')}>查看全部技能 <ArrowUpRight size={14} /></button></div>
                   <div className="agent-library-preview">
                     {allAgentSkills.slice(0, 3).map((skill, index) => (
                       <button
@@ -3800,11 +3800,11 @@ export default function App() {
                   </div>
                   </div>
                   <aside className="agent-team-summary">
-                    <div className="agent-summary-heading"><span>Resumo da equipe</span><Bot size={19} /></div>
-                    <div className="agent-summary-number"><strong>{data.agents.filter(agent => agent.active).length.toString().padStart(2, '0')}</strong><span>agentes ativos<br />na sua operação</span></div>
-                    <div className="agent-summary-section"><span>Distribuição de skills</span>{data.agents.map((agent, index) => <button key={agent.id} type="button" onClick={() => setSelectedAgentId(agent.id)}>{renderAgentAvatar(agent.name, index)}<span>{agent.name.split(' · ')[0]}<small>{(agent.skills || []).length ? `${(agent.skills || []).length} habilidades vinculadas` : 'Sem skills vinculadas'}</small></span><ArrowUpRight size={14} /></button>)}</div>
-                    <div className="agent-summary-note"><span>Biblioteca</span><strong>{allAgentSkills.length} habilidades disponíveis</strong><p>Abra uma ficha para definir as instruções que cada agente usa no atendimento.</p></div>
-                    <button className="agent-summary-library" type="button" onClick={() => { setSkillSearch(''); setAgentsSubTab('skills'); }}>Explorar skills <ArrowUpRight size={17} /></button>
+                    <div className="agent-summary-heading"><span>团队概览</span><Bot size={19} /></div>
+                    <div className="agent-summary-number"><strong>{data.agents.filter(agent => agent.active).length.toString().padStart(2, '0')}</strong><span>个启用中的智能体<br />在你的运营中</span></div>
+                    <div className="agent-summary-section"><span>技能分布</span>{data.agents.map((agent, index) => <button key={agent.id} type="button" onClick={() => setSelectedAgentId(agent.id)}>{renderAgentAvatar(agent.name, index)}<span>{agent.name.split(' · ')[0]}<small>{(agent.skills || []).length ? `${(agent.skills || []).length} 个已关联能力` : '未关联技能'}</small></span><ArrowUpRight size={14} /></button>)}</div>
+                    <div className="agent-summary-note"><span>知识库</span><strong>{allAgentSkills.length} 个可用能力</strong><p>打开一个档案，设置每个智能体在接待中使用的指令。</p></div>
+                    <button className="agent-summary-library" type="button" onClick={() => { setSkillSearch(''); setAgentsSubTab('skills'); }}>探索技能 <ArrowUpRight size={17} /></button>
                   </aside>
                   </div>
                   {selectedAgentId && (() => {
@@ -3813,23 +3813,23 @@ export default function App() {
                     const assignedSkills = agent.skills || [];
                     return (
                       <div className="agent-detail-backdrop" onClick={() => setSelectedAgentId(null)}>
-                        <aside className="agent-detail-panel" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={`Ficha do agente ${agent.name}`} onKeyDown={(event) => { if (event.key === 'Escape') setSelectedAgentId(null); }}>
+                        <aside className="agent-detail-panel" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={`智能体档案 ${agent.name}`} onKeyDown={(event) => { if (event.key === 'Escape') setSelectedAgentId(null); }}>
                           <header className="agent-detail-head">
-                            <button className="agent-detail-close" type="button" autoFocus onClick={() => setSelectedAgentId(null)} aria-label="Fechar ficha"><X size={19} /></button>
+                            <button className="agent-detail-close" type="button" autoFocus onClick={() => setSelectedAgentId(null)} aria-label="关闭档案"><X size={19} /></button>
                             <div className="agent-detail-avatar">{renderAgentAvatar(agent.name, data.agents.findIndex((item) => item.id === agent.id))}</div>
-                            <span className="agent-detail-overline">Perfil</span>
+                            <span className="agent-detail-overline">资料</span>
                             <h2>{agent.name}</h2>
-                            <div className="agent-detail-badges"><span>{agent.role}</span><span>{agent.niche || 'geral'}</span><span className="agent-active-badge">{agent.active ? 'Ativo' : 'Pausado'}</span></div>
+                            <div className="agent-detail-badges"><span>{agent.role}</span><span>{agent.niche || '通用'}</span><span className="agent-active-badge">{agent.active ? '启用' : '已暂停'}</span></div>
                           </header>
                           <div className="agent-detail-scroll">
                             {skillSaveError && <div className="skill-save-error" role="alert">{skillSaveError}</div>}
-                            <div className="agent-profile-metrics"><div><span>Skills</span><strong>{assignedSkills.length}</strong><small>Vinculadas ao perfil</small></div><div><span>Especialidade</span><strong>{agent.niche || 'Geral'}</strong><small>Contexto de atendimento</small></div><div><span>Status</span><strong>{agent.active ? 'Ativo' : 'Pausado'}</strong><small>Configuração atual</small></div></div>
-                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>Resumo</span><button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); setSelectedAgentId(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> Editar perfil</button></div><p className="agent-detail-prompt">{agent.system_prompt}</p></section>
-                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>Skills da ficha</span><span className="agent-detail-count">{assignedSkills.length} selecionadas</span></div><p className="agent-detail-hint">Ligue uma Skill para incluí-la nas instruções deste agente no WhatsApp.</p><div className="agent-detail-skills">{allAgentSkills.map((skill) => {
+                            <div className="agent-profile-metrics"><div><span>技能</span><strong>{assignedSkills.length}</strong><small>已关联到档案</small></div><div><span>专业领域</span><strong>{agent.niche || '通用'}</strong><small>接待场景</small></div><div><span>状态</span><strong>{agent.active ? '启用' : '已暂停'}</strong><small>当前配置</small></div></div>
+                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>摘要</span><button className="btn" type="button" onClick={() => { setEditingAgentId(agent.id); setNewAgentName(agent.name); setNewAgentRole(agent.role); setNewAgentNiche(agent.niche); setNewAgentPrompt(agent.system_prompt); setShowNewAgentForm(true); setSelectedAgentId(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil size={14} /> 编辑资料</button></div><p className="agent-detail-prompt">{agent.system_prompt}</p></section>
+                            <section className="agent-detail-section"><div className="agent-detail-section-title"><span>档案技能</span><span className="agent-detail-count">{assignedSkills.length} 个已选</span></div><p className="agent-detail-hint">开启一个技能，即可将其加入该智能体在 WhatsApp 中的指令。</p><div className="agent-detail-skills">{allAgentSkills.map((skill) => {
                               const assigned = assignedSkills.includes(skill.id);
                               return <label className={`agent-detail-skill ${assigned ? 'on' : ''}`} key={skill.id}><input type="checkbox" checked={assigned} disabled={savingSkillAgents.includes(agent.id)} onChange={() => saveAgentSkill(agent.id, skill.id, !assigned)} /><span className="agent-detail-skill-mark">{savingSkillAgents.includes(agent.id) ? '…' : assigned ? '✓' : '+'}</span><span><strong>{skill.name}</strong><small>{skill.category}</small></span></label>;
                             })}</div></section>
-                            <div className="agent-detail-actions"><button className="btn btn-acao" type="button" onClick={() => { setSkillsAgentFilter(agent.id); setAgentsSubTab('skills'); setSelectedAgentId(null); }}>Abrir biblioteca de Skills</button>{agent.podeMexer !== false && <button className="btn btn-perigo" type="button" onClick={async () => { if (!window.confirm(`Excluir o agente “${agent.name}”? Essa ação não pode ser desfeita.`)) return; await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' }); setSelectedAgentId(null); await loadBootstrap(); showToast('Agente removido'); }}><Trash2 size={15} /> Excluir agente</button>}</div>
+                            <div className="agent-detail-actions"><button className="btn btn-acao" type="button" onClick={() => { setSkillsAgentFilter(agent.id); setAgentsSubTab('skills'); setSelectedAgentId(null); }}>打开技能库</button>{agent.podeMexer !== false && <button className="btn btn-perigo" type="button" onClick={async () => { if (!window.confirm(`删除智能体“${agent.name}”？此操作不可撤销。`)) return; await fetch(`/api/agents/${agent.id}`, { method: 'DELETE' }); setSelectedAgentId(null); await loadBootstrap(); showToast('智能体已移除'); }}><Trash2 size={15} /> 删除智能体</button>}</div>
                           </div>
                         </aside>
                       </div>

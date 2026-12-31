@@ -7,7 +7,7 @@ import { Bot, Sparkles } from 'lucide-react';
  * *negrito*, _itálico_, ~riscado~, links e etiquetas de automática/IA.
  */
 
-const FUSO = 'America/Sao_Paulo';
+const FUSO = 'Asia/Shanghai';
 
 export function TextoWhatsapp({ texto }: { texto: string }) {
   const linhas = String(texto || '').split('\n');
@@ -34,16 +34,16 @@ export function TextoWhatsapp({ texto }: { texto: string }) {
   );
 }
 
-const dia = (d: Date) => d.toLocaleDateString('pt-BR', { timeZone: FUSO });
+const dia = (d: Date) => d.toLocaleDateString('zh-CN', { timeZone: FUSO });
 
 export function rotuloDia(d: Date) {
   const hoje = new Date();
   const ontem = new Date(Date.now() - 86_400_000);
-  if (dia(d) === dia(hoje)) return 'Hoje';
-  if (dia(d) === dia(ontem)) return 'Ontem';
+  if (dia(d) === dia(hoje)) return '今天';
+  if (dia(d) === dia(ontem)) return '昨天';
   const dias = (hoje.getTime() - d.getTime()) / 86_400_000;
-  if (dias < 7) return d.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: FUSO });
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
+  if (dias < 7) return d.toLocaleDateString('zh-CN', { weekday: 'long', timeZone: FUSO });
+  return d.toLocaleDateString('zh-CN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: FUSO });
 }
 
 export const mesmoDia = (a: Date, b: Date) => dia(a) === dia(b);
@@ -52,7 +52,7 @@ export function hora(iso?: string) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(11, 16);
-  return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: FUSO });
+  return d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: FUSO });
 }
 
 export function Selo({ children, forte = false }: { children: React.ReactNode; forte?: boolean }) {
@@ -62,7 +62,7 @@ export function Selo({ children, forte = false }: { children: React.ReactNode; f
 export function EtiquetaAutomatica() {
   return (
     <span className="wa-etiqueta wa-etiqueta-auto">
-      <Bot size={12} /> Resposta automática
+      <Bot size={12} /> 自动回复
     </span>
   );
 }
@@ -70,7 +70,7 @@ export function EtiquetaAutomatica() {
 export function EtiquetaIa() {
   return (
     <span className="wa-etiqueta wa-etiqueta-ia">
-      <Sparkles size={12} /> IA
+      <Sparkles size={12} /> AI
     </span>
   );
 }

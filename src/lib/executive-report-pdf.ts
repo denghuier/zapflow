@@ -42,7 +42,7 @@ type ExecutiveReportSpec = {
   sections: ReportSection[];
 };
 
-const money = (v: number) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const money = (v: number) => Number(v || 0).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
 
 function trunc(s: string, max: number) {
   return s.length > max ? `${s.slice(0, max)}…` : s;
@@ -82,8 +82,8 @@ function buildDonutSvg(items: DonutItem[]): string {
       angle += slice;
     }
   }
-  svg += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="15" font-weight="800" fill="${TEXT_PRIMARY}" font-family="Plus Jakarta Sans,Inter,sans-serif">${items.reduce((s, d) => s + d.value, 0).toLocaleString('pt-BR')}</text>`;
-  svg += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="8" fill="${TEXT_LABEL}" font-family="Plus Jakarta Sans,Inter,sans-serif">TOTAL</text>`;
+  svg += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="15" font-weight="800" fill="${TEXT_PRIMARY}" font-family="Plus Jakarta Sans,Inter,sans-serif">${items.reduce((s, d) => s + d.value, 0).toLocaleString('zh-CN')}</text>`;
+  svg += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="8" fill="${TEXT_LABEL}" font-family="Plus Jakarta Sans,Inter,sans-serif">总计</text>`;
 
   let ly = legendStartY;
   for (const item of active) {
@@ -130,14 +130,14 @@ function renderTable(columns: string[], rows: string[][]): string {
   const head = columns.map((c) => `<th>${escapeHtml(c)}</th>`).join('');
   const body = rows.length
     ? rows.map((r) => `<tr>${r.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')
-    : `<tr><td colspan="${columns.length}" style="color:${TEXT_LABEL};text-align:center;padding:16px;">Nenhum registro encontrado.</td></tr>`;
+    : `<tr><td colspan="${columns.length}" style="color:${TEXT_LABEL};text-align:center;padding:16px;">未找到记录。</td></tr>`;
   return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
 export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
   const now = new Date();
-  const dateStr = now.toLocaleDateString('pt-BR');
-  const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = now.toLocaleDateString('zh-CN');
+  const timeStr = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
   const totalPages = 1 + spec.sections.length;
 
   const coverPage = `
@@ -147,18 +147,18 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
       <rect x="15" y="15" width="48" height="48" rx="8" fill="${TEAL}" opacity="0.22" transform="rotate(45 39 39)" />
       <rect x="27" y="27" width="48" height="48" rx="8" fill="${TEAL}" opacity="0.34" transform="rotate(45 51 51)" />
     </svg>
-    <div class="cover-kicker">${escapeHtml(spec.workspaceName.toUpperCase())} · RELATÓRIO EXECUTIVO</div>
+    <div class="cover-kicker">${escapeHtml(spec.workspaceName.toUpperCase())} · 执行报告</div>
     <h1 class="cover-title">${escapeHtml(spec.reportTitle)}</h1>
     <p class="cover-sub">${escapeHtml(spec.subtitle)}</p>
     <div class="cover-meta">
-      <div><span>PERÍODO DE REFERÊNCIA</span><strong>${escapeHtml(spec.periodLabel)}</strong></div>
-      <div><span>EMITIDO EM</span><strong>${dateStr} às ${timeStr}</strong></div>
-      <div><span>ORIGEM DOS DADOS</span><strong>Banco SQLite local (ZapFlow OS)</strong></div>
-      <div><span>SEÇÕES</span><strong>${spec.sections.length} cadernos analíticos</strong></div>
+      <div><span>参考周期</span><strong>${escapeHtml(spec.periodLabel)}</strong></div>
+      <div><span>签发时间</span><strong>${dateStr} ${timeStr}</strong></div>
+      <div><span>数据来源</span><strong>本地 SQLite 数据库（ZapFlow OS）</strong></div>
+      <div><span>章节</span><strong>${spec.sections.length} 个分析分册</strong></div>
     </div>
     <div class="page-footer">
       <span>${escapeHtml(spec.reportTitle)}</span>
-      <span>Página 1 de ${totalPages}</span>
+      <span>第 1 页 / 共 ${totalPages} 页</span>
       <span>${dateStr} ${timeStr}</span>
     </div>
   </section>`;
@@ -171,7 +171,7 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
       <section class="page ${isLast ? 'last' : ''}">
         <div class="page-header">
           <div class="page-header-row">
-            <span>${escapeHtml(spec.workspaceName.toUpperCase())} — OPERAÇÃO CRM</span>
+            <span>${escapeHtml(spec.workspaceName.toUpperCase())} — CRM 运营</span>
             <span>${escapeHtml(sec.kicker)}</span>
           </div>
           <div class="sep"></div>
@@ -195,13 +195,13 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
         </div>` : ''}
 
         ${sec.insights?.length ? `<div class="insights">
-          <div class="insights-title">INSIGHTS EXECUTIVOS</div>
+          <div class="insights-title">执行洞察</div>
           ${sec.insights.map((txt) => `<p><span>▪</span><span>${escapeHtml(txt)}</span></p>`).join('')}
         </div>` : ''}
 
         <div class="page-footer">
           <span>${escapeHtml(spec.reportTitle)}</span>
-          <span>Página ${pageNum} de ${totalPages}</span>
+          <span>第 ${pageNum} 页 / 共 ${totalPages} 页</span>
           <span>${dateStr} ${timeStr}</span>
         </div>
       </section>`;
@@ -209,7 +209,7 @@ export function buildExecutiveReportHtml(spec: ExecutiveReportSpec): string {
     .join('');
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(spec.reportTitle)}</title>
@@ -289,40 +289,40 @@ export function openDailyCloseExecutiveReport(data: BootstrapData, workspaceName
   const marginPct = dc.totalSales > 0 ? Math.round((dc.netProfit / dc.totalSales) * 100) : 0;
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Fechamento & Caixa',
-    subtitle: 'Consolidado financeiro do dia com faturamento, custos operacionais, lucro líquido, pedidos e alerta de reposição de estoque.',
-    periodLabel: `Fechamento de ${dc.date}`,
+    reportTitle: '执行报告 — 日结与现金',
+    subtitle: '当日财务汇总：营业额、运营成本、净利润、订单及库存补货提醒。',
+    periodLabel: `${dc.date} 日结`,
     sections: [
       {
-        kicker: 'SEÇÃO 01 · FINANCEIRO DO DIA',
-        title: 'Resumo de Caixa e Resultado',
+        kicker: '第 01 节 · 当日财务',
+        title: '现金与结果摘要',
         kpis: [
-          { label: 'Faturamento', value: money(dc.totalSales), trend: dc.totalSales > 0 ? 'up' : 'flat', trendLabel: `${dc.ordersCount} pedidos` },
-          { label: 'Custos lançados', value: money(dc.totalExpenses), trend: dc.totalExpenses > 0 ? 'down' : 'flat', trendLabel: `${data.expenses.length} itens` },
-          { label: 'Lucro líquido', value: money(dc.netProfit), trend: dc.netProfit >= 0 ? 'up' : 'down', trendLabel: `${marginPct}% margem` },
-          { label: 'Reposição', value: String(dc.lowStock.length), sub: 'Itens abaixo do mínimo', trend: dc.lowStock.length > 0 ? 'down' : 'up', trendLabel: dc.lowStock.length > 0 ? 'Atenção' : 'Ok' },
+          { label: '营业额', value: money(dc.totalSales), trend: dc.totalSales > 0 ? 'up' : 'flat', trendLabel: `${dc.ordersCount} 笔订单` },
+          { label: '已录入成本', value: money(dc.totalExpenses), trend: dc.totalExpenses > 0 ? 'down' : 'flat', trendLabel: `${data.expenses.length} 项` },
+          { label: '净利润', value: money(dc.netProfit), trend: dc.netProfit >= 0 ? 'up' : 'down', trendLabel: `${marginPct}% 利润率` },
+          { label: '补货', value: String(dc.lowStock.length), sub: '低于最低库存的商品', trend: dc.lowStock.length > 0 ? 'down' : 'up', trendLabel: dc.lowStock.length > 0 ? '注意' : '正常' },
         ],
         donut: {
-          title: 'Receita vs Custos',
+          title: '收入与成本',
           items: [
-            { label: 'Lucro líquido', value: Math.max(0, dc.netProfit), color: '#0D9488' },
-            { label: 'Custos operacionais', value: Math.max(0, dc.totalExpenses), color: '#D97706' },
+            { label: '净利润', value: Math.max(0, dc.netProfit), color: '#0D9488' },
+            { label: '运营成本', value: Math.max(0, dc.totalExpenses), color: '#D97706' },
           ],
         },
         bars: {
-          title: 'Pedidos recentes',
+          title: '最近订单',
           items: data.orders.slice(0, 6).map((o) => ({ label: o.customer_name, value: Number(o.total_amount || 0), formatted: money(o.total_amount) })),
         },
         table: {
-          title: 'Ordens e pedidos',
-          columns: ['Cliente', 'Item', 'Qtd', 'Etapa', 'Total'],
+          title: '订单与工单',
+          columns: ['客户', '商品', '数量', '阶段', '合计'],
           rows: data.orders.slice(0, 14).map((o) => [o.customer_name, o.item_name, String(o.quantity), o.op_stage, money(o.total_amount)]),
         },
         insights: [
-          `Faturamento consolidado de ${money(dc.totalSales)} com margem líquida de ${marginPct}% (${money(dc.netProfit)}).`,
+          `营业额合计 ${money(dc.totalSales)}，净利润率 ${marginPct}%（${money(dc.netProfit)}）。`,
           dc.lowStock.length > 0
-            ? `${dc.lowStock.length} item(ns) atingiram estoque mínimo e precisam de reposição.`
-            : 'Estoque saudável: nenhum item abaixo do mínimo configurado.',
+            ? `${dc.lowStock.length} 个商品已触及最低库存，需要补货。`
+            : '库存健康：没有商品低于设定最低值。',
         ],
       },
     ],
@@ -338,38 +338,38 @@ export function openDashboardExecutiveReport(data: BootstrapData, workspaceName 
 
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Operação CRM',
-    subtitle: 'Panorama consolidado de funil comercial, propostas, pedidos operacionais e faturamento do ZapFlow.',
-    periodLabel: `Posição em ${new Date().toLocaleDateString('pt-BR')}`,
+    reportTitle: '执行报告 — CRM 运营',
+    subtitle: '销售漏斗、提案、运营订单与 ZapFlow 营业额的汇总概览。',
+    periodLabel: `截至 ${new Date().toLocaleDateString('zh-CN')}`,
     sections: [
       {
-        kicker: 'SEÇÃO 01 · PANORAMA COMERCIAL',
-        title: 'Funil, Contatos e Propostas',
+        kicker: '第 01 节 · 商业概览',
+        title: '销售漏斗、联系人与提案',
         kpis: [
-          { label: 'Contatos no CRM', value: String(data.contacts.length), trend: 'up', trendLabel: 'Base ativa' },
-          { label: 'Pipeline total', value: money(totalPipeline), trend: 'up', trendLabel: 'Em negociação' },
-          { label: 'Propostas', value: String(data.proposals.length), sub: `${data.proposals.filter((p) => p.status === 'accepted').length} aceitas` },
-          { label: 'Lucro do dia', value: money(data.dailyClose.netProfit), trend: data.dailyClose.netProfit >= 0 ? 'up' : 'down', trendLabel: `${data.orders.length} pedidos` },
+          { label: 'CRM 联系人', value: String(data.contacts.length), trend: 'up', trendLabel: '活跃池' },
+          { label: '商机总量', value: money(totalPipeline), trend: 'up', trendLabel: '洽谈中' },
+          { label: '提案', value: String(data.proposals.length), sub: `${data.proposals.filter((p) => p.status === 'accepted').length} 份已接受` },
+          { label: '当日利润', value: money(data.dailyClose.netProfit), trend: data.dailyClose.netProfit >= 0 ? 'up' : 'down', trendLabel: `${data.orders.length} 笔订单` },
         ],
         donut: {
-          title: 'Distribuição por Etapa',
+          title: '按阶段分布',
           items: Object.entries(stageCounts).map(([label, value], i) => ({ label, value, color: stageColors[i % stageColors.length] })),
         },
         bars: {
-          title: 'Maiores oportunidades',
+          title: '最大商机',
           items: [...data.contacts]
             .sort((a, b) => Number(b.deal_value || 0) - Number(a.deal_value || 0))
             .slice(0, 6)
             .map((c) => ({ label: c.name, value: Number(c.deal_value || 0), formatted: money(c.deal_value) })),
         },
         table: {
-          title: 'Carteira ativa',
-          columns: ['Cliente', 'WhatsApp', 'Nicho', 'Etapa', 'Valor'],
+          title: '活跃客户池',
+          columns: ['客户', 'WhatsApp', '行业', '阶段', '金额'],
           rows: data.contacts.slice(0, 15).map((c) => [c.name, c.phone, c.niche, c.stage, money(c.deal_value)]),
         },
         insights: [
-          `Pipeline comercial soma ${money(totalPipeline)} distribuídos em ${data.contacts.length} contatos ativos.`,
-          `Módulo de Propostas registra ${data.proposals.length} documento(s) e ${data.meetings.length} reunião(ões) na agenda.`,
+          `商机总额 ${money(totalPipeline)}，分布在 ${data.contacts.length} 位活跃联系人中。`,
+          `提案模块已登记 ${data.proposals.length} 份文档，日程中有 ${data.meetings.length} 场会议。`,
         ],
       },
     ],
@@ -382,35 +382,35 @@ export function openProposalsExecutiveReport(data: BootstrapData, workspaceName 
   const accAmt = data.proposals.filter((p) => p.status === 'accepted').reduce((s, p) => s + Number(p.amount || 0), 0);
   const html = buildExecutiveReportHtml({
     workspaceName,
-    reportTitle: 'Relatório Executivo — Propostas Comerciais',
-    subtitle: 'Consolidado de propostas em rascunho, enviadas, aceitas e recusadas com valores e taxa de conversão.',
-    periodLabel: `Emitido em ${new Date().toLocaleDateString('pt-BR')}`,
+    reportTitle: '执行报告 — 商业提案',
+    subtitle: '草稿、已发送、已接受与已拒绝提案的汇总，包含金额与转化率。',
+    periodLabel: `签发于 ${new Date().toLocaleDateString('zh-CN')}`,
     sections: [
       {
-        kicker: 'SEÇÃO 01 · COMERCIAL / PROPOSTAS',
-        title: 'Performance de Propostas',
+        kicker: '第 01 节 · 商业 / 提案',
+        title: '提案表现',
         kpis: [
-          { label: 'Total emitidas', value: String(data.proposals.length) },
-          { label: 'Valor em aberto', value: money(openAmt), trend: 'flat', trendLabel: 'Rascunho + enviadas' },
-          { label: 'Valor aceito', value: money(accAmt), trend: accAmt > 0 ? 'up' : 'flat', trendLabel: 'Fechado' },
-          { label: 'Recusadas', value: String(data.proposals.filter((p) => p.status === 'rejected').length) },
+          { label: '已发出总数', value: String(data.proposals.length) },
+          { label: '未结金额', value: money(openAmt), trend: 'flat', trendLabel: '草稿 + 已发送' },
+          { label: '已接受金额', value: money(accAmt), trend: accAmt > 0 ? 'up' : 'flat', trendLabel: '已成交' },
+          { label: '已拒绝', value: String(data.proposals.filter((p) => p.status === 'rejected').length) },
         ],
         donut: {
-          title: 'Status das Propostas',
+          title: '提案状态',
           items: [
-            { label: 'Rascunho', value: data.proposals.filter((p) => p.status === 'draft').length, color: '#64748B' },
-            { label: 'Enviada', value: data.proposals.filter((p) => p.status === 'sent').length, color: '#2563EB' },
-            { label: 'Aceita', value: data.proposals.filter((p) => p.status === 'accepted').length, color: '#16A34A' },
-            { label: 'Recusada', value: data.proposals.filter((p) => p.status === 'rejected').length, color: '#DC2626' },
+            { label: '草稿', value: data.proposals.filter((p) => p.status === 'draft').length, color: '#64748B' },
+            { label: '已发送', value: data.proposals.filter((p) => p.status === 'sent').length, color: '#2563EB' },
+            { label: '已接受', value: data.proposals.filter((p) => p.status === 'accepted').length, color: '#16A34A' },
+            { label: '已拒绝', value: data.proposals.filter((p) => p.status === 'rejected').length, color: '#DC2626' },
           ],
         },
         table: {
-          title: 'Lista de propostas',
-          columns: ['Título', 'Cliente', 'Status', 'Data', 'Valor'],
-          rows: data.proposals.map((p) => [p.title, p.contact_name || 'Cliente', p.status, new Date(p.created_at).toLocaleDateString('pt-BR'), money(p.amount)]),
+          title: '提案列表',
+          columns: ['标题', '客户', '状态', '日期', '金额'],
+          rows: data.proposals.map((p) => [p.title, p.contact_name || '客户', p.status, new Date(p.created_at).toLocaleDateString('zh-CN'), money(p.amount)]),
         },
         insights: [
-          `Valor total em aberto nas propostas: ${money(openAmt)}; valor já aceito: ${money(accAmt)}.`,
+          `提案未结总额：${money(openAmt)}；已接受金额：${money(accAmt)}。`,
         ],
       },
     ],

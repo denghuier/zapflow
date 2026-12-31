@@ -20,7 +20,7 @@ import { lerAjuste } from './ajustes.mjs';
 import { somarDias, diasEntre, dataValida } from './calendario.mjs';
 import { etapasDoCliente, lerFunil } from './funis.mjs';
 
-const TIPOS_DE_BLOQUEIO = { cliente: 'Cliente', fornecedor: 'Fornecedor', equipe: 'Equipe', pagamento: 'Pagamento', outro: 'Outro', dependencia: 'Outro processo' };
+const TIPOS_DE_BLOQUEIO = { cliente: '客户', fornecedor: '供应商', equipe: '团队', pagamento: '付款', outro: '其他', dependencia: '其他流程' };
 const MAX_ETAPAS = 80;
 const MAX_DURACAO = 3650;
 
@@ -136,7 +136,7 @@ const parseJson = (s, f) => {
 
 function lerProcessoBruto(id) {
   const p = db.prepare('SELECT * FROM processos WHERE id = ?').get(String(id || ''));
-  if (!p) throw erro(404, 'Processo não encontrado.');
+  if (!p) throw erro(404, '未找到流程。');
   return { ...p };
 }
 function etapasBrutas(processoId) {
@@ -144,14 +144,14 @@ function etapasBrutas(processoId) {
 }
 function lerEtapa(processoId, etapaId) {
   const e = db.prepare('SELECT * FROM processo_etapas WHERE id = ? AND processo_id = ?').get(String(etapaId || ''), processoId);
-  if (!e) throw erro(404, 'Etapa não encontrada.');
+  if (!e) throw erro(404, '未找到阶段。');
   return { ...e };
 }
 const ativa = (e) => e.status !== 'pulada';
 const encerrada = (e) => e.status === 'concluida' || e.status === 'pulada';
 
 function exigirAberto(p) {
-  if (p.status === 'concluido' || p.status === 'cancelado') throw erro(409, `Processo ${p.status === 'concluido' ? 'concluído' : 'cancelado'}: não muda mais.`);
+  if (p.status === 'concluido' || p.status === 'cancelado') throw erro(409, `流程${p.status === 'concluido' ? '已完成' : '已取消'}：不能再修改。`);
 }
 
 /** Pessoas da unidade que podem tocar processos (para escolher responsável). */
@@ -165,7 +165,7 @@ export function equipeDeProcessos(unidadeId = unidadeAtualId()) {
 function nomeDaPessoa(id) {
   if (!id) return '';
   const u = equipeDeProcessos().find((x) => x.id === id);
-  if (!u) throw erro(400, 'Essa pessoa não tem acesso a processos nesta unidade.');
+  if (!u) throw erro(400, '该用户在此门店没有流程访问权限。');
   return u.nome;
 }
 
@@ -267,7 +267,7 @@ function resumoDoProcesso(p, etapas, entregaveis) {
       dias: diasEntre(e.bloqueado_em ? localDate(e.bloqueado_em) : '', hoje),
     }));
   if (p.status === 'pausado') {
-    travas.unshift({ processoId: p.id, processo: `${p.numero} · ${p.titulo}`, etapaId: null, etapa: 'Processo pausado', tipo: p.pausa_tipo, tipoNome: TIPOS_DE_BLOQUEIO[p.pausa_tipo] || 'Pausa', motivo: p.pausa_motivo, desde: p.pausado_em, dias: diasEntre(p.pausado_em ? localDate(p.pausado_em) : '', hoje) });
+    travas.unshift({ processoId: p.id, processo: `${p.numero} · ${p.titulo}`, etapaId: null, etapa: '流程已暂停', tipo: p.pausa_tipo, tipoNome: TIPOS_DE_BLOQUEIO[p.pausa_tipo] || '暂停', motivo: p.pausa_motivo, desde: p.pausado_em, dias: diasEntre(p.pausado_em ? localDate(p.pausado_em) : '', hoje) });
   }
   const pendentes = entregaveis.filter((x) => x.status === 'pendente' && etapas.find((e) => e.id === x.etapa_id && ativa(e)));
   const proxima = abertas[0] || null;
@@ -346,13 +346,13 @@ export function listarProcessos({ clienteId = null, status = null } = {}) {
 
 // ── modelos ───────────────────────────────────────────────────────────────
 function limparEtapasDoModelo(lista) {
-  if (!Array.isArray(lista)) throw erro(400, 'Envie a lista de etapas.');
-  if (lista.length > MAX_ETAPAS) throw erro(400, `No máximo ${MAX_ETAPAS} etapas.`);
+  if (!Array.isArray(lista)) throw erro(400, '请提交阶段列表。');
+  if (lista.length > MAX_ETAPAS) throw erro(400, `最多 ${MAX_ETAPAS} 个阶段。`);
   return lista.map((e, n) => {
     const nome = texto(e?.nome, 120);
-    if (!nome) throw erro(400, `Etapa ${n + 1}: informe o nome.`);
+    if (!nome) throw erro(400, `阶段 ${n + 1}：请填写名称。`);
     const duracao = Number(e?.duracao_dias ?? 1);
-    if (!Number.isInteger(duracao) || duracao < 0 || duracao > MAX_DURACAO) throw erro(400, `Etapa ${n + 1}: duração de 0 a ${MAX_DURACAO} dias.`);
+    if (!Number.isInteger(duracao) || duracao < 0 || duracao > MAX_DURACAO) throw erro(400, `阶段 ${n + 1}：工期为 0 到 ${MAX_DURACAO} 天。`);
     const entregaveis = (Array.isArray(e?.entregaveis) ? e.entregaveis : []).slice(0, 30).map((x) => ({ nome: texto(x?.nome ?? x, 160), obrigatorio: x?.obrigatorio !== false })).filter((x) => x.nome);
     return { nome, duracao_dias: duracao, paralela: Boolean(e?.paralela) && n > 0, responsavel_id: e?.responsavel_id ? String(e.responsavel_id) : null, entregaveis };
   });
@@ -360,7 +360,7 @@ function limparEtapasDoModelo(lista) {
 
 function lerModelo(id) {
   const m = db.prepare('SELECT * FROM processo_modelos WHERE id = ?').get(String(id || ''));
-  if (!m) throw erro(404, 'Modelo não encontrado.');
+  if (!m) throw erro(404, '未找到模板。');
   const produtos = db.prepare('SELECT id, name FROM products WHERE processo_modelo_id = ?').all(m.id).map((x) => ({ ...x }));
   const emUso = db.prepare("SELECT COUNT(*) n, SUM(CASE WHEN modelo_versao < ? THEN 1 ELSE 0 END) antigos FROM processos WHERE modelo_id = ? AND status NOT IN ('concluido','cancelado')").get(m.versao, m.id);
   return { ...m, dias_uteis: Boolean(m.dias_uteis), arquivado: Boolean(m.arquivado), etapas: parseJson(m.etapas_json, []), produtos, emUso: Number(emUso.n || 0), versaoAntiga: Number(emUso.antigos || 0) };
@@ -382,7 +382,7 @@ function vincularProdutos(modeloId, produtos) {
 
 export function salvarModelo(id, corpo = {}) {
   const nome = texto(corpo.nome, 120);
-  if (!nome) throw erro(400, 'Dê um nome ao modelo (do jeito que a sua empresa chama).');
+  if (!nome) throw erro(400, '请为模板填写名称（使用贵公司的叫法）。');
   const etapas = limparEtapasDoModelo(corpo.etapas || []);
   const agora = agoraIso();
   if (!id) {
@@ -438,15 +438,15 @@ function inserirEtapa(processoId, ordem, e) {
  */
 export function criarProcesso({ clienteId, modeloId = null, titulo = '', inicio = null, contratoId = null, contratoItemId = null, responsavelId = null, prometido = null, diasUteis } = {}, autor = {}) {
   const cliente = db.prepare('SELECT id, name FROM contacts WHERE id = ?').get(String(clienteId || ''));
-  if (!cliente) throw erro(400, 'Escolha um cliente válido.');
+  if (!cliente) throw erro(400, '请选择有效的客户。');
   const modelo = modeloId ? lerModelo(modeloId) : null;
-  if (modelo?.arquivado) throw erro(409, 'Esse modelo está arquivado.');
+  if (modelo?.arquivado) throw erro(409, '该模板已归档。');
   const nome = texto(titulo, 200) || modelo?.nome || '';
-  if (!nome) throw erro(400, 'Dê um nome ao processo.');
+  if (!nome) throw erro(400, '请填写流程名称。');
   const comeco = inicio || localDate();
-  if (!dataValida(comeco)) throw erro(400, 'Data de início inválida (AAAA-MM-DD).');
-  if (prometido && !dataValida(prometido)) throw erro(400, 'Prazo prometido inválido.');
-  if (contratoId && !db.prepare('SELECT id FROM fin_contracts WHERE id = ? AND contact_id = ?').get(contratoId, cliente.id)) throw erro(400, 'Esse contrato não é deste cliente.');
+  if (!dataValida(comeco)) throw erro(400, '开始日期无效（YYYY-MM-DD）。');
+  if (prometido && !dataValida(prometido)) throw erro(400, '承诺期限无效。');
+  if (contratoId && !db.prepare('SELECT id FROM fin_contracts WHERE id = ? AND contact_id = ?').get(contratoId, cliente.id)) throw erro(400, '该合同不属于此客户。');
   const responsavelNome = responsavelId ? nomeDaPessoa(responsavelId) : '';
   const uteis = diasUteis === undefined ? (modelo ? modelo.dias_uteis : true) : Boolean(diasUteis);
   const id = uid('proc');
@@ -472,7 +472,7 @@ export function criarProcesso({ clienteId, modeloId = null, titulo = '', inicio 
     clienteId: cliente.id,
     entidade: { tipo: 'processo', id },
     tipo: 'processo.criado',
-    resumo: `Processo ${numero} "${nome}" criado${modelo ? ` pelo modelo "${modelo.nome}"` : ''}`,
+    resumo: `流程 ${numero}“${nome}”已创建${modelo ? `（基于模板“${modelo.nome}”）` : ''}`,
     depois: { inicio: comeco, etapas: modelo?.etapas.length || 0, prometido: prometido || null },
     autor,
   });
@@ -520,9 +520,9 @@ export function estenderPorNegociacao(processoId, dias, motivo, autor = {}) {
   const p = lerProcessoBruto(processoId);
   exigirAberto(p);
   const alvo = estenderEtapaAtual(p.id, dias);
-  if (!alvo) throw erro(409, 'O processo não tem etapa aberta para ganhar os dias.');
+  if (!alvo) throw erro(409, '该流程没有可顺延天数的进行中阶段。');
   recalcular(p.id);
-  evento(p, 'prazo.estendido', `"${alvo.nome}" ganhou ${dias} dia(s)`, { motivo }, autor);
+  evento(p, 'prazo.estendido', `“${alvo.nome}”顺延 ${dias} 天`, { motivo }, autor);
   return alvo;
 }
 
@@ -530,12 +530,12 @@ export function estenderPorNegociacao(processoId, dias, motivo, autor = {}) {
 export function prometerPorNegociacao(processoId, data, motivo, autor = {}) {
   const p = lerProcessoBruto(processoId);
   exigirAberto(p);
-  if (!dataValida(data)) throw erro(400, 'Data prometida inválida.');
+  if (!dataValida(data)) throw erro(400, '承诺日期无效。');
   const ultima = etapasBrutas(p.id).filter(ativa).at(-1);
-  if (!ultima) throw erro(409, 'O processo não tem etapa ativa.');
+  if (!ultima) throw erro(409, '该流程没有有效阶段。');
   const antes = ultima.data_comprometida;
   db.prepare('UPDATE processo_etapas SET data_comprometida = ? WHERE id = ?').run(data, ultima.id);
-  evento(p, 'prazo.prometido', `nova data prometida ao cliente: ${dataBr(antes) || 'sem data'} → ${dataBr(data)} (combinada com ele)`, { motivo, antes: { comprometida: antes }, depois: { comprometida: data } }, autor);
+  evento(p, 'prazo.prometido', `向客户承诺的新日期：${dataBr(antes) || '无日期'} → ${dataBr(data)}（已与客户商定）`, { motivo, antes: { comprometida: antes }, depois: { comprometida: data } }, autor);
 }
 
 export function acaoNoProcesso(id, { acao, motivo = '', tipo = '' } = {}, autor = {}) {
@@ -544,26 +544,26 @@ export function acaoNoProcesso(id, { acao, motivo = '', tipo = '' } = {}, autor 
   const hoje = localDate();
   if (acao === 'pausar') {
     exigirAberto(p);
-    if (p.status === 'pausado') throw erro(409, 'Já está pausado.');
-    if (!m) throw erro(400, 'Diga por que o processo vai pausar.');
-    if (!TIPOS_DE_BLOQUEIO[tipo]) throw erro(400, 'Diga quem causou a pausa: cliente, fornecedor, equipe, pagamento ou outro.');
+    if (p.status === 'pausado') throw erro(409, '已处于暂停状态。');
+    if (!m) throw erro(400, '请说明流程暂停的原因。');
+    if (!TIPOS_DE_BLOQUEIO[tipo]) throw erro(400, '请说明暂停来源：客户、供应商、团队、付款或其他。');
     db.prepare("UPDATE processos SET status = 'pausado', pausa_motivo = ?, pausa_tipo = ?, pausado_em = ?, atualizado_em = ? WHERE id = ?").run(m, tipo, agoraIso(), agoraIso(), p.id);
-    evento(p, 'processo.pausado', `pausado (${TIPOS_DE_BLOQUEIO[tipo]})`, { motivo: m }, autor);
+    evento(p, 'processo.pausado', `已暂停（${TIPOS_DE_BLOQUEIO[tipo]}）`, { motivo: m }, autor);
   } else if (acao === 'retomar') {
-    if (p.status !== 'pausado') throw erro(409, 'O processo não está pausado.');
+    if (p.status !== 'pausado') throw erro(409, '该流程未处于暂停状态。');
     const dias = diasEntre(localDate(p.pausado_em), hoje, Boolean(p.dias_uteis));
     const estendida = estenderEtapaAtual(p.id, dias);
     const temAndamento = etapasBrutas(p.id).some((e) => e.status === 'andamento' || e.status === 'concluida');
     db.prepare("UPDATE processos SET status = ?, pausa_motivo = '', pausa_tipo = '', pausado_em = NULL, atualizado_em = ? WHERE id = ?").run(temAndamento ? 'execucao' : 'planejado', agoraIso(), p.id);
     recalcular(p.id);
-    evento(p, 'processo.retomado', `retomado depois de ${dias} dia(s) parado${estendida ? `; "${estendida.nome}" ganhou os dias` : ''}`, { motivo: p.pausa_motivo, depois: { diasParado: dias } }, autor);
+    evento(p, 'processo.retomado', `暂停 ${dias} 天后已恢复${estendida ? `；“${estendida.nome}”已顺延相应天数` : ''}`, { motivo: p.pausa_motivo, depois: { diasParado: dias } }, autor);
   } else if (acao === 'cancelar') {
     exigirAberto(p);
-    if (!m) throw erro(400, 'Diga por que o processo vai ser cancelado.');
+    if (!m) throw erro(400, '请说明流程取消的原因。');
     db.prepare("UPDATE processos SET status = 'cancelado', cancelado_motivo = ?, atualizado_em = ? WHERE id = ?").run(m, agoraIso(), p.id);
     evento(p, 'processo.cancelado', 'cancelado', { motivo: m }, autor);
   } else {
-    throw erro(400, 'Ação desconhecida.');
+    throw erro(400, '未知操作。');
   }
   return lerProcesso(p.id);
 }
@@ -576,7 +576,7 @@ function concluirSePronto(p, autor) {
     .get(p.id).n;
   if (faltam) return false;
   db.prepare("UPDATE processos SET status = 'concluido', concluido_em = ?, atualizado_em = ? WHERE id = ?").run(agoraIso(), agoraIso(), p.id);
-  evento(p, 'processo.concluido', 'concluído: todas as etapas feitas', {}, autor);
+  evento(p, 'processo.concluido', '已完成：所有阶段均已完成', {}, autor);
   return true;
 }
 
@@ -594,20 +594,20 @@ export function acaoNaEtapa(processoId, etapaId, { acao, motivo = '', tipo = '' 
   const e = lerEtapa(p.id, etapaId);
   const m = texto(motivo, 1000);
   const hoje = localDate();
-  if (p.status === 'pausado' && acao !== 'pular') throw erro(409, 'Processo pausado: retome antes de mexer nas etapas.');
+  if (p.status === 'pausado' && acao !== 'pular') throw erro(409, '流程已暂停：请先恢复再调整阶段。');
 
   if (acao === 'iniciar') {
-    if (e.status !== 'nao_iniciada') throw erro(409, 'Só uma etapa não iniciada pode começar.');
+    if (e.status !== 'nao_iniciada') throw erro(409, '只有未开始的阶段才能开始。');
     db.prepare("UPDATE processo_etapas SET status = 'andamento', iniciada_em = ? WHERE id = ?").run(agoraIso(), e.id);
     if (p.status === 'planejado') db.prepare("UPDATE processos SET status = 'execucao' WHERE id = ?").run(p.id);
-    evento(p, 'etapa.iniciada', `"${e.nome}" começou`, {}, autor);
+    evento(p, 'etapa.iniciada', `“${e.nome}”已开始`, {}, autor);
   } else if (acao === 'concluir') {
-    if (!['nao_iniciada', 'andamento'].includes(e.status)) throw erro(409, e.status === 'bloqueada' ? 'Etapa bloqueada: desbloqueie antes de concluir.' : 'Essa etapa já foi encerrada.');
+    if (!['nao_iniciada', 'andamento'].includes(e.status)) throw erro(409, e.status === 'bloqueada' ? '阶段已阻塞：请先解除阻塞再完成。' : '该阶段已结束。');
     const faltam = db.prepare("SELECT nome FROM processo_entregaveis WHERE etapa_id = ? AND obrigatorio = 1 AND status = 'pendente'").all(e.id);
-    if (faltam.length) throw erro(409, `Falta entregar: ${faltam.map((x) => x.nome).join(', ')}.`);
+    if (faltam.length) throw erro(409, `待交付：${faltam.map((x) => x.nome).join('、')}。`);
     // Entrega com o cliente para aprovar: só conta depois da resposta dele (ou da equipe registrar).
     const comCliente = db.prepare("SELECT nome FROM processo_entregaveis WHERE etapa_id = ? AND aprovacao = 'aguardando'").all(e.id);
-    if (comCliente.length) throw erro(409, `Esperando a aprovação do cliente: ${comCliente.map((x) => x.nome).join(', ')}.`);
+    if (comCliente.length) throw erro(409, `等待客户审批：${comCliente.map((x) => x.nome).join('、')}。`);
     for (const verificar of verificadoresDeConclusao) {
       const impedimento = verificar({ processo: p, etapa: e });
       if (impedimento) throw erro(409, impedimento);
@@ -616,19 +616,19 @@ export function acaoNaEtapa(processoId, etapaId, { acao, motivo = '', tipo = '' 
     if (p.status === 'planejado') db.prepare("UPDATE processos SET status = 'execucao' WHERE id = ?").run(p.id);
     recalcular(p.id);
     const noPrazo = !e.data_prevista || hoje <= e.data_prevista;
-    evento(p, 'etapa.concluida', `"${e.nome}" concluída ${noPrazo ? 'no prazo' : `com ${diasEntre(e.data_prevista, hoje)} dia(s) de atraso`}`, { depois: { etapaId: e.id, etapa: e.nome, realizada: hoje, prevista: e.data_prevista, planejada: e.data_planejada } }, autor);
+    evento(p, 'etapa.concluida', `“${e.nome}”已完成${noPrazo ? '（按时）' : `（延期 ${diasEntre(e.data_prevista, hoje)} 天）`}`, { depois: { etapaId: e.id, etapa: e.nome, realizada: hoje, prevista: e.data_prevista, planejada: e.data_planejada } }, autor);
     concluirSePronto(lerProcessoBruto(p.id), autor);
   } else if (acao === 'bloquear') {
-    if (!['nao_iniciada', 'andamento'].includes(e.status)) throw erro(409, 'Só uma etapa aberta pode ser bloqueada.');
-    if (!TIPOS_DE_BLOQUEIO[tipo]) throw erro(400, 'Diga quem está travando: cliente, fornecedor, equipe, pagamento ou outro.');
-    if (tipo === 'dependencia' && autor.origem !== 'sistema') throw erro(400, 'Para esperar outro processo, crie a dependência na etapa: ela trava e destrava sozinha.');
-    if (!m) throw erro(400, 'Diga o que está travando.');
+    if (!['nao_iniciada', 'andamento'].includes(e.status)) throw erro(409, '只有进行中的阶段才能阻塞。');
+    if (!TIPOS_DE_BLOQUEIO[tipo]) throw erro(400, '请说明阻塞来源：客户、供应商、团队、付款或其他。');
+    if (tipo === 'dependencia' && autor.origem !== 'sistema') throw erro(400, '如需等待其他流程，请在阶段中创建依赖：系统会自动阻塞和解除阻塞。');
+    if (!m) throw erro(400, '请说明阻塞原因。');
     db.prepare("UPDATE processo_etapas SET status = 'bloqueada', status_antes_bloqueio = ?, bloqueio_tipo = ?, bloqueio_motivo = ?, bloqueado_em = ? WHERE id = ?").run(e.status, tipo, m, agoraIso(), e.id);
-    evento(p, 'etapa.bloqueada', `"${e.nome}" travada por ${TIPOS_DE_BLOQUEIO[tipo].toLowerCase()}`, { motivo: m, depois: { etapaId: e.id, etapa: e.nome, tipo } }, autor);
+    evento(p, 'etapa.bloqueada', `“${e.nome}”因${TIPOS_DE_BLOQUEIO[tipo]}受阻`, { motivo: m, depois: { etapaId: e.id, etapa: e.nome, tipo } }, autor);
   } else if (acao === 'desbloquear') {
-    if (e.status !== 'bloqueada') throw erro(409, 'Essa etapa não está bloqueada.');
+    if (e.status !== 'bloqueada') throw erro(409, '该阶段未被阻塞。');
     // Trava de dependência é automática: destrava sozinha quando o outro processo fica pronto (R-PRO-22).
-    if (e.bloqueio_tipo === 'dependencia' && autor.origem !== 'sistema') throw erro(409, `Esta etapa espera outro processo (${e.bloqueio_motivo}). Ela destrava sozinha quando ele ficar pronto, ou remova a dependência.`);
+    if (e.bloqueio_tipo === 'dependencia' && autor.origem !== 'sistema') throw erro(409, `此阶段正在等待另一个流程（${e.bloqueio_motivo}）。对方完成后会自动解除阻塞，也可移除依赖。`);
     const uteis = Boolean(p.dias_uteis);
     const dias = diasEntre(localDate(e.bloqueado_em), hoje, uteis);
     // Espera do cliente não é atraso da equipe: a etapa ganha os dias parados.
@@ -640,19 +640,19 @@ export function acaoNaEtapa(processoId, etapaId, { acao, motivo = '', tipo = '' 
     evento(
       p,
       'etapa.desbloqueada',
-      `"${e.nome}" destravada depois de ${dias} dia(s)${doCliente && dias ? ' esperando o cliente (prazo da equipe estendido)' : ''}`,
+      `“${e.nome}”在 ${dias} 天后解除阻塞${doCliente && dias ? '（等待客户，团队期限已顺延）' : ''}`,
       { motivo: e.bloqueio_motivo, depois: { dias, tipo: e.bloqueio_tipo } },
       autor
     );
   } else if (acao === 'pular') {
-    if (encerrada(e)) throw erro(409, 'Essa etapa já foi encerrada.');
-    if (!m) throw erro(400, 'Diga por que a etapa vai ser pulada.');
+    if (encerrada(e)) throw erro(409, '该阶段已结束。');
+    if (!m) throw erro(400, '请说明跳过该阶段的原因。');
     db.prepare("UPDATE processo_etapas SET status = 'pulada', pular_motivo = ? WHERE id = ?").run(m, e.id);
     recalcular(p.id);
-    evento(p, 'etapa.pulada', `"${e.nome}" tirada do cronograma`, { motivo: m, depois: { etapaId: e.id, etapa: e.nome } }, autor);
+    evento(p, 'etapa.pulada', `“${e.nome}”已从计划中移除`, { motivo: m, depois: { etapaId: e.id, etapa: e.nome } }, autor);
     concluirSePronto(lerProcessoBruto(p.id), autor);
   } else {
-    throw erro(400, 'Ação desconhecida.');
+    throw erro(400, '未知操作。');
   }
   return lerProcesso(p.id);
 }
@@ -666,36 +666,36 @@ export function mudarPrazo(processoId, etapaId, { campo, data, motivo = '', simu
   const p = lerProcessoBruto(processoId);
   exigirAberto(p);
   const e = lerEtapa(p.id, etapaId);
-  if (encerrada(e)) throw erro(409, 'Etapa encerrada: o prazo dela não muda mais.');
+  if (encerrada(e)) throw erro(409, '阶段已结束：其期限不能再修改。');
   const m = texto(motivo, 1000);
   if (campo === 'prevista') {
-    if (!dataValida(data)) throw erro(400, 'Data inválida (AAAA-MM-DD).');
-    if (data < (e.data_inicio_prevista || p.inicio)) throw erro(400, `A etapa só começa em ${dataBr(e.data_inicio_prevista || p.inicio)}: a nova data não pode ser antes disso.`);
+    if (!dataValida(data)) throw erro(400, '日期无效（YYYY-MM-DD）。');
+    if (data < (e.data_inicio_prevista || p.inicio)) throw erro(400, `该阶段最早于 ${dataBr(e.data_inicio_prevista || p.inicio)} 开始：新日期不能早于此日期。`);
     const impacto = simular(p.id, (lista) => lista.map((x) => (x.id === e.id ? { ...x, prevista_fixada: data } : x)));
     const estouro = impacto.filter((x) => x.comprometida && x.para > x.comprometida);
     if (soSimular) return { impacto, estouraPromessa: estouro };
-    if (!m) throw erro(400, 'Diga o motivo da mudança de prazo.');
+    if (!m) throw erro(400, '请填写期限变更的原因。');
     db.prepare('UPDATE processo_etapas SET prevista_fixada = ? WHERE id = ?').run(data, e.id);
     recalcular(p.id);
     evento(
       p,
       'prazo.previsto',
-      `previsão de "${e.nome}": ${dataBr(e.data_prevista)} → ${dataBr(data)}${impacto.length > 1 ? ` (mexe em ${impacto.length - 1} etapa(s) seguinte(s))` : ''}`,
+      `“${e.nome}”预计完成日期：${dataBr(e.data_prevista)} → ${dataBr(data)}${impacto.length > 1 ? `（影响后续 ${impacto.length - 1} 个阶段）` : ''}`,
       { motivo: m, antes: { prevista: e.data_prevista }, depois: { prevista: data, impacto } },
       autor
     );
     return { ok: true, impacto, estouraPromessa: estouro, processo: lerProcesso(p.id) };
   }
   if (campo === 'comprometida') {
-    if (data && !dataValida(data)) throw erro(400, 'Data inválida (AAAA-MM-DD).');
+    if (data && !dataValida(data)) throw erro(400, '日期无效（YYYY-MM-DD）。');
     if (soSimular) return { impacto: [], estouraPromessa: data && e.data_prevista > data ? [{ etapaId: e.id, nome: e.nome, para: e.data_prevista, comprometida: data }] : [] };
-    if (!podePrometido) throw erro(403, 'A data prometida ao cliente só muda com a permissão "mudar prazo prometido".');
-    if (!m) throw erro(400, 'Diga o motivo: o cliente vai ser avisado da nova data.');
+    if (!podePrometido) throw erro(403, '修改向客户承诺的日期需要“修改承诺期限”权限。');
+    if (!m) throw erro(400, '请填写原因：客户将收到新日期通知。');
     db.prepare('UPDATE processo_etapas SET data_comprometida = ? WHERE id = ?').run(data || null, e.id);
-    evento(p, 'prazo.prometido', `prometido ao cliente em "${e.nome}": ${dataBr(e.data_comprometida) || 'sem data'} → ${dataBr(data) || 'sem data'}`, { motivo: m, antes: { comprometida: e.data_comprometida }, depois: { comprometida: data || null } }, autor);
+    evento(p, 'prazo.prometido', `“${e.nome}”向客户承诺的日期：${dataBr(e.data_comprometida) || '无日期'} → ${dataBr(data) || '无日期'}`, { motivo: m, antes: { comprometida: e.data_comprometida }, depois: { comprometida: data || null } }, autor);
     return { ok: true, impacto: [], processo: lerProcesso(p.id) };
   }
-  throw erro(400, 'Campo de prazo inválido.');
+  throw erro(400, '期限字段无效。');
 }
 
 // ── editar o cronograma deste cliente ─────────────────────────────────────
@@ -704,11 +704,11 @@ export function adicionarEtapa(processoId, corpo = {}, autor = {}) {
   exigirAberto(p);
   const [e] = limparEtapasDoModelo([{ ...corpo, paralela: corpo.paralela }]);
   const etapas = etapasBrutas(p.id);
-  if (etapas.length >= MAX_ETAPAS) throw erro(400, `No máximo ${MAX_ETAPAS} etapas.`);
+  if (etapas.length >= MAX_ETAPAS) throw erro(400, `最多 ${MAX_ETAPAS} 个阶段。`);
   // Entra depois da etapa indicada (ou no fim).
   const depois = corpo.depois_de ? etapas.findIndex((x) => x.id === corpo.depois_de) : etapas.length - 1;
-  if (corpo.depois_de && depois < 0) throw erro(400, 'Etapa de referência não encontrada.');
-  if (depois >= 0 && etapas.slice(depois + 1).some((x) => x.status === 'concluida')) throw erro(409, 'Não dá para pôr uma etapa antes de uma que já foi concluída.');
+  if (corpo.depois_de && depois < 0) throw erro(400, '未找到参照阶段。');
+  if (depois >= 0 && etapas.slice(depois + 1).some((x) => x.status === 'concluida')) throw erro(409, '不能将阶段放在已完成的阶段之前。');
   const ordem = depois + 1;
   db.prepare('UPDATE processo_etapas SET ordem = ordem + 1 WHERE processo_id = ? AND ordem >= ?').run(p.id, ordem);
   const responsavelNome = e.responsavel_id ? nomeDaPessoa(e.responsavel_id) : '';
@@ -716,7 +716,7 @@ export function adicionarEtapa(processoId, corpo = {}, autor = {}) {
   recalcular(p.id);
   if (p.status === 'concluido') db.prepare("UPDATE processos SET status = 'execucao' WHERE id = ?").run(p.id);
   const nova = lerEtapa(p.id, id);
-  evento(p, 'etapa.adicionada', `etapa "${e.nome}" entrou no cronograma (${e.duracao_dias} dia(s), até ${dataBr(nova.data_prevista)})`, { motivo: texto(corpo.motivo, 1000) }, autor);
+  evento(p, 'etapa.adicionada', `阶段“${e.nome}”已加入计划（${e.duracao_dias} 天，截至 ${dataBr(nova.data_prevista)}）`, { motivo: texto(corpo.motivo, 1000) }, autor);
   return lerProcesso(p.id);
 }
 
@@ -727,18 +727,18 @@ export function editarEtapa(processoId, etapaId, corpo = {}, autor = {}) {
   const mudou = {};
   if (corpo.nome !== undefined) {
     const n = texto(corpo.nome, 120);
-    if (!n) throw erro(400, 'O nome não pode ficar vazio.');
+    if (!n) throw erro(400, '名称不能为空。');
     if (n !== e.nome) mudou.nome = n;
   }
   if (corpo.duracao_dias !== undefined) {
-    if (encerrada(e)) throw erro(409, 'Etapa encerrada: a duração não muda mais.');
+    if (encerrada(e)) throw erro(409, '阶段已结束：工期不能再修改。');
     const d = Number(corpo.duracao_dias);
-    if (!Number.isInteger(d) || d < 0 || d > MAX_DURACAO) throw erro(400, `Duração de 0 a ${MAX_DURACAO} dias.`);
+    if (!Number.isInteger(d) || d < 0 || d > MAX_DURACAO) throw erro(400, `工期为 0 到 ${MAX_DURACAO} 天。`);
     if (d !== e.duracao_dias) mudou.duracao_dias = d;
   }
   if (corpo.paralela !== undefined) {
     const v = corpo.paralela ? 1 : 0;
-    if (v && e.ordem === Math.min(...etapasBrutas(p.id).map((x) => x.ordem))) throw erro(400, 'A primeira etapa não pode ser paralela.');
+    if (v && e.ordem === Math.min(...etapasBrutas(p.id).map((x) => x.ordem))) throw erro(400, '第一个阶段不能设为并行。');
     if (v !== e.paralela) mudou.paralela = v;
   }
   if (corpo.responsavel_id !== undefined) {
@@ -756,10 +756,10 @@ export function editarEtapa(processoId, etapaId, corpo = {}, autor = {}) {
   db.prepare(`UPDATE processo_etapas SET ${cs.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).run(...cs.map((c) => mudou[c]), e.id);
   recalcular(p.id);
   const partes = [];
-  if (mudou.nome) partes.push(`nome "${e.nome}" → "${mudou.nome}"`);
-  if (mudou.duracao_dias !== undefined) partes.push(`duração ${e.duracao_dias} → ${mudou.duracao_dias} dia(s)`);
-  if (mudou.paralela !== undefined) partes.push(mudou.paralela ? 'passou a correr em paralelo' : 'voltou a ser em sequência');
-  if (mudou.responsavel_id !== undefined) partes.push(`responsável: ${mudou.responsavel_nome || 'ninguém'}`);
+  if (mudou.nome) partes.push(`名称“${e.nome}” → “${mudou.nome}”`);
+  if (mudou.duracao_dias !== undefined) partes.push(`工期 ${e.duracao_dias} → ${mudou.duracao_dias} 天`);
+  if (mudou.paralela !== undefined) partes.push(mudou.paralela ? '改为并行' : '改为顺序');
+  if (mudou.responsavel_id !== undefined) partes.push(`负责人：${mudou.responsavel_nome || '无'}`);
   evento(p, 'etapa.editada', `"${mudou.nome || e.nome}": ${partes.join('; ')}`, { motivo: texto(corpo.motivo, 1000), antes: Object.fromEntries(campos.map((c) => [c, e[c]])), depois: Object.fromEntries(campos.map((c) => [c, mudou[c]])) }, autor);
   return lerProcesso(p.id);
 }
@@ -769,17 +769,17 @@ export function reordenarEtapas(processoId, ordem = [], autor = {}) {
   exigirAberto(p);
   const etapas = etapasBrutas(p.id);
   if (!Array.isArray(ordem) || ordem.length !== etapas.length || new Set(ordem).size !== etapas.length || ordem.some((id) => !etapas.find((e) => e.id === id))) {
-    throw erro(400, 'Envie todas as etapas na nova ordem.');
+    throw erro(400, '请按新顺序提交所有阶段。');
   }
   // As concluídas ficam onde estão (o passado não muda).
   const concluidasAntes = etapas.filter((e) => e.status === 'concluida').map((e) => e.id);
-  if (concluidasAntes.some((id) => ordem.indexOf(id) !== etapas.findIndex((e) => e.id === id))) throw erro(409, 'Etapas concluídas não mudam de lugar.');
+  if (concluidasAntes.some((id) => ordem.indexOf(id) !== etapas.findIndex((e) => e.id === id))) throw erro(409, '已完成的阶段不能改变位置。');
   const up = db.prepare('UPDATE processo_etapas SET ordem = ? WHERE id = ?');
   ordem.forEach((id, n) => up.run(n, id));
   // A primeira não pode ser paralela.
   db.prepare('UPDATE processo_etapas SET paralela = 0 WHERE id = ?').run(ordem[0]);
   recalcular(p.id);
-  evento(p, 'etapas.reordenadas', 'ordem das etapas mudou', { antes: etapas.map((e) => e.nome), depois: ordem.map((id) => etapas.find((e) => e.id === id).nome) }, autor);
+  evento(p, 'etapas.reordenadas', '阶段顺序已变更', { antes: etapas.map((e) => e.nome), depois: ordem.map((id) => etapas.find((e) => e.id === id).nome) }, autor);
   return lerProcesso(p.id);
 }
 
@@ -787,16 +787,16 @@ export function marcarEntregavel(processoId, entregavelId, { entregue = true, ev
   const p = lerProcessoBruto(processoId);
   exigirAberto(p);
   const x = db.prepare('SELECT * FROM processo_entregaveis WHERE id = ? AND processo_id = ?').get(String(entregavelId || ''), p.id);
-  if (!x) throw erro(404, 'Entregável não encontrado.');
+  if (!x) throw erro(404, '未找到交付物。');
   const e = lerEtapa(p.id, x.etapa_id);
-  if (encerrada(e)) throw erro(409, 'Etapa encerrada: os entregáveis dela não mudam mais.');
-  if (x.aprovacao === 'aguardando') throw erro(409, 'Este entregável está com o cliente para aprovar. Registre a resposta dele antes.');
+  if (encerrada(e)) throw erro(409, '阶段已结束：其交付物不能再修改。');
+  if (x.aprovacao === 'aguardando') throw erro(409, '该交付物正在等待客户审批，请先登记客户回复。');
   if (entregue) {
     db.prepare("UPDATE processo_entregaveis SET status = 'entregue', evidencia = ?, entregue_em = ?, entregue_por = ? WHERE id = ?").run(texto(evidencia, 1000), agoraIso(), autor.autorNome || '', x.id);
-    evento(p, 'entregavel.entregue', `"${x.nome}" entregue (etapa "${e.nome}")`, { depois: { evidencia: texto(evidencia, 1000) } }, autor);
+    evento(p, 'entregavel.entregue', `“${x.nome}”已交付（阶段“${e.nome}”）`, { depois: { evidencia: texto(evidencia, 1000) } }, autor);
   } else {
     db.prepare("UPDATE processo_entregaveis SET status = 'pendente', evidencia = '', entregue_em = NULL, entregue_por = '', aprovacao = CASE WHEN aprovacao = 'aprovado' THEN '' ELSE aprovacao END WHERE id = ?").run(x.id);
-    evento(p, 'entregavel.reaberto', `"${x.nome}" voltou a pendente`, {}, autor);
+    evento(p, 'entregavel.reaberto', `“${x.nome}”已恢复为待处理`, {}, autor);
   }
   return lerProcesso(p.id);
 }
@@ -805,11 +805,11 @@ export function adicionarEntregavel(processoId, etapaId, { nome = '', obrigatori
   const p = lerProcessoBruto(processoId);
   exigirAberto(p);
   const e = lerEtapa(p.id, etapaId);
-  if (encerrada(e)) throw erro(409, 'Etapa encerrada.');
+  if (encerrada(e)) throw erro(409, '阶段已结束。');
   const n = texto(nome, 160);
-  if (!n) throw erro(400, 'Dê um nome ao entregável.');
+  if (!n) throw erro(400, '请填写交付物名称。');
   db.prepare('INSERT INTO processo_entregaveis (id, processo_id, etapa_id, nome, obrigatorio) VALUES (?, ?, ?, ?, ?)').run(uid('ent'), p.id, e.id, n, obrigatorio ? 1 : 0);
-  evento(p, 'entregavel.adicionado', `entregável "${n}" em "${e.nome}"`, {}, autor);
+  evento(p, 'entregavel.adicionado', `交付物“${n}”（阶段“${e.nome}”）`, {}, autor);
   return lerProcesso(p.id);
 }
 
@@ -825,13 +825,13 @@ function jornadaDoCliente(c, processos) {
   const abertos = todos.filter((p) => !['concluido', 'cancelado'].includes(p.status));
   const concluidos = todos.filter((p) => p.status === 'concluido');
   if (!abertos.length && !concluidos.length) return { etapa: c.stage, etapas };
-  const comExecucao = [...etapas, { id: 'execucao', nome: 'Execução' }, { id: 'entregue', nome: 'Entregue' }];
+  const comExecucao = [...etapas, { id: 'execucao', nome: '执行' }, { id: 'entregue', nome: '已交付' }];
   return { etapa: abertos.length ? 'execucao' : 'entregue', etapas: comExecucao };
 }
 
 export function cabineDoCliente(clienteId, perm) {
   const c = db.prepare('SELECT id, name, phone, stage, funil_id, deal_value, created_at FROM contacts WHERE id = ?').get(String(clienteId || ''));
-  if (!c) throw erro(404, 'Cliente não encontrado.');
+  if (!c) throw erro(404, '未找到客户。');
   const verProcessos = !perm || pode(perm, 'processos', 'ver');
   const verDinheiro = !perm || pode(perm, 'contratos', 'ver') || pode(perm, 'financeiro', 'ver');
   const processos = verProcessos ? listarProcessos({ clienteId: c.id }) : null;
@@ -862,12 +862,12 @@ export function cabineDoCliente(clienteId, perm) {
         const f = lerFunil(c.funil_id);
         return { id: f.id, nome: f.nome };
       } catch {
-        return { id: 'principal', nome: 'Principal' };
+        return { id: 'principal', nome: '默认' };
       }
     })(),
     saude: saudeGeral,
     // O que trava primeiro: o mais antigo travado; se nada trava, o atraso maior.
-    travado: travas[0] || (atrasos.sort((a, b) => b.dias - a.dias)[0] ? { ...atrasos[0], tipo: 'atraso', tipoNome: 'Atrasada', etapa: atrasos[0].nome, motivo: `prevista para ${dataBr(atrasos[0].prevista)}` } : null),
+    travado: travas[0] || (atrasos.sort((a, b) => b.dias - a.dias)[0] ? { ...atrasos[0], tipo: 'atraso', tipoNome: '已逾期', etapa: atrasos[0].nome, motivo: `预计 ${dataBr(atrasos[0].prevista)}` } : null),
     travas,
     falta: verProcessos
       ? {
@@ -888,7 +888,7 @@ function responder(res, fn, status = 200) {
   try {
     res.status(status).json(fn());
   } catch (e) {
-    res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : 'Erro ao processar.' });
+    res.status(e.statusCode || 500).json({ error: e.statusCode ? e.message : '处理失败。' });
     if (!e.statusCode) console.error('[processos]', e);
   }
 }
@@ -921,17 +921,17 @@ export function salvarComoModelo(processoId, { modo = 'novo', nome = '' } = {}, 
       responsavel_id: e.responsavel_id || null,
       entregaveis: db.prepare('SELECT nome, obrigatorio FROM processo_entregaveis WHERE etapa_id = ? ORDER BY rowid').all(e.id).map((x) => ({ nome: x.nome, obrigatorio: Boolean(x.obrigatorio) })),
     }));
-  if (!etapas.length) throw erro(400, 'O processo não tem etapas para virar modelo.');
+  if (!etapas.length) throw erro(400, '该流程没有可保存为模板的阶段。');
   let modelo;
   if (modo === 'atualizar') {
-    if (!p.modelo_id) throw erro(400, 'Este processo não veio de um modelo: salve como modelo novo.');
+    if (!p.modelo_id) throw erro(400, '该流程并非来自模板：请另存为新模板。');
     const atual = lerModelo(p.modelo_id);
     modelo = salvarModelo(p.modelo_id, { nome: atual.nome, etapas });
     db.prepare('UPDATE processos SET modelo_versao = ? WHERE id = ?').run(modelo.versao, p.id);
   } else {
-    modelo = salvarModelo(null, { nome: texto(nome, 120) || `${p.titulo} (de ${p.numero})`, dias_uteis: Boolean(p.dias_uteis), etapas });
+    modelo = salvarModelo(null, { nome: texto(nome, 120) || `${p.titulo}（来自 ${p.numero}）`, dias_uteis: Boolean(p.dias_uteis), etapas });
   }
-  evento(p, 'processo.virou_modelo', modo === 'atualizar' ? `mudanças levadas para o modelo "${modelo.nome}" (versão ${modelo.versao})` : `virou o modelo "${modelo.nome}"`, {}, autor);
+  evento(p, 'processo.virou_modelo', modo === 'atualizar' ? `已将变更同步到模板“${modelo.nome}”（版本 ${modelo.versao}）` : `已保存为模板“${modelo.nome}”`, {}, autor);
   return modelo;
 }
 
@@ -979,7 +979,7 @@ export function registerProcessosRoutes(app) {
   app.post('/api/processos/:id/salvar-como-modelo', (req, res) => {
     // Criar ou mudar modelo pede "criar" em Processos (a rota em si é de edição do processo).
     const perm = req.authType === 'session' && !ehDono(req.authUser) ? req.permissoes || permissoesNaUnidade(req.authUser?.id, req.unidadeId) : null;
-    if (perm && !pode(perm, 'processos', 'criar')) return res.status(403).json({ error: 'Seu cargo não cria nem muda modelos.', code: 'SEM_PERMISSAO' });
+    if (perm && !pode(perm, 'processos', 'criar')) return res.status(403).json({ error: '您的职位无权创建或修改模板。', code: 'SEM_PERMISSAO' });
     responder(res, () => emTransacao(() => salvarComoModelo(req.params.id, { modo: req.body?.modo, nome: req.body?.nome }, autorDaRequisicao(req))));
   });
   app.post('/api/processos/:id/reordenar', (req, res) => responder(res, () => emTransacao(() => reordenarEtapas(req.params.id, req.body?.ordem, autorDaRequisicao(req)))));

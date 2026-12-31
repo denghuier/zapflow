@@ -1,14 +1,14 @@
-// Redefine a senha de um admin do ZapFlow direto no banco desta máquina.
-// Para quem esqueceu a senha: só funciona com acesso ao computador/servidor onde o ZapFlow roda.
-// Uso: npm run redefinir-senha            (pergunta a conta e a senha nova, sem mostrar na tela)
+// 直接在本机数据库中重置 ZapFlow 管理员的密码。
+// 适用于忘记密码的情况：仅在能访问运行 ZapFlow 的电脑/服务器时可用。
+// 用法：npm run redefinir-senha            （询问账号和新密码，输入时不显示在屏幕上）
 //      npm run redefinir-senha -- email@exemplo.com
-// Todas as sessões abertas são encerradas: é preciso entrar de novo em todos os aparelhos.
+// 所有已开启的会话都会被结束：需要在所有设备上重新登录。
 import readline from 'node:readline';
 import { uid } from '../server/db.mjs';
 import { redeDb, migrarLoginParaRede } from '../server/rede.mjs';
 import { hashPassword, validatePasswordStrength } from '../server/auth-security.mjs';
 
-// Um leitor só para o script inteiro (vários leitores perdem linhas quando a entrada vem por pipe).
+// 整个脚本只用一个读取器（多个读取器在通过管道输入时会丢失行）。
 const tty = Boolean(process.stdin.isTTY);
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: tty });
 const lines = rl[Symbol.asyncIterator]();
@@ -20,7 +20,7 @@ rl._writeToOutput = (s) => {
 
 async function ask(question, { hidden = false } = {}) {
   process.stdout.write(question);
-  muted = hidden && tty; // não mostra a senha digitada
+  muted = hidden && tty; // 不显示输入的密码
   const { value, done } = await lines.next();
   muted = false;
   if (hidden && tty) process.stdout.write('\n');
@@ -32,16 +32,16 @@ function finish(code = 0) {
   process.exit(code);
 }
 
-// As contas moram no banco da rede (data/rede.sqlite), o mesmo que o login lê.
-// Numa instalação antiga que ainda não subiu o servidor, copia as contas para lá primeiro.
+// 账号存放在连锁网络数据库（data/rede.sqlite）中，登录读取的也是同一个库。
+// 在尚未启动过服务器的旧安装中，先把账号复制过去。
 migrarLoginParaRede();
 const users = redeDb.prepare('SELECT id, name, email FROM auth_users ORDER BY created_at').all();
 if (!users.length) {
-  console.log('Ainda não existe conta neste ZapFlow. Abra o painel no navegador para criar a primeira.');
+  console.log('此 ZapFlow 中还没有账号。请在浏览器中打开面板创建第一个账号。');
   finish(0);
 }
 
-console.log('Contas deste ZapFlow:');
+console.log('此 ZapFlow 的账号：');
 users.forEach((u, i) => console.log(`  ${i + 1}. ${u.email} (${u.name})`));
 
 let user = null;
@@ -49,30 +49,30 @@ const wanted = String(process.argv[2] || '').trim().toLowerCase();
 if (wanted) {
   user = users.find((u) => u.email.toLowerCase() === wanted);
   if (!user) {
-    console.error(`Não achei a conta ${wanted}.`);
+    console.error(`未找到账号 ${wanted}。`);
     finish(1);
   }
 } else if (users.length === 1) {
   user = users[0];
 } else {
-  const n = Number(await ask('Número da conta: '));
+  const n = Number(await ask('账号编号：'));
   user = users[n - 1];
   if (!user) {
-    console.error('Número inválido.');
+    console.error('编号无效。');
     finish(1);
   }
 }
 
-console.log(`\nNova senha para ${user.email} (pelo menos 8 caracteres, com letra e número).`);
-const password = await ask('Senha nova: ', { hidden: true });
+console.log(`\n为 ${user.email} 设置新密码（至少 8 个字符，包含字母和数字）。`);
+const password = await ask('新密码：', { hidden: true });
 const err = validatePasswordStrength(password);
 if (err) {
   console.error(err);
   finish(1);
 }
-const again = await ask('Repita a senha: ', { hidden: true });
+const again = await ask('再次输入密码：', { hidden: true });
 if (again !== password) {
-  console.error('As senhas não são iguais. Nada foi alterado.');
+  console.error('两次输入的密码不一致，未做任何修改。');
   finish(1);
 }
 
@@ -85,9 +85,9 @@ redeDb.prepare('INSERT INTO auth_audit_log (id, event, email, ip, user_agent, de
   user.email,
   'local',
   'scripts/redefinir-senha.mjs',
-  `Senha redefinida no terminal; ${changes} sessão(ões) encerrada(s)`,
+  `已在终端重置密码；已结束 ${changes} 个会话`,
   now
 );
 
-console.log(`\n✅ Senha de ${user.email} alterada. Entre de novo com ela (no computador e no celular).`);
+console.log(`\n✅ ${user.email} 的密码已修改。请使用新密码重新登录（电脑和手机上都需要）。`);
 finish(0);

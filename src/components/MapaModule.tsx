@@ -5,9 +5,9 @@ import { ArrowRight, Building2, ChevronDown, MapPin, MapPinOff, Megaphone, Pause
 import { MapaVivo, type PontoMapa, type UnidadeMapa } from './MapaVivo';
 import { carregarRede } from '../lib/rede';
 
-const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-const num = (v: number) => v.toLocaleString('pt-BR');
-const PRECISAO: Record<string, string> = { endereco: 'endereço exato', rua: 'pela rua', manual: 'marcado à mão', cep: 'pelo CEP', cidade: 'centro da cidade', estado: 'pelo estado', ddd: 'pelo DDD' };
+const brl = (v: number) => v.toLocaleString('zh-CN', { style: 'currency', currency: 'CNY', maximumFractionDigits: 0 });
+const num = (v: number) => v.toLocaleString('zh-CN');
+const PRECISAO: Record<string, string> = { endereco: '精确地址', rua: '按街道', manual: '手动标注', cep: '按邮编', cidade: '城市中心', estado: '按州/省', ddd: '按区号' };
 const COR_ABERTO = '#f59e0b';
 const COR_FECHADO = '#16a34a';
 
@@ -24,7 +24,7 @@ type DadosMapa = { unidade: UnidadeInfo | null; clientes: ClienteMapa[]; porEsta
 async function pegar<T>(url: string): Promise<T> {
   const r = await fetch(url);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Não foi possível carregar o mapa.');
+  if (!r.ok) throw new Error(j.error || '无法加载地图。');
   return j as T;
 }
 
@@ -86,7 +86,7 @@ export function MapaDaUnidade({
     if (!rede) return dados?.clientes || [];
     return (dadosRede?.pontos || []).map((p) => ({
       id: p.id,
-      nome: p.fechado ? 'Cliente' : 'Em negociação', // nomes ficam dentro da unidade
+      nome: p.fechado ? '客户' : '商机中', // nomes ficam dentro da unidade
       etapa: '',
       fechado: p.fechado,
       valor: p.valor,
@@ -122,11 +122,11 @@ export function MapaDaUnidade({
         titulo: c.nome,
         linhas: [
           ...(c.endereco ? [c.endereco] : []),
-          [c.cidade, c.uf].filter(Boolean).join(' · ') + ` (${PRECISAO[c.precisao] || 'aproximado'})`,
-          c.fechado ? `Cliente${c.receita ? ` · ${brl(c.receita)}` : ''}` : `Em negociação${c.valor ? ` · ${brl(c.valor)}` : ''}`,
-          ...(c.campanha ? [`Campanha: ${c.campanha}`] : []),
-          ...(rede && c.unidadeId ? [`Unidade: ${nomeUnidade.get(c.unidadeId) || '—'}`] : []),
-          ...(c.atendente ? [`Com ${c.atendente}`] : []),
+          [c.cidade, c.uf].filter(Boolean).join(' · ') + `（${PRECISAO[c.precisao] || '约略位置'}）`,
+          c.fechado ? `客户${c.receita ? ` · ${brl(c.receita)}` : ''}` : `商机中${c.valor ? ` · ${brl(c.valor)}` : ''}`,
+          ...(c.campanha ? [`营销活动：${c.campanha}`] : []),
+          ...(rede && c.unidadeId ? [`门店：${nomeUnidade.get(c.unidadeId) || '—'}`] : []),
+          ...(c.atendente ? [`负责人：${c.atendente}`] : []),
         ],
       })),
     [visiveis, dados, rede, nomeUnidade]
@@ -165,7 +165,7 @@ export function MapaDaUnidade({
   }, [passeio]);
 
   if (erro) return <div className="rede-vazio">{erro}</div>;
-  if (!dados || (soRede && !dadosRede)) return <div className="ms ms-carregando">Carregando o mapa…</div>;
+  if (!dados || (soRede && !dadosRede)) return <div className="ms ms-carregando">加载地图中…</div>;
 
   const nClientes = todos.filter((c) => c.fechado).length;
   const contagem = { todos: todos.length, abertos: todos.length - nClientes, fechados: nClientes };
@@ -196,22 +196,22 @@ export function MapaDaUnidade({
         // A ficha só existe dentro da unidade: na visão da rede os nomes nem vêm para cá.
         onAbrirPonto={onAbrirCliente && !rede ? (p) => onAbrirCliente(p.id) : undefined}
       >
-        <div className="ms-barra" role="toolbar" aria-label="Filtros do mapa">
+        <div className="ms-barra" role="toolbar" aria-label="地图筛选">
           {toda && !soRede && (
-            <div className="ms-seg" role="radiogroup" aria-label="O que o mapa mostra">
+            <div className="ms-seg" role="radiogroup" aria-label="地图显示内容">
               <button type="button" role="radio" aria-checked={!rede} className={!rede ? 'is-on' : ''} onClick={() => trocarEscopo('unidade')}>
-                Esta unidade
+                此门店
               </button>
               <button type="button" role="radio" aria-checked={rede} className={rede ? 'is-on' : ''} onClick={() => trocarEscopo('rede')}>
-                Toda a rede
+                整个连锁网络
               </button>
             </div>
           )}
-          <div className="ms-seg" role="radiogroup" aria-label="Quem aparece">
+          <div className="ms-seg" role="radiogroup" aria-label="显示对象">
             {(['todos', 'abertos', 'fechados'] as const).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={so === k} className={so === k ? 'is-on' : ''} onClick={() => setSo(k)}>
                 {k !== 'todos' && <i style={{ background: k === 'abertos' ? COR_ABERTO : COR_FECHADO }} />}
-                {k === 'todos' ? 'Todos' : k === 'abertos' ? 'Negociando' : 'Clientes'}
+                {k === 'todos' ? '全部' : k === 'abertos' ? '商机中' : '客户'}
                 <b className="num">{num(contagem[k])}</b>
               </button>
             ))}
@@ -219,7 +219,7 @@ export function MapaDaUnidade({
           {rede && (
             <div className="ms-gaveta">
               <button type="button" className={`ms-botao ${aberto === 'unidades' || soUnidade ? 'is-on' : ''}`} aria-expanded={aberto === 'unidades'} onClick={() => setAberto(aberto === 'unidades' ? null : 'unidades')}>
-                <Building2 size={14} aria-hidden /> {unidadeFiltrada ? <span className="ms-botao-valor">{unidadeFiltrada.nome}</span> : `Unidades · ${unidadesRede.length}`} <ChevronDown size={13} aria-hidden />
+                <Building2 size={14} aria-hidden /> {unidadeFiltrada ? <span className="ms-botao-valor">{unidadeFiltrada.nome}</span> : `门店 · ${unidadesRede.length}`} <ChevronDown size={13} aria-hidden />
               </button>
               {aberto === 'unidades' && (
                 <PainelUnidades
@@ -241,13 +241,13 @@ export function MapaDaUnidade({
           )}
           <div className="ms-gaveta">
             <button type="button" className={`ms-botao ${aberto === 'cidades' ? 'is-on' : ''}`} aria-expanded={aberto === 'cidades'} onClick={() => setAberto(aberto === 'cidades' ? null : 'cidades')}>
-              <MapPin size={14} aria-hidden /> Cidades <ChevronDown size={13} aria-hidden />
+              <MapPin size={14} aria-hidden /> 城市 <ChevronDown size={13} aria-hidden />
             </button>
             {aberto === 'cidades' && <PainelCidades clientes={visiveis} onIr={(c) => setFocar({ lat: c.lat, lng: c.lng, zoom: 10.5, seq: Date.now() })} onFechar={() => setAberto(null)} />}
           </div>
           <div className="ms-gaveta">
             <button type="button" className={`ms-botao ${aberto === 'campanhas' || campanha ? 'is-on' : ''}`} aria-expanded={aberto === 'campanhas'} onClick={() => setAberto(aberto === 'campanhas' ? null : 'campanhas')}>
-              <Megaphone size={14} aria-hidden /> {campanha ? <span className="ms-botao-valor">{campanha}</span> : 'Campanhas'} <ChevronDown size={13} aria-hidden />
+              <Megaphone size={14} aria-hidden /> {campanha ? <span className="ms-botao-valor">{campanha}</span> : '营销活动'} <ChevronDown size={13} aria-hidden />
             </button>
             {aberto === 'campanhas' && <PainelCampanhas clientes={soUnidade ? todos.filter((c) => c.unidadeId === soUnidade) : todos} atual={campanha} onEscolher={escolher} onFechar={() => setAberto(null)} />}
           </div>
@@ -259,18 +259,18 @@ export function MapaDaUnidade({
                 setSoUnidade(null);
                 escolher(null);
               }}
-              aria-label="Limpar filtros"
+              aria-label="清除筛选"
             >
-              <X size={13} /> limpar
+              <X size={13} /> 清除
             </button>
           )}
           <span className="ms-barra-fim">
             {rede && roteiro.length > 1 && (
-              <button type="button" className={`ms-botao ${passeio !== null ? 'is-on' : ''}`} onClick={() => setPasseio(passeio === null ? 0 : null)} title="A câmera visita cada unidade">
-                {passeio === null ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />} {passeio === null ? 'Passeio' : 'Parar'}
+              <button type="button" className={`ms-botao ${passeio !== null ? 'is-on' : ''}`} onClick={() => setPasseio(passeio === null ? 0 : null)} title="镜头依次访问每个门店">
+                {passeio === null ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />} {passeio === null ? '巡览' : '停止'}
               </button>
             )}
-            <button type="button" className="ms-botao ms-so-icone" onClick={carregar} aria-label="Atualizar o mapa" title="Atualiza sozinho a cada 30 segundos">
+            <button type="button" className="ms-botao ms-so-icone" onClick={carregar} aria-label="刷新地图" title="每 30 秒自动刷新">
               <RefreshCw size={14} />
             </button>
           </span>
@@ -288,31 +288,31 @@ export function MapaDaUnidade({
             </div>
             <dl>
               <div>
-                <dt>Já fechado</dt>
+                <dt>已成交</dt>
                 <dd className="num">{brl(porUnidade.get(daVez.id)?.fechado || 0)}</dd>
               </div>
               <div>
-                <dt>Clientes</dt>
+                <dt>客户</dt>
                 <dd className="num">{num(porUnidade.get(daVez.id)?.clientes || 0)}</dd>
               </div>
               <div>
-                <dt>Negociando</dt>
+                <dt>商机中</dt>
                 <dd className="num">{num(porUnidade.get(daVez.id)?.negociando || 0)}</dd>
               </div>
               <div>
-                <dt>Na mesa</dt>
+                <dt>在谈</dt>
                 <dd className="num">{brl(porUnidade.get(daVez.id)?.aberto || 0)}</dd>
               </div>
             </dl>
             <button type="button" className="ms-passeio-entrar" onClick={() => entrarEm(daVez.id)}>
-              Entrar <ArrowRight size={14} />
+              进入 <ArrowRight size={14} />
             </button>
           </div>
         )}
 
         {!rede && dados.semLocal > 0 && (
           <p className="ms-nota">
-            <MapPinOff size={12} aria-hidden /> {plural(dados.semLocal, 'contato sem local', 'contatos sem local')}
+            <MapPinOff size={12} aria-hidden /> {plural(dados.semLocal, '位联系人无位置信息', '位联系人无位置信息')}
           </p>
         )}
 
@@ -345,13 +345,13 @@ function PainelUnidades({
   const lista = [...unidades].sort((a, b) => f(b.id) - f(a.id)).filter((u) => !q || semAcento(`${u.nome} ${u.empresa} ${u.cidade || ''}`).includes(semAcento(q)));
   const max = Math.max(1, ...unidades.map((u) => f(u.id)));
   return (
-    <div className="ms-pop is-largo" ref={ref} role="dialog" aria-label="Unidades">
-      <Busca valor={q} aoMudar={setQ} placeholder={`Buscar entre ${unidades.length} unidades`} />
+    <div className="ms-pop is-largo" ref={ref} role="dialog" aria-label="门店">
+      <Busca valor={q} aoMudar={setQ} placeholder={`在 ${unidades.length} 个门店中搜索`} />
       <ul className="ms-lista">
         {atual && (
           <li>
             <button type="button" className="ms-lista-todas" onClick={() => onVer(null)}>
-              <span className="ms-lista-nome">Todas as unidades</span>
+              <span className="ms-lista-nome">全部门店</span>
             </button>
           </li>
         )}
@@ -363,14 +363,14 @@ function PainelUnidades({
               </span>
               <span className="ms-lista-n num">{brl(f(u.id))}</span>
               <span className="ms-lista-sub">
-                {[u.empresa, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ')} · {num(numeros.get(u.id)?.clientes || 0)} clientes
-                {u.id === aberta ? ' · aberta agora' : ''}
+                {[u.empresa, [u.cidade, u.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ')} · {num(numeros.get(u.id)?.clientes || 0)} 个客户
+                {u.id === aberta ? ' · 当前已打开' : ''}
               </span>
               <span className="ms-lista-barra" aria-hidden>
                 <span style={{ width: `${(f(u.id) / max) * 100}%`, background: u.cor }} />
               </span>
             </button>
-            <button type="button" className="ms-unidade-entrar" onClick={() => onEntrar(u.id)} aria-label={`Entrar em ${u.nome}`} title="Entrar na operação desta unidade">
+            <button type="button" className="ms-unidade-entrar" onClick={() => onEntrar(u.id)} aria-label={`进入 ${u.nome}`} title="进入此门店的运营">
               <ArrowRight size={14} />
             </button>
           </li>
@@ -433,12 +433,12 @@ function Busca({ valor, aoMudar, placeholder }: { valor: string; aoMudar: (v: st
 function PainelCidades({ clientes, onIr, onFechar }: { clientes: ClienteMapa[]; onIr: (g: Grupo) => void; onFechar: () => void }) {
   const ref = useFecharFora(onFechar);
   const [q, setQ] = useState('');
-  const grupos = useMemo(() => agrupar(clientes, (c) => (c.cidade ? `${c.cidade}/${c.uf}` : c.uf ? `${c.uf} · sem cidade` : null)), [clientes]);
+  const grupos = useMemo(() => agrupar(clientes, (c) => (c.cidade ? `${c.cidade}/${c.uf}` : c.uf ? `${c.uf} · 无城市` : null)), [clientes]);
   const achados = q ? grupos.filter((g) => semAcento(g.nome).includes(semAcento(q))) : grupos;
   const max = Math.max(1, ...grupos.map((g) => g.n));
   return (
-    <div className="ms-pop" ref={ref} role="dialog" aria-label="Cidades">
-      <Busca valor={q} aoMudar={setQ} placeholder={`Buscar entre ${num(grupos.length)} cidades`} />
+    <div className="ms-pop" ref={ref} role="dialog" aria-label="城市">
+      <Busca valor={q} aoMudar={setQ} placeholder={`在 ${num(grupos.length)} 个城市中搜索`} />
       <ul className="ms-lista">
         {achados.slice(0, LIMITE).map((g) => (
           <li key={g.nome}>
@@ -454,8 +454,8 @@ function PainelCidades({ clientes, onIr, onFechar }: { clientes: ClienteMapa[]; 
           </li>
         ))}
       </ul>
-      {achados.length === 0 && <p className="ms-pop-vazio">Nenhuma cidade com esse nome.</p>}
-      {achados.length > LIMITE && <p className="ms-pop-mais">Mais {num(achados.length - LIMITE)}. Refine a busca.</p>}
+      {achados.length === 0 && <p className="ms-pop-vazio">未找到该名称的城市。</p>}
+      {achados.length > LIMITE && <p className="ms-pop-mais">还有 {num(achados.length - LIMITE)} 个。请缩小搜索范围。</p>}
     </div>
   );
 }
@@ -481,33 +481,33 @@ function PainelCampanhas({ clientes, atual, onEscolher, onFechar }: { clientes: 
   };
   if (!grupos.length)
     return (
-      <div className="ms-pop" ref={ref} role="dialog" aria-label="Campanhas">
-        <p className="ms-pop-vazio">Nenhum cliente veio de campanha marcada ainda. Quando o contato chega com UTM ou tag de campanha, ele aparece aqui.</p>
+      <div className="ms-pop" ref={ref} role="dialog" aria-label="营销活动">
+        <p className="ms-pop-vazio">尚无客户来自已标记的营销活动。当联系人带有 UTM 或营销活动标签时，会显示在此处。</p>
       </div>
     );
   return (
-    <div className="ms-pop is-largo" ref={ref} role="dialog" aria-label="Campanhas">
-      <Busca valor={q} aoMudar={setQ} placeholder={`Buscar em ${num(grupos.length)} campanhas ou por cidade`} />
+    <div className="ms-pop is-largo" ref={ref} role="dialog" aria-label="营销活动">
+      <Busca valor={q} aoMudar={setQ} placeholder={`在 ${num(grupos.length)} 个营销活动中搜索，或按城市搜索`} />
       <div className="ms-pop-filtros">
-        <select value={uf} onChange={(e) => setUf(e.target.value)} aria-label="Estado">
-          <option value="">Brasil inteiro</option>
+        <select value={uf} onChange={(e) => setUf(e.target.value)} aria-label="州/省">
+          <option value="">全国</option>
           {ufs.map((x) => (
             <option key={x} value={x}>
               {x}
             </option>
           ))}
         </select>
-        <select value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)} aria-label="Ordenar">
-          <option value="clientes">Mais clientes</option>
-          <option value="conversao">Mais conversão</option>
-          <option value="valor">Mais R$</option>
+        <select value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)} aria-label="排序">
+          <option value="clientes">客户最多</option>
+          <option value="conversao">转化最高</option>
+          <option value="valor">金额最高</option>
         </select>
       </div>
       <ul className="ms-lista">
         {atual && (
           <li>
             <button type="button" className="ms-lista-todas" onClick={() => onEscolher(null)}>
-              <span className="ms-lista-nome">Todas as campanhas</span>
+              <span className="ms-lista-nome">全部营销活动</span>
             </button>
           </li>
         )}
@@ -517,19 +517,19 @@ function PainelCampanhas({ clientes, atual, onEscolher, onFechar }: { clientes: 
               <span className="ms-lista-nome">{g.nome}</span>
               <span className="ms-lista-n num">{num(g.n)}</span>
               <span className="ms-lista-sub">
-                {alcance(g)} · {Math.round((g.fechados / g.n) * 100)}% fechou
+                {alcance(g)} · {Math.round((g.fechados / g.n) * 100)}% 成交
               </span>
             </button>
           </li>
         ))}
       </ul>
-      {achados.length === 0 && <p className="ms-pop-vazio">Nenhuma campanha com esse filtro.</p>}
-      {achados.length > LIMITE && <p className="ms-pop-mais">Mais {num(achados.length - LIMITE)}. Refine a busca.</p>}
+      {achados.length === 0 && <p className="ms-pop-vazio">没有符合该筛选的营销活动。</p>}
+      {achados.length > LIMITE && <p className="ms-pop-mais">还有 {num(achados.length - LIMITE)} 个。请缩小搜索范围。</p>}
     </div>
   );
 }
 
-const plural = (n: number, um: string, varios: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
+const plural = (n: number, um: string, varios: string) => `${n.toLocaleString('zh-CN')} ${n === 1 ? um : varios}`;
 
 /** A unidade ainda não tem endereço: sem ele não existe empresa no mapa para entrar. */
 function ColocarNoMapa({ unidade, onPronto }: { unidade: UnidadeInfo; onPronto: () => void }) {
@@ -563,7 +563,7 @@ function ColocarNoMapa({ unidade, onPronto }: { unidade: UnidadeInfo; onPronto: 
         body: JSON.stringify({ cep: achado.cep, endereco: achado.endereco, cidade: achado.cidade, uf: achado.uf, lat: achado.lat, lng: achado.lng, raioKm: unidade.raioKm || 15 }),
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'Não deu para salvar o endereço.');
+      if (!r.ok) throw new Error(j.error || '无法保存地址。');
       await carregarRede().catch(() => {});
       onPronto();
     } catch (e) {
@@ -584,13 +584,13 @@ function ColocarNoMapa({ unidade, onPronto }: { unidade: UnidadeInfo; onPronto: 
       <span className="ms-colocar-pino" aria-hidden>
         <MapPin size={22} />
       </span>
-      <h3>Onde fica a {unidade.empresa || unidade.nome}?</h3>
-      <p>Coloque o CEP e a sua empresa aparece aqui no mapa, com os clientes ao redor. Daí é só clicar nela para entrar na operação.</p>
+      <h3>{unidade.empresa || unidade.nome} 在哪里？</h3>
+      <p>填写邮编后，您的企业就会显示在地图上，并展示周边客户。之后点击地图上的企业即可进入运营。</p>
       <div className="ms-colocar-linha">
         <input
           inputMode="numeric"
           autoComplete="postal-code"
-          aria-label="CEP da empresa"
+          aria-label="企业邮编"
           placeholder="00000-000"
           value={mascara}
           onChange={(e) => {
@@ -601,7 +601,7 @@ function ColocarNoMapa({ unidade, onPronto }: { unidade: UnidadeInfo; onPronto: 
           }}
         />
         <button type="submit" disabled={estado !== 'livre' || (!achado && digitos.length !== 8)}>
-          {estado === 'buscando' ? 'Procurando…' : estado === 'salvando' ? 'Colocando…' : achado ? 'Colocar no mapa' : 'Procurar'}
+          {estado === 'buscando' ? '搜索中…' : estado === 'salvando' ? '放置中…' : achado ? '放到地图上' : '搜索'}
         </button>
       </div>
       {achado && (

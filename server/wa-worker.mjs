@@ -41,7 +41,7 @@ function lembrarEnviada(r) {
 /** Digita (ou grava) por um tempo proporcional à mensagem antes de mandar, como uma pessoa. */
 function enviarComoGente(jid, conteudo, tamanho = 0, presenca = 'composing') {
   return enfileirar(jid, async () => {
-    if (!sock || !conectado) throw new Error('WhatsApp não conectado.');
+    if (!sock || !conectado) throw new Error('WhatsApp 未连接。');
     if (tamanho >= 0) {
       try {
         await sock.presenceSubscribe(jid);
@@ -79,7 +79,7 @@ async function conectar() {
     if (connection === 'open') {
       conectado = true;
       tentativas = 0;
-      avisar({ tipo: 'status', status: 'connected', usuario: { id: sock?.user?.id || '', name: sock?.user?.name || 'WhatsApp conectado' } });
+      avisar({ tipo: 'status', status: 'connected', usuario: { id: sock?.user?.id || '', name: sock?.user?.name || 'WhatsApp 已连接' } });
     }
     if (connection === 'close') {
       conectado = false;
@@ -88,14 +88,14 @@ async function conectar() {
       if (saindo) return;
       // Sessão encerrada no celular (ou número bloqueado): não adianta tentar de novo.
       if (code === DisconnectReason.loggedOut || code === 403) {
-        avisar({ tipo: 'status', status: 'disconnected', saiu: true, codigo: code, erro: code === 403 ? 'O WhatsApp recusou este número (código 403).' : 'A sessão foi encerrada no celular. Conecte de novo para gerar outro QR.' });
+        avisar({ tipo: 'status', status: 'disconnected', saiu: true, codigo: code, erro: code === 403 ? 'WhatsApp 拒绝了这个号码（代码 403）。' : '会话已在手机上结束。请重新连接以生成新的二维码。' });
         setTimeout(() => process.exit(0), 50);
         return;
       }
       // 515 (restartRequired) é normal logo depois de ler o QR.
       tentativas += 1;
       const espera = code === DisconnectReason.restartRequired ? 500 : Math.min(30_000, 1000 * 2 ** Math.min(tentativas, 5));
-      avisar({ tipo: 'status', status: 'connecting', erro: code === DisconnectReason.restartRequired ? null : `Conexão interrompida (código ${code || 'desconhecido'}). Reconectando…` });
+      avisar({ tipo: 'status', status: 'connecting', erro: code === DisconnectReason.restartRequired ? null : `连接已中断（代码 ${code || '未知'}），正在重新连接…` });
       setTimeout(() => conectar().catch(falhou), espera);
     }
   });

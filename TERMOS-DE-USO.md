@@ -1,65 +1,65 @@
-# Termos de Uso do ZapFlow OS
+# ZapFlow OS 使用条款
 
-Última atualização: 2 de dezembro de 2026
+最后更新：2026年12月2日
 
-O ZapFlow OS é um CRM para WhatsApp de código aberto, distribuído sob a [licença MIT](./LICENSE). Ele roda na sua máquina ou no seu servidor. Ao instalar ou usar o ZapFlow, você concorda com estes termos.
+ZapFlow OS 是一款开源的 WhatsApp CRM，基于 [MIT 许可证](./LICENSE) 分发。它运行在你自己的机器或服务器上。安装或使用 ZapFlow 即表示你同意本条款。
 
-## 1. O que o ZapFlow é
+## 1. ZapFlow 是什么
 
-- Um software que **você** instala e opera. O autor não hospeda a sua instalação, não tem acesso ao seu banco de dados e não recebe as suas conversas, contatos ou chaves.
-- É fornecido **"no estado em que se encontra"**, sem garantia de funcionamento contínuo, de resultado comercial ou de adequação a um uso específico (veja a licença MIT).
+- 一款由**你**安装并运营的软件。作者不托管你的安装实例，无法访问你的数据库，也不会收到你的对话、联系人或密钥。
+- 按**“现状”**提供，不保证持续运行、商业成果或适用于特定用途（详见 MIT 许可证）。
 
-## 2. Quem responde pelo quê
+## 2. 各方责任
 
-Você, como quem instala e opera o ZapFlow, é o responsável por:
+作为 ZapFlow 的安装者和运营者，你需要对以下事项负责：
 
-- **Dados dos seus clientes.** Pela LGPD (Lei 13.709/2018) você é o *controlador* dos dados pessoais que guardar no ZapFlow: nome, telefone, conversas, áudios, fotos e histórico. Cabe a você ter base legal para tratá-los, atender pedidos de acesso e exclusão e protegê-los.
-- **Segurança da instalação.** Senha forte, backup da pasta `data/`, servidor atualizado e não expor a instalação sem HTTPS. A pasta `data/` guarda a sessão do WhatsApp, o banco e a chave de criptografia: não a publique.
-- **Credenciais de terceiros.** Chaves de IA, Meta, Google, Pix e outras são suas e ficam sob a sua guarda.
+- **你的客户数据。** 根据《个人信息保护法》（Lei 13.709/2018），你是存储在 ZapFlow 中的个人数据的*控制者*：包括姓名、电话、对话、语音、照片和历史记录。你需要确保处理这些数据具有合法依据，响应访问和删除请求，并妥善保护它们。
+- **安装安全。** 使用强密码、备份 `data/` 文件夹、保持服务器更新，并且不要在未启用 HTTPS 的情况下对外暴露安装实例。`data/` 文件夹保存着 WhatsApp 会话、数据库和加密密钥：切勿公开。
+- **第三方凭证。** AI、Meta、Google、Pix 等密钥归你所有，由你保管。
 
 ## 3. WhatsApp
 
-- **Baileys (QR Code) não é oficial.** Ele imita o WhatsApp Web e não tem aval da Meta. O número pode ser **restringido ou banido** pelo WhatsApp, principalmente com disparo em massa, automação agressiva ou mensagens para quem não pediu. Você assume esse risco ao usar o QR.
-- **API oficial (WhatsApp Cloud API).** Ao usá-la, você também se sujeita aos [Termos do WhatsApp Business](https://www.whatsapp.com/legal/business-terms) e à [Política do WhatsApp Business](https://business.whatsapp.com/policy), incluindo opt-in do cliente e regras de modelos de mensagem.
-- **Respostas automáticas** são configuradas por você. O conteúdo enviado em seu nome é de sua responsabilidade.
+- **Baileys（二维码）并非官方方式。** 它模拟 WhatsApp Web，未获得 Meta 认可。号码可能被 WhatsApp **限制或封禁**，尤其是在群发、激进自动化或向未主动联系的人发送消息时。使用二维码即表示你自行承担该风险。
+- **官方 API（WhatsApp Cloud API）。** 使用时，你同样受 [WhatsApp Business 服务条款](https://www.whatsapp.com/legal/business-terms) 和 [WhatsApp Business 政策](https://business.whatsapp.com/policy) 约束，包括客户 opt-in 和消息模板规则。
+- **自动回复**由你自行配置。以你的名义发送的内容由你负责。
 
-## 4. Uso proibido
+## 4. 禁止用途
 
-Não use o ZapFlow para:
+不得将 ZapFlow 用于：
 
-- spam, disparo para listas compradas ou contatos sem consentimento;
-- golpe, phishing, falsa identidade ou cobrança indevida;
-- conteúdo ilegal, discriminatório, de ódio ou que viole direitos de terceiros;
-- coleta ou venda de dados pessoais sem base legal;
-- qualquer atividade que viole a lei brasileira ou os termos das plataformas integradas.
+- 垃圾信息、向购买的名单或未经同意的联系人群发；
+- 诈骗、网络钓鱼、冒用身份或不当收费；
+- 违法、歧视、仇恨或侵犯第三方权益的内容；
+- 在没有合法依据的情况下收集或出售个人数据；
+- 任何违反巴西法律或所集成平台条款的活动。
 
-## 5. Inteligência artificial (BYOK)
+## 5. 人工智能（BYOK）
 
-- O ZapFlow usa a **sua própria chave** do provedor de IA (Claude, OpenAI, Gemini, Grok, DeepSeek, OpenRouter ou Ollama local).
-- Quando a IA está ligada, o texto das conversas necessário para gerar a resposta é **enviado ao provedor escolhido**, sob os termos e a política de privacidade dele.
-- O custo de uso da IA é cobrado pelo provedor diretamente a você.
-- Respostas de IA podem conter erros. Revise o que for sensível: preço, prazo, saúde, jurídico e financeiro.
+- ZapFlow 使用**你自己的密钥**调用 AI 服务商（Claude、OpenAI、Gemini、Grok、DeepSeek、OpenRouter 或本地 Ollama）。
+- 开启 AI 时，生成回复所需的对话文本会被**发送给你选择的服务商**，适用其条款和隐私政策。
+- AI 使用费用由服务商直接向你收取。
+- AI 回复可能包含错误。请对敏感内容进行复核：价格、期限、健康、法律和财务相关事项。
 
-## 6. Pagamentos e Pix
+## 6. 付款与 Pix
 
-O ZapFlow gera cobranças Pix com a chave que você informar. Ele **não** processa, intermedeia nem guarda dinheiro, e não confirma pagamentos sozinho. Confira sempre no seu banco.
+ZapFlow 使用你提供的密钥生成 Pix 收款。它**不**处理、不中介、也不保管资金，并且不会自行确认付款。请始终在银行端核实。
 
-## 7. Integrações de terceiros
+## 7. 第三方集成
 
-Google Agenda/Meet, Meta, provedores de IA e APIs públicas têm termos próprios, podem mudar ou sair do ar sem aviso, e não são controlados pelo autor do ZapFlow.
+Google 日历/Meet、Meta、AI 服务商和公共 API 有各自的条款，可能在不通知的情况下变更或停止服务，且不受 ZapFlow 作者控制。
 
-## 8. Limitação de responsabilidade
+## 8. 责任限制
 
-Na extensão permitida pela lei, o autor e os contribuidores **não respondem** por perdas de dados, bloqueio de números, multas, lucros cessantes, custos de API ou qualquer dano decorrente do uso ou da impossibilidade de uso do ZapFlow.
+在法律允许的范围内，作者和贡献者**不对**数据丢失、号码被封、罚款、利润损失、API 费用或因使用或无法使用 ZapFlow 造成的任何损害承担责任。
 
-## 9. Mudanças
+## 9. 变更
 
-Estes termos podem ser atualizados junto com o projeto. A versão em vigor é a deste arquivo no repositório.
+本条款可能随项目一同更新。生效版本以仓库中的本文件为准。
 
-## 10. Contato
+## 10. 联系方式
 
-Dúvidas: [@mongarde no X](https://x.com/mongarde) ou no [grupo do WhatsApp](https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV).
+如有疑问：通过 X 联系 [@mongarde](https://x.com/mongarde)，或加入 [WhatsApp 群组](https://chat.whatsapp.com/Ls9XNiIPoM0LmLYgsHRfPV)。
 
 ---
 
-*Este texto é um modelo para projetos de código aberto e não substitui orientação jurídica. Se você vai operar o ZapFlow comercialmente com dados de clientes, consulte um advogado.*
+*本文本为开源项目的模板，不构成法律意见。如果你打算将 ZapFlow 用于商业运营并处理客户数据，请咨询律师。*

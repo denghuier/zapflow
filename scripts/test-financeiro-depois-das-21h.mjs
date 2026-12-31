@@ -5,11 +5,10 @@
 import assert from 'node:assert/strict';
 import { localDay, operationTimezone } from '../server/db.mjs';
 
-assert.equal(operationTimezone(), 'America/Sao_Paulo');
-// 21h14 de 04/12 em Brasília = 00h14 de 05/12 em UTC.
-assert.equal(localDay('2026-12-05T00:14:00.000Z'), '2026-12-04', 'pedido das 21h14 é de hoje, não de amanhã');
-assert.equal(localDay('2026-12-05T02:59:59.999Z'), '2026-12-04');
-assert.equal(localDay('2026-12-05T03:00:00.000Z'), '2026-12-05', 'meia-noite em Brasília vira o dia');
+assert.equal(operationTimezone(), 'Asia/Shanghai');
+// 上海时区（UTC+8）：UTC 16:00 恰好是上海次日零点。
+assert.equal(localDay('2026-12-04T15:59:59.999Z'), '2026-12-04', '上海 23:59:59 仍是当天');
+assert.equal(localDay('2026-12-04T16:00:00.000Z'), '2026-12-05', '上海零点翻日');
 // Data que já vem pronta não é convertida de novo (senão voltaria um dia).
 assert.equal(localDay('2026-12-04'), '2026-12-04');
 assert.equal(localDay('2026-01-01'), '2026-01-01');

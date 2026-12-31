@@ -76,20 +76,20 @@ type GenerateDraft = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  draft: 'Rascunho',
-  sent: 'Enviado',
-  accepted: 'Aceito',
-  rejected: 'Recusado',
+  draft: '草稿',
+  sent: '已发送',
+  accepted: '已接受',
+  rejected: '已拒绝',
 };
 
 const DOC_TYPE_META: Record<DocType, { label: string; plural: string; icon: React.ReactNode }> = {
-  proposta: { label: 'Proposta', plural: 'Propostas', icon: <FileText size={14} /> },
-  contrato: { label: 'Contrato', plural: 'Contratos', icon: <FileCheck2 size={14} /> },
-  aviso: { label: 'Aviso', plural: 'Avisos', icon: <Bell size={14} /> },
+  proposta: { label: '提案', plural: '提案', icon: <FileText size={14} /> },
+  contrato: { label: '合同', plural: '合同', icon: <FileCheck2 size={14} /> },
+  aviso: { label: '通知', plural: '通知', icon: <Bell size={14} /> },
 };
 
-const money = (value: number) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const date = (value: string) => new Date(value).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+const money = (value: number) => Number(value || 0).toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' });
+const date = (value: string) => new Date(value).toLocaleDateString('zh-CN', { day: '2-digit', month: 'short', year: 'numeric' });
 const initials = (name: string) => {
   const parts = String(name || 'CL').trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || 'C') + (parts[1]?.[0] || parts[0]?.[1] || 'L')).toUpperCase();
@@ -173,8 +173,8 @@ export function ProposalsModule({
         const dt: DocType = p.doc_type || 'proposta';
         if (typeFilter !== 'all' && dt !== typeFilter) return false;
         if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-        const q = search.trim().toLocaleLowerCase('pt-BR');
-        return !q || `${p.title} ${p.contact_name || ''} ${p.content_md}`.toLocaleLowerCase('pt-BR').includes(q);
+        const q = search.trim().toLocaleLowerCase('zh-CN');
+        return !q || `${p.title} ${p.contact_name || ''} ${p.content_md}`.toLocaleLowerCase('zh-CN').includes(q);
       }),
     [proposals, typeFilter, statusFilter, search]
   );
@@ -228,7 +228,7 @@ export function ProposalsModule({
           }),
         });
         const out = await response.json();
-        if (!response.ok || !out.ok) throw new Error(out.error || 'Não foi possível gerar o documento.');
+        if (!response.ok || !out.ok) throw new Error(out.error || '生成文档失败。');
         setOpenedId(out.proposal.id);
         setPreviewMode('a4');
         setSection('docs');
@@ -251,14 +251,14 @@ export function ProposalsModule({
         }),
       });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível salvar.');
+      if (!response.ok) throw new Error(out.error || '保存失败。');
       setOpenedId(out.proposal.id);
       setPreviewMode('a4');
       setSection('docs');
       setDraft(null);
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar.');
+      setError(err instanceof Error ? err.message : '保存失败。');
     } finally {
       setBusy(false);
     }
@@ -288,13 +288,13 @@ export function ProposalsModule({
         }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao importar arquivo.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '导入文件失败。');
       setImportDrawer(false);
       setImportForm({ doc_type: 'proposta', name: '', setDefault: true, file: null });
       await loadTemplates();
       setEditingTemplate(out.template);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível importar o modelo.');
+      setError(err instanceof Error ? err.message : '导入模板失败。');
     } finally {
       setBusy(false);
     }
@@ -308,18 +308,18 @@ export function ProposalsModule({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           doc_type,
-          name: `Novo modelo · ${DOC_TYPE_META[doc_type].label}`,
-          description: 'Modelo personalizado no Editor A4.',
-          body_html: `<h2>{{proposta.titulo}}</h2><p>Destinatário: <strong>{{cliente.nome}}</strong></p><div>{{ia.escopo}}</div>`,
+          name: `新模板 · ${DOC_TYPE_META[doc_type].label}`,
+          description: '在 A4 编辑器中自定义的模板。',
+          body_html: `<h2>{{proposta.titulo}}</h2><p>收件人：<strong>{{cliente.nome}}</strong></p><div>{{ia.escopo}}</div>`,
           is_default: false,
         }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Erro ao criar modelo.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '创建模板失败。');
       await loadTemplates();
       setEditingTemplate(out.template);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao criar modelo.');
+      setError(err instanceof Error ? err.message : '创建模板失败。');
     } finally {
       setBusy(false);
     }
@@ -350,9 +350,9 @@ export function ProposalsModule({
         body: JSON.stringify({ status: next }),
       });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível alterar o estado.');
+      if (!response.ok) throw new Error(out.error || '无法更改状态。');
       await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao atualizar.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : '更新失败。'); }
     finally { setBusy(false); }
   };
 
@@ -362,10 +362,10 @@ export function ProposalsModule({
     try {
       const response = await fetch(`/api/proposals/${sendProposal.id}/send`, { method: 'POST' });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível enviar.');
+      if (!response.ok) throw new Error(out.error || '发送失败。');
       setSendId(null);
       await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha no envio.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : '发送失败。'); }
     finally { setBusy(false); }
   };
 
@@ -391,10 +391,10 @@ export function ProposalsModule({
     try {
       const response = await fetch(`/api/proposals/${item.id}/duplicate`, { method: 'POST' });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível duplicar.');
+      if (!response.ok) throw new Error(out.error || '复制失败。');
       setOpenedId(out.proposal.id);
       await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao duplicar.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : '复制失败。'); }
     finally { setBusy(false); }
   };
 
@@ -408,11 +408,11 @@ export function ProposalsModule({
     try {
       const response = await fetch(`/api/proposals/${item.id}`, { method: 'DELETE' });
       const out = await response.json();
-      if (!response.ok) throw new Error(out.error || 'Não foi possível excluir.');
+      if (!response.ok) throw new Error(out.error || '删除失败。');
       setConfirmDeleteId(null);
       if (openedId === item.id) setOpenedId(null);
       await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao excluir.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : '删除失败。'); }
     finally { setBusy(false); }
   };
 
@@ -421,7 +421,7 @@ export function ProposalsModule({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } else {
-      setError('Não foi possível copiar.');
+      setError('复制失败。');
     }
   };
 
@@ -432,7 +432,7 @@ export function ProposalsModule({
     const fakeProp: ProposalItem = {
       id: editingTemplate.id,
       contact_id: contacts[0]?.id || '',
-      contact_name: contacts[0]?.name || 'Cliente Exemplo',
+      contact_name: contacts[0]?.name || '示例客户',
       doc_type: editingTemplate.doc_type,
       title: editingTemplate.name,
       amount: 1990,
@@ -453,17 +453,17 @@ export function ProposalsModule({
         <div className="proposal-studio-bar">
           <div className="proposal-studio-left">
             <button type="button" className="btn" onClick={() => setEditingTemplate(null)}>
-              <ArrowLeft size={15} /> Voltar aos modelos
+              <ArrowLeft size={15} /> 返回模板
             </button>
             <div className="proposal-studio-title">
               <div className="proposal-detail-badges">
                 <span className={`doc-type-badge ${editingTemplate.doc_type}`}>
-                  {DOC_TYPE_META[editingTemplate.doc_type].icon} Modelo · {DOC_TYPE_META[editingTemplate.doc_type].label}
+                  {DOC_TYPE_META[editingTemplate.doc_type].icon} 模板 · {DOC_TYPE_META[editingTemplate.doc_type].label}
                 </span>
-                {editingTemplate.is_default ? <span className="selo selo-ok"><Star size={11} /> Guia padrão da IA</span> : null}
+                {editingTemplate.is_default ? <span className="selo selo-ok"><Star size={11} /> AI 默认模板</span> : null}
               </div>
               <h2>{editingTemplate.name}</h2>
-              <p>Edite o cabeçalho, corpo, rodapé e variáveis. A IA usa esta estrutura para gerar documentos em segundos.</p>
+              <p>编辑页眉、正文、页脚和变量。AI 会使用此结构在数秒内生成文档。</p>
             </div>
           </div>
           <div className="proposal-studio-right">
@@ -476,7 +476,7 @@ export function ProposalsModule({
                   setEditingTemplate((prev) => (prev ? { ...prev, is_default: 1 } : prev));
                 }}
               >
-                <Star size={14} /> Definir como padrão
+                <Star size={14} /> 设为默认
               </button>
             )}
           </div>
@@ -516,7 +516,7 @@ export function ProposalsModule({
         <div className="proposal-studio-bar">
           <div className="proposal-studio-left">
             <button type="button" className="btn" onClick={() => setOpenedId(null)}>
-              <ArrowLeft size={15} /> Voltar
+              <ArrowLeft size={15} /> 返回
             </button>
             <div className="proposal-studio-title">
               <div className="proposal-detail-badges">
@@ -526,9 +526,9 @@ export function ProposalsModule({
               </div>
               <h2>{opened.title}</h2>
               <p>
-                Para{' '}
+                致{' '}
                 <button type="button" className="proposal-inline-link" onClick={() => openContact(opened.contact_id)}>
-                  {contact?.name || opened.contact_name || 'Cliente'} <ArrowRight size={12} />
+                  {contact?.name || opened.contact_name || '客户'} <ArrowRight size={12} />
                 </button>
                 {contact?.phone && <span className="mono"> · {contact.phone}</span>}
                 <span> · {date(opened.created_at)}</span>
@@ -537,12 +537,12 @@ export function ProposalsModule({
           </div>
 
           <div className="proposal-studio-right">
-            <div className="proposal-view-toggle" role="tablist" aria-label="Modo de visualização">
+            <div className="proposal-view-toggle" role="tablist" aria-label="预览模式">
               <button type="button" role="tab" aria-selected={previewMode === 'a4'} className={previewMode === 'a4' ? 'active' : ''} onClick={() => setPreviewMode('a4')}>
-                <FileText size={14} /> Folha A4
+                <FileText size={14} /> A4 纸张
               </button>
               <button type="button" role="tab" aria-selected={previewMode === 'document'} className={previewMode === 'document' ? 'active' : ''} onClick={() => setPreviewMode('document')}>
-                <Eye size={14} /> Texto
+                <Eye size={14} /> 文本
               </button>
               <button type="button" role="tab" aria-selected={previewMode === 'whatsapp'} className={previewMode === 'whatsapp' ? 'active' : ''} onClick={() => setPreviewMode('whatsapp')}>
                 <MessageSquare size={14} /> WhatsApp
@@ -550,29 +550,29 @@ export function ProposalsModule({
             </div>
 
             {opened.status === 'draft' && (
-              <button type="button" className="btn btn-acao" disabled={!whatsappConnected} title={whatsappConnected ? '' : 'Conecte o WhatsApp antes de enviar'} onClick={() => setSendId(opened.id)}>
-                <Send size={15} /> Enviar
+              <button type="button" className="btn btn-acao" disabled={!whatsappConnected} title={whatsappConnected ? '' : '发送前请先连接 WhatsApp'} onClick={() => setSendId(opened.id)}>
+                <Send size={15} /> 发送
               </button>
             )}
-            {opened.status === 'draft' && <button type="button" className="btn" onClick={() => startEdit(opened)}>Editar</button>}
+            {opened.status === 'draft' && <button type="button" className="btn" onClick={() => startEdit(opened)}>编辑</button>}
             {opened.status === 'sent' && (
               <>
-                <button type="button" className="btn btn-acao" disabled={busy} onClick={() => (dt === 'aviso' ? changeStatus('accepted') : setAceiteAberto(true))}><Check size={15} /> Aceito</button>
-                <button type="button" className="btn" disabled={busy} onClick={() => changeStatus('rejected')}>Recusado</button>
+                <button type="button" className="btn btn-acao" disabled={busy} onClick={() => (dt === 'aviso' ? changeStatus('accepted') : setAceiteAberto(true))}><Check size={15} /> 已接受</button>
+                <button type="button" className="btn" disabled={busy} onClick={() => changeStatus('rejected')}>已拒绝</button>
               </>
             )}
             {opened.status === 'rejected' && (
-              <button type="button" className="btn" disabled={busy} onClick={() => changeStatus('draft')}>Reabrir</button>
+              <button type="button" className="btn" disabled={busy} onClick={() => changeStatus('draft')}>重新打开</button>
             )}
             <button type="button" className="btn" onClick={() => copyContent(opened.content_md)}>
-              {copied ? <><Check size={14} /> Copiado</> : <><Copy size={14} /> Copiar</>}
+              {copied ? <><Check size={14} /> 已复制</> : <><Copy size={14} /> 复制</>}
             </button>
-            <button type="button" className="btn" disabled={busy} onClick={() => duplicate(opened)} title="Duplicar">
+            <button type="button" className="btn" disabled={busy} onClick={() => duplicate(opened)} title="复制">
               <Files size={14} />
             </button>
             {(opened.status === 'draft' || opened.status === 'rejected') && (
-              <button type="button" className={`btn ${confirmDeleteId === opened.id ? 'btn-perigo' : ''}`} disabled={busy} onClick={() => remove(opened)} title="Excluir">
-                <Trash2 size={14} /> {confirmDeleteId === opened.id ? 'Confirmar' : ''}
+              <button type="button" className={`btn ${confirmDeleteId === opened.id ? 'btn-perigo' : ''}`} disabled={busy} onClick={() => remove(opened)} title="删除">
+                <Trash2 size={14} /> {confirmDeleteId === opened.id ? '确认' : ''}
               </button>
             )}
           </div>
@@ -582,18 +582,18 @@ export function ProposalsModule({
 
         {opened.status === 'draft' && !whatsappConnected && (
           <p className="proposal-connect-note">
-            WhatsApp desconectado. Você pode editar a folha A4 e baixar PDF normalmente; conecte para disparar direto na conversa.
+            WhatsApp 未连接。你仍可正常编辑 A4 纸张并下载 PDF；连接后可直接发送到对话中。
             {openWhatsAppSetup && (
-              <> <button type="button" className="proposal-inline-link" onClick={openWhatsAppSetup}>Conectar agora →</button></>
+              <> <button type="button" className="proposal-inline-link" onClick={openWhatsAppSetup}>立即连接 →</button></>
             )}
           </p>
         )}
 
-        <ol className="proposal-stepper" aria-label="Andamento">
-          <li className={stageStep >= 1 ? 'done' : ''}><span>1</span> Rascunho</li>
-          <li className={stageStep >= 2 ? 'done' : ''}><span>2</span> Enviado no WhatsApp</li>
+        <ol className="proposal-stepper" aria-label="进度">
+          <li className={stageStep >= 1 ? 'done' : ''}><span>1</span> 草稿</li>
+          <li className={stageStep >= 2 ? 'done' : ''}><span>2</span> 已通过 WhatsApp 发送</li>
           <li className={opened.status === 'accepted' ? 'done ok' : opened.status === 'rejected' ? 'done err' : ''}>
-            <span>3</span> {opened.status === 'rejected' ? 'Recusado' : 'Concluído / Aceito'}
+            <span>3</span> {opened.status === 'rejected' ? '已拒绝' : '已完成 / 已接受'}
           </li>
         </ol>
 
@@ -622,10 +622,10 @@ export function ProposalsModule({
         ) : (
           <div className="proposal-wa-stage">
             <div className="proposal-wa-bubble">
-              <div className="proposal-wa-sender">Você → {contact?.name || opened.contact_name || 'Cliente'}</div>
+              <div className="proposal-wa-sender">你 → {contact?.name || opened.contact_name || '客户'}</div>
               <pre>{opened.content_md}</pre>
               <div className="proposal-wa-foot">
-                <span>{dt === 'aviso' ? 'Comunicado' : money(opened.amount)}</span>
+                <span>{dt === 'aviso' ? '通知' : money(opened.amount)}</span>
                 <CheckCheck size={14} />
               </div>
             </div>
@@ -646,25 +646,25 @@ export function ProposalsModule({
         <form className="proposal-drawer" onSubmit={submitDraft}>
           <div className="proposal-drawer-head">
             <div>
-              <p className="proposal-kicker">GERADOR COM MODELO + CRM</p>
-              <h3>{draft.id ? 'Editar rascunho' : 'Gerar documento'}</h3>
+              <p className="proposal-kicker">基于模板 + CRM 的生成器</p>
+              <h3>{draft.id ? '编辑草稿' : '生成文档'}</h3>
             </div>
-            <button type="button" aria-label="Fechar" onClick={() => setDraft(null)}><X size={20} /></button>
+            <button type="button" aria-label="关闭" onClick={() => setDraft(null)}><X size={20} /></button>
           </div>
 
           {!draft.id && (
             <div className="doc-mode-toggle" role="tablist">
               <button type="button" className={draft.mode === 'ai' ? 'active' : ''} onClick={() => setDraft({ ...draft, mode: 'ai' })}>
-                <Sparkles size={14} /> Gerar com IA + Modelo
+                <Sparkles size={14} /> 使用 AI + 模板生成
               </button>
               <button type="button" className={draft.mode === 'manual' ? 'active' : ''} onClick={() => setDraft({ ...draft, mode: 'manual' })}>
-                <FileText size={14} /> Escrever manual
+                <FileText size={14} /> 手动编写
               </button>
             </div>
           )}
 
           {/* Seletor de tipo: Proposta | Contrato | Aviso */}
-          <div className="doc-type-picker" role="radiogroup" aria-label="Tipo de documento">
+          <div className="doc-type-picker" role="radiogroup" aria-label="文档类型">
             {(['proposta', 'contrato', 'aviso'] as DocType[]).map((t) => (
               <button
                 key={t}
@@ -685,7 +685,7 @@ export function ProposalsModule({
 
           <div className="proposal-fields">
             <label>
-              Cliente do CRM (puxa dossiê, conversas, pedidos e WhatsApp)
+              CRM 客户（会带入档案、对话、订单和 WhatsApp）
               <BuscaCliente
                 required
                 disabled={Boolean(draft.id)}
@@ -698,11 +698,11 @@ export function ProposalsModule({
 
             {draft.mode === 'ai' && !draft.id && (
               <label>
-                Modelo (Guia A4)
+                模板（A4 版式）
                 <select value={draft.template_id} onChange={(e) => setDraft({ ...draft, template_id: e.target.value })}>
                   {typeTemplates.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name} {t.is_default ? '★ Padrão' : ''}
+                      {t.name} {t.is_default ? '★ 默认' : ''}
                     </option>
                   ))}
                 </select>
@@ -711,7 +711,7 @@ export function ProposalsModule({
 
             {draft.doc_type !== 'aviso' && (
               <label>
-                Produto ou serviço (opcional)
+                商品或服务（可选）
                 <select
                   value={draft.product_id}
                   onChange={(e) => {
@@ -724,7 +724,7 @@ export function ProposalsModule({
                     });
                   }}
                 >
-                  <option value="">Usar dados do cliente / sob medida</option>
+                  <option value="">使用客户数据 / 定制</option>
                   {products.map((p) => <option key={p.id} value={p.id}>{p.name} · {money(p.price)}</option>)}
                 </select>
               </label>
@@ -732,18 +732,18 @@ export function ProposalsModule({
 
             <div className="sys-form-grid">
               <label className={draft.doc_type === 'aviso' ? 'span-2' : ''}>
-                Título {draft.mode === 'ai' ? '(opcional)' : ''}
+                标题 {draft.mode === 'ai' ? '（可选）' : ''}
                 <input
                   required={draft.mode === 'manual'}
                   maxLength={200}
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                  placeholder={draft.mode === 'ai' ? 'Automático pelo cliente e produto' : 'Ex.: Contrato de Prestação de Serviços'}
+                  placeholder={draft.mode === 'ai' ? '根据客户和商品自动生成' : '例如：服务合同'}
                 />
               </label>
               {draft.doc_type !== 'aviso' && (
                 <label>
-                  Valor (R$) {draft.mode === 'ai' ? '(auto)' : ''}
+                  金额（¥） {draft.mode === 'ai' ? '（自动）' : ''}
                   <input
                     required={draft.mode === 'manual'}
                     type="number"
@@ -752,7 +752,7 @@ export function ProposalsModule({
                     className="mono"
                     value={draft.amount}
                     onChange={(e) => setDraft({ ...draft, amount: e.target.value })}
-                    placeholder="Auto do CRM"
+                    placeholder="自动取自 CRM"
                   />
                 </label>
               )}
@@ -760,17 +760,17 @@ export function ProposalsModule({
 
             {draft.mode === 'ai' && !draft.id ? (
               <label>
-                Diretriz extra para a IA (opcional)
+                给 AI 的额外指示（可选）
                 <textarea
                   rows={4}
                   value={draft.instructions}
                   onChange={(e) => setDraft({ ...draft, instructions: e.target.value })}
-                  placeholder="Ex.: incluir 10% de desconto no Pix, prazo de entrega em 10 dias, ou foco no atendimento 24h."
+                  placeholder="例如：Pix 付款享 10% 折扣、10 天内交付，或强调 24 小时服务。"
                 />
               </label>
             ) : (
               <label>
-                Conteúdo do documento
+                文档内容
                 <textarea required rows={9} maxLength={20000} value={draft.content_md} onChange={(e) => setDraft({ ...draft, content_md: e.target.value })} />
               </label>
             )}
@@ -778,12 +778,12 @@ export function ProposalsModule({
 
           {error && <p className="proposal-error" role="alert">{error}</p>}
           <div className="proposal-drawer-actions">
-            <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
+            <button type="button" className="btn" onClick={() => setDraft(null)}>取消</button>
             <button type="submit" className="btn btn-acao" disabled={busy}>
               {draft.mode === 'ai' && !draft.id ? (
-                <><Sparkles size={15} /> {busy ? 'Gerando com CRM…' : 'Gerar Folha A4 agora'}</>
+                <><Sparkles size={15} /> {busy ? '正在结合 CRM 生成…' : '立即生成 A4 纸张'}</>
               ) : (
-                busy ? 'Salvando…' : 'Salvar e abrir Folha A4'
+                busy ? '保存中…' : '保存并打开 A4 纸张'
               )}
             </button>
           </div>
@@ -799,13 +799,13 @@ export function ProposalsModule({
         <form className="proposal-drawer" onSubmit={handleImportFile}>
           <div className="proposal-drawer-head">
             <div>
-              <p className="proposal-kicker">IMPORTAR GUIA</p>
-              <h3>Importar modelo (.docx, .html, .txt)</h3>
+              <p className="proposal-kicker">导入版式</p>
+              <h3>导入模板（.docx、.html、.txt）</h3>
             </div>
-            <button type="button" aria-label="Fechar" onClick={() => setImportDrawer(false)}><X size={20} /></button>
+            <button type="button" aria-label="关闭" onClick={() => setImportDrawer(false)}><X size={20} /></button>
           </div>
 
-          <div className="doc-type-picker" role="radiogroup" aria-label="Tipo do modelo">
+          <div className="doc-type-picker" role="radiogroup" aria-label="模板类型">
             {(['proposta', 'contrato', 'aviso'] as DocType[]).map((t) => (
               <button key={t} type="button" className={importForm.doc_type === t ? 'active' : ''} onClick={() => setImportForm((p) => ({ ...p, doc_type: t }))}>
                 {DOC_TYPE_META[t].icon} {DOC_TYPE_META[t].label}
@@ -815,7 +815,7 @@ export function ProposalsModule({
 
           <div className="proposal-fields">
             <label>
-              Arquivo do modelo (.docx do Word, .html, .md ou .txt)
+              模板文件（Word .docx、.html、.md 或 .txt）
               <input
                 type="file"
                 required
@@ -831,20 +831,20 @@ export function ProposalsModule({
               />
             </label>
             <label>
-              Nome do modelo
-              <input required value={importForm.name} onChange={(e) => setImportForm((p) => ({ ...p, name: e.target.value }))} placeholder="Ex.: Contrato Padrão da Agência" />
+              模板名称
+              <input required value={importForm.name} onChange={(e) => setImportForm((p) => ({ ...p, name: e.target.value }))} placeholder="例如：代理商标准合同" />
             </label>
             <label className="sys-check-field">
               <input type="checkbox" checked={importForm.setDefault} onChange={(e) => setImportForm((p) => ({ ...p, setDefault: e.target.checked }))} />
-              <span>Definir como guia padrão da IA para {DOC_TYPE_META[importForm.doc_type].plural}</span>
+              <span>设为 AI 默认模板（用于{DOC_TYPE_META[importForm.doc_type].plural}）</span>
             </label>
           </div>
 
           {error && <p className="proposal-error" role="alert">{error}</p>}
           <div className="proposal-drawer-actions">
-            <button type="button" className="btn" onClick={() => setImportDrawer(false)}>Cancelar</button>
+            <button type="button" className="btn" onClick={() => setImportDrawer(false)}>取消</button>
             <button type="submit" className="btn btn-acao" disabled={!importForm.file || busy}>
-              <Upload size={15} /> {busy ? 'Importando…' : 'Importar e editar A4'}
+              <Upload size={15} /> {busy ? '导入中…' : '导入并编辑 A4'}
             </button>
           </div>
         </form>
@@ -857,14 +857,14 @@ export function ProposalsModule({
     return (
       <div className="proposal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setSendId(null); }}>
         <div className="proposal-send-confirm" role="dialog" aria-modal="true" aria-labelledby="proposal-send-title">
-          <h3 id="proposal-send-title">Enviar este documento no WhatsApp?</h3>
-          <p>Para {contacts.find((c) => c.id === sendProposal.contact_id)?.name || sendProposal.contact_name} · {money(sendProposal.amount)}</p>
+          <h3 id="proposal-send-title">通过 WhatsApp 发送此文档？</h3>
+          <p>发送给 {contacts.find((c) => c.id === sendProposal.contact_id)?.name || sendProposal.contact_name} · {money(sendProposal.amount)}</p>
           <pre>{sendProposal.content_md}</pre>
           {error && <p className="proposal-error" role="alert">{error}</p>}
           <div className="proposal-drawer-actions">
-            <button type="button" className="btn" onClick={() => setSendId(null)}>Voltar</button>
+            <button type="button" className="btn" onClick={() => setSendId(null)}>返回</button>
             <button type="button" className="btn btn-acao" disabled={busy} onClick={send}>
-              <Send size={15} /> {busy ? 'Enviando…' : 'Confirmar envio'}
+              <Send size={15} /> {busy ? '发送中…' : '确认发送'}
             </button>
           </div>
         </div>
@@ -881,14 +881,14 @@ export function ProposalsModule({
         <article className="bento-card bento-dark-accent">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Valor em aberto</div>
-              <div className="bento-sub">Propostas e contratos ativos</div>
+              <div className="bento-title">未结金额</div>
+              <div className="bento-sub">活跃的提案与合同</div>
             </div>
-            <span className="selo selo-ok">{totals.draft + totals.sent} ativos</span>
+            <span className="selo selo-ok">{totals.draft + totals.sent} 个进行中</span>
           </div>
           <div className="bento-big">{money(totals.openAmount)}</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Ticket médio</span>
+            <span className="bento-meta-k">平均客单价</span>
             <span className="bento-meta-v mono">{totals.all > 0 ? money(totals.avgTicket) : '—'}</span>
           </div>
         </article>
@@ -896,22 +896,22 @@ export function ProposalsModule({
         <article className="bento-card">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Taxa de aceite</div>
-              <div className="bento-sub">Fechamento comercial</div>
+              <div className="bento-title">接受率</div>
+              <div className="bento-sub">商务成交</div>
             </div>
-            <span className="bento-arrow" onClick={() => { setSection('docs'); setStatusFilter('accepted'); }} title="Filtrar aceitos">
+            <span className="bento-arrow" onClick={() => { setSection('docs'); setStatusFilter('accepted'); }} title="筛选已接受">
               <ArrowUpRight size={15} />
             </span>
           </div>
           <div className="bento-main-row">
             <div>
               <div className="bento-big">{totals.accepted}</div>
-              <div className="bento-sub">{money(totals.acceptedAmount)} aceitos</div>
+              <div className="bento-sub">已接受 {money(totals.acceptedAmount)}</div>
             </div>
             <RingGauge percent={totals.winRate ?? 0} label={totals.winRate !== null ? `${totals.winRate}%` : '—'} color="var(--ok)" />
           </div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Recusados</span>
+            <span className="bento-meta-k">已拒绝</span>
             <span className="bento-meta-v">{totals.rejected}</span>
           </div>
         </article>
@@ -919,31 +919,31 @@ export function ProposalsModule({
         <article className="bento-card sys-bento-click" onClick={() => setSection('templates')}>
           <div className="bento-head">
             <div>
-              <div className="bento-title">Modelos (Guias A4)</div>
-              <div className="bento-sub">Base da IA + importação .docx</div>
+              <div className="bento-title">模板（A4 版式）</div>
+              <div className="bento-sub">AI 基础 + .docx 导入</div>
             </div>
             <span className="bento-arrow"><ArrowUpRight size={15} /></span>
           </div>
-          <div className="bento-big">{templates.length} <span className="proposal-big-unit">modelos</span></div>
+          <div className="bento-big">{templates.length} <span className="proposal-big-unit">模板</span></div>
           <SegmentBlocks filled={Math.min(5, templates.length)} total={5} color="var(--azul-eletrico)" />
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Padrões ativos</span>
-            <span className="bento-meta-v">{templates.filter((t) => t.is_default).length}/3 tipos</span>
+            <span className="bento-meta-k">当前默认</span>
+            <span className="bento-meta-v">{templates.filter((t) => t.is_default).length}/3 类</span>
           </div>
         </article>
 
         <article className="bento-card proposal-cta-card sys-bento-click" onClick={() => openNewDraft('proposta', 'ai')}>
           <div className="bento-head">
             <div>
-              <div className="bento-title">Gerar com IA</div>
-              <div className="bento-sub">Puxa tudo do CRM + seu modelo</div>
+              <div className="bento-title">使用 AI 生成</div>
+              <div className="bento-sub">带入 CRM 全部数据 + 你的模板</div>
             </div>
             <span className="bento-arrow"><Sparkles size={16} /></span>
           </div>
-          <div className="bento-big">Criar A4</div>
+          <div className="bento-big">创建 A4</div>
           <div className="bento-meta-row">
-            <span className="bento-meta-k">Proposta · Contrato · Aviso</span>
-            <span className="bento-meta-v">{contacts.length} clientes</span>
+            <span className="bento-meta-k">提案 · 合同 · 通知</span>
+            <span className="bento-meta-v">{contacts.length} 位客户</span>
           </div>
         </article>
       </div>
@@ -951,40 +951,40 @@ export function ProposalsModule({
       {/* Sub-abas: Documentos vs Modelos (Guias) + filtro de tipo */}
       <div className="toolbar-linha proposal-toolbar">
         <div className="proposal-toolbar-left">
-          <div className="segmentado" role="tablist" aria-label="Área">
+          <div className="segmentado" role="tablist" aria-label="区域">
             <button type="button" role="tab" aria-selected={section === 'docs'} className={section === 'docs' ? 'active' : ''} onClick={() => setSection('docs')}>
-              Documentos <span className="proposal-tab-n">{totals.all}</span>
+              文档 <span className="proposal-tab-n">{totals.all}</span>
             </button>
             <button type="button" role="tab" aria-selected={section === 'templates'} className={section === 'templates' ? 'active' : ''} onClick={() => setSection('templates')}>
-              Modelos (Guias) <span className="proposal-tab-n">{templates.length}</span>
+              模板（版式） <span className="proposal-tab-n">{templates.length}</span>
             </button>
           </div>
 
-          <div className="segmentado" role="tablist" aria-label="Tipo">
-            <button type="button" role="tab" aria-selected={typeFilter === 'all'} className={typeFilter === 'all' ? 'active' : ''} onClick={() => setTypeFilter('all')}>Todos</button>
-            <button type="button" role="tab" aria-selected={typeFilter === 'proposta'} className={typeFilter === 'proposta' ? 'active' : ''} onClick={() => setTypeFilter('proposta')}>Propostas</button>
-            <button type="button" role="tab" aria-selected={typeFilter === 'contrato'} className={typeFilter === 'contrato' ? 'active' : ''} onClick={() => setTypeFilter('contrato')}>Contratos</button>
-            <button type="button" role="tab" aria-selected={typeFilter === 'aviso'} className={typeFilter === 'aviso' ? 'active' : ''} onClick={() => setTypeFilter('aviso')}>Avisos</button>
+          <div className="segmentado" role="tablist" aria-label="类型">
+            <button type="button" role="tab" aria-selected={typeFilter === 'all'} className={typeFilter === 'all' ? 'active' : ''} onClick={() => setTypeFilter('all')}>全部</button>
+            <button type="button" role="tab" aria-selected={typeFilter === 'proposta'} className={typeFilter === 'proposta' ? 'active' : ''} onClick={() => setTypeFilter('proposta')}>提案</button>
+            <button type="button" role="tab" aria-selected={typeFilter === 'contrato'} className={typeFilter === 'contrato' ? 'active' : ''} onClick={() => setTypeFilter('contrato')}>合同</button>
+            <button type="button" role="tab" aria-selected={typeFilter === 'aviso'} className={typeFilter === 'aviso' ? 'active' : ''} onClick={() => setTypeFilter('aviso')}>通知</button>
           </div>
         </div>
 
         <div className="proposal-toolbar-right">
           {section === 'docs' ? (
             <>
-              <select className="proposal-status-select" aria-label="Filtrar por estado" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                <option value="all">Todos os estados</option>
-                <option value="draft">Rascunho ({totals.draft})</option>
-                <option value="sent">Enviado ({totals.sent})</option>
-                <option value="accepted">Aceito ({totals.accepted})</option>
-                <option value="rejected">Recusado ({totals.rejected})</option>
+              <select className="proposal-status-select" aria-label="按状态筛选" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <option value="all">全部状态</option>
+                <option value="draft">草稿（{totals.draft}）</option>
+                <option value="sent">已发送（{totals.sent}）</option>
+                <option value="accepted">已接受（{totals.accepted}）</option>
+                <option value="rejected">已拒绝（{totals.rejected}）</option>
               </select>
               <label className="proposal-search">
                 <Search size={15} />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar título ou cliente" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="搜索标题或客户" />
               </label>
               {onExportReport && (
                 <button type="button" className="btn" onClick={onExportReport}>
-                  <Printer size={15} /> Relatório PDF
+                  <Printer size={15} /> PDF 报告
                 </button>
               )}
               <button type="button" className="btn btn-acao" onClick={() => openNewDraft(typeFilter === 'all' ? 'proposta' : typeFilter, 'ai')}>
@@ -994,10 +994,10 @@ export function ProposalsModule({
           ) : (
             <>
               <button type="button" className="btn" onClick={() => { setError(''); setImportDrawer(true); }}>
-                <Upload size={15} /> Importar .docx / HTML
+                <Upload size={15} /> 导入 .docx / HTML
               </button>
               <button type="button" className="btn btn-acao" onClick={() => createBlankTemplate(typeFilter === 'all' ? 'proposta' : typeFilter)}>
-                <Plus size={15} /> Novo modelo
+                <Plus size={15} /> 新建模板
               </button>
             </>
           )}
@@ -1021,17 +1021,17 @@ export function ProposalsModule({
                         <span className={`doc-type-badge ${dt}`}>{DOC_TYPE_META[dt].icon} {DOC_TYPE_META[dt].label}</span>
                         <strong>{p.title}</strong>
                       </div>
-                      <span className="proposal-row-meta">{p.contact_name || 'Cliente'} · {date(p.created_at)}</span>
+                      <span className="proposal-row-meta">{p.contact_name || '客户'} · {date(p.created_at)}</span>
                     </div>
                     <span className={`proposal-status ${p.status}`}>{STATUS_LABELS[p.status] || p.status}</span>
-                    <strong className="proposal-table-amount mono">{dt === 'aviso' && !p.amount ? 'Comunicado' : money(p.amount)}</strong>
+                    <strong className="proposal-table-amount mono">{dt === 'aviso' && !p.amount ? '通知' : money(p.amount)}</strong>
                     <div className="proposal-table-actions" onClick={(e) => e.stopPropagation()}>
                       <button type="button" className="btn" onClick={() => { setOpenedId(p.id); setPreviewMode('a4'); }}>
-                        <FileText size={14} /> Abrir A4
+                        <FileText size={14} /> 打开 A4
                       </button>
-                      <button type="button" className="btn" onClick={() => duplicate(p)} title="Duplicar"><Files size={14} /></button>
+                      <button type="button" className="btn" onClick={() => duplicate(p)} title="复制"><Files size={14} /></button>
                       {(p.status === 'draft' || p.status === 'rejected') && (
-                        <button type="button" className={`btn ${confirmDeleteId === p.id ? 'btn-perigo' : ''}`} onClick={() => remove(p)} title="Excluir"><Trash2 size={14} /></button>
+                        <button type="button" className={`btn ${confirmDeleteId === p.id ? 'btn-perigo' : ''}`} onClick={() => remove(p)} title="删除"><Trash2 size={14} /></button>
                       )}
                     </div>
                   </div>
@@ -1042,13 +1042,13 @@ export function ProposalsModule({
           ) : (
             <div className="proposal-empty-full">
               <span className="proposal-empty-ico lg"><Sparkles size={26} /></span>
-              <h3>Gere propostas, contratos e avisos em segundos</h3>
-              <p>A IA puxa os dados reais do cliente no CRM (dossiê, conversas, produto e Pix) e preenche automaticamente o seu modelo A4.</p>
+              <h3>数秒内生成提案、合同和通知</h3>
+              <p>AI 会从 CRM 中提取客户的真实数据（档案、对话、商品和 Pix），自动填充你的 A4 模板。</p>
               <div className="proposal-empty-ctas">
-                <button type="button" className="btn btn-acao" onClick={() => openNewDraft('proposta', 'ai')}><FileText size={15} /> Gerar Proposta</button>
-                <button type="button" className="btn" onClick={() => openNewDraft('contrato', 'ai')}><FileCheck2 size={15} /> Gerar Contrato</button>
-                <button type="button" className="btn" onClick={() => openNewDraft('aviso', 'ai')}><Bell size={15} /> Gerar Aviso</button>
-                <button type="button" className="btn" onClick={() => setSection('templates')}><BookTemplate size={15} /> Ver / Importar Modelos</button>
+                <button type="button" className="btn btn-acao" onClick={() => openNewDraft('proposta', 'ai')}><FileText size={15} /> 生成提案</button>
+                <button type="button" className="btn" onClick={() => openNewDraft('contrato', 'ai')}><FileCheck2 size={15} /> 生成合同</button>
+                <button type="button" className="btn" onClick={() => openNewDraft('aviso', 'ai')}><Bell size={15} /> 生成通知</button>
+                <button type="button" className="btn" onClick={() => setSection('templates')}><BookTemplate size={15} /> 查看 / 导入模板</button>
               </div>
             </div>
           )}
@@ -1067,10 +1067,10 @@ export function ProposalsModule({
                     {DOC_TYPE_META[tpl.doc_type].icon} {DOC_TYPE_META[tpl.doc_type].label}
                   </span>
                   {tpl.is_default ? (
-                    <span className="selo selo-ok"><Star size={11} /> Padrão da IA</span>
+                    <span className="selo selo-ok"><Star size={11} /> AI 默认</span>
                   ) : (
                     <button type="button" className="sys-inline-btn" onClick={() => setDefaultTemplate(tpl.id)}>
-                      Definir padrão
+                      设为默认
                     </button>
                   )}
                 </div>
@@ -1080,7 +1080,7 @@ export function ProposalsModule({
                   type="button"
                   className="a4-mini-preview"
                   onClick={() => setEditingTemplate(tpl)}
-                  title="Clique para abrir no Editor A4 e trocar o tema"
+                  title="点击在 A4 编辑器中打开并更换主题"
                 >
                   <div className="a4-mini-sheet" style={{ background: tplTheme.swatchBg }}>
                     {tplTheme.sideBarColor && <span className="a4-thumb-side" style={{ background: tplTheme.sideBarColor }} />}
@@ -1099,17 +1099,17 @@ export function ProposalsModule({
                       <span style={{ background: tplTheme.swatchText, width: '78%', opacity: 0.24 }} />
                     </div>
                   </div>
-                  <span className="a4-mini-theme-pill">Tema: {tplTheme.name}</span>
+                  <span className="a4-mini-theme-pill">主题：{tplTheme.name}</span>
                 </button>
 
                 <div className="tpl-card-body">
                   <h3>{tpl.name}</h3>
-                  <p>{tpl.description || 'Modelo A4 pronto para geração automática com variáveis do CRM.'}</p>
-                  {tpl.source_filename && <span className="tpl-source mono">Arquivo: {tpl.source_filename}</span>}
+                  <p>{tpl.description || '可直接使用 CRM 变量自动生成的 A4 模板。'}</p>
+                  {tpl.source_filename && <span className="tpl-source mono">文件：{tpl.source_filename}</span>}
                 </div>
                 <div className="tpl-card-foot">
                   <button type="button" className="btn" onClick={() => setEditingTemplate(tpl)}>
-                    <FileText size={14} /> Editar Folha A4
+                    <FileText size={14} /> 编辑 A4 纸张
                   </button>
                   <button
                     type="button"
@@ -1128,13 +1128,13 @@ export function ProposalsModule({
                       });
                     }}
                   >
-                    <Sparkles size={14} /> Usar agora
+                    <Sparkles size={14} /> 立即使用
                   </button>
                   <button
                     type="button"
                     className={`btn ${confirmDeleteId === tpl.id ? 'btn-perigo' : ''}`}
                     onClick={() => deleteTemplate(tpl.id)}
-                    title="Excluir modelo"
+                    title="删除模板"
                   >
                     <Trash2 size={14} />
                   </button>

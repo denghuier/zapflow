@@ -171,12 +171,12 @@ export function objectionStats({ limitMsgs = 120 } = {}) {
       key,
       label:
         key === 'preco'
-          ? 'preço/valor'
+          ? '价格/价值'
           : key === 'depois'
-            ? 'depois/pensar'
+            ? '之后/再考虑'
             : key === 'concorrente'
-              ? 'concorrente'
-              : 'dúvida',
+              ? '竞品'
+              : '疑问',
       count: items.length,
       samples: items.slice(0, 5),
     }))
@@ -237,8 +237,8 @@ export function responseTimeVsConversion({ sample = 80 } = {}) {
     openCount: open.length,
     note:
       rows.length < 5
-        ? 'Amostra pequena — relação ainda frágil; não trate como causalidade.'
-        : 'Médias observadas na base; correlação, não prova de causa.',
+        ? '样本量小——关联性仍然较弱，请勿当作因果关系。'
+        : '数据中的观察平均值；属于相关性，并非因果证明。',
     rows: rows.slice(0, 20),
   };
 }
@@ -277,10 +277,10 @@ export function operationDiagnosis() {
       : null;
 
   const missing = [];
-  if (!snap.msgCount) missing.push('mensagens no Inbox');
-  if (!snap.orderCount) missing.push('pedidos');
-  if (!camps.some((c) => c.campaign !== '(sem campanha)')) missing.push('UTM/origem atribuída');
-  if (!objs.totalTagged) missing.push('objeções em mensagens');
+  if (!snap.msgCount) missing.push('收件箱中的消息');
+  if (!snap.orderCount) missing.push('订单');
+  if (!camps.some((c) => c.campaign !== '(sem campanha)')) missing.push('已归因的 UTM/来源');
+  if (!objs.totalTagged) missing.push('消息中的异议');
 
   return {
     snapshot: snap,
@@ -345,7 +345,7 @@ export function listMeetings({ contactId = null, contactName = '', limit = 30 } 
       notes: m.notes || '',
       meetUrl: m.meet_url || '',
     })),
-    unavailable: rows.length === 0 ? 'Nenhum compromisso na tabela meetings.' : null,
+    unavailable: rows.length === 0 ? 'meetings 表中暂无预约。' : null,
   };
 }
 
@@ -364,7 +364,7 @@ export function trackingStats({ contactId = null, limit = 30 } = {}) {
   }
   const bySource = {};
   for (const r of rows) {
-    const k = r.source || r.campaign || '(sem source)';
+    const k = r.source || r.campaign || '（无来源）';
     bySource[k] = (bySource[k] || 0) + 1;
   }
   return {
@@ -379,7 +379,7 @@ export function trackingStats({ contactId = null, limit = 30 } = {}) {
       ref: r.ref,
       at: r.created_at,
     })),
-    unavailable: rows.length === 0 ? 'Nenhum tracking_clicks na base.' : null,
+    unavailable: rows.length === 0 ? '数据库中暂无 tracking_clicks。' : null,
   };
 }
 
@@ -423,7 +423,7 @@ export function resolveEntityName(name) {
       name: q,
       agents,
       contacts,
-      note: 'Nome existe como agente e como contato — use o contexto da pergunta.',
+      note: '该名称同时存在于智能体和客户——请结合问题上下文判断。',
     };
   }
   return { kind: 'unknown', name: q, agents: [], contacts: [] };
@@ -438,7 +438,7 @@ export function messagesByAgentAndContact({ agent = '', contactName = '', contac
       .all(`%${contactName}%`);
     cid = hits[0]?.id;
   }
-  if (!ag && !cid) return { count: 0, messages: [], missing: ['agent ou contact'] };
+  if (!ag && !cid) return { count: 0, messages: [], missing: ['智能体或客户'] };
 
   let sql = `SELECT m.id, m.contact_id, m.sender, m.agent_name, m.body, m.created_at, c.name AS contact_name
              FROM messages m JOIN contacts c ON c.id = m.contact_id WHERE 1=1`;
@@ -467,7 +467,7 @@ export function messagesByAgentAndContact({ agent = '', contactName = '', contac
       body: String(r.body || '').slice(0, 220),
       at: r.created_at,
     })),
-    unavailable: rows.length === 0 ? 'Nenhuma mensagem com esse filtro agente×contato.' : null,
+    unavailable: rows.length === 0 ? '该“智能体×客户”筛选条件下没有消息。' : null,
   };
 }
 
@@ -497,7 +497,7 @@ export function agentPerformance({ agent = '', limit = 20 } = {}) {
     .get(`%${ag || '%'}%`);
 
   return {
-    agent: ag || '(todos)',
+    agent: ag || '（全部）',
     contactsTouched: rows.length,
     orderRevenue: orderSum?.s || 0,
     contacts: rows.map((r) => ({
@@ -572,6 +572,6 @@ export function campaignAgentOrdersCross({ agent = '', limit = 20 } = {}) {
     WHERE ?='' OR EXISTS (${attributed} AND
       (lower(m.agent_name)=? OR lower(trim(substr(m.agent_name,1,instr(m.agent_name,' · ')-1)))=?))
     ORDER BY julianday(o.created_at) DESC LIMIT ?`).all(token,token,token,limit);
-  return {agent:agent?{agent}:null,orders:orders.map(o=>({id:o.id,contactId:o.contact_id,contactName:o.name||'(sem vínculo)',item:o.item_name,amount:o.total_amount,stage:o.op_stage,campaign:o.origin_campaign||'',agents:o.agents||''})),
-    note:orders.length?'Atendimentos registrados até a criação de cada pedido. Atribuição de venda e pagamento não verificados.':'Nenhum pedido com os vínculos solicitados.'};
+  return {agent:agent?{agent}:null,orders:orders.map(o=>({id:o.id,contactId:o.contact_id,contactName:o.name||'（无关联）',item:o.item_name,amount:o.total_amount,stage:o.op_stage,campaign:o.origin_campaign||'',agents:o.agents||''})),
+    note:orders.length?'截至每个订单创建时的接待记录。销售与付款归因未核实。':'没有符合所请求关联的订单。'};
 }

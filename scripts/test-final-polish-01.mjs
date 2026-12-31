@@ -9,7 +9,7 @@ process.env.ZAPFLOW_TEST_MEMORY = '1';
 
 import assert from 'node:assert/strict';
 
-// Máquina num fuso diferente do da agenda (America/Sao_Paulo): pega horário calculado no fuso errado.
+// Máquina num fuso diferente do da agenda (Asia/Shanghai): pega horário calculado no fuso errado.
 process.env.TZ = 'Asia/Tokyo';
 
 const { db, DB_PATH, uid } = await import('../server/db.mjs');
@@ -111,7 +111,7 @@ await test('2.2 Mover negociação para FECHADO não confirma pagamento automati
   const res = moveKanbanCard({ board: 'commercial', entityId: c1, toStage: 'fechado' });
   assert.equal(res.ok, true);
   assert.equal(res.entity.stage, 'fechado');
-  assert.ok(res.paymentNotice && res.paymentNotice.includes('pendente'), 'Deve avisar que pagamento segue pendente');
+  assert.ok(res.paymentNotice && res.paymentNotice.includes('待处理'), '应提示付款仍待处理');
   const m = computeUnifiedMetrics({ days: 30 });
   assert.equal(m.commercial.negotiationCount, 2, 'Fechado sai das negociações abertas');
   assert.equal(m.commercial.negotiationValueBrl, 5000);
@@ -153,7 +153,7 @@ await test('2.5 Criar pedido lança título a receber pendente, concluir pedido 
   const mv = moveKanbanCard({ board: 'operational', entityId: orderId, toStage: 'concluido' });
   assert.equal(mv.ok, true);
   assert.equal(mv.entity.op_stage, 'concluido');
-  assert.ok(mv.paymentNotice && mv.paymentNotice.includes('pendente'));
+  assert.ok(mv.paymentNotice && mv.paymentNotice.includes('待处理'));
 
   const mBeforePay = computeUnifiedMetrics({ days: 30 });
   const fBeforePay = computeFinancialOverview({ days: 30 });
@@ -262,8 +262,8 @@ setGoogleCalendarTransportForTests(async (url, options = {}) => {
       status: 200,
       data: {
         items: [
-          { id: 'primary', summary: 'Vendas Principal', primary: true, accessRole: 'owner', timeZone: 'America/Sao_Paulo' },
-          { id: 'cal_comercial@group.calendar.google.com', summary: 'Equipe Comercial', primary: false, accessRole: 'writer', timeZone: 'America/Sao_Paulo' },
+          { id: 'primary', summary: 'Vendas Principal', primary: true, accessRole: 'owner', timeZone: 'Asia/Shanghai' },
+          { id: 'cal_comercial@group.calendar.google.com', summary: 'Equipe Comercial', primary: false, accessRole: 'writer', timeZone: 'Asia/Shanghai' },
         ],
       },
     };
@@ -275,7 +275,7 @@ setGoogleCalendarTransportForTests(async (url, options = {}) => {
       data: {
         calendars: {
           'cal_comercial@group.calendar.google.com': {
-            busy: [{ start: `${tomorrow}T15:00:00-03:00`, end: `${tomorrow}T15:30:00-03:00` }],
+            busy: [{ start: `${tomorrow}T15:00:00+08:00`, end: `${tomorrow}T15:30:00+08:00` }],
           },
           primary: { busy: [] },
         },
@@ -283,7 +283,7 @@ setGoogleCalendarTransportForTests(async (url, options = {}) => {
     };
   }
   if (method === 'GET' && /\/calendars\/[^/]+$/.test(url)) {
-    return { ok: true, status: 200, data: { id: 'cal_comercial@group.calendar.google.com', summary: 'Equipe Comercial', timeZone: 'America/Sao_Paulo' } };
+    return { ok: true, status: 200, data: { id: 'cal_comercial@group.calendar.google.com', summary: 'Equipe Comercial', timeZone: 'Asia/Shanghai' } };
   }
   if (method === 'POST' && url.includes('/events?')) {
     const body = JSON.parse(options.body || '{}');
@@ -417,8 +417,8 @@ await test('3.7 Sincronização bidirecional importa evento externo, aplica edi�
     etag: '"ext_1"',
     status: 'confirmed',
     summary: 'Reunião criada direto no Google',
-    start: { dateTime: `${tomorrow}T16:00:00-03:00` },
-    end: { dateTime: `${tomorrow}T16:30:00-03:00` },
+    start: { dateTime: `${tomorrow}T16:00:00+08:00` },
+    end: { dateTime: `${tomorrow}T16:30:00+08:00` },
     hangoutLink: 'https://meet.google.com/ext-meet-099',
     extendedProperties: { private: { contactId: c3 } },
   });

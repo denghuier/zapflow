@@ -51,20 +51,20 @@ const QUICK_ORIGINS = [
   { value: 'google_ads', label: 'Google Ads', medium: 'cpc' },
   { value: 'meta_ads', label: 'Meta Ads', medium: 'cpc' },
   { value: 'instagram', label: 'Instagram', medium: 'organic' },
-  { value: 'indicacao', label: 'Indicação', medium: 'referral' },
-  { value: 'loja-fisica', label: 'Loja Física', medium: 'offline' },
-  { value: 'site', label: 'Site', medium: 'organic' },
+  { value: 'indicacao', label: '转介', medium: 'referral' },
+  { value: 'loja-fisica', label: '实体店', medium: 'offline' },
+  { value: 'site', label: '官网', medium: 'organic' },
 ];
 
 const MODEL_LABELS: Record<string, string> = {
-  last_non_direct: 'Última não-direta',
-  first_touch: 'Primeira origem',
-  last_paid: 'Última paga',
-  last_touch: 'Última interação',
-  linear: 'Linear',
-  time_decay: 'Decaimento temporal',
-  assisted: 'Assistida (60/40)',
-  manual: 'Manual',
+  last_non_direct: '最后非直接来源',
+  first_touch: '首次来源',
+  last_paid: '最后付费来源',
+  last_touch: '最后互动',
+  linear: '线性',
+  time_decay: '时间衰减',
+  assisted: '辅助归因（60/40）',
+  manual: '手动',
 };
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -73,23 +73,23 @@ const PROVIDER_LABELS: Record<string, string> = {
   tiktok_ads: 'TikTok Ads',
   microsoft_ads: 'Microsoft Ads',
   ga4: 'GA4',
-  other_paid: 'Mídia Paga',
-  manual: 'Manual',
-  organic: 'Orgânico',
+  other_paid: '付费媒体',
+  manual: '手动',
+  organic: '自然流量',
 };
 
 const SOURCE_LABELS: Record<string, string> = {
   api_sync: 'API',
-  import: 'Relatório',
-  manual: 'Manual',
-  migrated_link: 'Link migrado',
-  migrated_contact: 'Contato migrado',
+  import: '报告',
+  manual: '手动',
+  migrated_link: '迁移链接',
+  migrated_contact: '迁移联系人',
 };
 
 function money(amount: number, currency: string) {
-  return new Intl.NumberFormat('pt-BR', {
+  return new Intl.NumberFormat('zh-CN', {
     style: 'currency',
-    currency: /^[A-Z]{3}$/.test(currency) ? currency : 'BRL',
+    currency: /^[A-Z]{3}$/.test(currency) ? currency : 'CNY',
   }).format(amount);
 }
 
@@ -97,15 +97,15 @@ function fmtDate(iso?: string | null) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
+  return d.toLocaleDateString('zh-CN', { day: '2-digit', month: 'short' }).replace('.', '');
 }
 
 function fmtDateTime(iso?: string | null) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
-  const day = d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
-  const time = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const day = d.toLocaleDateString('zh-CN', { day: '2-digit', month: 'short' }).replace('.', '');
+  const time = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
   return `${day} · ${time}`;
 }
 
@@ -156,25 +156,25 @@ function deriveJourneyFlow(j: any) {
   const proposalAt = proposalStep?.at || null;
   const saleAt = saleStep?.at || null;
 
-  const originTitle = hasClick ? 'Clique' : hasOrigin ? 'Origem' : 'Origem';
+  const originTitle = hasClick ? '点击' : hasOrigin ? '来源' : '来源';
   const originSub = hasOrigin
-    ? fmtDateTime(originAt) || j.firstOrigin?.campaign || j.firstOrigin?.source || 'registrada'
-    : 'sem origem';
+    ? fmtDateTime(originAt) || j.firstOrigin?.campaign || j.firstOrigin?.source || '已登记'
+    : '无来源';
 
   const chatSub = hasChat
-    ? fmtDateTime(chatAt) || (chatOut ? 'atendido' : 'iniciada')
-    : 'aguardando';
+    ? fmtDateTime(chatAt) || (chatOut ? '已接待' : '已发起')
+    : '等待中';
 
-  const proposalTitle = proposalStep?.type === 'meeting' ? 'Reunião' : 'Proposta';
+  const proposalTitle = proposalStep?.type === 'meeting' ? '会议' : '提案';
   const proposalSub = proposalStep
-    ? fmtDateTime(proposalAt) || proposalStep.detail || 'enviada'
+    ? fmtDateTime(proposalAt) || proposalStep.detail || '已发送'
     : hasProposal
-      ? `etapa: ${j.stage}`
-      : 'aguardando';
+      ? `阶段：${j.stage}`
+      : '等待中';
 
   const saleSub = hasSale
-    ? `${j.netRevenue > 0 ? brl(j.netRevenue) : 'Pedido'}${isPaid ? ' · pago' : ' · pendente'}`
-    : 'aguardando';
+    ? `${j.netRevenue > 0 ? brl(j.netRevenue) : '订单'}${isPaid ? ' · 已付' : ' · 待付'}`
+    : '等待中';
 
   return {
     hasOrigin,
@@ -256,7 +256,7 @@ export function TrackingModule({
     source: 'google',
     medium: 'cpc',
     campaign: '',
-    message: 'Olá! Vi o anúncio e quero saber mais.',
+    message: '你好！我看到广告后想了解更多。',
     investment: '',
   });
 
@@ -291,13 +291,13 @@ export function TrackingModule({
         fetch(`/api/tracking/overview?days=${windowDays}`).then((r) => r.json()),
         fetch('/api/tracking/v3/events/recent?includeTest=1').then((r) => r.json()),
       ]);
-      if (!rV3.ok) throw new Error('Falha ao carregar o rastreamento.');
+      if (!rV3.ok) throw new Error('加载追踪数据失败。');
       setLoadError('');
       setData({ ...rV3, legacy: rLegacy });
       setRecentEvents(rEvts.events || []);
       if (rLegacy?.config) setCfgForm(rLegacy.config);
     } catch {
-      setLoadError('Não foi possível carregar o rastreamento.');
+      setLoadError('无法加载追踪数据。');
     } finally {
       setLoading(false);
     }
@@ -333,17 +333,17 @@ export function TrackingModule({
 
   const copyText = async (text: string, key: string) => {
     if (!(await copyToClipboard(text))) {
-      toast('Não foi possível copiar.');
+      toast('复制失败。');
       return;
     }
     setCopiedKey(key);
-    toast('Copiado.');
+    toast('已复制。');
     window.setTimeout(() => setCopiedKey(''), 1600);
   };
 
   const askConsult = (prompt: string) => {
     if (openConsult) openConsult(prompt);
-    else toast('Abra a aba Consulta para investigar com IA.');
+    else toast('请打开 Consulta 标签使用 AI 分析。');
   };
 
   const filteredCampaigns = useMemo(() => {
@@ -390,11 +390,11 @@ export function TrackingModule({
             meta: 'Meta Ads',
             meta_ads: 'Meta Ads',
             facebook: 'Facebook',
-            'loja-fisica': 'Loja Física',
-            indicacao: 'Indicação',
-            site: 'Site',
+            'loja-fisica': '实体店',
+            indicacao: '转介',
+            site: '官网',
           } as Record<string, string>)[key] || raw.replace(/[-_]+/g, ' ').replace(/\b\w/g, (m: string) => m.toUpperCase())
-        : 'Direto / Sem origem';
+        : '直接 / 无来源';
     return resumo
       .map((p) => ({ key: p.key as string, label: rotulo(String(p.source || ''), p.key), searchKey: String(p.source || ''), items: p.items as any[], total: Number(p.total || 0), revenue: Number(p.revenue || 0), sales: Number(p.sales || 0) }))
       .slice(0, 4)
@@ -414,8 +414,8 @@ export function TrackingModule({
       }),
     });
     const out = await r.json();
-    if (!r.ok || !out.ok) return toast(out.error || 'Erro ao criar campanha.');
-    toast('Campanha criada.');
+    if (!r.ok || !out.ok) return toast(out.error || '创建活动失败。');
+    toast('活动已创建。');
     setCreateMode(null);
     setCampForm({ ...campForm, name: '', budget: '', spend: '', utm_campaign: '' });
     await load();
@@ -434,8 +434,8 @@ export function TrackingModule({
       }),
     });
     const out = await r.json();
-    if (!r.ok) return toast(out.error || 'Erro ao criar link.');
-    toast('Link rastreável criado.');
+    if (!r.ok) return toast(out.error || '创建链接失败。');
+    toast('追踪链接已创建。');
     setCreateMode(null);
     await load();
     if (selectedCampaignId) await loadCampaignDetail(selectedCampaignId);
@@ -446,7 +446,7 @@ export function TrackingModule({
     setImpPreview(null);
     setReviewedPdf(false);
     setImpFile(null);
-    if (file.size > 10 * 1024 * 1024) return toast('O limite por arquivo é 10 MB.');
+    if (file.size > 10 * 1024 * 1024) return toast('单个文件上限为 10 MB。');
     setImpBusy(true);
     try {
       const buf = await file.arrayBuffer();
@@ -461,10 +461,10 @@ export function TrackingModule({
         body: JSON.stringify({ filename: file.name, contentBase64 }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao analisar relatório.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '分析报告失败。');
       setImpPreview(out);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Erro ao ler arquivo.');
+      toast(err instanceof Error ? err.message : '读取文件失败。');
     } finally {
       setImpBusy(false);
     }
@@ -484,7 +484,7 @@ export function TrackingModule({
       if (!response.ok) throw new Error(preview.error);
       setImpPreview(preview);
     } catch {
-      toast('Falha ao recalcular a prévia.');
+      toast('重新计算预览失败。');
     } finally {
       setImpBusy(false);
     }
@@ -506,13 +506,13 @@ export function TrackingModule({
         }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Falha ao confirmar importação.');
-      toast(`Importado: ${out.stats.validRows} registros em ${out.affectedCampaigns.length} campanha(s).`);
+      if (!r.ok || !out.ok) throw new Error(out.error || '确认导入失败。');
+      toast(`已导入 ${out.stats.validRows} 条记录到 ${out.affectedCampaigns.length} 个活动。`);
       setImpFile(null);
       setImpPreview(null);
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Erro na importação.');
+      toast(err instanceof Error ? err.message : '导入失败。');
     } finally {
       setImpBusy(false);
     }
@@ -521,8 +521,8 @@ export function TrackingModule({
   const revertImport = async (id: string) => {
     const r = await fetch(`/api/tracking/v3/imports/${id}/revert`, { method: 'POST' });
     const out = await r.json();
-    if (!r.ok || !out.ok) return toast(out.error || 'Erro ao desfazer.');
-    toast(`Importação desfeita (${out.deletedMetrics || 0} métricas removidas).`);
+    if (!r.ok || !out.ok) return toast(out.error || '撤销失败。');
+    toast(`导入已撤销（移除 ${out.deletedMetrics || 0} 条指标）。`);
     await load();
   };
 
@@ -537,7 +537,7 @@ export function TrackingModule({
   };
 
   const fireSandboxTest = async (siteKey: string) => {
-    setTestResult('Enviando evento isolado…');
+    setTestResult('正在发送隔离测试事件…');
     const r = await fetch('/t/collect', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -555,10 +555,10 @@ export function TrackingModule({
     });
     const out = await r.json();
     if (out.ok) {
-      setTestResult(`Evento de teste recebido (${out.eventId}). Métricas de produção preservadas.`);
+      setTestResult(`已收到测试事件（${out.eventId}）。生产指标未受影响。`);
       await load();
     } else {
-      setTestResult(`Erro no teste: ${out.error || 'falha'}`);
+      setTestResult(`测试错误：${out.error || '失败'}`);
     }
   };
 
@@ -572,11 +572,11 @@ export function TrackingModule({
         body: JSON.stringify({ source, medium }),
       });
       const out = await r.json();
-      if (!r.ok || !out.ok) throw new Error(out.error || 'Erro ao salvar origem.');
-      toast('Origem registrada no contato.');
+      if (!r.ok || !out.ok) throw new Error(out.error || '保存来源失败。');
+      toast('来源已登记到联系人。');
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Falha ao salvar origem.');
+      toast(err instanceof Error ? err.message : '保存来源失败。');
     } finally {
       setAssigningId(null);
     }
@@ -608,7 +608,7 @@ export function TrackingModule({
         <div className="trk-empty">
           <strong>{loadError}</strong>
           <button type="button" className="btn btn-acao" onClick={load}>
-            Tentar novamente
+            重试
           </button>
         </div>
       </section>
@@ -627,11 +627,11 @@ export function TrackingModule({
         <div className="cli360-header">
           <div className="cli360-header-top">
             <button type="button" className="cli360-back-btn" onClick={() => setSelectedCampaignId(null)}>
-              <ArrowLeft size={15} /> Voltar para Campanhas
+              <ArrowLeft size={15} /> 返回活动
             </button>
             <div className="cli360-status-controls">
               <span className="selo">{PROVIDER_LABELS[camp.provider] || camp.provider}</span>
-              <span className="selo">{camp.status === 'active' ? 'Ativa' : camp.status}</span>
+              <span className="selo">{camp.status === 'active' ? '启用' : camp.status}</span>
               <span className="selo">{SOURCE_LABELS[camp.data_source] || camp.data_source}</span>
             </div>
           </div>
@@ -653,24 +653,24 @@ export function TrackingModule({
                     source: camp.utm_source || 'google',
                     medium: camp.utm_medium || 'cpc',
                     campaign: camp.utm_campaign || camp.name,
-                    message: 'Olá! Vi o anúncio e quero saber mais.',
+                    message: '你好！我看到广告后想了解更多。',
                     investment: '',
                   });
                   setCreateMode('track');
                 }}
               >
-                <Link2 size={14} /> Novo link nesta campanha
+                <Link2 size={14} /> 新建该活动的链接
               </button>
               <button
                 type="button"
                 className="btn btn-acao"
                 onClick={() =>
                   askConsult(
-                    `Investigue a campanha ${camp.id} ("${camp.name}") no modelo ${model} (${windowDays} dias): avalie investimento, leads, vendas, vazamentos e o que otimizar.`
+                    `请分析活动 ${camp.id}（“${camp.name}”），归因模型 ${model}（${windowDays} 天）：评估投入、线索、销售、流失点和优化方向。`
                   )
                 }
               >
-                <Bot size={14} /> Investigar na Consulta
+                <Bot size={14} /> 在 Consulta 中分析
               </button>
             </div>
           </div>
@@ -678,28 +678,28 @@ export function TrackingModule({
 
         <div className="bento-grid-4">
           <div className="bento-card trk-kpi">
-            <div className="bento-title">Investimento</div>
+            <div className="bento-title">投入</div>
             <div className="bento-big mono">{money(camp.financial.spend, camp.currency)}</div>
             <div className="bento-sub">
-              Orçamento: {money(camp.financial.budget, camp.currency)} · CPC: {camp.financial.cpc != null ? money(camp.financial.cpc, camp.currency) : '—'}
+              预算：{money(camp.financial.budget, camp.currency)} · CPC：{camp.financial.cpc != null ? money(camp.financial.cpc, camp.currency) : '—'}
             </div>
           </div>
           <div className="bento-card trk-kpi">
-            <div className="bento-title">Leads & CPL</div>
+            <div className="bento-title">线索与 CPL</div>
             <div className="bento-big mono">{camp.observedMetrics.leads}</div>
             <div className="bento-sub">
-              Qualificados: {camp.observedMetrics.qualifiedLeads} · CPL: {camp.financial.cpl != null ? money(camp.financial.cpl, camp.currency) : '—'}
+              已筛选：{camp.observedMetrics.qualifiedLeads} · CPL：{camp.financial.cpl != null ? money(camp.financial.cpl, camp.currency) : '—'}
             </div>
           </div>
           <div className="bento-card trk-kpi">
-            <div className="bento-title">Vendas & CPA</div>
+            <div className="bento-title">销售与 CPA</div>
             <div className="bento-big mono">{camp.observedMetrics.sales}</div>
             <div className="bento-sub">
-              CPA: {camp.financial.cac != null ? money(camp.financial.cac, camp.currency) : '—'} · Conv.: {camp.financial.conversionRate != null ? `${camp.financial.conversionRate}%` : '—'}
+              CPA：{camp.financial.cac != null ? money(camp.financial.cac, camp.currency) : '—'} · 转化率：{camp.financial.conversionRate != null ? `${camp.financial.conversionRate}%` : '—'}
             </div>
           </div>
           <div className="bento-card trk-kpi trk-kpi-ink">
-            <div className="bento-title">Receita líquida</div>
+            <div className="bento-title">净收入</div>
             <div className="bento-big mono">{brl(camp.observedMetrics.netRevenue)}</div>
             <div className="trk-roas">
               <span>ROAS</span>
@@ -712,12 +712,12 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Links rastreáveis da campanha ({links.length})</h3>
-                <p>Gerenciados diretamente aqui, preservando URLs e cliques históricos.</p>
+                <h3>活动追踪链接（{links.length}）</h3>
+                <p>在此直接管理，保留历史 URL 和点击数据。</p>
               </div>
             </div>
             {links.length === 0 ? (
-              <p className="cli-d-muted">Esta campanha roda sem link ZapFlow (rastreio por UTM, importação ou API).</p>
+              <p className="cli-d-muted">该活动未使用 ZapFlow 链接（通过 UTM、导入或 API 追踪）。</p>
             ) : (
               <div className="trk-flat-list">
                 {links.map((l: any) => {
@@ -729,7 +729,7 @@ export function TrackingModule({
                         <span className="mono">{url}</span>
                       </div>
                       <button type="button" className="btn" onClick={() => copyText(url, l.id)}>
-                        {copiedKey === l.id ? <Check size={13} /> : <Copy size={13} />} Copiar
+                        {copiedKey === l.id ? <Check size={13} /> : <Copy size={13} />} 复制
                       </button>
                     </div>
                   );
@@ -741,12 +741,12 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Anúncios, Palavras-chave & Termos ({dims.length})</h3>
-                <p>Dimensões importadas ou sincronizadas da plataforma.</p>
+                <h3>广告、关键词与搜索词（{dims.length}）</h3>
+                <p>从平台导入或同步的维度。</p>
               </div>
             </div>
             {dims.length === 0 ? (
-              <p className="cli-d-muted">Nenhuma dimensão detalhada importada ainda. Importe um CSV/XLSX de anúncios ou palavras-chave.</p>
+              <p className="cli-d-muted">尚未导入详细维度。请导入广告或关键词的 CSV/XLSX。</p>
             ) : (
               <div className="trk-flat-list">
                 {dims.slice(0, 12).map((d: any) => (
@@ -754,7 +754,7 @@ export function TrackingModule({
                     <div className="trk-flat-main">
                       <strong>{d.name}</strong>
                       <span>
-                        {d.dim_type} · {d.clicks} cliques · {d.conversions} conv. plataforma
+                        {d.dim_type} · {d.clicks} 次点击 · {d.conversions} 次平台转化
                       </span>
                     </div>
                     <b className="mono">{money(d.spend, camp.currency)}</b>
@@ -766,16 +766,16 @@ export function TrackingModule({
         </div>
 
         <details className="trk-panel trk-disclosure">
-          <summary>Desempenho diário · últimos {windowDays} dias</summary>
+          <summary>每日表现 · 最近 {windowDays} 天</summary>
           {campDetail.daily?.length ? (
             <div className="trk-table-wrap">
               <table className="trk-tbl">
                 <thead>
                   <tr>
-                    <th>Data</th>
-                    <th className="r">Gasto</th>
-                    <th className="r">Cliques</th>
-                    <th className="r">Conversões da plataforma</th>
+                    <th>日期</th>
+                    <th className="r">花费</th>
+                    <th className="r">点击</th>
+                    <th className="r">平台转化</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -791,13 +791,13 @@ export function TrackingModule({
               </table>
             </div>
           ) : (
-            <p className="cli-d-muted">Sem métricas diárias no período selecionado.</p>
+            <p className="cli-d-muted">所选期间暂无每日指标。</p>
           )}
         </details>
 
         {campDetail.changes?.map((c: any) => (
           <p className="trk-note" key={c.metric}>
-            {({ spend: 'Gasto', cpc: 'Custo por clique', conversionRate: 'Conversão da plataforma' } as Record<string, string>)[c.metric]} variou {c.changePct}% entre as duas últimas semanas completas de dados.
+            {({ spend: '花费', cpc: '每次点击成本', conversionRate: '平台转化率' } as Record<string, string>)[c.metric]} 在最近两个完整周之间变化了 {c.changePct}%。
           </p>
         ))}
 
@@ -805,8 +805,8 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Vazamentos comerciais nesta campanha</h3>
-                <p>Pontos de perda detectados após o clique pago.</p>
+                <h3>该活动的商业流失点</h3>
+                <p>付费点击后检测到的流失环节。</p>
               </div>
             </div>
             <div className="trk-flat-list">
@@ -845,18 +845,18 @@ export function TrackingModule({
         <div className="proposal-drawer">
           <div className="proposal-drawer-head">
             <div>
-              <p className="proposal-kicker">RASTREAMENTO</p>
+              <p className="proposal-kicker">追踪</p>
               <h3>
                 {createMode === 'choose'
-                  ? 'Nova campanha'
+                  ? '新建活动'
                   : createMode === 'manual'
-                    ? 'Cadastro manual de campanha'
+                    ? '手动登记活动'
                     : createMode === 'track'
-                      ? 'Rastrear campanha existente'
-                      : 'Conectar plataforma de anúncios'}
+                      ? '追踪已有活动'
+                      : '连接广告平台'}
               </h3>
             </div>
-            <button type="button" aria-label="Fechar" onClick={() => setCreateMode(null)}>
+            <button type="button" aria-label="关闭" onClick={() => setCreateMode(null)}>
               <X size={20} />
             </button>
           </div>
@@ -866,8 +866,8 @@ export function TrackingModule({
               <button type="button" className="trk-wizard-opt" onClick={() => setCreateMode('connect')}>
                 <Globe size={18} />
                 <div>
-                  <strong>Conectar plataforma</strong>
-                  <span>Consulte contas disponíveis para sincronização e configure o acesso.</span>
+                  <strong>连接平台</strong>
+                  <span>查看可同步的账号并配置访问权限。</span>
                 </div>
               </button>
               <button
@@ -880,22 +880,22 @@ export function TrackingModule({
               >
                 <FileSpreadsheet size={18} />
                 <div>
-                  <strong>Importar relatório (CSV / XLSX / PDF)</strong>
-                  <span>Suba qualquer exportação de anúncios com detecção automática de colunas.</span>
+                  <strong>导入报告（CSV / XLSX / PDF）</strong>
+                  <span>上传任意广告导出文件，自动识别列。</span>
                 </div>
               </button>
               <button type="button" className="trk-wizard-opt" onClick={() => setCreateMode('track')}>
                 <Link2 size={18} />
                 <div>
-                  <strong>Rastrear campanha existente</strong>
-                  <span>Crie um link rastreável ou parâmetros UTM para uma campanha já ativa.</span>
+                  <strong>追踪已有活动</strong>
+                  <span>为已有活动创建追踪链接或 UTM 参数。</span>
                 </div>
               </button>
               <button type="button" className="trk-wizard-opt" onClick={() => setCreateMode('manual')}>
                 <Target size={18} />
                 <div>
-                  <strong>Cadastro manual</strong>
-                  <span>Cadastre campanha, plataforma, orçamento, gasto e período sem APIs externas.</span>
+                  <strong>手动登记</strong>
+                  <span>无需外部 API，登记活动、平台、预算、花费和期间。</span>
                 </div>
               </button>
             </div>
@@ -903,13 +903,13 @@ export function TrackingModule({
 
           {createMode === 'connect' && (
             <div className="proposal-fields">
-              <p className="trk-subcopy">As credenciais ficam protegidas com criptografia local na central de Conexões.</p>
+              <p className="trk-subcopy">凭据通过本地加密保护，存放在 连接 中心。</p>
               <div className="trk-flat-list">
                 {(data?.adapters || []).map((a: any) => (
                   <div key={a.provider} className="trk-flat-item">
                     <div className="trk-flat-main">
                       <strong>{a.name}</strong>
-                      <span>{a.configured ? `Status: ${a.status}` : `Faltam credenciais (${a.missingFields.length})`}</span>
+                      <span>{a.configured ? `状态：${a.status}` : `缺少凭据（${a.missingFields.length}）`}</span>
                     </div>
                     <div className="trk-inline-actions">
                       {a.configured && a.capabilities.importCampaigns ? (
@@ -923,11 +923,11 @@ export function TrackingModule({
                               body: '{}',
                             });
                             const out = await r.json();
-                            toast(out.ok ? `Sincronizado (${out.campaignsSynced || 0} campanhas).` : out.error || 'Falha ao sincronizar.');
+                            toast(out.ok ? `已同步（${out.campaignsSynced || 0} 个活动）。` : out.error || '同步失败。');
                             await load();
                           }}
                         >
-                          <RefreshCw size={13} /> Sincronizar
+                          <RefreshCw size={13} /> 同步
                         </button>
                       ) : (
                         <button
@@ -938,7 +938,7 @@ export function TrackingModule({
                             openConnections?.();
                           }}
                         >
-                          Configurar
+                          配置
                         </button>
                       )}
                     </div>
@@ -947,7 +947,7 @@ export function TrackingModule({
               </div>
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setCreateMode('choose')}>
-                  Voltar
+                  返回
                 </button>
                 {openConnections && (
                   <button
@@ -958,7 +958,7 @@ export function TrackingModule({
                       openConnections();
                     }}
                   >
-                    Abrir Central de Conexões
+                    打开连接中心
                   </button>
                 )}
               </div>
@@ -968,17 +968,17 @@ export function TrackingModule({
           {createMode === 'manual' && (
             <form onSubmit={handleCreateCampaign} className="proposal-fields">
               <label>
-                Nome da campanha
+                活动名称
                 <input
                   required
                   value={campForm.name}
                   onChange={(e) => setCampForm({ ...campForm, name: e.target.value })}
-                  placeholder="Ex.: Pesquisa Google · Harmonização SP"
+                  placeholder="例如：Google 搜索广告 · 上海门店"
                 />
               </label>
               <div className="sys-form-grid">
                 <label>
-                  Plataforma
+                  平台
                   <select
                     value={campForm.provider}
                     onChange={(e) => setCampForm({ ...campForm, provider: e.target.value, utm_source: e.target.value.replace('_ads', '') })}
@@ -987,26 +987,26 @@ export function TrackingModule({
                     <option value="meta_ads">Meta Ads</option>
                     <option value="tiktok_ads">TikTok Ads</option>
                     <option value="microsoft_ads">Microsoft Ads</option>
-                    <option value="other_paid">Outra mídia paga</option>
+                    <option value="other_paid">其他付费媒体</option>
                   </select>
                 </label>
                 <label>
-                  Objetivo
+                  目标
                   <select value={campForm.objective} onChange={(e) => setCampForm({ ...campForm, objective: e.target.value })}>
-                    <option value="leads">Geração de leads</option>
-                    <option value="sales">Vendas diretas</option>
-                    <option value="whatsapp">Conversas WhatsApp</option>
-                    <option value="branding">Alcance / Branding</option>
+                    <option value="leads">获取线索</option>
+                    <option value="sales">直接销售</option>
+                    <option value="whatsapp">WhatsApp 对话</option>
+                    <option value="branding">触达 / 品牌</option>
                   </select>
                 </label>
               </div>
               <div className="sys-form-grid">
                 <label>
-                  Orçamento planejado (R$)
+                  计划预算（¥）
                   <input type="number" min="0" step="0.01" className="mono" value={campForm.budget} onChange={(e) => setCampForm({ ...campForm, budget: e.target.value })} />
                 </label>
                 <label>
-                  Investimento realizado (R$)
+                  实际投入（¥）
                   <input type="number" min="0" step="0.01" className="mono" value={campForm.spend} onChange={(e) => setCampForm({ ...campForm, spend: e.target.value })} />
                 </label>
               </div>
@@ -1021,16 +1021,16 @@ export function TrackingModule({
                     className="mono"
                     value={campForm.utm_campaign}
                     onChange={(e) => setCampForm({ ...campForm, utm_campaign: e.target.value })}
-                    placeholder="Automático pelo nome"
+                    placeholder="根据名称自动生成"
                   />
                 </label>
               </div>
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setCreateMode('choose')}>
-                  Voltar
+                  返回
                 </button>
                 <button type="submit" className="btn btn-acao">
-                  Criar campanha
+                  创建活动
                 </button>
               </div>
             </form>
@@ -1039,18 +1039,18 @@ export function TrackingModule({
           {createMode === 'track' && (
             <form onSubmit={handleCreateLink} className="proposal-fields">
               <label>
-                Nome do link rastreável
+                追踪链接名称
                 <input
                   required
                   value={linkForm.name}
                   onChange={(e) => setLinkForm({ ...linkForm, name: e.target.value })}
-                  placeholder="Ex.: Botão WhatsApp · Anúncio 01"
+                  placeholder="例如：WhatsApp 按钮 · 广告 01"
                 />
               </label>
               <label>
-                Vincular à campanha (opcional)
+                关联到活动（可选）
                 <select value={linkForm.campaign_id} onChange={(e) => setLinkForm({ ...linkForm, campaign_id: e.target.value })}>
-                  <option value="">Criar/identificar por UTM</option>
+                  <option value="">通过 UTM 创建/识别</option>
                   {(data?.campaigns || []).map((c: any) => (
                     <option key={c.id} value={c.id}>
                       {c.name} ({PROVIDER_LABELS[c.provider] || c.provider})
@@ -1073,15 +1073,15 @@ export function TrackingModule({
                 <input className="mono" value={linkForm.campaign} onChange={(e) => setLinkForm({ ...linkForm, campaign: e.target.value })} />
               </label>
               <label>
-                Mensagem inicial no WhatsApp
+                WhatsApp 初始消息
                 <input value={linkForm.message} onChange={(e) => setLinkForm({ ...linkForm, message: e.target.value })} />
               </label>
               <div className="proposal-drawer-actions">
                 <button type="button" className="btn" onClick={() => setCreateMode('choose')}>
-                  Voltar
+                  返回
                 </button>
                 <button type="submit" className="btn btn-acao">
-                  Gerar link rastreável
+                  生成追踪链接
                 </button>
               </div>
             </form>
@@ -1112,15 +1112,15 @@ export function TrackingModule({
     <div className="miolo trk">
       {/* Toolbar limpa inspirada na referência: sub-abas em pílulas + período 7d/30d/90d + CTA */}
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Seções de Rastreamento">
+        <div className="segmentado" role="tablist" aria-label="追踪分区">
           {(
             [
-              ['visao', 'Visão geral'],
-              ['campanhas', `Campanhas (${(data?.campaigns || []).length})`],
-              ['jornadas', 'Jornadas'],
-              ['atribuicao', 'Atribuição'],
-              ['importacoes', 'Importações'],
-              ['instalacao', 'Instalação'],
+              ['visao', '概览'],
+              ['campanhas', `活动（${(data?.campaigns || []).length}）`],
+              ['jornadas', '旅程'],
+              ['atribuicao', '归因'],
+              ['importacoes', '导入'],
+              ['instalacao', '安装'],
             ] as [SubTab, string][]
           ).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={sub === id} className={sub === id ? 'active' : ''} onClick={() => setSub(id)}>
@@ -1130,9 +1130,9 @@ export function TrackingModule({
         </div>
 
         <div className="trk-toolbar-right">
-          <label className="trk-model-pill" aria-label="Modelo de atribuição">
+          <label className="trk-model-pill" aria-label="归因模型">
             <SlidersHorizontal size={13} />
-            <select aria-label="Modelo de atribuição" value={model} onChange={(e) => setModel(e.target.value)}>
+            <select aria-label="归因模型" value={model} onChange={(e) => setModel(e.target.value)}>
               {Object.entries(MODEL_LABELS).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -1141,16 +1141,16 @@ export function TrackingModule({
             </select>
           </label>
 
-          <div className="trk-period" role="group" aria-label="Janela de atribuição">
+          <div className="trk-period" role="group" aria-label="归因窗口">
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" className={windowDays === d ? 'on' : ''} onClick={() => setWindowDays(d)}>
-                {d}d
+                {d} 天
               </button>
             ))}
           </div>
 
           <button type="button" className="btn btn-acao" onClick={() => setCreateMode('choose')}>
-            <Plus size={15} /> Nova campanha
+            <Plus size={15} /> 新建活动
           </button>
         </div>
       </div>
@@ -1162,8 +1162,8 @@ export function TrackingModule({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Investimento realizado</div>
-                  <div className="bento-sub">{summary.spend != null ? `Mídia paga · últimos ${windowDays}d` : 'Sem gasto importado'}</div>
+                  <div className="bento-title">实际投入</div>
+                  <div className="bento-sub">{summary.spend != null ? `付费媒体 · 最近 ${windowDays} 天` : '未导入花费'}</div>
                 </div>
                 <span className="trk-kpi-ico">
                   <Wallet size={16} />
@@ -1171,12 +1171,12 @@ export function TrackingModule({
               </div>
               <div className="bento-big mono">{summary.spend != null ? brl(summary.spend) : '—'}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">{summary.spend != null ? 'CPL médio' : 'Importar CSV/XLSX/PDF'}</span>
+                <span className="bento-meta-k">{summary.spend != null ? '平均 CPL' : '导入 CSV/XLSX/PDF'}</span>
                 {summary.spend != null ? (
                   <span className="bento-meta-v mono">{summary.cpl != null ? brl(summary.cpl) : '—'}</span>
                 ) : (
                   <button type="button" className="trk-inline-link" onClick={() => setSub('importacoes')}>
-                    Importar →
+                    导入 →
                   </button>
                 )}
               </div>
@@ -1185,8 +1185,8 @@ export function TrackingModule({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Leads pagos</div>
-                  <div className="bento-sub">Atribuídos a campanhas</div>
+                  <div className="bento-title">付费线索</div>
+                  <div className="bento-sub">归属于活动</div>
                 </div>
                 <span className="trk-kpi-ico">
                   <Target size={16} />
@@ -1195,7 +1195,7 @@ export function TrackingModule({
               <div className="bento-big mono">{summary.paidLeads}</div>
               <div className="trk-ratio">
                 <div className="bento-meta-row">
-                  <span className="bento-meta-k">Cobertura da base</span>
+                  <span className="bento-meta-k">基础客户覆盖</span>
                   <span className="bento-meta-v mono">{health ? `${health.originCoveragePct}%` : '—'}</span>
                 </div>
                 <div className="trk-ratio-bar">
@@ -1207,7 +1207,7 @@ export function TrackingModule({
             <div className="bento-card trk-kpi">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Vendas & CPA</div>
+                  <div className="bento-title">销售与 CPA</div>
                   <div className="bento-sub">{MODEL_LABELS[model]}</div>
                 </div>
                 <span className="trk-kpi-ico">
@@ -1216,7 +1216,7 @@ export function TrackingModule({
               </div>
               <div className="bento-big mono">{summary.sales}</div>
               <div className="bento-meta-row">
-                <span className="bento-meta-k">Custo por venda</span>
+                <span className="bento-meta-k">单笔销售成本</span>
                 <span className="bento-meta-v mono">{summary.cpa != null ? brl(summary.cpa) : '—'}</span>
               </div>
             </div>
@@ -1224,11 +1224,11 @@ export function TrackingModule({
             <div className="bento-card trk-kpi trk-kpi-ink">
               <div className="bento-head">
                 <div>
-                  <div className="bento-title">Receita atribuída</div>
+                  <div className="bento-title">归因收入</div>
                   <div className="bento-sub">
                     {summary.unattributedRevenue > 0
-                      ? `Sem campanha: ${brl(summary.unattributedRevenue)}`
-                      : `Recebida: ${brl(summary.receivedRevenue)}`}
+                      ? `无活动：${brl(summary.unattributedRevenue)}`
+                      : `已收：${brl(summary.receivedRevenue)}`}
                   </div>
                 </div>
                 <span className="trk-kpi-ico">
@@ -1237,7 +1237,7 @@ export function TrackingModule({
               </div>
               <div className="bento-big mono">{brl(summary.attributedRevenue)}</div>
               <div className="trk-roas">
-                <span>ROAS (receita / gasto)</span>
+                <span>ROAS（收入 / 花费）</span>
                 <strong className="mono">{summary.roas != null ? `${summary.roas}x` : '—'}</strong>
               </div>
             </div>
@@ -1245,12 +1245,12 @@ export function TrackingModule({
 
           {/* Pastas de Origens (Folder Cards clicáveis com painel acionável de contatos e classificação) */}
           {originFolders.length > 0 && (
-            <section className="trk-folders-block" aria-label="Canais e origens de aquisição">
+            <section className="trk-folders-block" aria-label="获客渠道与来源">
               <div className="trk-section-bar">
                 <div className="trk-section-title">
-                  <h3>Origens da Base</h3>
+                  <h3>基础来源</h3>
                   <span className="trk-count-pill mono">{originFolders.length}</span>
-                  <span className="trk-section-hint">Clique em uma pasta para abrir contatos, atribuir origens ou criar link</span>
+                  <span className="trk-section-hint">点击文件夹可查看联系人、分配来源或创建链接</span>
                 </div>
                 <button
                   type="button"
@@ -1261,7 +1261,7 @@ export function TrackingModule({
                     setSub('jornadas');
                   }}
                 >
-                  Ver todas as jornadas <ArrowRight size={13} />
+                  查看全部旅程 <ArrowRight size={13} />
                 </button>
               </div>
 
@@ -1294,7 +1294,7 @@ export function TrackingModule({
                         <div className="trk-folder-mid">
                           <strong>{folder.label}</strong>
                           <span className="mono">
-                            {folder.revenue > 0 ? `${brl(folder.revenue)} · ${folder.sales.toLocaleString('pt-BR')} pedido(s)` : `${folder.total.toLocaleString('pt-BR')} lead(s) na base`}
+                            {folder.revenue > 0 ? `${brl(folder.revenue)} · ${folder.sales.toLocaleString('zh-CN')} 笔订单` : `${folder.total.toLocaleString('zh-CN')} 个线索`}
                           </span>
                         </div>
                         <div className="trk-folder-foot">
@@ -1304,10 +1304,10 @@ export function TrackingModule({
                                 {initials(ld.name)}
                               </span>
                             ))}
-                            {extra > 0 && <span className="trk-mini-av is-more mono" title={`mais ${extra.toLocaleString('pt-BR')}`}>+{new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(extra)}</span>}
+                            {extra > 0 && <span className="trk-mini-av is-more mono" title={`还有 ${extra.toLocaleString('zh-CN')}`}>+{new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(extra)}</span>}
                           </div>
                           <span className="trk-folder-count mono">
-                            {folder.total.toLocaleString('pt-BR')} {folder.total === 1 ? 'contato' : 'contatos'}
+                            {folder.total.toLocaleString('zh-CN')} 位联系人
                           </span>
                         </div>
                       </div>
@@ -1322,12 +1322,12 @@ export function TrackingModule({
                   <div className="trk-panel-head">
                     <div>
                       <h3>
-                        Pasta: {selectedFolder.label} ({selectedFolder.total.toLocaleString('pt-BR')})
+                        文件夹：{selectedFolder.label}（{selectedFolder.total.toLocaleString('zh-CN')}）
                       </h3>
                       <p>
                         {selectedFolder.key === '__direct__'
-                          ? 'Classifique a origem real destes contatos para aumentar a cobertura da base e atribuir vendas.'
-                          : `${selectedFolder.total.toLocaleString('pt-BR')} contato(s) · ${selectedFolder.sales.toLocaleString('pt-BR')} pedido(s) · Receita acumulada: ${brl(selectedFolder.revenue)}.`}
+                          ? '为这些联系人分配真实来源，以提高基础客户覆盖率并归因销售。'
+                          : `${selectedFolder.total.toLocaleString('zh-CN')} 位联系人 · ${selectedFolder.sales.toLocaleString('zh-CN')} 笔订单 · 累计收入：${brl(selectedFolder.revenue)}。`}
                       </p>
                     </div>
                     <div className="trk-inline-actions">
@@ -1340,7 +1340,7 @@ export function TrackingModule({
                           setSub('jornadas');
                         }}
                       >
-                        Ver no fluxograma <ArrowRight size={13} />
+                        在流程图中查看 <ArrowRight size={13} />
                       </button>
                       {selectedFolder.key !== '__direct__' && (
                         <button
@@ -1357,10 +1357,10 @@ export function TrackingModule({
                             setCreateMode('track');
                           }}
                         >
-                          <Link2 size={13} /> Criar link desta origem
+                          <Link2 size={13} /> 创建该来源的链接
                         </button>
                       )}
-                      <button type="button" className="btn btn-quieto" aria-label="Fechar pasta" onClick={() => setSelectedFolderKey(null)}>
+                      <button type="button" className="btn btn-quieto" aria-label="关闭文件夹" onClick={() => setSelectedFolderKey(null)}>
                         <X size={14} />
                       </button>
                     </div>
@@ -1384,7 +1384,7 @@ export function TrackingModule({
                         <div className="trk-inline-actions">
                           {selectedFolder.key === '__direct__' && (
                             <select
-                              aria-label={`Atribuir origem para ${cleanName(ld.name)}`}
+                              aria-label={`为 ${cleanName(ld.name)} 分配来源`}
                               className="trk-assign-select"
                               defaultValue=""
                               disabled={assigningId === ld.contactId}
@@ -1394,7 +1394,7 @@ export function TrackingModule({
                               }}
                             >
                               <option value="" disabled>
-                                {assigningId === ld.contactId ? 'Salvando…' : 'Atribuir origem…'}
+                                {assigningId === ld.contactId ? '保存中…' : '分配来源…'}
                               </option>
                               {QUICK_ORIGINS.map((o) => (
                                 <option key={o.value} value={o.value}>
@@ -1404,7 +1404,7 @@ export function TrackingModule({
                             </select>
                           )}
                           <button type="button" className="btn" onClick={() => openChat(ld.contactId)}>
-                            <MessageSquare size={13} /> Conversa
+                            <MessageSquare size={13} /> 对话
                           </button>
                         </div>
                       </div>
@@ -1419,15 +1419,15 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head trk-jr-toolbar">
               <div>
-                <h3>Funil Investigável</h3>
+                <h3>可分析销售漏斗</h3>
                 <p>
                   {funnelScope === 'base'
-                    ? 'Etapas reais de toda a base do CRM. Clique em qualquer etapa com contatos para inspecionar e abrir conversa.'
-                    : 'Métricas agregadas da plataforma separadas das etapas atribuídas a campanhas pagas.'}
+                    ? '整个 CRM 基础客户的真实阶段。点击任意有联系人的阶段可查看并打开对话。'
+                    : '平台汇总指标与归属于付费活动的阶段分开显示。'}
                 </p>
               </div>
               <div className="trk-inline-actions">
-                <div className="trk-period" role="group" aria-label="Escopo do funil">
+                <div className="trk-period" role="group" aria-label="销售漏斗范围">
                   <button
                     type="button"
                     className={funnelScope === 'base' ? 'on' : ''}
@@ -1436,7 +1436,7 @@ export function TrackingModule({
                       setFunnelStageContacts(null);
                     }}
                   >
-                    Toda a base ({health?.totalContacts ?? 0})
+                    全部基础客户（{health?.totalContacts ?? 0}）
                   </button>
                   <button
                     type="button"
@@ -1446,15 +1446,15 @@ export function TrackingModule({
                       setFunnelStageContacts(null);
                     }}
                   >
-                    Mídia paga ({summary.paidLeads})
+                    付费媒体（{summary.paidLeads}）
                   </button>
                 </div>
                 <button
                   type="button"
                   className="btn"
-                  onClick={() => askConsult('Estou perdendo dinheiro no tráfego ou no atendimento? Analise meu funil completo, vazamentos e campanhas.')}
+                  onClick={() => askConsult('我是在投放还是接待环节亏钱？请分析我的完整漏斗、流失点和活动。')}
                 >
-                  <Bot size={14} /> Diagnosticar na Consulta
+                  <Bot size={14} /> 在 Consulta 中诊断
                 </button>
               </div>
             </div>
@@ -1462,14 +1462,14 @@ export function TrackingModule({
             <div className="trk-funnel-rails">
               {funnelScope === 'paid' && platformLayer.length > 0 && (
                 <div className="trk-funnel-band">
-                  <div className="trk-funnel-band-label">Plataforma (agregado)</div>
+                  <div className="trk-funnel-band-label">平台（汇总）</div>
                   <div className="trk-funnel-rail is-platform">
                     {platformLayer.map((st: any, idx: number) => (
                       <React.Fragment key={st.id}>
                         <div className="trk-stage-node is-static">
                           <span className="trk-stage-label">{st.label.replace(/\s*\(Plataforma\)/i, '')}</span>
                           <strong className="mono">{st.isCurrency ? brl(st.count) : st.count}</strong>
-                          <span className="trk-stage-rate mono">{st.rateFromPrev != null ? `${st.rateFromPrev}% conv.` : 'topo'}</span>
+                          <span className="trk-stage-rate mono">{st.rateFromPrev != null ? `${st.rateFromPrev}% 转化` : '顶部'}</span>
                         </div>
                         {idx < platformLayer.length - 1 && (
                           <span className="trk-stage-arrow" aria-hidden="true">
@@ -1484,7 +1484,7 @@ export function TrackingModule({
 
               <div className="trk-funnel-band">
                 <div className="trk-funnel-band-label">
-                  {funnelScope === 'base' ? 'Operação real (toda a base CRM)' : 'Operação real (atribuído a mídia paga)'}
+                  {funnelScope === 'base' ? '实际运营（整个 CRM 基础客户）' : '实际运营（归属于付费媒体）'}
                 </div>
                 <div className="trk-funnel-rail is-crm">
                   {activeFunnelLayer.map((st: any, idx: number) => {
@@ -1512,7 +1512,7 @@ export function TrackingModule({
                           <span className="trk-stage-label">{st.label}</span>
                           <strong className="mono">{st.isCurrency ? brl(countNum) : countNum}</strong>
                           <span className="trk-stage-rate mono">
-                            {st.rateFromPrev != null ? `${st.rateFromPrev}%` : hasContacts ? 'ver contatos' : '—'}
+                            {st.rateFromPrev != null ? `${st.rateFromPrev}%` : hasContacts ? '查看联系人' : '—'}
                           </span>
                         </button>
                         {idx < activeFunnelLayer.length - 1 && (
@@ -1532,11 +1532,11 @@ export function TrackingModule({
                 <div className="trk-panel-head">
                   <div>
                     <h3>
-                      {funnelStageContacts.label} ({(funnelStageContacts.total ?? funnelStageContacts.contacts.length).toLocaleString('pt-BR')})
+                      {funnelStageContacts.label} ({(funnelStageContacts.total ?? funnelStageContacts.contacts.length).toLocaleString('zh-CN')})
                     </h3>
                   </div>
                   <button type="button" className="btn btn-quieto" onClick={() => setFunnelStageContacts(null)}>
-                    <X size={13} /> Fechar
+                    <X size={13} /> 关闭
                   </button>
                 </div>
                 <div className="trk-flat-list">
@@ -1548,14 +1548,14 @@ export function TrackingModule({
                           <strong>{cleanName(ct.name)}</strong>
                           <span>
                             <span className="selo">{ct.stage || 'lead'}</span>
-                            <em className="mono">{ct.originSource || 'Sem origem'}</em>
+                            <em className="mono">{ct.originSource || '无来源'}</em>
                             {ct.phone && <em className="mono">{fmtPhone(ct.phone)}</em>}
                             {ct.netRevenue > 0 && <b className="mono">{brl(ct.netRevenue)}</b>}
                           </span>
                         </div>
                       </div>
                       <button type="button" className="btn" onClick={() => openChat(ct.id)}>
-                        <MessageSquare size={13} /> Conversa
+                        <MessageSquare size={13} /> 对话
                       </button>
                     </div>
                   ))}
@@ -1569,16 +1569,16 @@ export function TrackingModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Vazamentos comerciais ({(data?.leakages || []).length})</h3>
-                  <p>Perdas detectadas após a aquisição paga com evidências reais do CRM.</p>
+                  <h3>商业流失点（{(data?.leakages || []).length}）</h3>
+                  <p>付费获客后检测到的流失，附 CRM 真实证据。</p>
                 </div>
               </div>
               {!(data?.leakages || []).length ? (
                 <div className="trk-clean-ok">
                   <CheckCircle2 size={18} />
                   <div>
-                    <strong>Nenhum vazamento crítico detectado</strong>
-                    <p>Quando campanhas tiverem gasto sem retorno ou leads sem resposta, o alerta aparece aqui.</p>
+                    <strong>未检测到严重流失</strong>
+                    <p>当活动有花费无回报或线索无人回应时，这里会显示提醒。</p>
                   </div>
                 </div>
               ) : (
@@ -1592,9 +1592,9 @@ export function TrackingModule({
                         <button
                           type="button"
                           className="btn btn-quieto"
-                          onClick={() => askConsult(`Investigue o vazamento "${lk.title}" na campanha ${lk.campaignId} e proponha plano de recuperação.`)}
+                          onClick={() => askConsult(`请分析活动 ${lk.campaignId} 中的流失点“${lk.title}”，并提出挽回方案。`)}
                         >
-                          <Bot size={13} /> Investigar
+                          <Bot size={13} /> 分析
                         </button>
                       </div>
                       <p>{lk.evidence}</p>
@@ -1614,43 +1614,43 @@ export function TrackingModule({
             <section className="trk-panel trk-coverage">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Saúde & Cobertura</h3>
-                  <p>Qualidade dos eventos e origens na base.</p>
+                  <h3>健康度与覆盖</h3>
+                  <p>基础客户的事件与来源质量。</p>
                 </div>
                 <button type="button" className="btn btn-quieto" onClick={() => setSub('instalacao')}>
-                  Diagnóstico <ArrowRight size={13} />
+                  诊断 <ArrowRight size={13} />
                 </button>
               </div>
               {health && (
                 <div className="trk-cov-body">
-                  <div className="trk-cov-ring" style={{ ['--p' as string]: coveragePct }} aria-label={`Cobertura ${coveragePct}%`}>
+                  <div className="trk-cov-ring" style={{ ['--p' as string]: coveragePct }} aria-label={`覆盖率 ${coveragePct}%`}>
                     <span className="mono">{coveragePct}%</span>
                   </div>
                   <ul className="trk-cov-list">
                     <li>
                       <span>Script SDK</span>
                       <strong className={health.scriptDetected ? 'is-ok' : 'is-muted'}>
-                        {health.scriptDetected ? 'Ativo' : 'Aguardando'}
+                        {health.scriptDetected ? '启用' : '等待中'}
                       </strong>
                     </li>
                     <li>
-                      <span>Contatos com origem</span>
+                      <span>有来源的联系人</span>
                       <strong className="mono">
                         {health.totalContacts - health.contactsWithoutOrigin}/{health.totalContacts}
                       </strong>
                     </li>
                     <li>
-                      <span>Vendas sem atribuição</span>
+                      <span>未归因销售</span>
                       <strong className="mono">{health.unattributedOrders}</strong>
                     </li>
                     <li>
-                      <span>Coletor HTTPS</span>
+                      <span>HTTPS 采集器</span>
                       <strong className={health.publicHttpsConfigured ? 'is-ok' : 'is-muted'}>
-                        {health.publicHttpsConfigured ? 'Pronto' : 'Local'}
+                        {health.publicHttpsConfigured ? '就绪' : '本地'}
                       </strong>
                     </li>
                     <li>
-                      <span>Fila de reconciliação</span>
+                      <span>对账队列</span>
                       <strong className="mono">{health.openReconciliations}</strong>
                     </li>
                   </ul>
@@ -1668,20 +1668,20 @@ export function TrackingModule({
             <div className="cli-chips">
               {['all', 'google_ads', 'meta_ads', 'tiktok_ads', 'microsoft_ads', 'organic'].map((p) => (
                 <button key={p} type="button" className={`cli-chip ${providerFilter === p ? 'on' : ''}`} onClick={() => setProviderFilter(p)}>
-                  {p === 'all' ? 'Todas' : PROVIDER_LABELS[p] || p}
+                  {p === 'all' ? '全部' : PROVIDER_LABELS[p] || p}
                 </button>
               ))}
             </div>
             <div className="cli-filters-right">
               <label className="cli-search">
                 <Search size={14} />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar campanha…" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="搜索活动…" />
               </label>
-              <div className="trk-view-toggle" role="group" aria-label="Modo de visualização">
-                <button type="button" className={campView === 'grid' ? 'on' : ''} onClick={() => setCampView('grid')} title="Visualização em cards" aria-label="Visualização em cards">
+              <div className="trk-view-toggle" role="group" aria-label="显示模式">
+                <button type="button" className={campView === 'grid' ? 'on' : ''} onClick={() => setCampView('grid')} title="卡片视图" aria-label="卡片视图">
                   <LayoutGrid size={14} />
                 </button>
-                <button type="button" className={campView === 'table' ? 'on' : ''} onClick={() => setCampView('table')} title="Visualização em tabela" aria-label="Visualização em tabela">
+                <button type="button" className={campView === 'table' ? 'on' : ''} onClick={() => setCampView('table')} title="表格视图" aria-label="表格视图">
                   <List size={14} />
                 </button>
               </div>
@@ -1690,7 +1690,7 @@ export function TrackingModule({
                 className={`btn ${showAdvFilters || activeAdvFiltersCount > 0 ? 'trk-btn-active' : ''}`}
                 onClick={() => setShowAdvFilters((v) => !v)}
               >
-                <Filter size={13} /> Filtros{activeAdvFiltersCount > 0 ? ` (${activeAdvFiltersCount})` : ''}
+                <Filter size={13} /> 筛选{activeAdvFiltersCount > 0 ? `（${activeAdvFiltersCount}）` : ''}
               </button>
             </div>
           </div>
@@ -1698,9 +1698,9 @@ export function TrackingModule({
           {showAdvFilters && (
             <div className="trk-adv-filters">
               <label>
-                Origem dos dados
-                <select aria-label="Origem dos dados" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)}>
-                  <option value="all">Todas as origens</option>
+                数据来源
+                <select aria-label="数据来源" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)}>
+                  <option value="all">全部来源</option>
                   {Array.from(new Set<string>((data?.campaigns || []).map((c: any) => c.data_source))).map((v) => (
                     <option key={v} value={v}>
                       {SOURCE_LABELS[v] || v}
@@ -1709,9 +1709,9 @@ export function TrackingModule({
                 </select>
               </label>
               <label>
-                Conta de anúncios
-                <select aria-label="Conta de anúncios" value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
-                  <option value="all">Todas as contas</option>
+                广告账号
+                <select aria-label="广告账号" value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
+                  <option value="all">全部账号</option>
                   {(data?.accounts || []).map((a: any) => (
                     <option key={a.id} value={a.id}>
                       {a.name} {a.external_account_id}
@@ -1720,11 +1720,11 @@ export function TrackingModule({
                 </select>
               </label>
               <label>
-                Status
-                <select aria-label="Status da campanha" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                  <option value="all">Todos status</option>
-                  <option value="active">Ativas</option>
-                  <option value="paused">Pausadas</option>
+                状态
+                <select aria-label="活动状态" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="all">全部状态</option>
+                  <option value="active">启用中</option>
+                  <option value="paused">已暂停</option>
                 </select>
               </label>
             </div>
@@ -1732,17 +1732,17 @@ export function TrackingModule({
 
           {filteredCampaigns.length === 0 ? (
             <div className="trk-empty">
-              <strong>Nenhuma campanha encontrada</strong>
-              <p>Comece importando um relatório CSV/XLSX/PDF, cadastrando manualmente ou conectando sua conta de anúncios.</p>
+              <strong>未找到活动</strong>
+              <p>请先导入 CSV/XLSX/PDF 报告、手动登记或连接广告账号。</p>
               <div className="trk-empty-actions">
                 <button type="button" className="btn btn-acao" onClick={() => setSub('importacoes')}>
-                  <FileSpreadsheet size={14} /> Importar relatório
+                  <FileSpreadsheet size={14} /> 导入报告
                 </button>
                 <button type="button" className="btn" onClick={() => setCreateMode('manual')}>
-                  <Target size={14} /> Cadastro manual
+                  <Target size={14} /> 手动登记
                 </button>
                 <button type="button" className="btn" onClick={() => setCreateMode('connect')}>
-                  <Globe size={14} /> Conectar conta
+                  <Globe size={14} /> 连接账号
                 </button>
               </div>
             </div>
@@ -1769,13 +1769,13 @@ export function TrackingModule({
                         </div>
                         <h4>{c.name}</h4>
                       </div>
-                      <span className={`trk-status-dot ${c.status === 'active' ? 'is-active' : ''}`} title={c.status === 'active' ? 'Ativa' : c.status} />
+                      <span className={`trk-status-dot ${c.status === 'active' ? 'is-active' : ''}`} title={c.status === 'active' ? '启用' : c.status} />
                     </div>
 
                     <div className="trk-camp-card-foot">
                       <div className="trk-camp-metric-col">
-                        <span className="trk-micro-label">Funil (L · Q · V)</span>
-                        <div className="trk-mini-stepper" aria-label="Leads, qualificados e vendas">
+                        <span className="trk-micro-label">漏斗（线·筛·销）</span>
+                        <div className="trk-mini-stepper" aria-label="线索、已筛选和销售">
                           <span className="trk-mini-node is-menta mono">{c.observedMetrics.leads}</span>
                           <i />
                           <span className="trk-mini-node is-azul mono">{c.observedMetrics.qualifiedLeads || 0}</span>
@@ -1785,12 +1785,12 @@ export function TrackingModule({
                       </div>
 
                       <div className="trk-camp-metric-col">
-                        <span className="trk-micro-label">Investido</span>
+                        <span className="trk-micro-label">已投入</span>
                         <strong className="mono">{money(c.financial.spend, c.currency)}</strong>
                       </div>
 
                       <div className="trk-camp-metric-col is-right">
-                        <span className="trk-micro-label">Receita · ROAS</span>
+                        <span className="trk-micro-label">收入 · ROAS</span>
                         <strong className="mono">
                           {brl(c.observedMetrics.netRevenue)} {c.financial.roas != null ? `(${c.financial.roas}x)` : ''}
                         </strong>
@@ -1805,12 +1805,12 @@ export function TrackingModule({
               <table className="trk-tbl">
                 <thead>
                   <tr>
-                    <th>Campanha</th>
-                    <th>Plataforma</th>
-                    <th className="r">Investimento</th>
-                    <th className="r">Leads</th>
-                    <th className="r">Vendas</th>
-                    <th className="r">Receita Líq.</th>
+                    <th>活动</th>
+                    <th>平台</th>
+                    <th className="r">投入</th>
+                    <th className="r">线索</th>
+                    <th className="r">销售</th>
+                    <th className="r">净收入</th>
                     <th className="r">ROAS</th>
                     <th />
                   </tr>
@@ -1838,9 +1838,9 @@ export function TrackingModule({
                         <button
                           type="button"
                           className="btn btn-quieto"
-                          onClick={() => askConsult(`Investigue a campanha ${c.id} ("${c.name}"): compare investimento, leads, vendas e desperdícios.`)}
+                          onClick={() => askConsult(`请分析活动 ${c.id}（“${c.name}”）：对比投入、线索、销售和浪费。`)}
                         >
-                          <Bot size={13} /> Consultar
+                          <Bot size={13} /> 咨询
                         </button>
                       </td>
                     </tr>
@@ -1857,18 +1857,18 @@ export function TrackingModule({
         <section className="trk-panel">
           <div className="trk-panel-head trk-jr-toolbar">
             <div>
-              <h3>Jornadas</h3>
-              <p>Do clique no anúncio até a venda, lead por lead. Clique em um lead para abrir a linha do tempo completa.</p>
+              <h3>旅程</h3>
+              <p>从广告点击到成交，逐条线索展示。点击线索打开完整时间线。</p>
             </div>
             <div className="trk-jr-controls">
               <div className="cli-chips">
                 {(
                   [
-                    ['all', `Todos (${(data?.journeys || []).length})`],
-                    ['with_origin', 'Com origem'],
-                    ['without_origin', 'Sem origem'],
-                    ['with_chat', 'Em conversa'],
-                    ['with_sale', 'Com venda'],
+                    ['all', `全部（${(data?.journeys || []).length}）`],
+                    ['with_origin', '有来源'],
+                    ['without_origin', '无来源'],
+                    ['with_chat', '对话中'],
+                    ['with_sale', '已成交'],
                   ] as [JourneyFilter, string][]
                 ).map(([id, label]) => (
                   <button key={id} type="button" className={`cli-chip ${journeyFilter === id ? 'on' : ''}`} onClick={() => setJourneyFilter(id)}>
@@ -1878,15 +1878,15 @@ export function TrackingModule({
               </div>
               <label className="cli-search">
                 <Search size={14} />
-                <input value={journeySearch} onChange={(e) => setJourneySearch(e.target.value)} placeholder="Buscar lead ou origem…" />
+                <input value={journeySearch} onChange={(e) => setJourneySearch(e.target.value)} placeholder="搜索线索或来源…" />
               </label>
             </div>
           </div>
 
           {filteredJourneys.length === 0 ? (
             <div className="trk-empty">
-              <strong>Nenhuma jornada encontrada</strong>
-              <p>Ajuste o filtro ou aguarde novos cliques, eventos do SDK ou conversas no WhatsApp.</p>
+              <strong>未找到旅程</strong>
+              <p>请调整筛选，或等待新的点击、SDK 事件或 WhatsApp 对话。</p>
             </div>
           ) : (
             <div className="trk-journeys">
@@ -1911,13 +1911,13 @@ export function TrackingModule({
                             <span>
                               <ChannelTag channel={ch} />
                               {j.phone && <em className="mono">{fmtPhone(j.phone)}</em>}
-                              {j.touchpointsCount > 1 && <span className="trk-ref mono">{j.touchpointsCount} toques</span>}
+                              {j.touchpointsCount > 1 && <span className="trk-ref mono">{j.touchpointsCount} 次触点</span>}
                             </span>
                           </div>
                         </div>
 
                         {/* Coluna 2: Fluxograma Horizontal Conectado (Clique/Origem -> Conversa -> Proposta -> Venda) */}
-                        <ol className="trk-steps trk-flow" aria-label={`Fluxograma da jornada de ${cleanName(j.name)}`}>
+                        <ol className="trk-steps trk-flow" aria-label={`${cleanName(j.name)} 的旅程流程图`}>
                           <li className={flow.hasOrigin ? 'done' : ''}>
                             <span className="trk-step-dot">
                               {flow.hasClick ? <MousePointerClick size={13} /> : <Globe size={13} />}
@@ -1937,7 +1937,7 @@ export function TrackingModule({
                               <MessageSquare size={13} />
                             </span>
                             <div>
-                              <strong>Conversa</strong>
+                              <strong>对话</strong>
                               <span className="mono">{flow.chatSub}</span>
                             </div>
                           </li>
@@ -1948,7 +1948,7 @@ export function TrackingModule({
 
                           <li className={flow.hasProposal ? 'done' : ''}>
                             <span className="trk-step-dot">
-                              {flow.proposalTitle === 'Reunião' ? <Calendar size={13} /> : <FileText size={13} />}
+                              {flow.proposalTitle === '会议' ? <Calendar size={13} /> : <FileText size={13} />}
                             </span>
                             <div>
                               <strong>{flow.proposalTitle}</strong>
@@ -1965,7 +1965,7 @@ export function TrackingModule({
                               <CheckCircle2 size={13} />
                             </span>
                             <div>
-                              <strong>Venda</strong>
+                              <strong>销售</strong>
                               <span className="mono">{flow.saleSub}</span>
                             </div>
                           </li>
@@ -1977,8 +1977,8 @@ export function TrackingModule({
                         <button
                           type="button"
                           className="trk-icon-btn"
-                          aria-label={isExpanded ? 'Recolher detalhes da jornada' : 'Ver trilha completa da jornada'}
-                          title={isExpanded ? 'Recolher detalhes' : 'Ver trilha completa'}
+                          aria-label={isExpanded ? '收起旅程详情' : '查看完整旅程轨迹'}
+                          title={isExpanded ? '收起详情' : '查看完整轨迹'}
                           onClick={() => setExpandedJourneyId(isExpanded ? null : j.contactId)}
                         >
                           {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
@@ -1986,8 +1986,8 @@ export function TrackingModule({
                         <button
                           type="button"
                           className="trk-icon-btn"
-                          aria-label={`Abrir conversa de ${cleanName(j.name)}`}
-                          title="Abrir conversa"
+                          aria-label={`打开 ${cleanName(j.name)} 的对话`}
+                          title="打开对话"
                           onClick={() => openChat(j.contactId)}
                         >
                           <MessageSquare size={15} />
@@ -2000,22 +2000,22 @@ export function TrackingModule({
                       <div className="trk-jr-detail">
                         <div className="trk-jr-detail-meta">
                           <span>
-                            1ª origem: <b>{j.firstOrigin ? `${j.firstOrigin.source || j.firstOrigin.channel}${j.firstOrigin.campaign ? ` · ${j.firstOrigin.campaign}` : ''}` : 'Sem origem registrada'}</b>
+                            首次来源：<b>{j.firstOrigin ? `${j.firstOrigin.source || j.firstOrigin.channel}${j.firstOrigin.campaign ? ` · ${j.firstOrigin.campaign}` : ''}` : '未登记来源'}</b>
                           </span>
                           {j.lastOrigin && j.touchpointsCount > 1 && (
                             <span>
-                              Última origem: <b>{j.lastOrigin.source || j.lastOrigin.channel}</b>
+                              最近来源：<b>{j.lastOrigin.source || j.lastOrigin.channel}</b>
                             </span>
                           )}
                           <span>
-                            Etapa atual: <b>{j.stage || 'lead'}</b>
+                            当前阶段：<b>{j.stage || 'lead'}</b>
                           </span>
                           <button
                             type="button"
                             className="btn btn-quieto"
-                            onClick={() => askConsult(`Analise a jornada completa do contato ${cleanName(j.name)} (${j.contactId}): origem, atendimento, pedidos e próximo passo.`)}
+                            onClick={() => askConsult(`请分析联系人 ${cleanName(j.name)}（${j.contactId}）的完整旅程：来源、接待、订单和下一步。`)}
                           >
-                            <Bot size={13} /> Investigar na Consulta
+                            <Bot size={13} /> 在 Consulta 中分析
                           </button>
                         </div>
 
@@ -2051,11 +2051,11 @@ export function TrackingModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Comparador de Modelos</h3>
-                  <p>Recalcula sobre o mesmo histórico sem somar mais de 100% por venda.</p>
+                  <h3>归因模型对比</h3>
+                  <p>基于同一历史重新计算，每笔销售合计不超过 100%。</p>
                 </div>
                 <button type="button" className="btn btn-quieto" onClick={loadAttrCompare}>
-                  <RefreshCw size={13} /> Atualizar
+                  <RefreshCw size={13} /> 更新
                 </button>
               </div>
               {attrCompare ? (
@@ -2075,7 +2075,7 @@ export function TrackingModule({
                           <span style={{ width: `${share}%` }} />
                         </div>
                         <div className="trk-tbl-sub">
-                          Atribuído: <b className="mono">{brl(attributed)}</b> · Sem origem: <span className="mono">{brl(unattributed)}</span>
+                          已归因：<b className="mono">{brl(attributed)}</b> · 无来源：<span className="mono">{brl(unattributed)}</span>
                         </div>
                         {(mVal.byCampaign || []).length > 0 && (
                           <ul>
@@ -2092,18 +2092,18 @@ export function TrackingModule({
                   })}
                 </div>
               ) : (
-                <p className="cli-d-muted">Carregando comparação…</p>
+                <p className="cli-d-muted">正在加载对比…</p>
               )}
             </section>
 
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Simulador de Orçamento</h3>
-                  <p>Projeção conservadora baseada apenas no ROAS observado no período.</p>
+                  <h3>预算模拟器</h3>
+                  <p>仅基于期间观察到的 ROAS 做出的保守预测。</p>
                 </div>
                 <button type="button" className="btn" onClick={() => setShowSimForm((v) => !v)}>
-                  {showSimForm ? 'Fechar' : 'Simular verba'}
+                  {showSimForm ? '关闭' : '模拟预算'}
                 </button>
               </div>
               {showSimForm && (
@@ -2115,10 +2115,10 @@ export function TrackingModule({
                     step="100"
                     value={simBudget}
                     onChange={(e) => setSimBudget(e.target.value)}
-                    placeholder={`Orçamento total em R$ (atual: ${summary.spend ?? 0})`}
+                    placeholder={`总预算（¥，当前：${summary.spend ?? 0}）`}
                   />
                   <button type="submit" className="btn btn-acao">
-                    Calcular
+                    计算
                   </button>
                 </form>
               )}
@@ -2144,7 +2144,7 @@ export function TrackingModule({
                   ))}
                 </div>
               ) : (
-                <p className="cli-d-muted">Clique em “Simular verba” para testar redistribuição entre campanhas com histórico real.</p>
+                <p className="cli-d-muted">点击“模拟预算”，基于真实历史测试活动间预算再分配。</p>
               )}
             </section>
           </div>
@@ -2153,26 +2153,26 @@ export function TrackingModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Coortes por Mês</h3>
-                  <p>Maturação, recorrência e LTV observado por safra de entrada.</p>
+                  <h3>按月群组</h3>
+                  <p>按获客批次观察成熟度、复购和 LTV。</p>
                 </div>
               </div>
               <div className="trk-table-wrap">
                 <table className="trk-tbl">
                   <thead>
                     <tr>
-                      <th>Safra</th>
-                      <th className="r">Leads</th>
-                      <th className="r">Compradores</th>
-                      <th className="r">Recorrência</th>
-                      <th className="r">LTV Obs.</th>
+                      <th>批次</th>
+                      <th className="r">线索</th>
+                      <th className="r">购买者</th>
+                      <th className="r">复购</th>
+                      <th className="r">观察 LTV</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(data?.cohorts || []).length === 0 ? (
                       <tr>
                         <td colSpan={5} className="cli-d-muted">
-                          Sem safras suficientes no período.
+                          期间内批次数据不足。
                         </td>
                       </tr>
                     ) : (
@@ -2200,12 +2200,12 @@ export function TrackingModule({
             <section className="trk-panel">
               <div className="trk-panel-head">
                 <div>
-                  <h3>Divergências & Retorno de Conversões</h3>
-                  <p>Comparativo plataforma × CRM e envio de conversões offline ao Google Ads.</p>
+                  <h3>差异与转化回传</h3>
+                  <p>比较平台 × CRM，并向 Google Ads 发送线下转化。</p>
                 </div>
                 <div className="trk-inline-actions">
                   <button type="button" className="btn" onClick={() => setShowConvForm((v) => !v)}>
-                    {showConvForm ? 'Fechar' : 'Preparar envio'}
+                    {showConvForm ? '关闭' : '准备发送'}
                   </button>
                   <a className="btn" href="/api/tracking/google-ads-offline.csv">
                     <Download size={13} /> CSV
@@ -2225,15 +2225,15 @@ export function TrackingModule({
                       body: JSON.stringify({ ...Object.fromEntries(fields), consentGranted: fields.has('consent') }),
                     });
                     const out = await response.json();
-                    toast(out.ok ? 'Conversão na fila para revisão.' : out.error || out.reason);
+                    toast(out.ok ? '转化已加入审核队列。' : out.error || out.reason);
                     if (out.ok) setShowConvForm(false);
                     await load();
                   }}
                 >
                   <label>
-                    Pedido com clique do Google
+                    带 Google 点击的订单
                     <select required name="orderId">
-                      <option value="">Selecione um pedido</option>
+                      <option value="">请选择订单</option>
                       {(data?.eligibleOrders || []).map((o: any) => (
                         <option key={o.id} value={o.id}>
                           {o.customer_name} · {o.item_name}
@@ -2243,9 +2243,9 @@ export function TrackingModule({
                   </label>
                   <div className="sys-form-grid">
                     <label>
-                      Conta de destino
+                      目标账号
                       <select required name="accountId">
-                        <option value="csv">Somente exportar CSV</option>
+                        <option value="csv">仅导出 CSV</option>
                         {(data?.accounts || [])
                           .filter((a: any) => a.provider === 'google_ads' && a.status === 'connected')
                           .map((a: any) => (
@@ -2256,33 +2256,33 @@ export function TrackingModule({
                       </select>
                     </label>
                     <label>
-                      Evento
+                      事件
                       <select name="eventName">
-                        <option value="sale_confirmed">Venda confirmada</option>
-                        <option value="payment_confirmed">Pagamento recebido</option>
+                        <option value="sale_confirmed">销售已确认</option>
+                        <option value="payment_confirmed">付款已收</option>
                       </select>
                     </label>
                   </div>
                   <label className="trk-check-row">
-                    <input type="checkbox" name="consent" required /> O cliente autorizou compartilhar esta conversão com o Google Ads.
+                    <input type="checkbox" name="consent" required /> 客户已授权将此转化共享给 Google Ads。
                   </label>
                   <div>
                     <button type="submit" className="btn btn-acao">
-                      Colocar na fila de revisão
+                      加入审核队列
                     </button>
                   </div>
                 </form>
               )}
 
               {(data?.discrepancies || []).length === 0 ? (
-                <p className="cli-d-muted">Sem divergências registradas entre relatórios da plataforma e vendas do CRM.</p>
+                <p className="cli-d-muted">平台报告与 CRM 销售之间暂无差异记录。</p>
               ) : (
                 <div className="trk-flat-list">
                   {(data?.discrepancies || []).map((d: any) => (
                     <div key={d.campaignId} className="trk-flat-leak">
                       <strong>{d.campaignName}</strong>
                       <p>
-                        Plataforma: <b>{d.platformReportedConversions}</b> conv. · CRM: <b>{d.crmObservedLeads}</b> leads / <b>{d.crmAttributedSales}</b> vendas.
+                        平台：<b>{d.platformReportedConversions}</b> 次转化 · CRM：<b>{d.crmObservedLeads}</b> 个线索 / <b>{d.crmAttributedSales}</b> 笔销售。
                         {d.explanations?.[0] ? ` ${d.explanations[0]}` : ''}
                       </p>
                     </div>
@@ -2307,18 +2307,18 @@ export function TrackingModule({
                           type="button"
                           className="btn"
                           onClick={async () => {
-                            if (!window.confirm(`Enviar esta conversão de ${brl(row.value)} à conta Google Ads vinculada?`)) return;
+                            if (!window.confirm(`将此 ${brl(row.value)} 的转化发送到已关联的 Google Ads 账号？`)) return;
                             const response = await fetch(`/api/tracking/v3/conversions/${row.id}/transmit`, {
                               method: 'POST',
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ confirmed: true }),
                             });
                             const out = await response.json();
-                            toast(out.ok ? 'Recebimento confirmado pelo Google Ads.' : out.error);
+                            toast(out.ok ? 'Google Ads 已确认接收。' : out.error);
                             await load();
                           }}
                         >
-                          Enviar ao Google Ads
+                          发送到 Google Ads
                         </button>
                       )}
                     </div>
@@ -2327,7 +2327,7 @@ export function TrackingModule({
               )}
 
               <div className="trk-tbl-sub">
-                Fila de retorno de conversões: <b className="mono">{(data?.conversionQueue || []).length}</b> evento(s) registrado(s).
+                转化回传队列：已登记 <b className="mono">{(data?.conversionQueue || []).length}</b> 条事件。
               </div>
             </section>
           </div>
@@ -2340,8 +2340,8 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Importar Relatório de Mídia</h3>
-                <p>Detecção automática de plataforma, moeda, colunas PT/EN, totais e sobreposição de períodos — com prévia e desfazer.</p>
+                <h3>导入媒体报告</h3>
+                <p>自动识别平台、币种、葡/英列、合计和期间重叠——支持预览和撤销。</p>
               </div>
               <div className="trk-format-chips" aria-hidden="true">
                 <span className="trk-ref mono">CSV</span>
@@ -2367,8 +2367,8 @@ export function TrackingModule({
               <span className="trk-upload-ico">
                 <Upload size={18} />
               </span>
-              <strong>{impFile ? impFile.filename : 'Arraste o relatório aqui ou clique para selecionar'}</strong>
-              <span>Google Ads, Meta Ads, TikTok Ads, Microsoft Ads, GA4 ou planilha customizada (máx. 10 MB).</span>
+              <strong>{impFile ? impFile.filename : '将报告拖到此处或点击选择'}</strong>
+              <span>Google Ads、Meta Ads、TikTok Ads、Microsoft Ads、GA4 或自定义表格（最大 10 MB）。</span>
               <input
                 disabled={impBusy}
                 type="file"
@@ -2382,10 +2382,10 @@ export function TrackingModule({
               <div className="trk-preview-box">
                 <div className="trk-panel-head">
                   <div>
-                    <h3>Prévia: {impPreview.filename}</h3>
+                    <h3>预览：{impPreview.filename}</h3>
                     <p>
-                      Plataforma: <b>{PROVIDER_LABELS[impPreview.platform] || impPreview.platform}</b> · Granularidade: <b>{impPreview.granularity}</b> · Período:{' '}
-                      <b>{impPreview.periodStart ? `${impPreview.periodStart} a ${impPreview.periodEnd}` : 'Não informado'}</b> · Moeda: <b>{impPreview.currency}</b>
+                      平台：<b>{PROVIDER_LABELS[impPreview.platform] || impPreview.platform}</b> · 粒度：<b>{impPreview.granularity}</b> · 期间：{' '}
+                      <b>{impPreview.periodStart ? `${impPreview.periodStart} 至 ${impPreview.periodEnd}` : '未填写'}</b> · 币种：<b>{impPreview.currency}</b>
                     </p>
                   </div>
                   <div className="trk-inline-actions">
@@ -2397,7 +2397,7 @@ export function TrackingModule({
                         setImpPreview(null);
                       }}
                     >
-                      Cancelar
+                      取消
                     </button>
                     <button
                       type="button"
@@ -2405,24 +2405,24 @@ export function TrackingModule({
                       disabled={impBusy || !impPreview.stats.validRows || (impPreview.requiresHumanReview && !reviewedPdf)}
                       onClick={commitImport}
                     >
-                      {impBusy ? 'Importando…' : `Confirmar (${impPreview.stats.validRows} válidas)`}
+                      {impBusy ? '导入中…' : `确认（${impPreview.stats.validRows} 条有效）`}
                     </button>
                   </div>
                 </div>
 
                 {impPreview.requiresHumanReview && (
                   <label className="trk-check-row">
-                    <input type="checkbox" checked={reviewedPdf} onChange={(e) => setReviewedPdf(e.target.checked)} /> Conferi os valores extraídos com o PDF original.
+                    <input type="checkbox" checked={reviewedPdf} onChange={(e) => setReviewedPdf(e.target.checked)} /> 我已对照原始 PDF 核对了提取的数值。
                   </label>
                 )}
 
                 <details className="trk-mapping">
-                  <summary>Revisar colunas do relatório</summary>
+                  <summary>检查报告列</summary>
                   <div className="sys-form-grid">
                     <label>
-                      Plataforma
+                      平台
                       <select disabled={impBusy} value={impPreview.platform} onChange={(e) => reviseMapping(impPreview.mapping, e.target.value)}>
-                        <option value="other">Outra plataforma</option>
+                        <option value="other">其他平台</option>
                         {Object.entries(PROVIDER_LABELS).map(([id, label]) => (
                           <option key={id} value={id}>
                             {label}
@@ -2431,7 +2431,7 @@ export function TrackingModule({
                       </select>
                     </label>
                     <label>
-                      Aplicar modelo salvo
+                      应用已保存模板
                       <select
                         disabled={impBusy}
                         value=""
@@ -2440,7 +2440,7 @@ export function TrackingModule({
                           if (template) reviseMapping(JSON.parse(template.mapping_json), template.platform);
                         }}
                       >
-                        <option value="">Selecione um modelo</option>
+                        <option value="">请选择模板</option>
                         {(data?.mappingTemplates || []).map((t: any) => (
                           <option key={t.id} value={t.id}>
                             {t.name}
@@ -2451,18 +2451,18 @@ export function TrackingModule({
                   </div>
                   <div className="sys-form-grid">
                     {Object.entries({
-                      campaign: 'Campanha',
-                      date: 'Data',
-                      spend: 'Gasto',
-                      clicks: 'Cliques',
-                      impressions: 'Impressões',
-                      conversions: 'Conversões',
-                      reported_revenue: 'Receita informada',
-                      currency: 'Moeda',
-                      ad_group: 'Grupo de anúncios',
-                      ad: 'Anúncio',
-                      keyword: 'Palavra-chave',
-                      search_term: 'Termo de pesquisa',
+                      campaign: '活动',
+                      date: '日期',
+                      spend: '花费',
+                      clicks: '点击',
+                      impressions: '展示',
+                      conversions: '转化',
+                      reported_revenue: '平台报告收入',
+                      currency: '币种',
+                      ad_group: '广告组',
+                      ad: '广告',
+                      keyword: '关键词',
+                      search_term: '搜索词',
                     }).map(([field, label]) => (
                       <label key={field}>
                         {label}
@@ -2471,7 +2471,7 @@ export function TrackingModule({
                           value={impPreview.mapping[field] || ''}
                           onChange={(e) => reviseMapping({ ...impPreview.mapping, [field]: e.target.value })}
                         >
-                          <option value="">Ignorar</option>
+                          <option value="">忽略</option>
                           {impPreview.headers.map((h: string) => (
                             <option key={h}>{h}</option>
                           ))}
@@ -2488,15 +2488,15 @@ export function TrackingModule({
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ name: mappingName, platform: impPreview.platform, mapping: impPreview.mapping }),
                       });
-                      if (!r.ok) return toast('Falha ao salvar o modelo.');
+                      if (!r.ok) return toast('保存模板失败。');
                       setMappingName('');
                       await load();
-                      toast('Modelo de colunas salvo.');
+                      toast('列模板已保存。');
                     }}
                   >
-                    <input aria-label="Nome do modelo" placeholder="Nome do modelo de colunas" required value={mappingName} onChange={(e) => setMappingName(e.target.value)} />
+                    <input aria-label="模板名称" placeholder="列模板名称" required value={mappingName} onChange={(e) => setMappingName(e.target.value)} />
                     <button type="submit" className="btn">
-                      Salvar modelo
+                      保存模板
                     </button>
                   </form>
                 </details>
@@ -2510,8 +2510,8 @@ export function TrackingModule({
                 )}
 
                 <div className="trk-tbl-sub">
-                  Válidas: <b className="mono">{impPreview.stats.validRows}</b> · Inválidas: <b className="mono">{impPreview.stats.invalidRows}</b> · Totais ignorados:{' '}
-                  <b className="mono">{impPreview.stats.skippedTotals}</b> · Duplicadas: <b className="mono">{impPreview.stats.duplicateRows}</b> · Gasto total:{' '}
+                  有效：<b className="mono">{impPreview.stats.validRows}</b> · 无效：<b className="mono">{impPreview.stats.invalidRows}</b> · 忽略的合计：{' '}
+                  <b className="mono">{impPreview.stats.skippedTotals}</b> · 重复：<b className="mono">{impPreview.stats.duplicateRows}</b> · 总花费：{' '}
                   <b className="mono">{money(impPreview.stats.totalSpend, impPreview.currency)}</b>
                 </div>
 
@@ -2519,19 +2519,19 @@ export function TrackingModule({
                   <table className="trk-tbl">
                     <thead>
                       <tr>
-                        <th>Campanha</th>
-                        <th>Data</th>
-                        <th>Dimensão</th>
-                        <th className="r">Gasto</th>
-                        <th className="r">Cliques</th>
-                        <th className="r">Conv.</th>
+                        <th>活动</th>
+                        <th>日期</th>
+                        <th>维度</th>
+                        <th className="r">花费</th>
+                        <th className="r">点击</th>
+                        <th className="r">转化</th>
                       </tr>
                     </thead>
                     <tbody>
                       {(impPreview.previewRows || []).slice(0, 8).map((r: any, idx: number) => (
                         <tr key={idx}>
                           <td>{r.campaign}</td>
-                          <td className="mono">{r.date || 'agregado'}</td>
+                          <td className="mono">{r.date || '汇总'}</td>
                           <td>{r.searchTerm || r.keyword || r.ad || r.adGroup || '—'}</td>
                           <td className="r mono">{money(r.spend, r.currency)}</td>
                           <td className="r mono">{r.clicks}</td>
@@ -2548,12 +2548,12 @@ export function TrackingModule({
           <section className="trk-panel">
             <div className="trk-panel-head">
               <div>
-                <h3>Histórico de Importações ({(data?.imports || []).length})</h3>
-                <p>Desfaça qualquer importação sem apagar dados de outras fontes ou analise direto na Consulta.</p>
+                <h3>导入历史（{(data?.imports || []).length}）</h3>
+                <p>可撤销任意导入而不删除其他来源的数据，或直接在 Consulta 中分析。</p>
               </div>
             </div>
             {!(data?.imports || []).length ? (
-              <p className="cli-d-muted">Nenhum relatório importado ainda.</p>
+              <p className="cli-d-muted">尚未导入任何报告。</p>
             ) : (
               <div className="trk-flat-list">
                 {(data?.imports || []).map((imp: any) => (
@@ -2561,20 +2561,20 @@ export function TrackingModule({
                     <div className="trk-flat-main">
                       <strong>{imp.filename}</strong>
                       <span>
-                        {PROVIDER_LABELS[imp.platform] || imp.platform} · {imp.period_start} a {imp.period_end} · {imp.valid_rows} linhas · <b>{imp.status}</b>
+                        {PROVIDER_LABELS[imp.platform] || imp.platform} · {imp.period_start} 至 {imp.period_end} · {imp.valid_rows} 行 · <b>{imp.status}</b>
                       </span>
                     </div>
                     <div className="trk-inline-actions">
                       <button
                         type="button"
                         className="btn btn-quieto"
-                        onClick={() => askConsult(`Compare o relatório ${imp.id} importado "${imp.filename}" (${imp.platform}) com minhas vendas reais no CRM.`)}
+                        onClick={() => askConsult(`请将导入的报告 ${imp.id}“${imp.filename}”（${imp.platform}）与我在 CRM 中的真实销售进行对比。`)}
                       >
-                        <Bot size={13} /> Analisar
+                        <Bot size={13} /> 分析
                       </button>
                       {imp.status === 'committed' && (
                         <button type="button" className="btn" onClick={() => revertImport(imp.id)}>
-                          <RotateCcw size={13} /> Desfazer
+                          <RotateCcw size={13} /> 撤销
                         </button>
                       )}
                     </div>
@@ -2595,14 +2595,14 @@ export function TrackingModule({
             <div className="trk-setup-body trk-setup-full">
               <div className="trk-panel-head trk-w100">
                 <div>
-                  <h3>Coletor público HTTPS & WhatsApp</h3>
+                  <h3>公共 HTTPS 采集器与 WhatsApp</h3>
                   <p>
-                    Endereço atual: <b className="mono">{cfgForm.publicBaseUrl || 'Local (pendente HTTPS)'}</b> · WhatsApp:{' '}
-                    <b className="mono">{cfgForm.waNumber || 'Não configurado'}</b>
+                    当前地址：<b className="mono">{cfgForm.publicBaseUrl || '本地（待配置 HTTPS）'}</b> · WhatsApp：{' '}
+                    <b className="mono">{cfgForm.waNumber || '未配置'}</b>
                   </p>
                 </div>
                 <button type="button" className="btn" onClick={() => setShowPublicCfgForm((v) => !v)}>
-                  <Settings2 size={14} /> {showPublicCfgForm ? 'Fechar' : 'Configurar'}
+                  <Settings2 size={14} /> {showPublicCfgForm ? '关闭' : '配置'}
                 </button>
               </div>
 
@@ -2617,34 +2617,34 @@ export function TrackingModule({
                       body: JSON.stringify(cfgForm),
                     });
                     if (!saved.ok) return toast((await saved.json()).error);
-                    toast('Configuração pública salva.');
+                    toast('公共配置已保存。');
                     setShowPublicCfgForm(false);
                     await load();
                   }}
                 >
                   <div className="sys-form-grid">
                     <label>
-                      Endereço HTTPS do coletor público
+                      公共采集器 HTTPS 地址
                       <input
                         className="input mono"
                         value={cfgForm.publicBaseUrl}
                         onChange={(e) => setCfgForm({ ...cfgForm, publicBaseUrl: e.target.value })}
-                        placeholder="https://track.seudominio.com.br"
+                        placeholder="https://track.example.com"
                       />
                     </label>
                     <label>
-                      WhatsApp de destino dos redirecionamentos
+                      重定向目标 WhatsApp
                       <input
                         className="input mono"
                         value={cfgForm.waNumber}
                         onChange={(e) => setCfgForm({ ...cfgForm, waNumber: e.target.value })}
-                        placeholder="5511999999999"
+                        placeholder="13800000000"
                       />
                     </label>
                   </div>
                   <div>
                     <button type="submit" className="btn btn-acao">
-                      Salvar endereço público
+                      保存公共地址
                     </button>
                   </div>
                 </form>
@@ -2658,11 +2658,11 @@ export function TrackingModule({
             <div className="trk-setup-body trk-setup-full">
               <div className="trk-panel-head trk-w100">
                 <div>
-                  <h3>Sites & SDK Universal ({(health?.sites || []).length})</h3>
-                  <p>Cada site recebe uma chave pública isolada que nunca concede acesso administrativo ao CRM.</p>
+                  <h3>站点与通用 SDK（{(health?.sites || []).length}）</h3>
+                  <p>每个站点获得独立的公钥，绝不会授予 CRM 管理权限。</p>
                 </div>
                 <button type="button" className="btn btn-acao" onClick={() => setShowNewSiteForm((v) => !v)}>
-                  <Plus size={14} /> {showNewSiteForm ? 'Cancelar' : 'Cadastrar site'}
+                  <Plus size={14} /> {showNewSiteForm ? '取消' : '登记站点'}
                 </button>
               </div>
 
@@ -2677,29 +2677,29 @@ export function TrackingModule({
                       body: JSON.stringify(siteForm),
                     });
                     const out = await r.json();
-                    if (!r.ok || !out.ok) return toast(out.error || 'Erro ao cadastrar site.');
+                    if (!r.ok || !out.ok) return toast(out.error || '登记站点失败。');
                     setSiteForm({ name: '', domain: '' });
                     setShowNewSiteForm(false);
-                    toast('Site cadastrado.');
+                    toast('站点已登记。');
                     await load();
                   }}
                 >
-                  <input className="input" required placeholder="Nome (ex.: Site Principal)" value={siteForm.name} onChange={(e) => setSiteForm({ ...siteForm, name: e.target.value })} />
+                  <input className="input" required placeholder="名称（例如：主站）" value={siteForm.name} onChange={(e) => setSiteForm({ ...siteForm, name: e.target.value })} />
                   <input
                     className="input"
                     required
-                    placeholder="Domínio (ex.: minhaempresa.com.br)"
+                    placeholder="域名（例如：example.com）"
                     value={siteForm.domain}
                     onChange={(e) => setSiteForm({ ...siteForm, domain: e.target.value })}
                   />
                   <button type="submit" className="btn btn-acao">
-                    Salvar site
+                    保存站点
                   </button>
                 </form>
               )}
 
               {(health?.sites || []).length === 0 ? (
-                <p className="cli-d-muted">Nenhum site cadastrado ainda. Clique em “Cadastrar site” para gerar o snippet do SDK.</p>
+                <p className="cli-d-muted">尚未登记站点。点击“登记站点”生成 SDK 代码片段。</p>
               ) : (
                 <div className="trk-flat-list trk-w100">
                   {(health?.sites || []).map((s: any) => {
@@ -2710,15 +2710,15 @@ export function TrackingModule({
                           <div className="trk-flat-main">
                             <strong>{s.name}</strong>
                             <span className="mono">
-                              {s.domain} · chave {s.public_key}
+                              {s.domain} · 密钥 {s.public_key}
                             </span>
                           </div>
                           <div className="trk-inline-actions">
                             <button type="button" className="btn" onClick={() => fireSandboxTest(s.public_key)}>
-                              <Activity size={13} /> Testar isolado
+                              <Activity size={13} /> 隔离测试
                             </button>
                             <button type="button" className="btn" onClick={() => copyText(snippet, s.id)}>
-                              {copiedKey === s.id ? <Check size={13} /> : <Copy size={13} />} Copiar SDK
+                              {copiedKey === s.id ? <Check size={13} /> : <Copy size={13} />} 复制 SDK
                             </button>
                           </div>
                         </div>
@@ -2727,7 +2727,7 @@ export function TrackingModule({
                         </div>
                         {Boolean(s.consent_mode) && (
                           <p className="trk-setup-hint">
-                            Após aceite no site, libere a coleta com <code>window.__ZAPFLOW_CONSENT__ = true; window.ZapFlowTrack?.grantConsent()</code>.
+                            站点用户同意后，使用 <code>window.__ZAPFLOW_CONSENT__ = true; window.ZapFlowTrack?.grantConsent()</code> 开启采集。
                           </p>
                         )}
                       </div>
@@ -2745,11 +2745,11 @@ export function TrackingModule({
             <div className="trk-setup-body trk-setup-full">
               <div className="trk-panel-head trk-w100">
                 <div>
-                  <h3>Diagnóstico & Eventos Recebidos ({recentEvents.length})</h3>
-                  <p>Eventos de teste ficam isolados em sandbox e não contaminam produção.</p>
+                  <h3>诊断与已接收事件（{recentEvents.length}）</h3>
+                  <p>测试事件隔离在沙箱中，不会影响生产数据。</p>
                 </div>
                 <button type="button" className="btn" onClick={() => fireSandboxTest('zf_public')}>
-                  <Send size={13} /> Disparar teste
+                  <Send size={13} /> 发送测试
                 </button>
               </div>
 
@@ -2765,7 +2765,7 @@ export function TrackingModule({
               )}
 
               {recentEvents.length === 0 ? (
-                <p className="cli-d-muted">Nenhum evento recebido pelo SDK ainda. Clique em “Disparar teste” para validar o coletor.</p>
+                <p className="cli-d-muted">SDK 尚未收到任何事件。点击“发送测试”验证采集器。</p>
               ) : (
                 <div className="trk-flat-list trk-w100">
                   {recentEvents.slice(0, 12).map((ev: any) => (
@@ -2775,10 +2775,10 @@ export function TrackingModule({
                           {ev.event_name} {ev.is_test ? '(sandbox)' : ''}
                         </strong>
                         <span className="mono">
-                          {ev.utm_source || 'direto'} / {ev.utm_campaign || '—'} · {fmtDateTime(ev.created_at)}
+                          {ev.utm_source || '直接'} / {ev.utm_campaign || '—'} · {fmtDateTime(ev.created_at)}
                         </span>
                       </div>
-                      <span className="selo">{ev.contact_id ? 'Identificado' : 'Anônimo'}</span>
+                      <span className="selo">{ev.contact_id ? '已识别' : '匿名'}</span>
                     </div>
                   ))}
                 </div>

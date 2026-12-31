@@ -31,11 +31,11 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
         setR(x);
         setF(paraForm(x.unidade));
       },
-      (e) => setErro(e instanceof Error ? e.message : 'Falha ao carregar.')
+      (e) => setErro(e instanceof Error ? e.message : '加载失败。')
     );
   }, []);
 
-  if (!r || !f) return <p className="cab-vazio">{erro || 'Carregando…'}</p>;
+  if (!r || !f) return <p className="cab-vazio">{erro || '加载中…'}</p>;
   const pode = r.podeEditar;
   const mudou = JSON.stringify(f) !== JSON.stringify(paraForm(r.unidade));
   const campo = (k: keyof Form) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value }), disabled: !pode || ocupado });
@@ -67,9 +67,9 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
       const x = await chamar<Resposta>('/api/rede/unidade-atual/ajustes', { method: 'PATCH', body: corpo });
       setR(x);
       setF(paraForm(x.unidade));
-      onToast('Ajustes da unidade salvos');
+      onToast('门店设置已保存');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não deu para salvar.');
+      setErro(e instanceof Error ? e.message : '无法保存。');
     } finally {
       setOcupado(false);
     }
@@ -80,45 +80,45 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
       <form className="au-card" onSubmit={salvar}>
         <header className="au-cab">
           <div>
-            <span className="au-kicker">{r.empresa || 'Unidade'}</span>
+            <span className="au-kicker">{r.empresa || '门店'}</span>
             <h2>{r.unidade.nome}</h2>
           </div>
-          {!pode && <span className="au-so-ver">Só o dono ou o gestor desta unidade muda estes dados.</span>}
+          {!pode && <span className="au-so-ver">只有所有者或本门店管理者可以修改这些数据。</span>}
         </header>
 
         <fieldset className="au-grade" disabled={!pode || ocupado}>
           <label className="au-largo">
-            <span>Nome da unidade</span>
-            <input className="input" {...campo('nome')} disabled={!r.podeRenomear || ocupado} title={r.podeRenomear ? undefined : 'Só o dono muda o nome'} />
+            <span>门店名称</span>
+            <input className="input" {...campo('nome')} disabled={!r.podeRenomear || ocupado} title={r.podeRenomear ? undefined : '只有所有者可以修改名称'} />
           </label>
           <label>
-            <span>CEP</span>
+            <span>邮编</span>
             <input className="input" inputMode="numeric" {...campo('cep')} onChange={(e) => setF({ ...f, cep: mascaraCep(e.target.value) })} onBlur={completarPeloCep} placeholder="00000-000" />
           </label>
           <label className="au-largo">
-            <span>Endereço</span>
-            <input className="input" {...campo('endereco')} placeholder="Rua, número, bairro" />
+            <span>地址</span>
+            <input className="input" {...campo('endereco')} placeholder="街道、门牌号、区县" />
           </label>
           <label>
-            <span>Cidade</span>
+            <span>城市</span>
             <input className="input" {...campo('cidade')} />
           </label>
           <label className="au-curto">
-            <span>UF</span>
+            <span>省份</span>
             <input className="input" maxLength={2} {...campo('uf')} onChange={(e) => setF({ ...f, uf: e.target.value.toUpperCase() })} />
           </label>
           <label>
             <span>
-              <MapPin size={13} aria-hidden /> Área atendida (raio em km)
+              <MapPin size={13} aria-hidden /> 服务区域（半径，公里）
             </span>
             <input className="input num" inputMode="decimal" {...campo('raioKm')} />
           </label>
           {r.unidade.metaMes !== null && (
             <label>
               <span>
-                <Target size={13} aria-hidden /> Meta do mês (R$)
+                <Target size={13} aria-hidden /> 月度目标（¥）
               </span>
-              <input className="input num" inputMode="decimal" {...campo('metaMes')} placeholder="sem meta" />
+              <input className="input num" inputMode="decimal" {...campo('metaMes')} placeholder="无目标" />
             </label>
           )}
         </fieldset>
@@ -127,43 +127,43 @@ export function AjustesDaUnidade({ onToast, irPara }: { onToast: (m: string) => 
         {pode && (
           <div className="pg-form-acoes">
             <button className="pg-btn" type="button" disabled={!mudou || ocupado} onClick={() => setF(paraForm(r.unidade))}>
-              Desfazer
+              撤销
             </button>
             <button className="pg-btn is-primario" type="submit" disabled={!mudou || ocupado}>
-              Salvar
+              保存
             </button>
           </div>
         )}
       </form>
 
-      <section className="au-atalhos" aria-label="Outros ajustes desta unidade">
-        <h3>Também é desta unidade</h3>
+      <section className="au-atalhos" aria-label="本门店的其他设置">
+        <h3>同属本门店的设置</h3>
         <button type="button" onClick={() => irPara('provedores', 'whatsapp')}>
           <MessageSquare size={16} aria-hidden />
           <span>
-            <strong>Números de WhatsApp</strong>
-            <small>Cada unidade conecta os seus.</small>
+            <strong>WhatsApp 号码</strong>
+            <small>每个门店连接自己的号码。</small>
           </span>
         </button>
         <button type="button" onClick={() => irPara('provedores', 'ia')}>
           <Plug size={16} aria-hidden />
           <span>
-            <strong>Conexões</strong>
-            <small>IA, voz, Pix e e-mail: usa o padrão da empresa ou o da unidade.</small>
+            <strong>连接</strong>
+            <small>AI、语音、收款和邮箱：使用企业默认或门店设置。</small>
           </span>
         </button>
         <button type="button" onClick={() => irPara('travas')}>
           <CalendarClock size={16} aria-hidden />
           <span>
-            <strong>Horário e limites de envio</strong>
-            <small>Quando a unidade responde e quanto manda por dia.</small>
+            <strong>发送时间与限制</strong>
+            <small>门店何时回复以及每天发送多少。</small>
           </span>
         </button>
         <button type="button" onClick={() => irPara('regras')}>
           <Scale size={16} aria-hidden />
           <span>
-            <strong>Regras de trabalho</strong>
-            <small>O que a empresa liberou para a unidade ajustar.</small>
+            <strong>工作规则</strong>
+            <small>企业允许门店调整的内容。</small>
           </span>
         </button>
       </section>

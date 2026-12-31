@@ -14,20 +14,20 @@ import { listarComissoes } from './comissoes.mjs';
 import { criarAviso } from './avisos.mjs';
 
 export const BLOCOS_DA_MESA = [
-  { id: 'agenda', nome: 'Minha agenda de hoje', exige: null },
-  { id: 'recepcao', nome: 'Recepção: quem vem hoje na unidade', exige: ['agenda', 'ver'] },
-  { id: 'conversas', nome: 'Conversas esperando resposta', exige: ['conversas', 'ver'] },
-  { id: 'etapas', nome: 'Minhas etapas e prazos', exige: ['processos', 'ver'] },
-  { id: 'propostas', nome: 'Propostas esperando o cliente', exige: ['propostas', 'ver'] },
-  { id: 'comissoes', nome: 'Minhas comissões', exige: null },
-  { id: 'caixa', nome: 'Caixa do dia', exige: ['financeiro', 'ver'] },
-  { id: 'equipe', nome: 'Equipe hoje', exige: 'gerenciar_equipe' },
-  { id: 'gargalos', nome: 'O que está travando a unidade', exige: ['processos', 'ver'] },
-  { id: 'mural', nome: 'Mural de avisos', exige: null },
-  { id: 'horas', nome: 'Minhas horas', exige: ['processos', 'ver'] },
-  { id: 'vendas', nome: 'Vendas do mês e funil', exige: ['funil', 'ver'] },
-  { id: 'cobranca', nome: 'Cobrança: quem deve e o que entra', exige: ['financeiro', 'ver'] },
-  { id: 'atendimento', nome: 'Meu atendimento hoje', exige: ['conversas', 'ver'] },
+  { id: 'agenda', nome: '我今天的日程', exige: null },
+  { id: 'recepcao', nome: '接待：今天到店的人员', exige: ['agenda', 'ver'] },
+  { id: 'conversas', nome: '等待回复的对话', exige: ['conversas', 'ver'] },
+  { id: 'etapas', nome: '我的阶段与期限', exige: ['processos', 'ver'] },
+  { id: 'propostas', nome: '等待客户回复的提案', exige: ['propostas', 'ver'] },
+  { id: 'comissoes', nome: '我的提成', exige: null },
+  { id: 'caixa', nome: '今日现金', exige: ['financeiro', 'ver'] },
+  { id: 'equipe', nome: '今日团队', exige: 'gerenciar_equipe' },
+  { id: 'gargalos', nome: '门店瓶颈', exige: ['processos', 'ver'] },
+  { id: 'mural', nome: '通知公告板', exige: null },
+  { id: 'horas', nome: '我的工时', exige: ['processos', 'ver'] },
+  { id: 'vendas', nome: '本月销售与销售漏斗', exige: ['funil', 'ver'] },
+  { id: 'cobranca', nome: '收款：欠款人员与预计到账', exige: ['financeiro', 'ver'] },
+  { id: 'atendimento', nome: '我今天的接待', exige: ['conversas', 'ver'] },
 ];
 const IDS = new Set(BLOCOS_DA_MESA.map((b) => b.id));
 
@@ -70,7 +70,7 @@ export function blocosDaPessoa(user, unidadeId) {
   const perm = permissoesNaUnidade(user.id, unidadeId);
   const lista = Array.isArray(perm.mesa) && perm.mesa.join() === MESA_ANTIGA_RECEPCAO ? MESA_RECEPCAO : perm.mesa;
   const escolhidos = Array.isArray(lista) && lista.length ? lista.filter((id) => IDS.has(id)) : blocosPadrao(perm, dono);
-  // Blocos que são só dinheiro da unidade somem para quem o cargo esconde os valores em R$
+  // Blocos que são só dinheiro da unidade somem para quem o cargo esconde os valores em ¥
   // (as comissões ficam: são o dinheiro da própria pessoa).
   const soDinheiro = new Set(['caixa', 'cobranca']);
   const semValores = !dono && perm?.verValores === false;
@@ -267,7 +267,7 @@ function blocoCobranca() {
     .prepare(`SELECT contact_id, title, substr(due_date, 1, 10) dia, amount_cents - paid_cents v FROM fin_entries WHERE entry_type = 'income' AND ${ABERTO} AND substr(due_date, 1, 10) < ? AND amount_cents > paid_cents`)
     .all(hoje);
   const faixas = [
-    { rotulo: '1–7 dias', ate: 7 },
+    { rotulo: '1–7 天', ate: 7 },
     { rotulo: '8–30', ate: 30 },
     { rotulo: '31–90', ate: 90 },
     { rotulo: '+90', ate: Infinity },
@@ -287,7 +287,7 @@ function blocoCobranca() {
   const devedores = [...porCliente.values()]
     .sort((a, b) => b.valorCents - a.valorCents)
     .slice(0, 5)
-    .map((c) => ({ ...c, nome: c.clienteId ? nomeContato(c.clienteId) : 'Sem cliente vinculado', dias: diasEntre(c.maisAntigo, hoje) }));
+    .map((c) => ({ ...c, nome: c.clienteId ? nomeContato(c.clienteId) : '未关联客户', dias: diasEntre(c.maisAntigo, hoje) }));
   const fim7 = somaDias(hoje, 6);
   const entra = new Map(
     db
@@ -368,7 +368,7 @@ export function montarMesa(user) {
       const v = fn();
       if (v) dados[id] = v;
     } catch (e) {
-      dados[id] = { erro: e.message || 'Falha ao montar.' };
+      dados[id] = { erro: e.message || '加载失败。' };
     }
   };
   for (const id of blocos) {
@@ -393,18 +393,18 @@ export function montarMesa(user) {
        WHERE a.user_id = ? AND ((a.tipo = 'unidade' AND a.alvo_id = u.id) OR (a.tipo = 'empresa' AND a.alvo_id = u.empresa_id)) LIMIT 1`
     )
     .get(unidadeId, user.id)?.nome;
-  return { hoje, pessoa: { id: user.id, nome: user.name || '', cargo: dono ? 'Dono' : cargo || '' }, blocos, dados };
+  return { hoje, pessoa: { id: user.id, nome: user.name || '', cargo: dono ? '所有者' : cargo || '' }, blocos, dados };
 }
 
 /** Recepção: o cliente chegou. Marca a hora e avisa quem atende o cliente. */
 export function marcarChegada(user, meetingId) {
   const m = db.prepare('SELECT m.id, m.title, m.chegou_em, m.contact_id, c.name, c.atendente_id FROM meetings m JOIN contacts c ON c.id = m.contact_id WHERE m.id = ?').get(meetingId);
-  if (!m) throw erro(404, 'Compromisso não encontrado.');
+  if (!m) throw erro(404, '未找到该预约。');
   if (m.chegou_em) return { chegou: m.chegou_em };
   const t = new Date().toISOString();
   db.prepare('UPDATE meetings SET chegou_em = ? WHERE id = ?').run(t, meetingId);
   if (m.atendente_id && m.atendente_id !== user.id) {
-    criarAviso({ chave: `chegou:${meetingId}`, tipo: 'recepcao', titulo: `${m.name} chegou`, texto: `${m.title} · avisado por ${user.name || 'recepção'}`, clienteId: m.contact_id, responsavelId: m.atendente_id });
+    criarAviso({ chave: `chegou:${meetingId}`, tipo: 'recepcao', titulo: `${m.name} 已到达`, texto: `${m.title} · 由 ${user.name || '前台'} 通知`, clienteId: m.contact_id, responsavelId: m.atendente_id });
   }
   return { chegou: t };
 }
@@ -412,10 +412,10 @@ export function marcarChegada(user, meetingId) {
 export function registerMesaRoutes(app) {
   const r = (fn) => (req, res) => {
     try {
-      if (req.authType !== 'session' || !req.authUser) throw erro(403, 'Entre com seu login.');
+      if (req.authType !== 'session' || !req.authUser) throw erro(403, '请登录。');
       res.json(fn(req));
     } catch (e) {
-      res.status(e.statusCode || 500).json({ error: e.message || 'Falha na mesa.' });
+      res.status(e.statusCode || 500).json({ error: e.message || '工作台加载失败。' });
     }
   };
   app.get('/api/mesa', r((req) => montarMesa(req.authUser)));
@@ -424,7 +424,7 @@ export function registerMesaRoutes(app) {
     '/api/mesa/recepcao/:id/chegou',
     r((req) => {
       const perm = permissoesNaUnidade(req.authUser.id, unidadeDaRequisicao());
-      if (!ehDono(req.authUser) && !pode(perm, 'agenda', 'editar')) throw erro(403, 'Marcar chegada pede a agenda (editar).');
+      if (!ehDono(req.authUser) && !pode(perm, 'agenda', 'editar')) throw erro(403, '标记到达需要日程（编辑）权限。');
       return marcarChegada(req.authUser, req.params.id);
     })
   );

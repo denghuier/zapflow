@@ -45,21 +45,21 @@ type Row = {
 };
 
 const STATUS_META: Record<Status, { label: string; tone: string }> = {
-  lead: { label: 'Lead', tone: 'neutro' },
-  ativo: { label: 'Ativo', tone: 'menta' },
-  em_risco: { label: 'Em risco', tone: 'coral' },
-  inativo: { label: 'Inativo', tone: 'azul' },
-  perdido: { label: 'Perdido', tone: 'neutro' },
+  lead: { label: '线索', tone: 'neutro' },
+  ativo: { label: '启用', tone: 'menta' },
+  em_risco: { label: '有风险', tone: 'coral' },
+  inativo: { label: '停用', tone: 'azul' },
+  perdido: { label: '已流失', tone: 'neutro' },
 };
 
-const STAGE_LABEL: Record<string, string> = { novo: 'Novo', qualificacao: 'Em análise', proposta: 'Proposta', reuniao: 'Reunião', fechado: 'Fechado' };
+const STAGE_LABEL: Record<string, string> = { novo: '新线索', qualificacao: '评估中', proposta: '提案', reuniao: '会议', fechado: '已成交' };
 
 const MANUAL_ORIGINS: { label: string; source: string; medium: string }[] = [
-  { label: 'Indicação', source: 'indicacao', medium: 'referral' },
+  { label: '转介绍', source: 'indicacao', medium: 'referral' },
   { label: 'Instagram', source: 'instagram', medium: 'social' },
   { label: 'Google', source: 'google', medium: 'organic' },
-  { label: 'Site', source: 'site', medium: 'site' },
-  { label: 'Loja física', source: 'loja-fisica', medium: 'offline' },
+  { label: '官网', source: 'site', medium: 'site' },
+  { label: '实体店', source: 'loja-fisica', medium: 'offline' },
 ];
 
 const DAY = 86400000;
@@ -175,12 +175,12 @@ export function CustomersModule({
     const buyers = rows.filter((r) => r.revenue > 0).sort((a, b) => b.revenue - a.revenue);
     const vipCut = Math.max(1, Math.ceil(buyers.length * 0.2));
     const defs = [
-      { id: 'vip', label: 'VIP', desc: 'Os 20% que mais compraram', Icon: Crown, tone: 'sol', list: buyers.slice(0, vipCut) },
-      { id: 'rec', label: 'Recorrentes', desc: 'Dois pedidos ou mais', Icon: Repeat, tone: 'azul', list: rows.filter((r) => r.orders.length >= 2) },
-      { id: 'novos', label: 'Novos', desc: 'Entraram nos últimos 30 dias', Icon: Sparkles, tone: 'menta', list: rows.filter((r) => Date.now() - new Date(r.c.created_at).getTime() <= 30 * DAY) },
-      { id: 'risco', label: 'Em risco', desc: 'Parcela atrasada, nota baixa, processo atrasado ou recompra passada', Icon: Hourglass, tone: 'coral', list: rows.filter((r) => r.status === 'em_risco') },
-      { id: 'sem', label: 'Ainda sem compra', desc: 'Leads com mais de 7 dias', Icon: Target, tone: 'lilas', list: rows.filter((r) => r.status === 'lead' && Date.now() - new Date(r.c.created_at).getTime() > 7 * DAY) },
-      { id: 'pago', label: 'Vieram de anúncio', desc: 'Origem Google Ads ou Meta Ads', Icon: ShoppingBag, tone: 'neutro', list: rows.filter((r) => r.channel === 'google_ads' || r.channel === 'meta_ads') },
+      { id: 'vip', label: 'VIP', desc: '消费最多的 20%', Icon: Crown, tone: 'sol', list: buyers.slice(0, vipCut) },
+      { id: 'rec', label: '复购客户', desc: '两个及以上订单', Icon: Repeat, tone: 'azul', list: rows.filter((r) => r.orders.length >= 2) },
+      { id: 'novos', label: '新客户', desc: '最近 30 天新增', Icon: Sparkles, tone: 'menta', list: rows.filter((r) => Date.now() - new Date(r.c.created_at).getTime() <= 30 * DAY) },
+      { id: 'risco', label: '有风险', desc: '分期逾期、评分低、流程延误或已过复购期', Icon: Hourglass, tone: 'coral', list: rows.filter((r) => r.status === 'em_risco') },
+      { id: 'sem', label: '尚未购买', desc: '超过 7 天的线索', Icon: Target, tone: 'lilas', list: rows.filter((r) => r.status === 'lead' && Date.now() - new Date(r.c.created_at).getTime() > 7 * DAY) },
+      { id: 'pago', label: '来自广告', desc: '来源为 Google Ads 或 Meta Ads', Icon: ShoppingBag, tone: 'neutro', list: rows.filter((r) => r.channel === 'google_ads' || r.channel === 'meta_ads') },
     ];
     return defs.map((d) => ({ ...d, revenue: d.list.reduce((s, r) => s + r.revenue, 0) }));
   }, [rows]);
@@ -212,35 +212,35 @@ export function CustomersModule({
   return (
     <div className="miolo cli">
       <div className="trk-toolbar">
-        <div className="segmentado" role="tablist" aria-label="Seções de clientes">
+        <div className="segmentado" role="tablist" aria-label="客户分区">
           <button type="button" className={sub === 'carteira' ? 'active' : ''} onClick={() => setSub('carteira')}>
-            Todos ({rows.length})
+            全部（{rows.length}）
           </button>
           <button type="button" className={sub === 'continuidade' ? 'active' : ''} onClick={() => setSub('continuidade')}>
-            Carteira e pós-venda
+            客户池与售后
           </button>
           <button type="button" className={sub === 'comissoes' ? 'active' : ''} onClick={() => setSub('comissoes')}>
-            Comissões
+            提成
           </button>
           <button type="button" className={sub === 'segmentos' ? 'active' : ''} onClick={() => setSub('segmentos')}>
-            Segmentos
+            分群
           </button>
         </div>
         <div className="trk-toolbar-right">
           <label className="cli-search">
             <Search size={15} />
-            <input placeholder="Nome, telefone, cidade, tag…" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input placeholder="姓名、电话、城市、标签…" value={query} onChange={(e) => setQuery(e.target.value)} />
             {query && (
-              <button type="button" aria-label="Limpar busca" onClick={() => setQuery('')}>
+              <button type="button" aria-label="清除搜索" onClick={() => setQuery('')}>
                 <X size={13} />
               </button>
             )}
           </label>
-          <a className="btn" href="/api/customers/export.csv" title="Exportar planilha">
-            <Download size={14} /> Exportar
+          <a className="btn" href="/api/customers/export.csv" title="导出表格">
+            <Download size={14} /> 导出
           </a>
           <button className="btn btn-acao" type="button" onClick={() => setCreating(true)}>
-            <Plus size={15} /> Novo cliente
+            <Plus size={15} /> 新建客户
           </button>
         </div>
       </div>
@@ -249,8 +249,8 @@ export function CustomersModule({
         <div className="bento-card trk-kpi">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Base de contatos</div>
-              <div className="bento-sub">+{stats.new30} nos últimos 30 dias</div>
+              <div className="bento-title">联系人总数</div>
+              <div className="bento-sub">近 30 天 +{stats.new30}</div>
             </div>
             <span className="trk-kpi-ico"><UsersRound size={16} /></span>
           </div>
@@ -259,28 +259,28 @@ export function CustomersModule({
             {rows.slice(0, 6).map((r) => (
               <span key={r.c.id} className="trk-avatar sm" title={cleanName(r.c.name)}>{initials(r.c.name)}</span>
             ))}
-            {rows.length > 6 && <span className="trk-avatar sm more" title={`mais ${(rows.length - 6).toLocaleString('pt-BR')} clientes`}>+{new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(rows.length - 6)}</span>}
+            {rows.length > 6 && <span className="trk-avatar sm more" title={`还有 ${(rows.length - 6).toLocaleString('zh-CN')} 位客户`}>+{new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(rows.length - 6)}</span>}
           </div>
         </div>
         <div className="bento-card trk-kpi">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Clientes</div>
-              <div className="bento-sub">já compraram</div>
+              <div className="bento-title">客户</div>
+              <div className="bento-sub">已购买</div>
             </div>
             <span className="trk-kpi-ico"><UserRound size={16} /></span>
           </div>
           <div className="bento-big">{stats.buyers}</div>
           <div className="trk-ratio">
             <div className="trk-ratio-bar"><span style={{ width: `${pct(stats.buyers, stats.total)}%` }} /></div>
-            <span className="mono">{pct(stats.buyers, stats.total)}% da base</span>
+            <span className="mono">{pct(stats.buyers, stats.total)}% 的客户</span>
           </div>
         </div>
         <div className="bento-card trk-kpi">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Recorrência</div>
-              <div className="bento-sub">clientes com 2+ pedidos</div>
+              <div className="bento-title">复购率</div>
+              <div className="bento-sub">下单 2 次及以上的客户</div>
             </div>
             <span className="trk-kpi-ico"><Repeat size={16} /></span>
           </div>
@@ -294,15 +294,15 @@ export function CustomersModule({
         <div className="bento-card trk-kpi trk-kpi-ink">
           <div className="bento-head">
             <div>
-              <div className="bento-title">Valor por cliente</div>
-              <div className="bento-sub">receita da carteira {brl(stats.revenue, true)}</div>
+              <div className="bento-title">单客价值</div>
+              <div className="bento-sub">客户池收入 {brl(stats.revenue, true)}</div>
             </div>
             <span className="trk-kpi-ico"><Crown size={16} /></span>
           </div>
           <div className="bento-big">{brl(stats.ltv, true)}</div>
           <div className="trk-roas">
-            <span>LTV médio</span>
-            <strong className="mono">{stats.buyers} compradores</strong>
+            <span>平均 LTV</span>
+            <strong className="mono">{stats.buyers} 位购买者</strong>
           </div>
         </div>
       </div>
@@ -313,15 +313,15 @@ export function CustomersModule({
             <div className="cli-chips">
               {(['todos', 'ativo', 'lead', 'em_risco', 'inativo', 'perdido'] as Filter[]).map((f) => (
                 <button key={f} type="button" className={`cli-chip ${filter === f ? 'on' : ''}`} onClick={() => setFilter(f)}>
-                  {f === 'todos' ? 'Todos' : STATUS_META[f as Status].label}
+                  {f === 'todos' ? '全部' : STATUS_META[f as Status].label}
                   <span className="mono">{stats.counts[f]}</span>
                 </button>
               ))}
             </div>
             <div className="cli-filters-right">
-              <div className="cli-origins" role="group" aria-label="Filtrar por origem">
-                <button type="button" className={`cli-origin ${channelFilter === 'todos' ? 'on' : ''}`} onClick={() => setChannelFilter('todos')} title="Todas as origens">
-                  Todas
+              <div className="cli-origins" role="group" aria-label="按来源筛选">
+                <button type="button" className={`cli-origin ${channelFilter === 'todos' ? 'on' : ''}`} onClick={() => setChannelFilter('todos')} title="全部来源">
+                  全部
                 </button>
                 {channelsPresent.map(([ch, n]) => (
                   <button
@@ -340,31 +340,31 @@ export function CustomersModule({
                 className="btn btn-quieto cli-sort"
                 type="button"
                 onClick={() => setSort(sort === 'recentes' ? 'ltv' : sort === 'ltv' ? 'nome' : 'recentes')}
-                title="Alternar ordenação"
+                title="切换排序"
               >
-                <ArrowDownUp size={14} /> {sort === 'recentes' ? 'Mais recentes' : sort === 'ltv' ? 'Maior valor' : 'A–Z'}
+                <ArrowDownUp size={14} /> {sort === 'recentes' ? '最近活跃' : sort === 'ltv' ? '金额最高' : 'A–Z'}
               </button>
             </div>
           </div>
 
           {segmentIds && (
             <div className="cli-segment-on">
-              Segmento <strong>{segmentIds.label}</strong> · {visible.length} contatos
-              <button type="button" onClick={() => setSegmentIds(null)} aria-label="Remover segmento"><X size={13} /></button>
+              分群 <strong>{segmentIds.label}</strong> · {visible.length} 位联系人
+              <button type="button" onClick={() => setSegmentIds(null)} aria-label="移除分群"><X size={13} /></button>
             </div>
           )}
 
           <div className="cli-table" role="table">
             <div className="cli-tr cli-th" role="row">
-              <span>Cliente</span>
-              <span>Origem</span>
-              <span>Situação</span>
-              <span className="r">Pedidos</span>
-              <span className="r">Valor gasto</span>
-              <span className="r">Última interação</span>
+              <span>客户</span>
+              <span>来源</span>
+              <span>状态</span>
+              <span className="r">订单</span>
+              <span className="r">消费金额</span>
+              <span className="r">最近互动</span>
               <span />
             </div>
-            {visible.length === 0 && <div className="trk-empty-line">Nenhum contato com esses filtros.</div>}
+            {visible.length === 0 && <div className="trk-empty-line">没有符合这些筛选条件的联系人。</div>}
             {pagina.itens.map((r) => (
               <button key={r.c.id} type="button" className={`cli-tr ${openId === r.c.id ? 'sel' : ''}`} role="row" onClick={() => setOpenId(r.c.id)}>
                 <span className="cli-who">
@@ -413,11 +413,11 @@ export function CustomersModule({
               </header>
               <div className="cli-seg-nums">
                 <div>
-                  <span>Contatos</span>
+                  <span>联系人</span>
                   <strong className="mono">{s.list.length}</strong>
                 </div>
                 <div>
-                  <span>Receita</span>
+                  <span>收入</span>
                   <strong className="mono">{s.revenue > 0 ? brl(s.revenue, true) : '—'}</strong>
                 </div>
               </div>
@@ -426,7 +426,7 @@ export function CustomersModule({
                   {s.list.slice(0, 5).map((r) => (
                     <span key={r.c.id} className="trk-avatar sm" title={cleanName(r.c.name)}>{initials(r.c.name)}</span>
                   ))}
-                  {s.list.length === 0 && <span className="cli-seg-empty">ninguém aqui</span>}
+                  {s.list.length === 0 && <span className="cli-seg-empty">暂无成员</span>}
                 </div>
                 <button
                   className="btn btn-quieto"
@@ -439,7 +439,7 @@ export function CustomersModule({
                     setSub('carteira');
                   }}
                 >
-                  Ver lista <ChevronRight size={14} />
+                  查看列表 <ChevronRight size={14} />
                 </button>
               </footer>
             </article>
@@ -482,27 +482,27 @@ function CustomerDrawer({
   const patch = async (body: Record<string, unknown>, msg: string) => {
     const r = await fetch(`/api/customers/${c.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json();
-    if (!r.ok) return toast(j.error || 'Não foi possível salvar.');
+    if (!r.ok) return toast(j.error || '保存失败。');
     toast(msg);
     await reload();
   };
 
   const firstOrder = row.orders[row.orders.length - 1];
   const timeline = [
-    c.origin_at ? { at: c.origin_at, label: `Clicou em ${CHANNELS[row.channel].label}`, sub: c.origin_campaign || c.origin_ref || '' } : null,
-    { at: c.created_at, label: 'Entrou na base', sub: '' },
-    firstOrder ? { at: firstOrder.created_at, label: 'Primeira compra', sub: `${firstOrder.item_name} · ${brl(firstOrder.total_amount)}` } : null,
-    row.orders.length > 1 ? { at: row.orders[0].created_at, label: 'Última compra', sub: `${row.orders[0].item_name} · ${brl(row.orders[0].total_amount)}` } : null,
-    c.last_message_at ? { at: c.last_message_at, label: 'Última mensagem', sub: STAGE_LABEL[c.stage] ? `Etapa: ${STAGE_LABEL[c.stage]}` : '' } : null,
+    c.origin_at ? { at: c.origin_at, label: `点击了 ${CHANNELS[row.channel].label}`, sub: c.origin_campaign || c.origin_ref || '' } : null,
+    { at: c.created_at, label: '进入客户名单', sub: '' },
+    firstOrder ? { at: firstOrder.created_at, label: '首次购买', sub: `${firstOrder.item_name} · ${brl(firstOrder.total_amount)}` } : null,
+    row.orders.length > 1 ? { at: row.orders[0].created_at, label: '最近购买', sub: `${row.orders[0].item_name} · ${brl(row.orders[0].total_amount)}` } : null,
+    c.last_message_at ? { at: c.last_message_at, label: '最近消息', sub: STAGE_LABEL[c.stage] ? `阶段：${STAGE_LABEL[c.stage]}` : '' } : null,
   ]
     .filter(Boolean)
     .sort((a, b) => String(a!.at).localeCompare(String(b!.at))) as { at: string; label: string; sub: string }[];
 
   return (
     <div className="zf-drawer-veil" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="zf-drawer cli-drawer" role="dialog" aria-label={`Ficha de ${cleanName(c.name)}`}>
+      <aside className="zf-drawer cli-drawer" role="dialog" aria-label={`客户档案：${cleanName(c.name)}`}>
         <header className="cli-d-head">
-          <button className="trk-icon-btn cli-d-close" type="button" aria-label="Fechar" onClick={onClose}><X size={16} /></button>
+          <button className="trk-icon-btn cli-d-close" type="button" aria-label="关闭" onClick={onClose}><X size={16} /></button>
           <span className={`trk-avatar xl st-${row.status}`}>{initials(c.name)}</span>
           <div className="cli-d-id">
             <h3>{cleanName(c.name)}</h3>
@@ -515,37 +515,37 @@ function CustomerDrawer({
             </div>
           </div>
           <div className="cli-d-actions">
-            <button className="btn btn-acao" type="button" onClick={() => openChat(c.id)}><MessageSquare size={14} /> Conversa</button>
-            <button className="btn" type="button" onClick={() => newOrderFor(c.name)}><ShoppingBag size={14} /> Novo pedido</button>
-            <a className="btn" href={`https://wa.me/${c.phone}`} target="_blank" rel="noreferrer" title="Abrir no WhatsApp"><Phone size={14} /></a>
+            <button className="btn btn-acao" type="button" onClick={() => openChat(c.id)}><MessageSquare size={14} /> 对话</button>
+            <button className="btn" type="button" onClick={() => newOrderFor(c.name)}><ShoppingBag size={14} /> 新建订单</button>
+            <a className="btn" href={`https://wa.me/${c.phone}`} target="_blank" rel="noreferrer" title="在 WhatsApp 中打开"><Phone size={14} /></a>
           </div>
         </header>
 
         <div className="zf-drawer-body cli-d-body">
           <div className="cli-d-metrics">
-            <div><span>Valor gasto</span><strong className="mono">{row.revenue > 0 ? brl(row.revenue) : '—'}</strong></div>
-            <div><span>Pedidos</span><strong className="mono">{row.orders.length}</strong></div>
-            <div><span>Ticket médio</span><strong className="mono">{row.ticket > 0 ? brl(row.ticket) : '—'}</strong></div>
-            <div><span>Na base há</span><strong className="mono">{relTime(c.created_at)}</strong></div>
+            <div><span>消费金额</span><strong className="mono">{row.revenue > 0 ? brl(row.revenue) : '—'}</strong></div>
+            <div><span>订单</span><strong className="mono">{row.orders.length}</strong></div>
+            <div><span>平均客单价</span><strong className="mono">{row.ticket > 0 ? brl(row.ticket) : '—'}</strong></div>
+            <div><span>加入名单时长</span><strong className="mono">{relTime(c.created_at)}</strong></div>
           </div>
 
           <section className="cli-d-sec">
-            <h4>Origem</h4>
+            <h4>来源</h4>
             {row.channel !== 'direct' ? (
               <div className="cli-d-origin">
                 <ChannelMark channel={row.channel} size={40} />
                 <div>
                   <strong>{CHANNELS[row.channel].label}</strong>
-                  <span>{c.origin_campaign || 'sem campanha'}</span>
+                  <span>{c.origin_campaign || '无活动'}</span>
                 </div>
                 {c.origin_ref && <span className="trk-ref mono">{c.origin_ref}</span>}
               </div>
             ) : (
               <div className="cli-d-noorigin">
-                <p>Sem origem registrada. Marque de onde veio:</p>
+                <p>未记录来源。请标记客户来自哪里：</p>
                 <div className="cli-chips">
                   {MANUAL_ORIGINS.map((o) => (
-                    <button key={o.source} type="button" className="cli-chip" onClick={() => patch({ origin_source: o.source, origin_medium: o.medium }, 'Origem registrada.')}>
+                    <button key={o.source} type="button" className="cli-chip" onClick={() => patch({ origin_source: o.source, origin_medium: o.medium }, '来源已记录。')}>
                       {o.label}
                     </button>
                   ))}
@@ -556,58 +556,58 @@ function CustomerDrawer({
               <dl className="cli-d-dl">
                 {c.origin_source && (<><dt>utm_source</dt><dd className="mono">{c.origin_source}</dd></>)}
                 {c.origin_medium && (<><dt>utm_medium</dt><dd className="mono">{c.origin_medium}</dd></>)}
-                {c.origin_content && (<><dt>anúncio</dt><dd className="mono">{c.origin_content}</dd></>)}
-                {c.origin_term && (<><dt>palavra-chave</dt><dd className="mono">{c.origin_term}</dd></>)}
-                {c.origin_gclid && (<><dt>gclid</dt><dd className="mono">capturado · entra no CSV do Google Ads</dd></>)}
+                {c.origin_content && (<><dt>广告</dt><dd className="mono">{c.origin_content}</dd></>)}
+                {c.origin_term && (<><dt>关键词</dt><dd className="mono">{c.origin_term}</dd></>)}
+                {c.origin_gclid && (<><dt>gclid</dt><dd className="mono">已采集 · 会写入 Google Ads 的 CSV</dd></>)}
               </dl>
             )}
           </section>
 
           <section className="cli-d-sec">
             <div className="cli-d-sec-head">
-              <h4>Dados</h4>
+              <h4>资料</h4>
               {!editing ? (
-                <button className="btn btn-quieto" type="button" onClick={() => setEditing(true)}><Pencil size={13} /> Editar</button>
+                <button className="btn btn-quieto" type="button" onClick={() => setEditing(true)}><Pencil size={13} /> 编辑</button>
               ) : (
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button className="btn btn-quieto" type="button" onClick={() => setEditing(false)}>Cancelar</button>
+                  <button className="btn btn-quieto" type="button" onClick={() => setEditing(false)}>取消</button>
                   <button
                     className="btn btn-acao"
                     type="button"
                     onClick={async () => {
-                      await patch({ ...f, tags: f.tags.split(',').map((t) => t.trim()).filter(Boolean) }, 'Cliente atualizado.');
+                      await patch({ ...f, tags: f.tags.split(',').map((t) => t.trim()).filter(Boolean) }, '客户已更新。');
                       setEditing(false);
                     }}
                   >
-                    Salvar
+                    保存
                   </button>
                 </div>
               )}
             </div>
             {!editing ? (
               <ul className="cli-d-info">
-                <li><Mail size={14} /><span>{c.email || <em>sem e-mail</em>}</span></li>
-                <li><UserRound size={14} /><span className="mono">{c.doc || <em>sem CPF/CNPJ</em>}</span></li>
-                <li><MapPin size={14} /><span>{c.city || <em>sem cidade</em>}</span></li>
+                <li><Mail size={14} /><span>{c.email || <em>无邮箱</em>}</span></li>
+                <li><UserRound size={14} /><span className="mono">{c.doc || <em>无身份证号/统一社会信用代码</em>}</span></li>
+                <li><MapPin size={14} /><span>{c.city || <em>无城市</em>}</span></li>
                 {c.notes && <li className="note"><span>{c.notes}</span></li>}
               </ul>
             ) : (
               <div className="trk-form-grid">
-                <label className="trk-field trk-field-wide"><span>Nome</span><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-                <label className="trk-field"><span>Telefone</span><input className="input mono" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-                <label className="trk-field"><span>E-mail</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-                <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={f.doc} onChange={(e) => setF({ ...f, doc: e.target.value })} /></label>
-                <label className="trk-field"><span>Cidade</span><input className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></label>
-                <label className="trk-field trk-field-wide"><span>Tags (separadas por vírgula)</span><input className="input" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></label>
-                <label className="trk-field trk-field-wide"><span>Anotações</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
+                <label className="trk-field trk-field-wide"><span>姓名</span><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+                <label className="trk-field"><span>电话</span><input className="input mono" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+                <label className="trk-field"><span>邮箱</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+                <label className="trk-field"><span>身份证号 / 统一社会信用代码</span><input className="input mono" value={f.doc} onChange={(e) => setF({ ...f, doc: e.target.value })} /></label>
+                <label className="trk-field"><span>城市</span><input className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></label>
+                <label className="trk-field trk-field-wide"><span>标签（用逗号分隔）</span><input className="input" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></label>
+                <label className="trk-field trk-field-wide"><span>备注</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
               </div>
             )}
           </section>
 
           <section className="cli-d-sec">
-            <h4>Pedidos</h4>
+            <h4>订单</h4>
             {row.orders.length === 0 ? (
-              <p className="cli-d-muted">{c.stage === 'fechado' ? `Negócio fechado no funil · ${brl(Number(c.deal_value) || 0)}` : 'Nenhum pedido ainda.'}</p>
+              <p className="cli-d-muted">{c.stage === 'fechado' ? `销售漏斗中已成交 · ${brl(Number(c.deal_value) || 0)}` : '暂无订单。'}</p>
             ) : (
               <ul className="cli-d-orders">
                 {row.orders.map((o) => (
@@ -615,7 +615,7 @@ function CustomerDrawer({
                     <span className="cli-d-oico"><ShoppingBag size={14} /></span>
                     <div>
                       <strong>{o.item_name.replace(/\s*\(.*?\)\s*/g, ' ').trim()}</strong>
-                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('pt-BR')}</span>
+                      <span>{o.quantity}× · {new Date(o.created_at).toLocaleDateString('zh-CN')}</span>
                     </div>
                     <b className="mono">{brl(o.total_amount)}</b>
                   </li>
@@ -625,7 +625,7 @@ function CustomerDrawer({
           </section>
 
           <section className="cli-d-sec">
-            <h4>Linha do tempo</h4>
+            <h4>时间线</h4>
             <ol className="cli-d-timeline">
               {timeline.map((ev, i) => (
                 <li key={i}>
@@ -635,7 +635,7 @@ function CustomerDrawer({
                     {ev.sub && <span>{ev.sub}</span>}
                   </div>
                   <time className="mono">
-                    <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')}
+                    <CalendarClock size={11} /> {new Date(ev.at).toLocaleDateString('zh-CN', { day: '2-digit', month: 'short' }).replace('.', '')}
                   </time>
                 </li>
               ))}
@@ -661,7 +661,7 @@ function NewCustomerDrawer({
   const [f, setF] = useState({ name: '', phone: '', email: '', city: '', doc: '', notes: '', origin: '' });
   const [saving, setSaving] = useState(false);
   const save = async () => {
-    if (!f.name.trim() || !f.phone.trim()) return toast('Nome e telefone são obrigatórios.');
+    if (!f.name.trim() || !f.phone.trim()) return toast('姓名和电话为必填项。');
     setSaving(true);
     const o = MANUAL_ORIGINS.find((m) => m.source === f.origin);
     const r = await fetch('/api/customers', {
@@ -671,32 +671,32 @@ function NewCustomerDrawer({
     });
     const j = await r.json();
     setSaving(false);
-    if (!r.ok) return toast(j.error || 'Não foi possível cadastrar.');
-    toast('Cliente cadastrado.');
+    if (!r.ok) return toast(j.error || '注册失败。');
+    toast('客户已创建。');
     await reload();
     onClose();
     onCreated(j.id);
   };
   return (
     <div className="zf-drawer-veil" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="zf-drawer" role="dialog" aria-label="Novo cliente">
+      <aside className="zf-drawer" role="dialog" aria-label="新建客户">
         <header className="zf-drawer-head">
           <div>
-            <h3>Novo cliente</h3>
-            <p>Entra na carteira e já aparece em Conversas</p>
+            <h3>新建客户</h3>
+            <p>将加入客户池，并立即显示在对话中</p>
           </div>
-          <button className="trk-icon-btn" type="button" aria-label="Fechar" onClick={onClose}><X size={16} /></button>
+          <button className="trk-icon-btn" type="button" aria-label="关闭" onClick={onClose}><X size={16} /></button>
         </header>
         <div className="zf-drawer-body">
           <div className="trk-form-grid">
-            <label className="trk-field trk-field-wide"><span>Nome</span><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-            <label className="trk-field"><span>WhatsApp</span><input className="input mono" placeholder="11 99999-9999" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-            <label className="trk-field"><span>E-mail</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-            <label className="trk-field"><span>CPF / CNPJ</span><input className="input mono" value={f.doc} onChange={(e) => setF({ ...f, doc: e.target.value })} /></label>
-            <label className="trk-field"><span>Cidade</span><input className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></label>
+            <label className="trk-field trk-field-wide"><span>姓名</span><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+            <label className="trk-field"><span>WhatsApp</span><input className="input mono" placeholder="138 0000 0000" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+            <label className="trk-field"><span>邮箱</span><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+            <label className="trk-field"><span>身份证号 / 统一社会信用代码</span><input className="input mono" value={f.doc} onChange={(e) => setF({ ...f, doc: e.target.value })} /></label>
+            <label className="trk-field"><span>城市</span><input className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></label>
           </div>
           <div className="trk-field">
-            <span>Como chegou</span>
+            <span>客户来源</span>
             <div className="cli-chips">
               {MANUAL_ORIGINS.map((o) => (
                 <button key={o.source} type="button" className={`cli-chip ${f.origin === o.source ? 'on' : ''}`} onClick={() => setF({ ...f, origin: f.origin === o.source ? '' : o.source })}>
@@ -705,11 +705,11 @@ function NewCustomerDrawer({
               ))}
             </div>
           </div>
-          <label className="trk-field"><span>Anotações</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
+          <label className="trk-field"><span>备注</span><textarea className="textarea" rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
         </div>
         <footer className="zf-drawer-foot">
-          <button className="btn btn-quieto" type="button" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-acao" type="button" disabled={saving} onClick={save}><Plus size={14} /> Cadastrar</button>
+          <button className="btn btn-quieto" type="button" onClick={onClose}>取消</button>
+          <button className="btn btn-acao" type="button" disabled={saving} onClick={save}><Plus size={14} /> 创建</button>
         </footer>
       </aside>
     </div>

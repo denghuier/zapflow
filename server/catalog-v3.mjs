@@ -56,7 +56,7 @@ export function convertUnitQuantity(qty, fromUnit, toUnit) {
   const gFrom = getUnitGroup(f);
   const gTo = getUnitGroup(t);
   if (!gFrom || gFrom !== gTo) {
-    const err = new Error(`Unidades incompatíveis para conversão: "${fromUnit}" → "${toUnit}".`);
+    const err = new Error(`单位不兼容，无法换算："${fromUnit}" → "${toUnit}"。`);
     err.statusCode = 400;
     throw err;
   }
@@ -309,7 +309,7 @@ export function listCategories() {
 export function createCategory({ name, description = '' }) {
   const clean = String(name || '').trim().slice(0, 60);
   if (!clean) {
-    const err = new Error('Nome da categoria é obrigatório.');
+    const err = new Error('分类名称不能为空。');
     err.statusCode = 400;
     throw err;
   }
@@ -331,12 +331,12 @@ export function createCategory({ name, description = '' }) {
 export function renameCategory(categoryId, { name, description }) {
   const cur = db.prepare('SELECT * FROM catalog_categories WHERE id = ?').get(categoryId);
   if (!cur) {
-    const err = new Error('Categoria não encontrada.');
+    const err = new Error('未找到分类。');
     err.statusCode = 404;
     throw err;
   }
   const nextName = name !== undefined ? String(name).trim().slice(0, 60) : cur.name;
-  if (!nextName) throw Object.assign(new Error('Nome inválido.'), { statusCode: 400 });
+  if (!nextName) throw Object.assign(new Error('名称无效。'), { statusCode: 400 });
   const nextDesc = description !== undefined ? String(description).trim() : cur.description;
   db.exec('BEGIN');
   try {
@@ -357,7 +357,7 @@ export function deleteCategory(categoryId) {
   if (!cur) return { ok: true };
   const inUse = Number(db.prepare('SELECT COUNT(*) as c FROM products WHERE category = ? AND active = 1').get(cur.name)?.c || 0);
   if (inUse > 0) {
-    const err = new Error(`Categoria "${cur.name}" possui ${inUse} item(ns) vinculado(s). Reclassifique-os antes de remover.`);
+    const err = new Error(`分类“${cur.name}”下仍有 ${inUse} 个商品，请先重新分类再删除。`);
     err.statusCode = 409;
     throw err;
   }
@@ -455,7 +455,7 @@ export function computeProductionCapacity(productId, visited = new Set()) {
   for (const c of comps) {
     if (c.conversion_error || c.effective_qty <= 0) {
       minUnits = 0;
-      bottleneck = { productId: c.component_product_id, name: c.component_name, reason: c.conversion_error || 'Quantidade inválida' };
+      bottleneck = { productId: c.component_product_id, name: c.component_name, reason: c.conversion_error || '数量无效' };
       continue;
     }
     let compAvail = c.component_available;
@@ -499,7 +499,7 @@ export function computeProductionCapacity(productId, visited = new Set()) {
 
 export function setProductComponents(parentProductId, components = []) {
   const parent = db.prepare('SELECT * FROM products WHERE id = ?').get(parentProductId);
-  if (!parent) throw Object.assign(new Error('Produto pai não encontrado.'), { statusCode: 404 });
+  if (!parent) throw Object.assign(new Error('未找到父商品。'), { statusCode: 404 });
 
   const clean = [];
   for (const item of components || []) {
@@ -507,9 +507,9 @@ export function setProductComponents(parentProductId, components = []) {
     const qty = Number(item.quantity || 0);
     if (!cid || qty <= 0) continue;
     const comp = db.prepare('SELECT * FROM products WHERE id = ?').get(cid);
-    if (!comp) throw Object.assign(new Error(`Componente não encontrado: ${cid}`), { statusCode: 404 });
+    if (!comp) throw Object.assign(new Error(`未找到组件：${cid}`), { statusCode: 404 });
     if (hasCycle(parentProductId, cid)) {
-      throw Object.assign(new Error(`Composição circular detectada envolvendo "${comp.name}".`), { statusCode: 400 });
+      throw Object.assign(new Error(`检测到循环组合，涉及“${comp.name}”。`), { statusCode: 400 });
     }
     const unit = normalizeUnit(item.unit || comp.unit || 'un');
     // Valida compatibilidade de unidade imediatamente!
@@ -647,7 +647,7 @@ export function listCatalogProducts({ type = null, category = null, search = '',
 
 export function createCatalogProduct(payload = {}, { actor = 'owner' } = {}) {
   const name = String(payload.name || '').trim();
-  if (!name) throw Object.assign(new Error('Nome do item é obrigatório.'), { statusCode: 400 });
+  if (!name) throw Object.assign(new Error('商品名称不能为空。'), { statusCode: 400 });
   const itemType = ITEM_TYPES.includes(payload.item_type) ? payload.item_type : Number(payload.stock) < 0 ? 'service' : 'physical';
   const category = String(payload.category || 'Geral').trim() || 'Geral';
   createCategory({ name: category });
@@ -712,7 +712,7 @@ export function createCatalogProduct(payload = {}, { actor = 'owner' } = {}) {
         id, product_id, movement_type, quantity, unit, stock_before, stock_after,
         reserved_before, reserved_after, unit_cost, total_cost, reference_type,
         reference_id, notes, actor, created_at
-      ) VALUES (?, ?, 'in', ?, ?, 0, ?, 0, 0, ?, ?, 'manual', ?, 'Saldo inicial no cadastro', ?, ?)`
+      ) VALUES (?, ?, 'in', ?, ?, 0, ?, 0, 0, ?, ?, 'manual', ?, '创建时的初始库存', ?, ?)`
     ).run(uid('smv'), id, stock, unit, stock, cost, roundMoney(stock * cost), id, actor, now);
   }
 
@@ -737,7 +737,7 @@ export function createCatalogProduct(payload = {}, { actor = 'owner' } = {}) {
 
 export function updateCatalogProduct(id, patch = {}) {
   const cur = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
-  if (!cur) throw Object.assign(new Error('Item não encontrado no catálogo.'), { statusCode: 404 });
+  if (!cur) throw Object.assign(new Error('商品目录中未找到该商品。'), { statusCode: 404 });
 
   const nextName = patch.name !== undefined ? String(patch.name).trim() || cur.name : cur.name;
   const nextType = patch.item_type !== undefined && ITEM_TYPES.includes(patch.item_type) ? patch.item_type : cur.item_type;
@@ -828,7 +828,7 @@ export function recordStockMovement({
 } = {}) {
   const validTypes = ['in', 'out', 'reserve', 'release', 'consume', 'adjust', 'loss', 'return'];
   if (!validTypes.includes(movement_type)) {
-    throw Object.assign(new Error(`Tipo de movimentação inválido: ${movement_type}`), { statusCode: 400 });
+    throw Object.assign(new Error(`库存变动类型无效：${movement_type}`), { statusCode: 400 });
   }
 
   // Idempotência: protege contra baixas/entradas duplicadas
@@ -838,14 +838,14 @@ export function recordStockMovement({
   }
 
   const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(product_id);
-  if (!prod) throw Object.assign(new Error('Produto não encontrado.'), { statusCode: 404 });
+  if (!prod) throw Object.assign(new Error('未找到商品。'), { statusCode: 404 });
   if (!prod.track_stock || Number(prod.stock) < 0) {
-    return { ok: true, skipped: true, reason: 'Item sem controle de estoque (serviço/digital).' };
+    return { ok: true, skipped: true, reason: '此商品不管理库存（服务/数字商品）。' };
   }
 
   const rawQty = Number(quantity || 0);
   if (movement_type !== 'adjust' && rawQty <= 0) {
-    throw Object.assign(new Error('Quantidade deve ser maior que zero.'), { statusCode: 400 });
+    throw Object.assign(new Error('数量必须大于 0。'), { statusCode: 400 });
   }
 
   const prodUnit = normalizeUnit(prod.unit || 'un');
@@ -863,7 +863,7 @@ export function recordStockMovement({
     stockAfter = roundQty(stockBefore - qtyInProdUnit);
     if (!settings.allowNegativeStock && stockAfter < 0) {
       throw Object.assign(
-        new Error(`Estoque insuficiente para "${prod.name}": disponível ${roundQty(stockBefore - reservedBefore)} ${prodUnit}, solicitado ${qtyInProdUnit} ${prodUnit}.`),
+        new Error(`“${prod.name}”库存不足：可用 ${roundQty(stockBefore - reservedBefore)} ${prodUnit}，需求 ${qtyInProdUnit} ${prodUnit}。`),
         { statusCode: 409 }
       );
     }
@@ -871,7 +871,7 @@ export function recordStockMovement({
     const available = roundQty(stockBefore - reservedBefore);
     if (!settings.allowNegativeStock && available < qtyInProdUnit) {
       throw Object.assign(
-        new Error(`Estoque disponível insuficiente para reservar "${prod.name}": livre ${available} ${prodUnit}, solicitado ${qtyInProdUnit} ${prodUnit}.`),
+        new Error(`可用库存不足，无法预留“${prod.name}”：空闲 ${available} ${prodUnit}，需求 ${qtyInProdUnit} ${prodUnit}。`),
         { statusCode: 409 }
       );
     }
@@ -881,7 +881,7 @@ export function recordStockMovement({
   } else if (movement_type === 'adjust') {
     // Em 'adjust', quantity representa o novo saldo absoluto desejado
     if (!settings.allowNegativeStock && qtyInProdUnit < 0) {
-      throw Object.assign(new Error('Política de estoque negativo desativada.'), { statusCode: 409 });
+      throw Object.assign(new Error('负库存策略已关闭。'), { statusCode: 409 });
     }
     stockAfter = roundQty(qtyInProdUnit);
   }
@@ -1104,8 +1104,8 @@ export function applyOrderStockLifecycle(order, event, { actor = 'system', skipT
           dedupe_key: key(`ord_${mode}:${order.id}:${item.product_id}`),
           notes:
             mode === 'reserve'
-              ? `Reserva pedido #${order.id} (${order.customer_name})`
-              : `Baixa pedido #${order.id} (${order.customer_name})`,
+              ? `订单 #${order.id} 预留（${order.customer_name}）`
+              : `订单 #${order.id} 扣减（${order.customer_name}）`,
           actor,
           skipTransaction: true,
         });
@@ -1136,7 +1136,7 @@ export function applyOrderStockLifecycle(order, event, { actor = 'system', skipT
             reference_type: 'order',
             reference_id: order.id,
             dedupe_key: key(`ord_rel_confirm:${order.id}:${item.product_id}`),
-            notes: `Liberação de reserva na execução do pedido #${order.id}`,
+            notes: `订单 #${order.id} 执行时释放预留`,
             actor,
             skipTransaction: true,
           });
@@ -1150,7 +1150,7 @@ export function applyOrderStockLifecycle(order, event, { actor = 'system', skipT
           reference_type: item.from_composition ? 'composition' : 'order',
           reference_id: order.id,
           dedupe_key: key(`ord_deduct:${order.id}:${item.product_id}`),
-          notes: `Consumo confirmado pedido #${order.id} (${order.customer_name})`,
+          notes: `订单 #${order.id} 消耗确认（${order.customer_name}）`,
           actor,
           skipTransaction: true,
         });
@@ -1170,7 +1170,7 @@ export function applyOrderStockLifecycle(order, event, { actor = 'system', skipT
             reference_type: 'order',
             reference_id: order.id,
             dedupe_key: key(`ord_cancel_rel:${order.id}:${item.product_id}`),
-            notes: `Reserva liberada por cancelamento do pedido #${order.id}`,
+            notes: `订单 #${order.id} 取消，预留已释放`,
             actor,
             skipTransaction: true,
           });
@@ -1184,7 +1184,7 @@ export function applyOrderStockLifecycle(order, event, { actor = 'system', skipT
             reference_type: 'order',
             reference_id: order.id,
             dedupe_key: key(`ord_cancel_ret:${order.id}:${item.product_id}`),
-            notes: `Devolução de estoque por cancelamento do pedido #${order.id}`,
+            notes: `订单 #${order.id} 取消，库存已退回`,
             actor,
             skipTransaction: true,
           });
@@ -1261,7 +1261,7 @@ export function createOrUpdateSupplier(payload = {}, supplierId = null) {
   const name = String(payload.name || '').trim();
   const phone = String(payload.phone || '').replace(/\D/g, '') || String(payload.phone || '').trim();
   if (!supplierId && (!name || !phone)) {
-    throw Object.assign(new Error('Nome e WhatsApp/telefone do fornecedor são obrigatórios.'), { statusCode: 400 });
+    throw Object.assign(new Error('供应商名称和 WhatsApp/电话不能为空。'), { statusCode: 400 });
   }
   const now = new Date().toISOString();
   if (!supplierId) {
@@ -1291,7 +1291,7 @@ export function createOrUpdateSupplier(payload = {}, supplierId = null) {
   }
 
   const cur = db.prepare('SELECT * FROM suppliers WHERE id = ?').get(supplierId);
-  if (!cur) throw Object.assign(new Error('Fornecedor não encontrado.'), { statusCode: 404 });
+  if (!cur) throw Object.assign(new Error('未找到供应商。'), { statusCode: 404 });
   db.prepare(
     `UPDATE suppliers
      SET name = ?, phone = ?, category = ?, notes = ?, email = ?, contact_name = ?,
@@ -1327,7 +1327,7 @@ export function upsertProductSupplier({
   is_preferred = false,
 }) {
   if (!product_id || !supplier_id) {
-    throw Object.assign(new Error('Produto e fornecedor são obrigatórios.'), { statusCode: 400 });
+    throw Object.assign(new Error('商品和供应商不能为空。'), { statusCode: 400 });
   }
   const now = new Date().toISOString();
   if (is_preferred) {
@@ -1480,12 +1480,12 @@ export function computeRestockSuggestions({ lookbackDays = 14 } = {}) {
           : 'medium';
 
     const reasons = [];
-    if (available <= 0) reasons.push('Estoque disponível zerado');
-    else if (available <= minStock) reasons.push(`Disponível (${available} ${p.unit}) ≤ mínimo (${minStock} ${p.unit})`);
-    if (reserved > 0) reasons.push(`${reserved} ${p.unit} reservado(s) em pedidos pendentes`);
-    if (daysOfCover !== null) reasons.push(`Cobertura estimada: ${daysOfCover} dia(s) para prazo de entrega de ${leadTime} dia(s)`);
-    if (incoming > 0) reasons.push(`${incoming} ${p.unit} já em pedido de compra aberto`);
-    if (!hasConsumptionHistory) reasons.push('Baseado no estoque mínimo (sem histórico recente de consumo)');
+    if (available <= 0) reasons.push('可用库存为零');
+    else if (available <= minStock) reasons.push(`可用（${available} ${p.unit}）≤ 最低库存（${minStock} ${p.unit}）`);
+    if (reserved > 0) reasons.push(`${reserved} ${p.unit} 已被待处理订单预留`);
+    if (daysOfCover !== null) reasons.push(`预计可支撑 ${daysOfCover} 天，交货周期 ${leadTime} 天`);
+    if (incoming > 0) reasons.push(`${incoming} ${p.unit} 已在未完成的采购订单中`);
+    if (!hasConsumptionHistory) reasons.push('基于最低库存（无近期消耗记录）');
 
     suggestions.push({
       productId: p.id,
@@ -1508,7 +1508,7 @@ export function computeRestockSuggestions({ lookbackDays = 14 } = {}) {
       urgency,
       reason: reasons.join(' · '),
       supplierId: chosenSup?.supplier_id || null,
-      supplierName: chosenSup?.supplier_name || 'Sem fornecedor vinculado',
+      supplierName: chosenSup?.supplier_name || '未关联供应商',
       supplierPhone: chosenSup?.supplier_phone || '',
       supplierAuthorizedAutoBuy: Boolean(chosenSup?.authorized_auto_buy),
     });
@@ -1577,9 +1577,9 @@ export function listPurchaseOrders({ status = null } = {}) {
 
 export function createPurchaseOrder({ supplier_id, items = [], notes = '', auto_generated = false, actor = 'owner' } = {}) {
   const sup = db.prepare('SELECT * FROM suppliers WHERE id = ?').get(supplier_id);
-  if (!sup) throw Object.assign(new Error('Fornecedor não encontrado.'), { statusCode: 404 });
+  if (!sup) throw Object.assign(new Error('未找到供应商。'), { statusCode: 404 });
   if (!Array.isArray(items) || items.length === 0) {
-    throw Object.assign(new Error('Inclua pelo menos um item no pedido de compra.'), { statusCode: 400 });
+    throw Object.assign(new Error('采购订单至少包含一个商品。'), { statusCode: 400 });
   }
 
   const poId = uid('po');
@@ -1617,20 +1617,20 @@ export function createPurchaseOrder({ supplier_id, items = [], notes = '', auto_
 
 export async function sendPurchaseOrderToSupplier(poId) {
   const po = listPurchaseOrders().find((o) => o.id === poId);
-  if (!po) throw Object.assign(new Error('Pedido de compra não encontrado.'), { statusCode: 404 });
+  if (!po) throw Object.assign(new Error('未找到采购订单。'), { statusCode: 404 });
   if (po.status === 'canceled' || po.status === 'received') {
-    throw Object.assign(new Error(`Pedido de compra #${po.id} já está ${po.status}.`), { statusCode: 409 });
+    throw Object.assign(new Error(`采购订单 #${po.id} 当前状态为 ${po.status}。`), { statusCode: 409 });
   }
   const lines = po.items.map(
-    (it) => `- ${it.product_name}: ${it.quantity} ${it.unit}${it.unit_cost > 0 ? ` (ref. R$ ${it.unit_cost.toFixed(2)})` : ''}`
+    (it) => `- ${it.product_name}: ${it.quantity} ${it.unit}${it.unit_cost > 0 ? ` (ref. ¥ ${it.unit_cost.toFixed(2)})` : ''}`
   );
   const msg = [
-    `Olá ${po.supplier_name}! Pedido de reposição #${po.id}:`,
+    `您好 ${po.supplier_name}！补货订单 #${po.id}：`,
     '',
     ...lines,
-    po.total_amount > 0 ? `\nValor estimado: R$ ${po.total_amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '',
-    po.notes ? `Obs.: ${po.notes}` : '',
-    '\nPode confirmar disponibilidade e previsão de entrega?',
+    po.total_amount > 0 ? `\n预计金额：¥ ${po.total_amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}` : '',
+    po.notes ? `备注：${po.notes}` : '',
+    '\n请确认是否有货及预计交货时间？',
   ]
     .filter(Boolean)
     .join('\n');
@@ -1667,12 +1667,12 @@ function avisarCompra(poId, mudanca, actor) {
 
 export function receivePurchaseOrder(poId, { dueDate = null, markPaid = false, actor = 'owner' } = {}) {
   const po = listPurchaseOrders().find((o) => o.id === poId);
-  if (!po) throw Object.assign(new Error('Pedido de compra não encontrado.'), { statusCode: 404 });
+  if (!po) throw Object.assign(new Error('未找到采购订单。'), { statusCode: 404 });
   if (po.status === 'received') {
     return { ok: true, deduplicated: true, purchaseOrder: po };
   }
   if (po.status === 'canceled') {
-    throw Object.assign(new Error('Pedido de compra cancelado não pode ser recebido.'), { statusCode: 409 });
+    throw Object.assign(new Error('已取消的采购订单无法收货。'), { statusCode: 409 });
   }
 
   const now = new Date().toISOString();
@@ -1688,7 +1688,7 @@ export function receivePurchaseOrder(poId, { dueDate = null, markPaid = false, a
         reference_type: 'purchase_order',
         reference_id: po.id,
         dedupe_key: `po_recv:${po.id}:${it.id}`,
-        notes: `Recebimento OC #${po.id} (${po.supplier_name})`,
+        notes: `采购订单 #${po.id} 收货（${po.supplier_name}）`,
         actor,
         skipTransaction: true,
       });
@@ -1716,10 +1716,10 @@ export function receivePurchaseOrder(poId, { dueDate = null, markPaid = false, a
         {
           entry_type: 'expense',
           status: markPaid ? 'paid' : 'pending',
-          title: `Compra de reposição #${po.id} · ${po.supplier_name}`,
+          title: `补货采购 #${po.id} · ${po.supplier_name}`,
           description: po.items.map((i) => `${i.quantity} ${i.unit} ${i.product_name}`).join(', '),
           category_id: 'cat_suppliers',
-          category_name: 'Fornecedores & Reposição',
+          category_name: '供应商与补货',
           cost_type: 'direct',
           supplier_id: po.supplier_id,
           origin_type: 'restock',
@@ -1743,9 +1743,9 @@ export function receivePurchaseOrder(poId, { dueDate = null, markPaid = false, a
 
 export function cancelPurchaseOrder(poId) {
   const po = db.prepare('SELECT * FROM purchase_orders WHERE id = ?').get(poId);
-  if (!po) throw Object.assign(new Error('Pedido de compra não encontrado.'), { statusCode: 404 });
+  if (!po) throw Object.assign(new Error('未找到采购订单。'), { statusCode: 404 });
   if (po.status === 'received') {
-    throw Object.assign(new Error('Pedido de compra já recebido não pode ser cancelado.'), { statusCode: 409 });
+    throw Object.assign(new Error('已收货的采购订单无法取消。'), { statusCode: 409 });
   }
   db.prepare("UPDATE purchase_orders SET status = 'canceled', updated_at = ? WHERE id = ?").run(new Date().toISOString(), poId);
   avisarCompra(poId, 'cancelada', 'owner');
@@ -1787,19 +1787,19 @@ export function buildDailyOperationsReport(dateIso = null) {
   const totalConsumedCost = roundMoney(consumedRows.reduce((s, r) => s + Number(r.total_cost || 0), 0));
 
   const lines = [
-    `RELATÓRIO OPERACIONAL DO CATÁLOGO (${day})`,
-    `• Vendido hoje: R$ ${totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${soldRows.reduce((s, r) => s + Number(r.orders_count || 0), 0)} pedido(s))`,
-    `• Custo dos pedidos: R$ ${totalOrdersCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-    `• Itens críticos p/ reposição: ${restock.totalItemsToRestock} (estimativa R$ ${restock.totalEstimatedBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })})`,
+    `商品目录运营报告（${day}）`,
+    `• 今日已售：¥ ${totalRevenue.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}（${soldRows.reduce((s, r) => s + Number(r.orders_count || 0), 0)} 笔订单）`,
+    `• 订单成本：¥ ${totalOrdersCost.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`,
+    `• 急需补货商品：${restock.totalItemsToRestock}（预计 ¥ ${restock.totalEstimatedBrl.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}）`,
   ];
   if (soldRows.length > 0) {
-    lines.push('', 'Mais vendidos:');
+    lines.push('', '热销商品：');
     for (const r of soldRows.slice(0, 6)) {
-      lines.push(`- ${r.item_name}: ${r.qty} un. (R$ ${Number(r.revenue).toFixed(2)})`);
+      lines.push(`- ${r.item_name}：${r.qty} 件（¥ ${Number(r.revenue).toFixed(2)}）`);
     }
   }
   if (consumedRows.length > 0) {
-    lines.push('', 'Insumos / estoque consumidos:');
+    lines.push('', '已消耗的物料/库存：');
     for (const c of consumedRows.slice(0, 6)) {
       lines.push(`- ${c.product_name}: ${roundQty(c.qty)} ${c.unit}`);
     }
@@ -1834,14 +1834,14 @@ export async function runOperationalRoutine({ sendReport = false, executeAutoRes
     for (const group of report.restockSummary.bySupplier) {
       if (!group.supplierId) continue;
       if (settings.autoRestockMode === 'auto_send' && !group.authorizedAutoBuy) {
-        blockedPOs.push({ supplierName: group.supplierName, reason: 'Fornecedor não autorizado para compra automática.' });
+        blockedPOs.push({ supplierName: group.supplierName, reason: '该供应商未授权自动采购。' });
         continue;
       }
       if (settings.autoRestockMaxValueBrl > 0 && group.estimatedTotalBrl > settings.autoRestockMaxValueBrl) {
         blockedPOs.push({
           supplierName: group.supplierName,
           estimatedTotalBrl: group.estimatedTotalBrl,
-          reason: `Valor (R$ ${group.estimatedTotalBrl.toFixed(2)}) excede o limite automático configurado (R$ ${settings.autoRestockMaxValueBrl.toFixed(2)}).`,
+          reason: `金额（¥ ${group.estimatedTotalBrl.toFixed(2)}）超过已配置的自动采购上限（¥ ${settings.autoRestockMaxValueBrl.toFixed(2)}）。`,
         });
         continue;
       }
@@ -1853,7 +1853,7 @@ export async function runOperationalRoutine({ sendReport = false, executeAutoRes
           unit: it.unit,
           unit_cost: it.unitCost,
         })),
-        notes: `Gerado pela rotina de reposição (${report.date})`,
+        notes: `由补货例程生成（${report.date}）`,
         auto_generated: true,
         actor,
       });
@@ -1871,7 +1871,7 @@ export async function runOperationalRoutine({ sendReport = false, executeAutoRes
   }
 
   const runId = uid('crun');
-  const summary = `Vendido: R$ ${report.totalRevenueBrl.toFixed(2)} · Críticos: ${report.criticalRestockCount} · OCs criadas: ${generatedPOs.length} · Bloqueadas: ${blockedPOs.length}`;
+  const summary = `已售：¥ ${report.totalRevenueBrl.toFixed(2)} · 紧急：${report.criticalRestockCount} · 已创建采购单：${generatedPOs.length} · 已阻止：${blockedPOs.length}`;
   db.prepare(
     'INSERT INTO catalog_automation_runs (id, kind, status, summary, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?)'
   ).run(
@@ -2005,13 +2005,13 @@ export function checkProductAvailability({ productId = null, query = '', quantit
     const matches = listCatalogProducts({ search: query });
     prod = matches[0] || null;
   }
-  if (!prod) return { ok: false, found: false, message: 'Produto ou serviço não encontrado no catálogo.' };
+  if (!prod) return { ok: false, found: false, message: '商品目录中未找到该商品或服务。' };
 
   const qty = Math.max(1, Number(quantity || 1));
   const settings = getCatalogSettings();
 
   if (prod.availability === 'paused') {
-    return { ok: true, found: true, available: false, reason: 'Item pausado no catálogo.', product: prod };
+    return { ok: true, found: true, available: false, reason: '该商品已在商品目录中暂停。', product: prod };
   }
   if (!prod.track_stock && !['composite', 'kit'].includes(prod.item_type)) {
     return {

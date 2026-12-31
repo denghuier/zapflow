@@ -88,7 +88,7 @@ export function fixTypos(raw) {
   return { question: out, corrected: out !== q, from: q };
 }
 
-const CAPABLE_HINT = 'Empresa (CNPJ), endereço (CEP), processo, câmbio, domínio.';
+const CAPABLE_HINT = '企业（统一社会信用代码）、地址（邮编）、案件、汇率、域名。';
 
 const NONSENSE = [
   {
@@ -96,12 +96,12 @@ const NONSENSE = [
       /^(oi+|ola+|eai+|eae+|hey+|hello+|bom dia|boa tarde|boa noite)\b/.test(l) &&
       !/\b(cnpj|cep|processo|dolar|selic|dominio)\b/.test(l),
     answer: () =>
-      lines('Oi. Manda CNPJ, CEP, processo, domínio… eu puxo e amarro no CRM.', CAPABLE_HINT),
+      lines('你好。发统一社会信用代码、邮编、案件、域名……我来查询并关联到 CRM。', CAPABLE_HINT),
   },
   {
     test: (l) => /\b(piada|conte uma piada|me faz rir|cant[ae] uma musica|horoscopo|horóscopo)\b/.test(l),
     answer: () =>
-      lines('Isso eu não faço.', `Consigo: ${CAPABLE_HINT}`),
+      lines('这个我不做。', `我可以：${CAPABLE_HINT}`),
   },
   {
     test: (l) =>
@@ -109,7 +109,7 @@ const NONSENSE = [
         l
       ),
     answer: () =>
-      lines('Não consigo isso.', `Consigo: ${CAPABLE_HINT}`),
+      lines('这个我做不了。', `我可以：${CAPABLE_HINT}`),
   },
   {
     test: (l) =>
@@ -117,14 +117,14 @@ const NONSENSE = [
         l
       ),
     answer: () =>
-      lines('Oxe. Isso não é pergunta.', `Manda algo útil: ${CAPABLE_HINT}`),
+      lines('咦，这不是问题。', `说点有用的：${CAPABLE_HINT}`),
   },
   {
     test: (l) =>
       l.length < 2 ||
       /^(.)\1{4,}$/.test(l) ||
       /^(asdf|qwer|teste123|xxx+|kkk+)\b/.test(l),
-    answer: () => lines('Não entendi.', CAPABLE_HINT),
+    answer: () => lines('没理解。', CAPABLE_HINT),
   },
 ];
 
@@ -134,7 +134,7 @@ export function refuseIfNonsense(question) {
     if (rule.test(l)) {
       return {
         ok: true,
-        title: 'Consulta',
+        title: '咨询',
         answer: rule.answer(),
         sources: [],
         intent: 'refuse',
@@ -150,24 +150,24 @@ export function softRefuse(question, { corrected, from } = {}) {
   const l = fold(question);
   let nudge = CAPABLE_HINT;
   if (/\b(cpf|rg|passaporte)\b/.test(l)) {
-    nudge = 'CPF/RG não entram no público. CNPJ de empresa, sim.';
+    nudge = 'CPF/RG 不公开查询。企业统一社会信用代码可以。';
   } else if (/\b(nota fiscal|nfe|xml fiscal)\b/.test(l)) {
-    nudge = 'Nota fiscal não. CNPJ, CNAE e domínio, sim.';
+    nudge = '发票不行。统一社会信用代码、CNAE 和域名可以。';
   } else if (/\b(whatsapp|wpp)\b/.test(l) && !/\b(cnpj|empresa|telefone)\b/.test(l)) {
-    nudge = 'Não mando mensagem no WhatsApp daqui. Posso achar telefone público de um CNPJ.';
+    nudge = '我不能从这里发 WhatsApp 消息。但可以查找某统一社会信用代码的公开电话。';
   } else if (/\b(contrato|peticao|petição|parecer)\b/.test(l)) {
-    nudge = 'Não redijo peça. Processo CNJ e empresa (CNPJ), sim.';
+    nudge = '我不撰写法律文书。CNJ 案件和企业（统一社会信用代码）可以。';
   } else if (/\b(preco|preço|orcamento|orçamento|proposta comercial)\b/.test(l)) {
-    nudge = 'Não monto proposta. Cotação pública (dólar, SELIC, FIPE), sim.';
+    nudge = '我不做提案。公开行情（汇率、SELIC、FIPE）可以。';
   } else if (/\b(traduz|resumo de texto|escreve(r)? (email|e-mail|mensagem))\b/.test(l)) {
-    nudge = 'Não sou redator. Consulto dado público e amarro no CRM.';
+    nudge = '我不是写作工具。我查询公开数据并关联到 CRM。';
   }
   return {
     ok: true,
-    title: 'Não consigo isso',
+    title: '这个我做不了',
     answer: lines(
-      'Não consigo isso do jeito que veio.',
-      corrected && from ? `Li como: ${question}` : null,
+      '这样问我没法处理。',
+      corrected && from ? `我理解为：${question}` : null,
       nudge
     ),
     sources: [],
@@ -316,7 +316,7 @@ export async function dossierCnpj(cnpj, hitCatalog) {
     return {
       ok: false,
       title: 'CNPJ',
-      answer: 'Manda o CNPJ com 14 dígitos. Ex: 04.656.148/0001-75',
+      answer: '请发送 14 位统一社会信用代码。例：04.656.148/0001-75',
       sources: [],
     };
   }
@@ -354,7 +354,7 @@ export async function dossierCnpj(cnpj, hitCatalog) {
     }
     if ((r.toolId === 'cat_cep' || r.toolId === 'cat_viacep') && r.ok && r.json) {
       const loc = r.json.location?.coordinates;
-      if (loc) geoLine = `Geo: ${loc.latitude}, ${loc.longitude}`;
+      if (loc) geoLine = `坐标：${loc.latitude}, ${loc.longitude}`;
     }
   }
 
@@ -362,7 +362,7 @@ export async function dossierCnpj(cnpj, hitCatalog) {
     return {
       ok: false,
       title: 'CNPJ',
-      answer: 'Nenhuma fonte pública respondeu esse CNPJ agora. Tenta de novo em alguns segundos.',
+      answer: '目前没有公开数据源响应此统一社会信用代码。请几秒后重试。',
       sources: settled.map((r) => ({ name: r.toolName, toolId: r.toolId, note: r.error || `HTTP ${r.status}` })),
     };
   }
@@ -373,44 +373,44 @@ export async function dossierCnpj(cnpj, hitCatalog) {
   const cidadeUf = [company.municipio, company.uf].filter(Boolean).join(' / ');
 
   const answer = lines(
-    company.razao || 'Empresa',
-    company.fantasia ? `Fantasia: ${company.fantasia}` : null,
-    `CNPJ: ${digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')} · ${company.situacao || 'situação —'}`,
-    company.tipo ? `Tipo: ${company.tipo}` : null,
-    company.abertura ? `Abertura: ${company.abertura}` : null,
-    company.porte ? `Porte: ${company.porte}` : null,
-    company.natureza ? `Natureza: ${company.natureza}` : null,
-    company.capital ? `Capital social: ${company.capital}` : null,
+    company.razao || '企业',
+    company.fantasia ? `简称：${company.fantasia}` : null,
+    `统一社会信用代码：${digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')} · ${company.situacao || '状态 —'}`,
+    company.tipo ? `类型：${company.tipo}` : null,
+    company.abertura ? `成立日期：${company.abertura}` : null,
+    company.porte ? `规模：${company.porte}` : null,
+    company.natureza ? `性质：${company.natureza}` : null,
+    company.capital ? `注册资本：${company.capital}` : null,
     '',
-    'Atividade',
+    '经营活动',
     company.cnae || cnaeExtra
-      ? `CNAE: ${company.cnaeCode ? `${company.cnaeCode} — ` : ''}${company.cnae || cnaeExtra}`
+      ? `CNAE：${company.cnaeCode ? `${company.cnaeCode} — ` : ''}${company.cnae || cnaeExtra}`
       : 'CNAE: —',
     company.secundarias?.length
-      ? `Secundárias:\n${company.secundarias
+      ? `次要活动：\n${company.secundarias
           .slice(0, 6)
           .map((s) => `· ${clip(s, 90)}`)
           .join('\n')}`
       : null,
     '',
-    'Endereço',
+    '地址',
     endereco || '—',
-    cidadeUf ? `${cidadeUf}${company.cep ? ` · CEP ${company.cep}` : ''}` : company.cep ? `CEP ${company.cep}` : null,
+    cidadeUf ? `${cidadeUf}${company.cep ? ` · 邮编 ${company.cep}` : ''}` : company.cep ? `邮编 ${company.cep}` : null,
     geoLine || null,
     '',
-    'Contatos públicos',
-    phones.length ? `Telefone: ${phones.join(' · ')}` : 'Telefone: —',
-    emails.length ? `E-mail: ${emails.join(' · ')}` : 'E-mail: —',
-    sites.length ? `Site: ${sites.join(' · ')}` : null,
+    '公开联系方式',
+    phones.length ? `电话：${phones.join(' · ')}` : '电话：—',
+    emails.length ? `邮箱：${emails.join(' · ')}` : '邮箱：—',
+    sites.length ? `网站：${sites.join(' · ')}` : null,
     '',
     company.socios?.length
-      ? `Quadro societário\n${company.socios
+      ? `股东信息\n${company.socios
           .slice(0, 8)
           .map((s) => `· ${s.nome}${s.qual ? ` — ${s.qual}` : ''}`)
           .join('\n')}`
       : null,
     '',
-    `Fontes: ${okSources.map((r) => r.toolName).join(', ')}`
+    `数据来源：${okSources.map((r) => r.toolName).join(', ')}`
   );
 
   const entities = {
@@ -460,8 +460,8 @@ export async function dossierDomain(domain, hitCatalog) {
   if (!host || !host.includes('.')) {
     return {
       ok: false,
-      title: 'Domínio',
-      answer: 'Manda um domínio válido. Ex: google.com.br ou nubank.com.br',
+      title: '域名',
+      answer: '请发送有效域名。例：google.com.br 或 nubank.com.br',
       sources: [],
     };
   }
@@ -483,7 +483,7 @@ export async function dossierDomain(domain, hitCatalog) {
 
   const status = pick(
     Array.isArray(rdap?.status) ? rdap.status.join(', ') : '',
-    brApi?.status_code != null ? `código ${brApi.status_code}` : '',
+    brApi?.status_code != null ? `代码 ${brApi.status_code}` : '',
     brApi?.status
   );
   const events = (rdap?.events || [])
@@ -496,17 +496,17 @@ export async function dossierDomain(domain, hitCatalog) {
 
   const answer = lines(
     host,
-    status ? `Status: ${status}` : null,
-    events.length ? `Eventos: ${events.join(' · ')}` : null,
+    status ? `状态：${status}` : null,
+    events.length ? `事件：${events.join(' · ')}` : null,
     brApi?.hosts?.length ? `Hosts RDAP.br: ${brApi.hosts.join(', ')}` : null,
     '',
-    dnsLines.length ? `DNS\n${dnsLines.join('\n')}` : 'DNS — sem resposta A/AAAA agora',
+    dnsLines.length ? `DNS\n${dnsLines.join('\n')}` : 'DNS — 暂无 A/AAAA 记录',
     '',
-    sslLines.length ? `Certificados (crt.sh)\n${sslLines.join('\n')}` : null,
+    sslLines.length ? `证书（crt.sh）\n${sslLines.join('\n')}` : null,
     '',
-    `Logo: https://logo.clearbit.com/${host}`,
+    `Logo：https://logo.clearbit.com/${host}`,
     '',
-    `Fontes: ${settled.filter((r) => r.ok).map((r) => r.toolName).join(', ') || '—'}`
+    `数据来源：${settled.filter((r) => r.ok).map((r) => r.toolName).join(', ') || '—'}`
   );
 
   const entities = {
@@ -571,7 +571,7 @@ export function findCrmMatches(entities) {
           `SELECT ${contactCols} FROM contacts WHERE REPLACE(REPLACE(REPLACE(doc, '.', ''), '/', ''), '-', '') = ?`
         )
         .all(entities.cnpj);
-      for (const r of byDoc) push(r, 'mesmo CNPJ na ficha');
+      for (const r of byDoc) push(r, '档案中相同的统一社会信用代码');
     }
     for (const phone of entities.phones || []) {
       const variants = [phone];
@@ -579,14 +579,14 @@ export function findCrmMatches(entities) {
       if (phone.length === 13 && phone.startsWith('55')) variants.push(phone.slice(2));
       for (const v of variants) {
         const row = db.prepare(`SELECT ${contactCols} FROM contacts WHERE phone = ?`).get(v);
-        if (row) push(row, `telefone ${v}`);
+        if (row) push(row, `电话 ${v}`);
       }
     }
     for (const email of entities.emails || []) {
       const row = db
         .prepare(`SELECT ${contactCols} FROM contacts WHERE lower(email) = lower(?)`)
         .get(email);
-      if (row) push(row, `e-mail ${email}`);
+      if (row) push(row, `邮箱 ${email}`);
     }
     // processo / domínio no dossiê ou notes
     if (entities.processNumber) {
@@ -597,7 +597,7 @@ export function findCrmMatches(entities) {
            WHERE notes LIKE ? OR dossier_json LIKE ? LIMIT 8`
         )
         .all(like, like);
-      for (const r of rows) push(r, 'processo no histórico');
+      for (const r of rows) push(r, '历史中有该案件');
     }
     if (entities.sites?.[0]) {
       const like = `%${entities.sites[0]}%`;
@@ -607,7 +607,7 @@ export function findCrmMatches(entities) {
            WHERE notes LIKE ? OR dossier_json LIKE ? OR email LIKE ? LIMIT 8`
         )
         .all(like, like, `%@${entities.sites[0]}%`);
-      for (const r of rows) push(r, 'domínio ligado à ficha');
+      for (const r of rows) push(r, '关联到档案的域名');
     }
     // nome fantasia / razão → LIKE no CRM
     const nameHint = entities.fantasy || entities.name;
@@ -618,7 +618,7 @@ export function findCrmMatches(entities) {
           `SELECT ${contactCols} FROM contacts WHERE name LIKE ? COLLATE NOCASE LIMIT 5`
         )
         .all(like);
-      for (const r of rows) push(r, 'nome parecido na base');
+      for (const r of rows) push(r, '库中有相似名称');
     }
   } catch {
     /* schema parcial */
@@ -631,27 +631,27 @@ export function buildActions(entities, matches = []) {
   if (!entities) return actions;
 
   for (const email of [...new Set(entities.emails || [])]) {
-    actions.push({ id: 'copy_email', label: `Copiar e-mail`, value: email, kind: 'copy' });
+    actions.push({ id: 'copy_email', label: `复制邮箱`, value: email, kind: 'copy' });
   }
   for (const site of entities.sites || []) {
-    actions.push({ id: 'copy_site', label: 'Copiar site', value: site.startsWith('http') ? site : `https://${site}`, kind: 'copy' });
+    actions.push({ id: 'copy_site', label: '复制网站', value: site.startsWith('http') ? site : `https://${site}`, kind: 'copy' });
   }
   for (const phone of entities.phones || []) {
     actions.push({
       id: 'copy_phone',
-      label: 'Copiar WhatsApp',
+      label: '复制 WhatsApp',
       value: phone,
       wa: `https://wa.me/55${phone.replace(/^55/, '')}`,
       kind: 'copy',
     });
   }
   if (entities.cnpj) {
-    actions.push({ id: 'copy_cnpj', label: 'Copiar CNPJ', value: entities.cnpj, kind: 'copy' });
+    actions.push({ id: 'copy_cnpj', label: '复制统一社会信用代码', value: entities.cnpj, kind: 'copy' });
   }
   if (entities.processNumber) {
     actions.push({
       id: 'copy_process',
-      label: 'Copiar processo',
+      label: '复制案件',
       value: entities.processNumber,
       kind: 'copy',
     });
@@ -659,10 +659,10 @@ export function buildActions(entities, matches = []) {
 
   actions.push({
     id: 'create_lead',
-    label: 'Transformar em lead',
+    label: '转为线索',
     kind: 'crm',
     payload: {
-      name: entities.name || entities.fantasy || entities.sites?.[0] || 'Lead consulta',
+      name: entities.name || entities.fantasy || entities.sites?.[0] || '咨询线索',
       phone: entities.phones?.[0] || '',
       email: entities.emails?.[0] || '',
       doc: entities.cnpj || '',
@@ -678,10 +678,10 @@ export function buildActions(entities, matches = []) {
 
   actions.push({
     id: 'pipeline',
-    label: 'Colocar na esteira',
+    label: '推进漏斗',
     kind: 'crm',
     payload: {
-      name: entities.name || entities.fantasy || 'Lead consulta',
+      name: entities.name || entities.fantasy || '咨询线索',
       phone: entities.phones?.[0] || '',
       email: entities.emails?.[0] || '',
       doc: entities.cnpj || '',
@@ -698,7 +698,7 @@ export function buildActions(entities, matches = []) {
   for (const m of matches) {
     actions.push({
       id: 'link_customer',
-      label: `Vincular · ${m.name}`,
+      label: `关联 · ${m.name}`,
       kind: 'crm',
       payload: {
         contactId: m.id,
@@ -715,7 +715,7 @@ export function buildActions(entities, matches = []) {
   if (!matches.length && (entities.cnpj || entities.processNumber || entities.sites?.length)) {
     actions.push({
       id: 'link_search',
-      label: 'Buscar cliente pra vincular',
+      label: '搜索客户以关联',
       kind: 'nav',
       href: '#clientes',
     });
@@ -732,20 +732,20 @@ export function buildActions(entities, matches = []) {
 
 function buildSeedNotes(entities) {
   const bits = [];
-  if (entities.cnpj) bits.push(`CNPJ ${entities.cnpj}`);
+  if (entities.cnpj) bits.push(`统一社会信用代码 ${entities.cnpj}`);
   if (entities.cnae) bits.push(`CNAE ${entities.cnae}`);
-  if (entities.situation) bits.push(`Situação ${entities.situation}`);
+  if (entities.situation) bits.push(`状态 ${entities.situation}`);
   if (entities.address) bits.push(entities.address);
-  if (entities.processNumber) bits.push(`Processo ${entities.processNumber}`);
-  if (entities.sites?.length) bits.push(`Site ${entities.sites.join(', ')}`);
-  bits.push('Origem: Consulta ZapFlow');
+  if (entities.processNumber) bits.push(`案件 ${entities.processNumber}`);
+  if (entities.sites?.length) bits.push(`网站 ${entities.sites.join(', ')}`);
+  bits.push('来源：ZapFlow 咨询');
   return bits.join(' · ').slice(0, 500);
 }
 
 export function attachProcessEntities(dj) {
   const entities = {
     kind: 'process',
-    name: `Processo ${dj.numeroProcesso || ''}`.trim(),
+    name: `案件 ${dj.numeroProcesso || ''}`.trim(),
     processNumber: onlyDigits(dj.numeroProcesso || ''),
     processDisplay: dj.numeroProcesso || '',
     tribunal: dj.tribunal || '',
@@ -769,17 +769,17 @@ export function applyConsultAction(body = {}) {
   // Copiloto prescritivo: prepara artefato, não envia WhatsApp sozinho
   if (action === 'propose_followup') {
     const contact = db.prepare('SELECT name FROM contacts WHERE id=?').get(payload.contactId || '');
-    if (!contact) return {ok:false,error:'Contato não encontrado.'};
+    if (!contact) return {ok:false,error:'未找到联系人。'};
     const name = contact.name.split(' ')[0];
     const latest = db.prepare("SELECT body FROM messages WHERE sender='client' AND contact_id=? ORDER BY julianday(created_at) DESC,rowid DESC LIMIT 1").get(payload.contactId);
-    const draft = latest ? `Oi, ${name}! Você comentou “${latest.body.slice(0,140)}”. Podemos retomar por aí?` : `Oi ${name}, retomei seu atendimento. Posso te ajudar a avançar no que combinamos?`;
+    const draft = latest ? `你好，${name}！你之前提到“${latest.body.slice(0,140)}”。我们可以从这里继续吗？` : `你好 ${name}，我重新联系你了。需要我帮你推进之前商定的内容吗？`;
     return {
       ok: true,
       action,
       prepared: true,
       draft,
       contactId: payload.contactId || null,
-      message: `Follow-up preparado para ${name} — envio manual/WA sob seu controle.`,
+      message: `已为 ${name} 准备跟进——由你手动通过 WA 发送。`,
     };
   }
   if (action === 'propose_agent_prompt_patch') {
@@ -789,7 +789,7 @@ export function applyConsultAction(body = {}) {
       prepared: true,
       agentId: payload.agentId || null,
       note: payload.note || '',
-      message: 'Sugestão de instrução preparada para revisão em Agentes.',
+      message: '已准备指令建议，请在“智能体”中审阅。',
     };
   }
 
@@ -797,12 +797,12 @@ export function applyConsultAction(body = {}) {
     // Mover contato existente por id (ação prescritiva confirmada)
     if (payload.contactId && action === 'pipeline') {
       const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(payload.contactId);
-      if (!cur) return { ok: false, error: 'Contato não encontrado.' };
+      if (!cur) return { ok: false, error: '未找到联系人。' };
       const stage = String(payload.stage || 'qualificacao');
       return enrichExisting(cur, payload, stage);
     }
     let phone = onlyDigits(payload.phone || '');
-    const name = String(payload.name || '').trim() || 'Lead consulta';
+    const name = String(payload.name || '').trim() || '咨询线索';
     if (!phone) {
       // telefone sintético único pra não travar lead PJ sem número público
       phone = `55${Date.now().toString().slice(-9)}`;
@@ -852,19 +852,19 @@ export function applyConsultAction(body = {}) {
       contact: { ...row, dossier },
       message:
         action === 'pipeline'
-          ? `Lead ${name} na esteira (${payload.stage || 'qualificacao'}).`
-          : `Lead ${name} criado.`,
+          ? `线索 ${name} 已推进漏斗（${payload.stage || 'qualificacao'}）。`
+          : `已创建线索 ${name}。`,
     };
   }
 
   if (action === 'link_customer') {
     const contactId = payload.contactId;
     const cur = db.prepare('SELECT * FROM contacts WHERE id = ?').get(contactId);
-    if (!cur) return { ok: false, error: 'Cliente não encontrado.' };
+    if (!cur) return { ok: false, error: '未找到客户。' };
     return enrichExisting(cur, payload.patch || payload, null);
   }
 
-  return { ok: false, error: `Ação desconhecida: ${action}` };
+  return { ok: false, error: `未知操作：${action}` };
 }
 
 function enrichExisting(cur, patch = {}, forceStage = null) {
@@ -887,9 +887,9 @@ function enrichExisting(cur, patch = {}, forceStage = null) {
   const nextEmail = pick(patch.email, patch.enrichment?.emails?.[0], cur.email);
   const nextCity = pick(patch.city, patch.enrichment?.city, cur.city);
   const noteExtra = patch.enrichment?.processNumber
-    ? `Processo ${patch.enrichment.processNumber}`
+    ? `案件 ${patch.enrichment.processNumber}`
     : patch.enrichment?.cnpj
-      ? `CNPJ ${patch.enrichment.cnpj}`
+      ? `统一社会信用代码 ${patch.enrichment.cnpj}`
       : '';
   const nextNotes = [cur.notes, noteExtra].filter(Boolean).join(' · ').slice(0, 800);
   const tags = [...new Set([...(dossier.tags || []), 'consulta', 'enriquecido'])].slice(0, 12);
@@ -903,7 +903,7 @@ function enrichExisting(cur, patch = {}, forceStage = null) {
     ok: true,
     action: 'link_customer',
     contact: { ...row, dossier: nextDossier },
-    message: `Ficha de ${cur.name} atualizada.`,
+    message: `已更新 ${cur.name} 的档案。`,
   };
 }
 
@@ -917,15 +917,15 @@ export function getMindMap(opts = {}) {
   }
   // Fallback mínimo se o grafo falhar
   return {
-    title: 'Consulta ↔ CRM',
+    title: '咨询 ↔ CRM',
     live: false,
     nodes: [
-      { id: 'consulta', label: 'Consulta', blurb: 'Cérebro', group: 'hub' },
-      { id: 'crm', label: 'CRM', blurb: 'Contatos · Inbox · Pedidos', group: 'crm' },
+      { id: 'consulta', label: '咨询', blurb: '大脑', group: 'hub' },
+      { id: 'crm', label: 'CRM', blurb: '联系人 · 收件箱 · 订单', group: 'crm' },
       {
         id: 'apis',
         label: `${PUBLIC_API_CATALOG.length} APIs`,
-        blurb: 'catálogo público',
+        blurb: '公开目录',
         group: 'data',
       },
     ],
@@ -934,6 +934,6 @@ export function getMindMap(opts = {}) {
       ['consulta', 'apis'],
     ],
     branches: [],
-    legend: ['Fallback — rode rebuild do grafo'],
+    legend: ['降级模式——请重建图谱'],
   };
 }

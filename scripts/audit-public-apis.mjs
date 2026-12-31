@@ -1,6 +1,6 @@
 /**
- * Auditoria real, segura e não destrutiva das APIs públicas do catálogo ZapFlow.
- * Valida HTTP, timeout, estrutura de resposta e se há dados utilizáveis (não aceita HTTP 200 vazio/erro).
+ * 对 ZapFlow 目录中的公共 API 进行真实、安全且非破坏性的审计。
+ * 校验 HTTP 状态、超时、响应结构以及是否存在可用数据（不接受空的或报错的 HTTP 200）。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,58 +16,58 @@ function validatePayload(tool, status, contentType, rawText, json, byteLength = 
     if (ct.startsWith('image/') && byteLength > 64) {
       return { usable: true, sampleKeys: [ct.split(';')[0], `${byteLength}B`] };
     }
-    return { usable: false, reason: `Esperava imagem, recebeu ${ct || 'vazio'}`, kind: 'bad_format' };
+    return { usable: false, reason: `期望图片，实际收到 ${ct || '空内容'}`, kind: 'bad_format' };
   }
   const trimmed = String(rawText || '').trim();
-  if (!trimmed) return { usable: false, reason: 'Resposta vazia' };
+  if (!trimmed) return { usable: false, reason: '响应为空' };
 
-  // Detecta página HTML de erro/bloqueio quando não era esperado HTML
+  // 在未预期返回 HTML 时，识别错误/拦截类的 HTML 页面
   const looksHtml = /^<!doctype html|^<html/i.test(trimmed);
   if (looksHtml && !tool.expectHtml) {
     if (/cloudflare|just a moment|attention required|access denied|captcha/i.test(trimmed)) {
-      return { usable: false, reason: 'Bloqueio anti-bot / Cloudflare (HTML)', kind: 'blocked' };
+      return { usable: false, reason: '反爬虫拦截 / Cloudflare (HTML)', kind: 'blocked' };
     }
-    return { usable: false, reason: 'Retornou HTML inesperado em vez de dados', kind: 'bad_format' };
+    return { usable: false, reason: '返回了意外的 HTML，而不是数据', kind: 'bad_format' };
   }
 
-  // Se é JSON, checa erros semânticos escondidos em HTTP 200
+  // 如果是 JSON，检查隐藏在 HTTP 200 中的语义错误
   if (json !== null && json !== undefined) {
     if (Array.isArray(json)) {
-      if (json.length === 0) return { usable: false, reason: 'Array JSON vazio', kind: 'empty' };
+      if (json.length === 0) return { usable: false, reason: 'JSON 数组为空', kind: 'empty' };
       return { usable: true, sampleKeys: typeof json[0] === 'object' && json[0] ? Object.keys(json[0]).slice(0, 6) : ['scalar'], count: json.length };
     }
     if (typeof json === 'object') {
       if (json.erro === true || json.error === true) {
-        return { usable: false, reason: `JSON indicou erro: ${json.message || json.msg || 'erro=true'}`, kind: 'semantic_error' };
+        return { usable: false, reason: `JSON 指示错误：${json.message || json.msg || '错误=true'}`, kind: 'semantic_error' };
       }
       if (typeof json.error === 'string' && json.error && Object.keys(json).length <= 3) {
         const authLike = /key|token|auth|unauthorized|forbidden|credential/i.test(json.error);
-        return { usable: false, reason: `JSON error: ${json.error.slice(0, 120)}`, kind: authLike ? 'requires_auth' : 'semantic_error' };
+        return { usable: false, reason: `JSON 错误：${json.error.slice(0, 120)}`, kind: authLike ? 'requires_auth' : 'semantic_error' };
       }
       if (json.status === 'ERROR' || json.status === 'error' || json.status === 'fail' || json.success === false) {
         const msg = String(json.message || json.reason || json.error || 'status=error');
         const authLike = /key|token|auth|plan|upgrade|limit/i.test(msg);
         return { usable: false, reason: msg.slice(0, 120), kind: authLike ? 'requires_auth' : 'semantic_error' };
       }
-      // OpenFoodFacts: status === 0 significa produto não encontrado
+      // OpenFoodFacts：status === 0 表示未找到商品
       if (tool.id === 'cat_ean' && json.status === 0) {
-        return { usable: false, reason: 'Produto EAN não encontrado (status=0)', kind: 'empty' };
+        return { usable: false, reason: '未找到该 EAN 商品 (status=0)', kind: 'empty' };
       }
       const keys = Object.keys(json);
-      if (keys.length === 0) return { usable: false, reason: 'Objeto JSON vazio', kind: 'empty' };
+      if (keys.length === 0) return { usable: false, reason: 'JSON 对象为空', kind: 'empty' };
       return { usable: true, sampleKeys: keys.slice(0, 6) };
     }
     return { usable: true, sampleKeys: [typeof json] };
   }
 
-  // Texto/XML/plain válido (ex: is.gd, icanhazip, rss/xml)
+  // 有效的文本/XML/纯文本（例如 is.gd、icanhazip、rss/xml）
   if (tool.expectText || ct.includes('text/plain') || ct.includes('xml')) {
-    if (trimmed.length < 2) return { usable: false, reason: 'Texto curto demais', kind: 'empty' };
+    if (trimmed.length < 2) return { usable: false, reason: '文本过短', kind: 'empty' };
     if (/^error[:\s]/i.test(trimmed)) return { usable: false, reason: trimmed.slice(0, 120), kind: 'semantic_error' };
     return { usable: true, sampleKeys: ['text'] };
   }
 
-  return { usable: false, reason: `Formato não JSON (${ct || 'desconhecido'})`, kind: 'bad_format' };
+  return { usable: false, reason: `非 JSON 格式（${ct || '未知'}）`, kind: 'bad_format' };
 }
 
 async function auditOne(tool) {
@@ -186,7 +186,7 @@ fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify({ checkedAt: new Date().toISOString(), summary, results }, null, 2));
 
 console.log(JSON.stringify(summary, null, 2));
-console.log('\n--- FALHAS / ATENÇÃO ---');
+console.log('\n--- 失败 / 需注意 ---');
 for (const r of results.filter((x) => !x.ok)) {
   console.log(`[${r.classification}] ${r.id} (${r.httpStatus}, ${r.ms}ms) -> ${r.reason} | ${r.url}`);
 }
